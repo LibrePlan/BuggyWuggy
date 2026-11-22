@@ -2228,6 +2228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/search/statuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchStatuses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issue-types": {
         parameters: {
             query?: never;
@@ -3002,10 +3018,20 @@ export interface components {
             /** Format: int32 */
             resolvedDays: number;
             columns: components["schemas"]["ColumnRequest"][];
+            customStatuses?: components["schemas"]["CustomStatusRequest"][];
+            removedStatusIds?: number[];
+            statusReplacements?: {
+                [key: string]: number;
+            };
         };
         ColumnRequest: {
             name: string;
             statusIds: number[];
+        };
+        CustomStatusRequest: {
+            /** Format: int64 */
+            id: number;
+            name: string;
         };
         BoardConfigResponse: {
             own: boolean;
@@ -3014,12 +3040,21 @@ export interface components {
             /** Format: int32 */
             resolvedDays: number;
             columns: components["schemas"]["ColumnConfig"][];
+            availableStatuses: components["schemas"]["StatusRef"][];
+            customStatusIds: number[];
         };
         ColumnConfig: {
             /** Format: int64 */
             id: number;
             name: string;
             statusIds: number[];
+        };
+        StatusRef: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @enum {string} */
+            category: "TODO" | "IN_PROGRESS" | "DONE";
         };
         ChangeOwnPasswordRequest: {
             currentPassword: string;
@@ -3565,13 +3600,6 @@ export interface components {
             parentHidden: boolean;
             /** Format: int32 */
             hiddenChildren: number;
-        };
-        StatusRef: {
-            /** Format: int64 */
-            id: number;
-            name: string;
-            /** @enum {string} */
-            category: "TODO" | "IN_PROGRESS" | "DONE";
         };
         TransitionRequest: {
             /** Format: int64 */
@@ -4612,6 +4640,7 @@ export interface components {
             mailboxFrom: string | null;
             mailboxTo: string | null;
             removedAssigneeGroup: components["schemas"]["GroupRef"] | null;
+            newStatus: components["schemas"]["StatusRef"] | null;
         };
         MailSender: {
             address: string | null;
@@ -4632,6 +4661,12 @@ export interface components {
             fromText: string | null;
             to: string | null;
             toText: string | null;
+        };
+        SearchStatus: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            project: components["schemas"]["ProjectRef"] | null;
         };
         IssueTypeResponse: {
             /** Format: int64 */
@@ -9475,6 +9510,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    searchStatuses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchStatus"][];
                 };
             };
         };
