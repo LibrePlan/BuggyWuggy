@@ -68,7 +68,7 @@ import type {
   ProjectRoleMembers,
   UserPage,
   UserResponse,
-  StatusResponse,
+  SearchStatus,
   ComponentResponse,
   IssueLinkResponse,
   LinkTypeResponse,
@@ -181,6 +181,7 @@ export const keys = {
   migrationMapping: (id: number) => ['admin', 'import', 'migrations', id, 'mapping'] as const,
   search: (query: IssueQuery, page: number, size: number) => ['search', query, page, size] as const,
   allSearches: ['search'] as const,
+  searchStatuses: ['lookup', 'search-statuses'] as const,
   filters: ['filters'] as const,
   filter: (id: number) => ['filters', id] as const,
 };
@@ -399,10 +400,10 @@ export function useLinkTypes() {
   });
 }
 
-export function useStatuses() {
+export function useSearchStatuses() {
   return useQuery({
-    queryKey: ['lookup', 'statuses'],
-    queryFn: () => get<StatusResponse[]>('/api/v1/statuses'),
+    queryKey: keys.searchStatuses,
+    queryFn: () => get<SearchStatus[]>('/api/v1/issues/search/statuses'),
     staleTime: LOOKUP_STALE,
   });
 }

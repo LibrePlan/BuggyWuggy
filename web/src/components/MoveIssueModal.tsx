@@ -44,6 +44,7 @@ export function MoveIssueModal({
         ...(p.removedAssignee ? [t('issue.move.unassign', { name: p.removedAssignee.displayName })] : []),
         ...(p.removedAssigneeGroup ? [t('issue.move.dropGroup', { name: p.removedAssigneeGroup.name })] : []),
         ...(p.leavesEpic ? [t('issue.move.leaveEpic', { key: p.leavesEpic.key })] : []),
+        ...(p.newStatus ? [t('issue.move.resetStatus', { from: issue.status.name, to: p.newStatus.name })] : []),
       ]
     : [];
 
