@@ -28,6 +28,7 @@ import org.buggywuggy.board.BoardDtos.BoardResponse;
 import org.buggywuggy.board.BoardDtos.ColumnConfig;
 import org.buggywuggy.board.BoardDtos.ColumnRequest;
 import org.buggywuggy.board.BoardDtos.Swimlanes;
+import org.buggywuggy.issue.IssueVisibility;
 import org.buggywuggy.issue.IssueDtos.IssueRef;
 import org.buggywuggy.issue.IssueDtos.IssueTypeRef;
 import org.buggywuggy.issue.IssueDtos.PriorityRef;
@@ -64,9 +65,11 @@ public class BoardService {
     private final ProjectService projects;
     private final UrgencyService urgency;
     private final Clock clock;
+    private final IssueVisibility visibility;
 
     public BoardService(NamedParameterJdbcTemplate jdbc, ProjectService projects, UrgencyService urgency,
-            Clock clock) {
+            Clock clock, IssueVisibility visibility) {
+        this.visibility = visibility;
         this.jdbc = jdbc;
         this.projects = projects;
         this.urgency = urgency;
@@ -214,7 +217,10 @@ public class BoardService {
                        p.color as priority_color, u.id as user_id, u.username, u.display_name,
                        par.id as parent_id, par.number as parent_number, par.summary as parent_summary,
                        ep.id as epic_id, ep.number as epic_number, ep.summary as epic_summary,
-                       g.id as group_id, g.name as group_name
+                       g.id as group_id, g.name as group_name,
+                       (par.id is null or
+                """ + IssueVisibility.visible("par") + ") as parent_visible, (ep.id is null or "
+                + IssueVisibility.visible("ep") + ") as epic_visible\n" + """
                 from issue i
                 join board_column_status cs on cs.board_id = :board and cs.status_id = i.status_id
                 join status s on s.id = i.status_id
@@ -228,11 +234,12 @@ public class BoardService {
                         when t.hierarchy_level = :epic then i.id
                         when pt.hierarchy_level = :epic then par.id
                         else par.parent_id end
-                where i.project_id = :project
+                where i.project_id = :project and
+                """ + IssueVisibility.ISSUE_VISIBLE + """
                   and (i.resolution_id is null and s.category <> 'DONE'
                        or coalesce(i.resolved_at, i.updated_at) >= :since)
                 order by i.board_rank nulls last, i.id
-                limit :limit""", new MapSqlParameterSource()
+                limit :limit""", visibility.bind(user, new MapSqlParameterSource())
                 .addValue("board", board.id()).addValue("project", project.getId())
                 .addValue("epic", IssueType.EPIC).addValue("limit", MAX_ISSUES + 1)
                 .addValue("since", Timestamp.from(clock.instant().minus(Duration.ofDays(board.resolvedDays())))),
@@ -279,7 +286,11 @@ public class BoardService {
                 board.swimlanes(), board.resolvedDays(), columns, withUrgency, truncated, unmapped, permissions);
     }
 
+    /** The parent or epic of a card; null when there is none or the user may not see it. */
     private static IssueRef ref(ResultSet rs, String projectKey, String prefix) throws SQLException {
+        if (!rs.getBoolean(prefix + "_visible")) {
+            return null;
+        }
         long id = rs.getLong(prefix + "_id");
         return rs.wasNull() ? null
                 : new IssueRef(id, projectKey + "-" + rs.getLong(prefix + "_number"), rs.getString(prefix + "_summary"));

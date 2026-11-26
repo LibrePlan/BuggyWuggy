@@ -75,6 +75,34 @@ class WebhookIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void aRestrictedIssueIsSentWithoutItsContent() {
+        ApiClient admin = setupAndLoginAdmin();
+        createProject(admin, "WH", "Webhooks");
+        String key = createIssue(admin, "WH", "Bug", "Secret summary");
+        assertThat(admin.put("/api/v1/issues/" + key + "/restriction", """
+                {"restricted": true}""").status()).isEqualTo(200);
+        assertThat(createWebhook(admin, """
+                ["issue.changed", "issue.commented"]""", """
+                "allProjects": true""").status()).isEqualTo(201);
+        int version = admin.get("/api/v1/issues/" + key).json("$.version");
+        admin.patch("/api/v1/issues/" + key, """
+                {"version": %d, "summary": "Still secret"}""".formatted(version));
+        admin.post("/api/v1/issues/" + key + "/comments", """
+                {"body": "Secret comment"}""");
+
+        sender.sendPending();
+        assertThat(received).hasSize(2);
+        for (Received r : received) {
+            assertThat(r.body()).doesNotContain("secret", "Secret");
+            JsonNode body = r.json();
+            assertThat(body.path("issue").path("key").asString()).isEqualTo(key);
+            assertThat(body.path("issue").path("restricted").asBoolean()).isTrue();
+            assertThat(body.path("issue").has("status")).isTrue();
+        }
+        assertThat(received.get(0).json().path("changes").toString()).contains("summary");
+    }
+
+    @Test
     void postsTheEventsOfItsProjectsInOrderAndSigned() {
         ApiClient admin = setupAndLoginAdmin();
         createProject(admin, "WH", "Webhooks");

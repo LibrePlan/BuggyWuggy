@@ -45,7 +45,7 @@ function Clamped({ children, dimmed }: { children: ReactNode; dimmed?: boolean }
 }
 
 function Value({ value, old }: { value: HistoryValue | null; old?: boolean }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!value) {
     return (
       <Text size="sm" c="dimmed">
@@ -74,7 +74,7 @@ function Value({ value, old }: { value: HistoryValue | null; old?: boolean }) {
       </Anchor>
     );
   }
-  return <Clamped dimmed={old}>{value.text}</Clamped>;
+  return <Clamped dimmed={old}>{value.label ? t(value.label) : value.text}</Clamped>;
 }
 
 function Row({ row }: { row: HistoryRow }) {

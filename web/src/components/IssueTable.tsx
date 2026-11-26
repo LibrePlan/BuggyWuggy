@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Anchor, Table, Text } from '@mantine/core';
+import { IconLock } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import type { IssueSummaryResponse } from '../api/types';
@@ -69,6 +70,14 @@ export function IssueTable({
               )}
               <Table.Td>
                 <Text size="sm" lineClamp={2}>
+                  {issue.restricted && (
+                    <IconLock
+                      size={14}
+                      color="var(--mantine-color-red-6)"
+                      aria-label={t('restriction.restricted')}
+                      style={{ verticalAlign: '-2px', marginRight: 4 }}
+                    />
+                  )}
                   {issue.summary}
                 </Text>
               </Table.Td>

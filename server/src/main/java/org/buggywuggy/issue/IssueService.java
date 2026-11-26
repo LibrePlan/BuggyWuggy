@@ -36,6 +36,7 @@ import org.buggywuggy.issue.IssueDtos.IssueTypeRef;
 import org.buggywuggy.issue.IssueDtos.PriorityRef;
 import org.buggywuggy.issue.IssueDtos.ProjectRef;
 import org.buggywuggy.issue.IssueDtos.QueueActions;
+import org.buggywuggy.issue.IssueDtos.Restriction;
 import org.buggywuggy.issue.IssueDtos.TakeBlocker;
 import org.buggywuggy.issue.IssueDtos.ResolutionRef;
 import org.buggywuggy.issue.IssueDtos.StatusRef;
@@ -108,6 +109,7 @@ public class IssueService {
     private final IssueEvents events;
     private final TimeEntryService timeEntries;
     private final UserGroupRepository groups;
+    private final IssueVisibility visibility;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
@@ -115,7 +117,8 @@ public class IssueService {
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
             AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries,
-            UserGroupRepository groups) {
+            UserGroupRepository groups, IssueVisibility visibility) {
+        this.visibility = visibility;
         this.timeEntries = timeEntries;
         this.groups = groups;
         this.issues = issues;
@@ -148,7 +151,9 @@ public class IssueService {
         Issue issue = find(idOrKey).orElseThrow(() -> notFound("issue.not-found", idOrKey));
         Project project = projects.find(String.valueOf(issue.getProjectId())).orElseThrow();
         Set<ProjectPermission> granted = permissions.permissionsOf(user, project.getId());
-        if (!granted.contains(ProjectPermission.BROWSE_PROJECT)) {
+        if (!granted.contains(ProjectPermission.BROWSE_PROJECT)
+                || !visibility.canSee(user, issue, granted.contains(ProjectPermission.VIEW_RESTRICTED_ISSUES))) {
+            // A restricted issue the user may not see looks exactly like one that does not exist.
             throw notFound("issue.not-found", idOrKey);
         }
         return new IssueAccess(issue, new ProjectAccess(project, user, granted));
@@ -207,7 +212,7 @@ public class IssueService {
         }
         IssueType type = issueTypes.findById(request.issueTypeId())
                 .orElseThrow(() -> badRequest("issue.type-invalid", request.issueTypeId()));
-        Issue parent = request.parent() == null ? null : resolveParent(project.getId(), request.parent());
+        Issue parent = request.parent() == null ? null : resolveParent(access, request.parent());
         validateParent(null, type, parent);
         long workflowId = workflows.workflowFor(project.getWorkflowSchemeId(), type.getId());
         Status status = statuses.getReferenceById(workflows.initialStatus(workflowId));
@@ -481,7 +486,7 @@ public class IssueService {
         IssueType type = request.issueTypeId() == null ? oldType : issueTypes.findById(request.issueTypeId())
                 .orElseThrow(() -> badRequest("issue.type-invalid", request.issueTypeId()));
         Issue parent = Boolean.TRUE.equals(request.clearParent()) ? null
-                : request.parent() != null ? resolveParent(issue.getProjectId(), request.parent())
+                : request.parent() != null ? resolveParent(access.project(), request.parent())
                 : oldParent;
 
         if (type.getHierarchyLevel() != oldType.getHierarchyLevel() && issues.hasChildren(issue.getId())) {
@@ -529,9 +534,11 @@ public class IssueService {
         }
     }
 
-    private Issue resolveParent(long projectId, String parentIdOrKey) {
-        Issue parent = find(parentIdOrKey).orElseThrow(() -> badRequest("issue.parent-not-found", parentIdOrKey));
-        if (parent.getProjectId() != projectId) {
+    private Issue resolveParent(ProjectAccess project, String parentIdOrKey) {
+        Issue parent = find(parentIdOrKey)
+                .filter(p -> visibility.canSee(project.user(), p, project.has(ProjectPermission.VIEW_RESTRICTED_ISSUES)))
+                .orElseThrow(() -> badRequest("issue.parent-not-found", parentIdOrKey));
+        if (parent.getProjectId() != project.projectId()) {
             throw badRequest("issue.parent-other-project");
         }
         return parent;
@@ -668,12 +675,24 @@ public class IssueService {
         Project p = access.project().project();
         long id = i.getId();
         String projectKey = p.getProjectKey();
-        IssueRef parent = i.getParent() == null ? null : new IssueRef(i.getParent().getId(),
+        BuggyWuggyPrincipal user = access.project().user();
+        boolean viewRestricted = access.project().has(ProjectPermission.VIEW_RESTRICTED_ISSUES);
+        // A restricted parent or sub-task the user may not see keeps its place, without content.
+        boolean parentHidden = i.getParent() != null && !visibility.canSee(user, i.getParent(), viewRestricted);
+        IssueRef parent = i.getParent() == null || parentHidden ? null : new IssueRef(i.getParent().getId(),
                 keyOf(projectKey, i.getParent()), i.getParent().getSummary());
-        List<ChildIssueRef> children = issues.findChildren(id).stream()
+        List<Issue> allChildren = issues.findChildren(id);
+        Set<Long> restrictedChildren = allChildren.stream().filter(Issue::isRestricted).map(Issue::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        Set<Long> visibleRestricted = viewRestricted ? restrictedChildren
+                : visibility.visibleIds(user, restrictedChildren);
+        List<ChildIssueRef> children = allChildren.stream()
+                .filter(c -> !c.isRestricted() || visibleRestricted.contains(c.getId()))
                 .map(c -> new ChildIssueRef(c.getId(), keyOf(projectKey, c), c.getSummary(),
                         IssueTypeRef.of(c.getIssueType()), StatusRef.of(c.getStatus())))
                 .toList();
+        Restriction restriction = new Restriction(i.isRestricted(), viewRestricted && !p.isArchived(),
+                parentHidden, allChildren.size() - children.size());
         return new IssueResponse(id, access.key(),
                 new ProjectRef(p.getId(), p.getProjectKey(), p.getName()),
                 IssueTypeRef.of(i.getIssueType()), StatusRef.of(i.getStatus()), PriorityRef.of(i.getPriority()),
@@ -685,6 +704,6 @@ public class IssueService {
                 i.getCreatedAt(), i.getUpdatedAt(), i.getResolvedAt(), i.getVersion(),
                 fields.origin(id), fields.remoteLinks(id), fields.movedTo(id),
                 timeEntries.editorInfo(p.getId(), access.project().user().id()),
-                GroupRef.of(i.getAssigneeGroup()), queueActions(access));
+                GroupRef.of(i.getAssigneeGroup()), queueActions(access), restriction);
     }
 }

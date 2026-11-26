@@ -187,6 +187,17 @@ public class IssueMover {
         issueRepository.saveAndFlush(stub);
         long stubId = stub.getId();
         jdbc.update("update issue set moved_to_id = :id where id = :stub", Map.of("id", id, "stub", stubId));
+        if (issue.isRestricted()) {
+            // The stub shows the summary: it is restricted for the same people as the issue.
+            jdbc.update("update issue set restricted = true, assignee_id = :assignee, assignee_group_id = :group"
+                    + " where id = :stub", new MapSqlParameterSource().addValue("stub", stubId)
+                    .addValue("assignee", issue.getAssignee() == null ? null : issue.getAssignee().getId())
+                    .addValue("group", issue.getAssigneeGroup() == null ? null : issue.getAssigneeGroup().getId()));
+            jdbc.update("""
+                    insert into issue_viewer (issue_id, user_id, group_id)
+                    select :stub, user_id, group_id from issue_viewer where issue_id = :id""",
+                    Map.of("stub", stubId, "id", id));
+        }
         jdbc.update("""
                 insert into comment (issue_id, author_id, body, created_at, updated_at)
                 values (:issue, :author, :body, :now, :now)""",

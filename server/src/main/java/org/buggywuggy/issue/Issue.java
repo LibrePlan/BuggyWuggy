@@ -70,6 +70,9 @@ public class Issue {
     @JoinColumn(name = "assignee_group_id")
     private UserGroup assigneeGroup;
 
+    /** Visible only to the assignee, the assignee group, the viewers and VIEW_RESTRICTED_ISSUES. */
+    private boolean restricted;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_id")
     private UserAccount creator;
@@ -126,6 +129,8 @@ public class Issue {
     public void setAssignee(UserAccount assignee) { this.assignee = assignee; }
     public UserGroup getAssigneeGroup() { return assigneeGroup; }
     public void setAssigneeGroup(UserGroup assigneeGroup) { this.assigneeGroup = assigneeGroup; }
+    public boolean isRestricted() { return restricted; }
+    public void setRestricted(boolean restricted) { this.restricted = restricted; }
     public UserAccount getCreator() { return creator; }
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }

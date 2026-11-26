@@ -145,6 +145,7 @@ Named `project_version` to avoid confusion with the optimistic-locking `version`
 | reporter_id | FK user_account, nullable | |
 | assignee_id | FK user_account, nullable | |
 | assignee_group_id | FK user_group, nullable, on delete set null | The group whose queue the issue is in (V101). Without `assignee_id`: waiting; with it: taken by that member |
+| restricted | boolean, default false | Visible only to the assignee, the assignee group, the viewers (`issue_viewer`) and holders of `VIEW_RESTRICTED_ISSUES` (V102); see `IssueVisibility` |
 | creator_id | FK user_account, nullable | Who actually created it (differs from reporter on import or "create on behalf of") |
 | due_date | date, nullable | |
 | created_at, updated_at, resolved_at | timestamptz | `resolved_at` set when resolution becomes non-null |
@@ -288,7 +289,7 @@ v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every 
     `ASSIGN_ISSUE`, `ASSIGNABLE_USER`, `TRANSITION_ISSUE`, `ADD_COMMENT`,
     `EDIT_ALL_COMMENTS`, `EDIT_OWN_COMMENTS`, `DELETE_ALL_COMMENTS`, `DELETE_OWN_COMMENTS`,
     `CREATE_ATTACHMENT`, `DELETE_ALL_ATTACHMENTS`, `DELETE_OWN_ATTACHMENTS`, `LINK_ISSUE`,
-    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0)
+    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0), `VIEW_RESTRICTED_ISSUES` (2.0)
   - `holder_type` ∈ `PROJECT_ROLE`, `GROUP`, `USER`, `REPORTER`, `ASSIGNEE`, `PROJECT_LEAD`, `ANYONE_LOGGED_IN`, `ANONYMOUS`
   - `holder_ref` holds the role/group/user ID where applicable.
 
@@ -316,7 +317,8 @@ groups added to a role when a project is created (seeded: `users` → Users,
 - `change_group(id, issue_id, author_id nullable, created_at)`
 - `change_item(id, change_group_id, field_key, field_kind, old_value, old_text, new_value, new_text)`
   - `field_key`: field identifier. System fields: `summary`, `description`, `issuetype`, `priority`,
-    `assignee`, `assigneegroup` (value = group id, text = group name), `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
+    `assignee`, `assigneegroup` (value = group id, text = group name), `restricted` (text
+    `true`/`false`), `viewers` (text: the names, comma-separated), `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
     `fixversion`, `parent`; from the workflow step: `status`, `resolution`; for issue links:
     `link` (value = the other issue's key, text = the phrase from this issue's side, e.g.
     "blocks BUG-2"; recorded on both issues); `project` and `key` when an issue moved to another

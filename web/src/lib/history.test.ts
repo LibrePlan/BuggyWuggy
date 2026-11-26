@@ -45,4 +45,11 @@ describe('historyRows', () => {
     expect(due).toMatchObject({ from: { date: '2026-12-01' }, to: null });
     expect(summary).toEqual({ kind: 'change', field: 'summary', from: { text: 'Old' }, to: { text: 'New' } });
   });
+  it('shows a restriction as a translated label', () => {
+    const [restricted] = historyRows([item('restricted', 'false', 'false', 'true', 'true')]);
+    expect(restricted).toMatchObject({
+      from: { label: 'restriction.everyone' },
+      to: { label: 'restriction.restricted' },
+    });
+  });
 });

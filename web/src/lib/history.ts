@@ -13,6 +13,8 @@ export interface HistoryValue {
   issueKey?: string;
   /** An http(s) URL outside BuggyWuggy. */
   url?: string;
+  /** A translation key to show instead of the text, e.g. for "true" of the field restricted. */
+  label?: string;
 }
 
 /** One line of a history entry. */
@@ -42,6 +44,8 @@ function value(item: HistoryItem, side: 'from' | 'to'): HistoryValue | null {
       return raw && ISSUE_KEY.test(raw) ? { text, issueKey: raw } : { text };
     case 'parent': // value: the id; text: the key
       return ISSUE_KEY.test(text) ? { text, issueKey: text } : { text };
+    case 'restricted': // text: "true" or "false"
+      return { text, label: text === 'true' ? 'restriction.restricted' : 'restriction.everyone' };
     case 'import':
     case 'remotelink': // value: the URL; text: e.g. "Forgejo owner/repo#12" or a pull request title
       return raw && HTTP_URL.test(raw) ? { text, url: raw } : { text };

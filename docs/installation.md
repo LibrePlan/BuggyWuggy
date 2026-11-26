@@ -1048,11 +1048,13 @@ only some.
 - **The post.** `POST` with a JSON body (`"format": "buggywuggy-webhook/1"`): the event, when,
   who did it (`actor`), the issue as it is after the change (key, URL, summary, description,
   type, status, priority, project, reporter, assignee, `assigneeGroup` (`{id, name}` or null),
-  dates), and for `issue.changed` the
+  dates, `restricted`), and for `issue.changed` the
   changed fields (`changes`, as in the history), for `issue.commented` the comment (with
   `external` for comments that were mailed to an outside sender, and `timeSpentMinutes`, null
   when the comment has no time). A change of the time of a comment is an `issue.changed` with
-  the field `time_spent`. Cost rates and costs are never sent. **Send a test** posts the event
+  the field `time_spent`. Cost rates and costs are never sent. For a **restricted issue** the
+  issue has only `id`, `key`, `url`, `status`, `project`, `restricted` and its dates, `changes`
+  only the names of the changed fields, and `comment` only its `id`. **Send a test** posts the event
   `ping`.
 - **Headers.** `X-BuggyWuggy-Event`, `X-BuggyWuggy-Delivery` (the same for every attempt of a
   post: use it to skip a repeat) and `X-BuggyWuggy-Signature: sha256=<hex>`, the HMAC-SHA256
@@ -1090,13 +1092,18 @@ Every new project gets three **project roles**. By default the group `users` is 
 |---|---|
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
-| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, and managing its budget and cost rates (*Budget manager*) |
+| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), and seeing and restricting restricted issues (*View restricted issues*) |
 
 The project permission *Budget manager* (`MANAGE_BUDGET`) decides who sees and sets the budget,
 the cost rates and *Required time* of a project. It is not part of global administration:
 a BuggyWuggy administrator who is not in such a role of the project does not see costs. The
 web interface cannot change permission schemes yet: to give someone this permission, add them to
 the role *Administrators* of the project.
+
+The project permission *View restricted issues* (`VIEW_RESTRICTED_ISSUES`) lets someone see every
+restricted issue of the project and restrict issues; see the User Guide, *Restricted issues*.
+Like *Budget manager*, it is not part of global administration, and you give it by adding
+someone to the role *Administrators* of the project.
 
 Note that ordinary users can see every project but cannot work on issues until you add
 them (or a group) to the *Developers* role of a project. To hide a project from everyone

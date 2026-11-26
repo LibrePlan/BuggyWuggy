@@ -85,6 +85,7 @@ public class NotificationDispatcher {
     }
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final org.buggywuggy.issue.IssueVisibility visibility;
     private final TransactionTemplate transactions;
     private final MailTransport transport;
     private final MailProperties properties;
@@ -101,7 +102,9 @@ public class NotificationDispatcher {
     public NotificationDispatcher(NamedParameterJdbcTemplate jdbc, TransactionTemplate transactions,
             MailTransport transport, MailOutbox outbox, MailTemplateService templates, LanguageService languages,
             NotificationPreferences preferences, ProjectPermissionService permissions, MessageSource messages,
-            JsonMapper json, Clock clock, @Value("${buggywuggy.base-url}") String baseUrl) {
+            JsonMapper json, Clock clock, @Value("${buggywuggy.base-url}") String baseUrl,
+            org.buggywuggy.issue.IssueVisibility visibility) {
+        this.visibility = visibility;
         this.jdbc = jdbc;
         this.transactions = transactions;
         this.transport = transport;
@@ -213,6 +216,8 @@ public class NotificationDispatcher {
         items.stream().filter(i -> i.field().equals(Fields.ASSIGNEE) && i.from() != null)
                 .forEach(i -> parseId(i.from(), recipients));
         recipients.removeIf(u -> !permissions.userHas(u, issue.projectId(), ProjectPermission.BROWSE_PROJECT));
+        // A restricted issue: only those who may see it (assignee, group, viewers, permission).
+        recipients.retainAll(visibility.visibleTo(issueId, recipients));
 
         Model model = new Model(actorName(actorId), issue.key(), issue.summary(), issueUrl(issue.key()),
                 issue.type(), issue.status(), issue.priority(), issue.assignee(), issue.reporter(),

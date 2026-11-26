@@ -26,5 +26,10 @@ public enum ProjectPermission {
     MANAGE_WATCHERS,
     ADMINISTER_PROJECT,
     /** Budget manager: the budget, the cost rates and "time required" of a project; sees costs. */
-    MANAGE_BUDGET
+    MANAGE_BUDGET,
+    /**
+     * Sees every restricted issue of the project, and may restrict issues and choose their
+     * viewers (docs/plan-processes.md, "Restricted issues").
+     */
+    VIEW_RESTRICTED_ISSUES
 }

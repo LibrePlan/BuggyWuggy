@@ -61,7 +61,7 @@ Runs the same checks as `.forgejo/workflows/ci.yml`, on a clean copy of a commit
 
 1. Takes a commit (default `HEAD`) and refuses when the working tree has uncommitted changes (they would not be in the build).
 2. Checks the commit out into a temporary git worktree under `target/ci-local/`, so local changes and old build output cannot influence the result.
-3. Runs `./mvnw -B -ntp verify` with `BUGGYWUGGY_TEST_OIDC=mock`, as the server does.
+3. Runs `./mvnw -B -ntp verify -Pperformance` with `BUGGYWUGGY_TEST_OIDC=mock`: the tests of the server, plus the speed tests (JUnit tag `performance`, e.g. `IssueVisibilityPerformanceTest`), which take minutes and are left out of a plain `verify`.
 4. Runs the API types drift check. This step moves from `ci.yml` into `scripts/ci/check-api-types.sh`, which both `ci.yml` and `ci-local.sh` call. The two cannot drift apart.
 5. On success: keeps the jar as `target/ci-local/<commit>/buggywuggy.jar`, writes the log next to it, and marks the commit as green in `.git/bw-ci-local/<commit>`. On failure: the log and the failing test reports, and no mark.
 
