@@ -237,7 +237,7 @@ public class BoardService {
                         when pt.hierarchy_level = :epic then par.id
                         else par.parent_id end
                 where i.project_id = :project and
-                """ + IssueVisibility.ISSUE_VISIBLE + """
+                """ + IssueVisibility.ISSUE_VISIBLE + " and " + org.buggywuggy.process.ProcessRuns.NOT_WAITING + """
                   and (i.resolution_id is null and s.category <> 'DONE'
                        or coalesce(i.resolved_at, i.updated_at) >= :since)
                 order by i.board_rank nulls last, i.id

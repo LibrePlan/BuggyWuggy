@@ -36,6 +36,7 @@ import org.buggywuggy.testcase.TestCaseDtos.TestRunStep;
 import org.buggywuggy.user.UserDtos.UserRef;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,9 +59,12 @@ public class TestRunService {
     private final NamedParameterJdbcTemplate jdbc;
     private final Clock clock;
     private final EntityManager entities;
+    private final ApplicationEventPublisher publisher;
 
     public TestRunService(IssueService issues, IssueWorkflowService workflow, ResolutionRepository resolutions,
-            IssueHistory history, NamedParameterJdbcTemplate jdbc, Clock clock, EntityManager entities) {
+            IssueHistory history, NamedParameterJdbcTemplate jdbc, Clock clock, EntityManager entities,
+            ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
         this.entities = entities;
         this.issues = issues;
         this.workflow = workflow;
@@ -145,6 +149,9 @@ public class TestRunService {
         issue.setUpdatedAt(now);
         history.save(issueId, user.id(), now, changes);
 
+        if (outcome != run.outcome() && outcome != null) {
+            publisher.publishEvent(new TestRunCompleted(issueId, outcome == Outcome.PASSED, user.id()));
+        }
         if (completedNow && run.autoResolve()) {
             autoResolve(user, access);
         }

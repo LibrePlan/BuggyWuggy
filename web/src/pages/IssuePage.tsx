@@ -59,6 +59,8 @@ import { UserLabel } from '../components/UserLabel';
 import { GroupPicker } from '../components/GroupPicker';
 import { RestrictedBadge, RestrictionField } from '../components/IssueRestriction';
 import { TestRunPanel } from '../components/tests/TestRunPanel';
+import { ProcessBanner, processTransitionBlock } from '../components/processes/ProcessBanner';
+import { ProcessPanel } from '../components/processes/ProcessPanel';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -121,6 +123,9 @@ function IssueView({ issue }: { issue: IssueResponse }) {
     onError: (e) => notifications.show({ color: 'red', title: t('error.title'), message: e.message }),
   });
 
+  // A process step that waits, or that the process finished, cannot be worked on.
+  const blocked = processTransitionBlock(issue.process, t);
+
   function runTransition(tr: TransitionResponse) {
     if (tr.setsResolution) setAskResolution(tr);
     else transition.mutate({ transitionId: tr.id });
@@ -160,6 +165,8 @@ function IssueView({ issue }: { issue: IssueResponse }) {
         {issue.restriction.restricted && <RestrictedBadge />}
       </Group>
 
+      {issue.process && <ProcessBanner issueKey={issue.key} process={issue.process} />}
+
       {issue.movedTo && (
         <Alert color="blue" icon={<IconArrowForward size={16} />}>
           <Trans
@@ -187,12 +194,15 @@ function IssueView({ issue }: { issue: IssueResponse }) {
               key={tr.id}
               variant="light"
               loading={transition.isPending && transition.variables?.transitionId === tr.id}
-              disabled={transition.isPending}
+              disabled={transition.isPending || !!blocked}
               onClick={() => runTransition(tr)}
             >
               {tr.name}
             </Button>
           ))}
+        {canTransition && blocked && (transitions.data ?? []).length > 0 && (
+          <HelpHint anchor="processes" label={blocked} />
+        )}
         <WatchButton issueKey={issue.key} />
         <Group gap={4} wrap="nowrap">
           <Button
@@ -238,6 +248,12 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                 </Text>
               )}
             </Section>
+
+            {issue.process?.run && (
+              <Section title={t('process.panel')}>
+                <ProcessPanel issueKey={issue.key} />
+              </Section>
+            )}
 
             {issue.testRun && (
               <Section title={t('tests.stepsPanel')}>

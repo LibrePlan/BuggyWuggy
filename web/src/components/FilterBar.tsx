@@ -8,7 +8,7 @@ import { IconAdjustmentsHorizontal, IconFilterOff, IconSearch, IconSortAscending
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useStatuses, useTestCases } from '../api/queries';
-import { hasConditions, SORT_FIELDS, TEST_OUTCOMES, type IssueQuery, type SortField } from '../lib/issueQuery';
+import { hasConditions, SORT_FIELDS, TEST_OUTCOMES, STEP_STATES, type IssueQuery, type SortField } from '../lib/issueQuery';
 import { LabelFilterInput } from './LabelFilterInput';
 import { UserFilterSelect } from './UserFilterSelect';
 
@@ -30,7 +30,7 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
   const commitText = useDebouncedCallback((value: string) => onChange({ ...query, text: value || undefined }), 350);
 
   const set = <K extends keyof IssueQuery>(key: K, value: IssueQuery[K]) => onChange({ ...query, [key]: value });
-  const moreCount = [query.reporters?.length, query.assigneeGroups?.length, query.testCaseIds?.length, query.testOutcomes?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
+  const moreCount = [query.reporters?.length, query.assigneeGroups?.length, query.testCaseIds?.length, query.testOutcomes?.length, query.processStepStates?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
     .filter(Boolean).length;
   const sort: SortField = query.sort ?? (query.text ? 'RELEVANCE' : 'UPDATED');
   const descending = (query.direction ?? (sort === 'KEY' ? 'ASC' : 'DESC')) === 'DESC';
@@ -165,6 +165,16 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
                 data={TEST_OUTCOMES.map((o) => ({ value: o, label: t(`tests.outcome.${o}`) }))}
                 value={query.testOutcomes ?? []}
                 onChange={(v) => set('testOutcomes', v.length ? (v as IssueQuery['testOutcomes']) : undefined)}
+                clearable
+              />
+              <MultiSelect
+                label={t('process.filterStepState')}
+                description={t('process.filterStepStateHelp')}
+                data={STEP_STATES.map((s) => ({ value: s, label: t(`process.state.${s}`) }))}
+                value={query.processStepStates ?? []}
+                onChange={(v) =>
+                  set('processStepStates', v.length ? (v as IssueQuery['processStepStates']) : undefined)
+                }
                 clearable
               />
               <DateRange

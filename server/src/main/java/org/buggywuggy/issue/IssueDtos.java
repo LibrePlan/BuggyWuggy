@@ -6,6 +6,7 @@
 package org.buggywuggy.issue;
 
 import org.buggywuggy.common.ApiNullable;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -75,7 +76,26 @@ public final class IssueDtos {
             @ApiNullable IssueOrigin origin, List<RemoteLink> remoteLinks,
             @ApiNullable IssueRef movedTo,
             org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking,
-            @ApiNullable GroupRef assigneeGroup, QueueActions queue, Restriction restriction, boolean testRun) {
+            @ApiNullable GroupRef assigneeGroup, QueueActions queue, Restriction restriction, boolean testRun,
+            @ApiNullable ProcessInfo process) {
+    }
+
+    /**
+     * The process an issue is part of (docs/plan-processes.md): for a run ({@code run}) its name
+     * and state; for a step also its own state, escalation, deadline and the steps it still waits
+     * for. {@code canManage}: the user may use the initiator's actions.
+     */
+    public record ProcessInfo(String runKey, String processName, String runState, boolean run,
+            @ApiNullable String stepState, @ApiNullable String escalation, @ApiNullable Instant dueAt,
+            List<ProcessWaitingRef> waitingFor, boolean canManage) {
+    }
+
+    /** A step another step waits for; key and summary are null when the user may not see it. */
+    public record ProcessWaitingRef(int position, @ApiNullable String key, @ApiNullable String summary) {
+    }
+
+    /** The user or group for a step whose assignee is chosen at the start of a process. */
+    public record ProcessAssigneeRequest(@NotNull Long definitionStepId, Long userId, Long groupId) {
     }
 
     /**
@@ -152,7 +172,9 @@ public final class IssueDtos {
             List<Long> fixVersionIds,
             LocalDate dueDate,
             Long assigneeGroupId,
-            Long testCaseId) {
+            Long testCaseId,
+            Long processDefinitionId,
+            @Size(max = 100) List<@Valid ProcessAssigneeRequest> processAssignees) {
     }
 
     /**
@@ -237,10 +259,12 @@ public final class IssueDtos {
     }
 
     /** {@code selectable}: false for resolutions only BuggyWuggy sets (Moved); not offered when resolving. */
+    /** {@code successful}: counts as done for a process step; otherwise as a rejection. */
     public record ResolutionResponse(long id, String name, @ApiNullable String description, boolean isDefault,
-            boolean selectable) {
+            boolean selectable, boolean successful) {
         static ResolutionResponse of(Resolution r) {
-            return new ResolutionResponse(r.getId(), r.getName(), r.getDescription(), r.isDefault(), r.isSelectable());
+            return new ResolutionResponse(r.getId(), r.getName(), r.getDescription(), r.isDefault(), r.isSelectable(),
+                    r.isSuccessful());
         }
     }
 

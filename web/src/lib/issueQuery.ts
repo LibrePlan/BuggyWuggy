@@ -17,6 +17,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 type IdListKey = 'projectIds' | 'issueTypeIds' | 'statusIds' | 'priorityIds' | 'testCaseIds';
 export type TestOutcome = NonNullable<IssueQuery['testOutcomes']>[number];
 export const TEST_OUTCOMES: TestOutcome[] = ['INCOMPLETE', 'PASSED', 'FAILED'];
+export type StepState = NonNullable<IssueQuery['processStepStates']>[number];
+export const STEP_STATES: StepState[] = ['WAITING', 'ACTIVE', 'ESCALATED', 'DONE', 'SKIPPED'];
 type StringListKey = 'assignees' | 'reporters' | 'labels' | 'assigneeGroups';
 type DateKey = 'createdFrom' | 'createdTo' | 'updatedFrom' | 'updatedTo';
 
@@ -56,6 +58,10 @@ export function paramsToQuery(params: URLSearchParams): IssueQuery {
     .map((v) => v.toUpperCase())
     .filter((v): v is TestOutcome => TEST_OUTCOMES.includes(v as TestOutcome));
   if (outcomes.length) query.testOutcomes = outcomes;
+  const stepStates = list(params.get('stepState'))
+    .map((v) => v.toUpperCase())
+    .filter((v): v is StepState => STEP_STATES.includes(v as StepState));
+  if (stepStates.length) query.processStepStates = stepStates;
   const resolution = params.get('resolution')?.toUpperCase();
   if (RESOLUTIONS.includes(resolution as (typeof RESOLUTIONS)[number])) {
     query.resolution = resolution as IssueQuery['resolution'];
@@ -82,6 +88,7 @@ export function queryToParams(query: IssueQuery): URLSearchParams {
     if (query[key]?.length) params.set(name, query[key]!.join(','));
   }
   if (query.testOutcomes?.length) params.set('testOutcome', query.testOutcomes.join(',').toLowerCase());
+  if (query.processStepStates?.length) params.set('stepState', query.processStepStates.join(',').toLowerCase());
   if (query.resolution) params.set('resolution', query.resolution.toLowerCase());
   for (const key of DATE_PARAMS) {
     if (query[key]) params.set(key, query[key]!);

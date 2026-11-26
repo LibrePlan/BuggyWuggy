@@ -290,7 +290,7 @@ v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every 
     `EDIT_ALL_COMMENTS`, `EDIT_OWN_COMMENTS`, `DELETE_ALL_COMMENTS`, `DELETE_OWN_COMMENTS`,
     `CREATE_ATTACHMENT`, `DELETE_ALL_ATTACHMENTS`, `DELETE_OWN_ATTACHMENTS`, `LINK_ISSUE`,
     `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0), `VIEW_RESTRICTED_ISSUES` (2.0),
-    `MANAGE_TESTS` (2.0, *Test creator*)
+    `MANAGE_TESTS` (2.0, *Test creator*), `MANAGE_PROCESSES` (2.0, *Process creator*)
   - `holder_type` ∈ `PROJECT_ROLE`, `GROUP`, `USER`, `REPORTER`, `ASSIGNEE`, `PROJECT_LEAD`, `ANYONE_LOGGED_IN`, `ANONYMOUS`
   - `holder_ref` holds the role/group/user ID where applicable.
 
@@ -433,6 +433,27 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
     result_at)` — a copy of the steps made when the run is created; `result` ∈ `NOT_RUN`,
     `PASSED`, `FAILED` (enum `TestStepResult`: whether a result is final and whether it fails the
     run; a new state is one enum value and a wider check constraint).
+
+- **Processes** (V104, docs/plan-processes.md; package `org.buggywuggy.process`). The issue type
+  *Process* has icon `process`. `resolution.successful` decides whether a resolution counts as
+  done for a step (true for *Fixed* and *Done*) or as a rejection.
+  - `process_definition(id, project_id, name, description, auto_resolve, archived, created_by,
+    created_at, updated_at)` — unique `(project_id, lower(name))`; deleted only while never started.
+  - `process_definition_step(id, definition_id, position, summary, description, assignee_kind,
+    assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)` — `assignee_kind` ∈
+    `USER`, `GROUP`, `INITIATOR`, `CHOSEN_AT_START`.
+  - `process_definition_dependency(step_id, depends_on_step_id)` — which steps a step waits for;
+    no loops (checked when saving).
+  - `process_run(issue_id, definition_id, definition_name, initiator_id, auto_resolve, state,
+    completed_at)` — an issue of type Process; `state` ∈ `RUNNING`, `ESCALATED`, `COMPLETED`,
+    `STOPPED`. A copy of the definition: editing it changes no run.
+  - `process_step(issue_id, run_issue_id, definition_step_id, position, planned_assignee_user_id,
+    planned_assignee_group_id, hidden, duration_hours, test_case_id, state, activated_at, due_at,
+    done_at, escalation, escalated_at)` — a sub-task of the run; `state` ∈ `WAITING`, `ACTIVE`,
+    `DONE`, `SKIPPED`, `ESCALATED`; `escalation` ∈ `REJECTED`, `TEST_FAILED`, `OVERDUE`. A hidden
+    step is a restricted issue with the initiator and its planned user or group as viewers.
+  - `process_step_dependency(step_issue_id, depends_on_issue_id)` — the dependencies of the run,
+    in these tables rather than as *Blocks* links, which anyone may remove.
 
 - `saved_filter(id, owner_id, name, description, query jsonb, shared_with text, created_at, updated_at)` —
   `query` holds the structured filter definition (`IssueQuery`, without empty parts); `shared_with` ∈

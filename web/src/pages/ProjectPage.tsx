@@ -4,7 +4,7 @@
 
 import { Anchor, Badge, Breadcrumbs, Button, Group, Pagination, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconFlask, IconLayoutKanban, IconList, IconPlus, IconSearch, IconSettings } from '@tabler/icons-react';
+import { IconFlask, IconLayoutKanban, IconList, IconPlus, IconRoute, IconSearch, IconSettings } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -13,6 +13,7 @@ import { CreateIssueModal } from '../components/CreateIssueModal';
 import { IssueTable } from '../components/IssueTable';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { ProjectTests } from '../components/tests/ProjectTests';
+import { ProjectProcesses } from '../components/processes/ProjectProcesses';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ProjectPage() {
@@ -21,7 +22,7 @@ export function ProjectPage() {
   const projectKey = useParams().projectKey!;
   const [params, setParams] = useSearchParams();
   const page = Math.max(0, Number(params.get('page') ?? '1') - 1) || 0;
-  const tab = params.get('tab') === 'tests' ? 'tests' : 'issues';
+  const tab = params.get('tab') === 'tests' ? 'tests' : params.get('tab') === 'processes' ? 'processes' : 'issues';
   const project = useProject(projectKey);
   const permissions = useProjectPermissions(projectKey).data;
   const issues = useProjectIssues(projectKey, page);
@@ -102,7 +103,7 @@ export function ProjectPage() {
         </Text>
       )}
 
-      <Tabs value={tab} onChange={(v) => setParams(v === 'tests' ? { tab: 'tests' } : {})}>
+      <Tabs value={tab} onChange={(v) => setParams(v === 'tests' || v === 'processes' ? { tab: v } : {})}>
         <Tabs.List>
           <Tabs.Tab value="issues" leftSection={<IconList size={16} />}>
             {t('project.issuesTab')}
@@ -110,10 +111,19 @@ export function ProjectPage() {
           <Tabs.Tab value="tests" leftSection={<IconFlask size={16} />}>
             {t('tests.tab')}
           </Tabs.Tab>
+          <Tabs.Tab value="processes" leftSection={<IconRoute size={16} />}>
+            {t('process.tab')}
+          </Tabs.Tab>
         </Tabs.List>
       </Tabs>
 
-      {tab === 'tests' ? (
+      {tab === 'processes' ? (
+        <ProjectProcesses
+          projectKey={p.key}
+          canManage={!!permissions?.has('MANAGE_PROCESSES')}
+          archivedProject={p.archived}
+        />
+      ) : tab === 'tests' ? (
         <ProjectTests
           projectKey={p.key}
           projectId={p.id}

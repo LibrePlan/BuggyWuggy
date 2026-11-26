@@ -549,7 +549,9 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 
 Every mail BuggyWuggy sends has a template per language, which administrators can change on
 **Administration → E-mail**: issue created, updated, assigned, status changed, comment added,
-attachment added, issue deleted, and the test mail. BuggyWuggy comes with templates in English
+attachment added, issue deleted, the test mail, and three for processes: *Your turn*, *Process
+escalated* and *Process completed* (with the keywords `{{process.name}}`, `{{process.key}}`,
+`{{process.url}}` and `{{process.reason}}`). BuggyWuggy comes with templates in English
 and Dutch. Users get mails in the language of their profile; when that language is not
 enabled, or has no template, the default language is used.
 
@@ -1092,7 +1094,7 @@ Every new project gets three **project roles**. By default the group `users` is 
 |---|---|
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
-| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), seeing and restricting restricted issues (*View restricted issues*), and managing test cases (*Test creator*) |
+| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), seeing and restricting restricted issues (*View restricted issues*), managing test cases (*Test creator*) and process definitions (*Process creator*) |
 
 The project permission *Budget manager* (`MANAGE_BUDGET`) decides who sees and sets the budget,
 the cost rates and *Required time* of a project. It is not part of global administration:
@@ -1108,6 +1110,14 @@ someone to the role *Administrators* of the project.
 The project permission *Test creator* (`MANAGE_TESTS`) lets someone create, change, archive and
 delete the test cases of the project; see the User Guide, *Tests*. Running a test only needs
 permission to create issues. It is also given through the role *Administrators*.
+
+The project permission *Process creator* (`MANAGE_PROCESSES`) lets someone create, change,
+archive and delete the process definitions of the project; see the User Guide, *Processes*.
+Starting a process only needs permission to create issues. It is given through the role
+*Administrators*. On **Administration → Resolutions** you choose which resolutions count as done
+for a process step (by default *Done* and *Fixed*); any other resolution rejects the step.
+Overdue steps are checked every minute (setting `buggywuggy.processes.deadline-interval`); with
+several BuggyWuggy instances on one database, each step escalates once.
 
 Note that ordinary users can see every project but cannot work on issues until you add
 them (or a group) to the *Developers* role of a project. To hide a project from everyone

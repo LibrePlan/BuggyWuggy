@@ -44,6 +44,11 @@ public class IssueHistory {
         public static final String TEST_STEP = "teststep";
         /** Completion of a test run: value PASSED or FAILED, null when incomplete again. */
         public static final String TEST_RUN = "testrun";
+        /**
+         * A step of the process (docs/plan-processes.md), on the step and on the process issue:
+         * value the new state of the step or run, text what happened.
+         */
+        public static final String PROCESS = "process";
         public static final String REPORTER = "reporter";
         public static final String DUE_DATE = "duedate";
         public static final String LABELS = "labels";

@@ -33,5 +33,7 @@ public enum ProjectPermission {
      */
     VIEW_RESTRICTED_ISSUES,
     /** Test creator: creates, edits, archives and deletes the project's test cases (docs/plan-test-runs.md). */
-    MANAGE_TESTS
+    MANAGE_TESTS,
+    /** Process creator: creates, edits, archives and deletes the project's process definitions (docs/plan-processes.md). */
+    MANAGE_PROCESSES
 }

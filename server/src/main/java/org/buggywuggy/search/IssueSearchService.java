@@ -107,6 +107,12 @@ public class IssueSearchService {
         users(where, "i.reporter_id", "reporters", query.reporters());
         groups(where, query.assigneeGroups());
         tests(where, query.testCaseIds(), query.testOutcomes());
+        if (query.processStepStates() == null || query.processStepStates().isEmpty()) {
+            where.add(org.buggywuggy.process.ProcessRuns.NOT_WAITING);
+        } else {
+            where.add("exists (select 1 from process_step ps where ps.issue_id = i.id and ps.state in (:stepStates))");
+            where.params.addValue("stepStates", query.processStepStates().stream().map(Enum::name).toList());
+        }
         if (query.resolution() != null) {
             where.add(query.resolution() == IssueQuery.Resolution.UNRESOLVED
                     ? "i.resolution_id is null" : "i.resolution_id is not null");

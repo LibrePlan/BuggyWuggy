@@ -57,6 +57,7 @@ import org.buggywuggy.search.IssueQuery;
 import org.buggywuggy.search.IssueSearchService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.testcase.TestRuns;
+import org.buggywuggy.process.ProcessRuns;
 import org.buggywuggy.user.UserAccount;
 import org.buggywuggy.user.UserAccountRepository;
 import org.buggywuggy.user.UserDtos.GroupRef;
@@ -112,6 +113,7 @@ public class IssueService {
     private final UserGroupRepository groups;
     private final IssueVisibility visibility;
     private final TestRuns testRuns;
+    private final ProcessRuns processRuns;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
@@ -119,7 +121,8 @@ public class IssueService {
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
             AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries,
-            UserGroupRepository groups, IssueVisibility visibility, TestRuns testRuns) {
+            UserGroupRepository groups, IssueVisibility visibility, TestRuns testRuns, ProcessRuns processRuns) {
+        this.processRuns = processRuns;
         this.visibility = visibility;
         this.testRuns = testRuns;
         this.timeEntries = timeEntries;
@@ -218,6 +221,7 @@ public class IssueService {
         Issue parent = request.parent() == null ? null : resolveParent(access, request.parent());
         validateParent(null, type, parent);
         testRuns.validate(project.getId(), type, request.testCaseId());
+        processRuns.validate(project.getId(), type, request.processDefinitionId());
         long workflowId = workflows.workflowFor(project.getWorkflowSchemeId(), type.getId());
         Status status = statuses.getReferenceById(workflows.initialStatus(workflowId));
         Instant now = clock.instant();
@@ -269,6 +273,28 @@ public class IssueService {
         }
         events.created(id, user.id(), now);
         return toResponse(new IssueAccess(issue, access));
+    }
+
+    /**
+     * A sub-task of a process run for one of its steps (docs/plan-processes.md), reported by the
+     * initiator, without assignee (the process sets it when the step activates) and without a
+     * mail: the step's own mail comes when it is someone's turn.
+     */
+    public Issue createProcessStep(Issue run, String summary, String description, long initiatorId, Instant now) {
+        IssueType type = issueTypes.findAllOrdered().stream().filter(IssueType::isSubtask).findFirst()
+                .orElseThrow(() -> conflict("process.no-subtask-type"));
+        Project project = projects.find(String.valueOf(run.getProjectId())).orElseThrow();
+        long workflowId = workflows.workflowFor(project.getWorkflowSchemeId(), type.getId());
+        Status status = statuses.getReferenceById(workflows.initialStatus(workflowId));
+        UserAccount initiator = users.getReferenceById(initiatorId);
+        Issue issue = new Issue(project.getId(), nextNumber(project.getId()), type, status, summary.trim(),
+                initiator, now);
+        issue.setParent(run);
+        issue.setDescription(blankToNull(description));
+        issue.setPriority(run.getPriority());
+        issue.setReporter(initiator);
+        issues.save(issue);
+        return issue;
     }
 
     // --- update ------------------------------------------------------------------------
@@ -500,11 +526,19 @@ public class IssueService {
             throw badRequest("issue.type-change-has-children", type.getName());
         }
         validateParent(issue, type, parent);
+        if (!java.util.Objects.equals(parent == null ? null : parent.getId(),
+                oldParent == null ? null : oldParent.getId()) && processRuns.isStep(issue.getId())) {
+            throw badRequest("issue.parent-change-process");
+        }
 
         if (!type.getId().equals(oldType.getId())) {
             // A run keeps its type, and no other issue becomes a run (docs/plan-test-runs.md).
             if (TestRuns.isTestType(type) || testRuns.isRun(issue.getId())) {
                 throw badRequest("issue.type-change-test");
+            }
+            // Nor for processes and their steps (docs/plan-processes.md).
+            if (ProcessRuns.isProcessType(type) || processRuns.isPart(issue.getId())) {
+                throw badRequest("issue.type-change-process");
             }
             long workflowId = workflows.workflowFor(access.project().project().getWorkflowSchemeId(), type.getId());
             if (!workflows.containsStatus(workflowId, issue.getStatus().getId())) {
@@ -561,6 +595,12 @@ public class IssueService {
 
     private static String keyOf(String projectKey, Issue issue) {
         return issue == null ? null : projectKey + "-" + issue.getNumber();
+    }
+
+    /** The workflow that applies to the issue, for changes by BuggyWuggy itself. */
+    long workflowOf(Issue issue) {
+        Project project = projects.find(String.valueOf(issue.getProjectId())).orElseThrow();
+        return workflows.workflowFor(project.getWorkflowSchemeId(), issue.getIssueType().getId());
     }
 
     /** The workflow that applies to the issue (via its project's scheme and its type). */
@@ -715,6 +755,7 @@ public class IssueService {
                 i.getCreatedAt(), i.getUpdatedAt(), i.getResolvedAt(), i.getVersion(),
                 fields.origin(id), fields.remoteLinks(id), fields.movedTo(id),
                 timeEntries.editorInfo(p.getId(), access.project().user().id()),
-                GroupRef.of(i.getAssigneeGroup()), queueActions(access), restriction, testRuns.isRun(id));
+                GroupRef.of(i.getAssigneeGroup()), queueActions(access), restriction, testRuns.isRun(id),
+                processRuns.info(id, access.project()));
     }
 }

@@ -133,7 +133,7 @@ public class NotificationDispatcher {
     public int dispatch() {
         List<Event> events = jdbc.query("""
                 select id, event_type, issue_id, actor_id, payload::text, created_at from outbox_event
-                where processed_at is null and event_type like 'issue.%'
+                where processed_at is null and (event_type like 'issue.%' or event_type like 'process.%')
                 order by id limit :limit for update skip locked""", Map.of("limit", BATCH), (rs, n) -> {
             long actor = rs.getLong(4);
             return new Event(rs.getLong(1), rs.getString(2), rs.getLong(3), rs.wasNull() ? null : actor,
@@ -147,11 +147,19 @@ public class NotificationDispatcher {
             markProcessed(events.stream().map(Event::id).toList(), now);
             return 0;
         }
-        Map<Group, List<Event>> groups = new LinkedHashMap<>();
-        events.forEach(e -> groups.computeIfAbsent(new Group(e.issueId(), e.actorId()), g -> new ArrayList<>()).add(e));
-
         int mails = 0;
         List<Long> done = new ArrayList<>();
+        // Process mails go out right away, each to its own recipients: they are not bundled.
+        for (Event e : events) {
+            if (e.type().startsWith("process.")) {
+                mails += sendProcess(e);
+                done.add(e.id());
+            }
+        }
+        Map<Group, List<Event>> groups = new LinkedHashMap<>();
+        events.stream().filter(e -> !e.type().startsWith("process."))
+                .forEach(e -> groups.computeIfAbsent(new Group(e.issueId(), e.actorId()), g -> new ArrayList<>()).add(e));
+
         for (List<Event> group : groups.values()) {
             Instant first = group.getFirst().at();
             Instant last = group.getLast().at();
@@ -224,6 +232,35 @@ public class NotificationDispatcher {
                 issue.description(), issue.projectKey(), issue.projectName(), changes, comments, attachments,
                 projectKeys());
         return send(key, model, recipients, actorId);
+    }
+
+    private int sendProcess(Event event) {
+        IssueRow issue = loadIssue(event.issueId());
+        if (issue == null) {
+            return 0;
+        }
+        IssueEvents.ProcessEvent p = json.readValue(event.payload(), IssueEvents.ProcessEvent.class);
+        MailTemplateKey key = switch (event.type()) {
+            case IssueEvents.PROCESS_STEP_ACTIVATED -> MailTemplateKey.PROCESS_YOUR_TURN;
+            case IssueEvents.PROCESS_ESCALATED -> MailTemplateKey.PROCESS_ESCALATED;
+            default -> MailTemplateKey.PROCESS_COMPLETED;
+        };
+        Set<Long> recipients = new LinkedHashSet<>(p.recipients());
+        recipients.removeIf(u -> !permissions.userHas(u, issue.projectId(), ProjectPermission.BROWSE_PROJECT));
+        recipients.retainAll(visibility.visibleTo(event.issueId(), recipients));
+        Map<String, String> extra = new HashMap<>();
+        extra.put("process.name", p.processName());
+        extra.put("process.key", p.runKey());
+        extra.put("process.url", issueUrl(p.runKey()));
+        if (p.escalation() != null) {
+            extra.put("process.escalation", p.escalation()); // process.reason, in the recipient's language
+        }
+        Model model = new Model(actorName(event.actorId()), issue.key(), issue.summary(), issueUrl(issue.key()),
+                issue.type(), issue.status(), issue.priority(), issue.assignee(), issue.reporter(),
+                issue.description(), issue.projectKey(), issue.projectName(), List.of(), List.of(), List.of(),
+                projectKeys(), extra);
+        // Sent also when the recipient caused it: a step can become the initiator's own turn.
+        return send(key, model, recipients, null);
     }
 
     private int sendDeleted(List<Event> group) {

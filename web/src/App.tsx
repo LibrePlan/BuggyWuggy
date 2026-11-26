@@ -23,6 +23,7 @@ import { MailSettingsPage } from './pages/admin/MailSettingsPage';
 import { MailTemplatePage } from './pages/admin/MailTemplatePage';
 import { RepositoryImportPage } from './pages/admin/RepositoryImportPage';
 import { TimeTrackingPage } from './pages/admin/TimeTrackingPage';
+import { ResolutionsPage } from './pages/admin/ResolutionsPage';
 import { WebhookPage, WebhooksPage } from './pages/admin/WebhooksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
               { path: 'groups/:groupId', element: <AdminGroupPage /> },
               { path: 'permissions', element: <GlobalPermissionsPage /> },
               { path: 'board', element: <AdminBoardPage /> },
+              { path: 'resolutions', element: <ResolutionsPage /> },
               { path: 'time-tracking', element: <TimeTrackingPage /> },
               { path: 'donation', element: <LicensePage /> },
               { path: 'license', element: <Navigate to="/admin/donation" replace /> },

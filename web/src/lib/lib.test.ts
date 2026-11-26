@@ -171,6 +171,9 @@ describe('issue query in the URL', () => {
     const query = paramsToQuery(new URLSearchParams('testCase=4,x&testOutcome=failed,maybe,incomplete'));
     expect(query).toEqual({ testCaseIds: [4], testOutcomes: ['FAILED', 'INCOMPLETE'] });
     expect(queryToParams(query).toString()).toBe('testCase=4&testOutcome=failed%2Cincomplete');
+    const steps = paramsToQuery(new URLSearchParams('stepState=waiting,nope,escalated'));
+    expect(steps).toEqual({ processStepStates: ['WAITING', 'ESCALATED'] });
+    expect(queryToParams(steps).toString()).toBe('stepState=waiting%2Cescalated');
   });
   it('compares queries regardless of list order and empty parts', () => {
     expect(sameQuery({ projectIds: [2, 1], labels: [] }, { projectIds: [1, 2], text: ' ' })).toBe(true);

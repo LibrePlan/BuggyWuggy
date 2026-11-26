@@ -21,6 +21,8 @@ public class Resolution {
     private boolean isDefault;
     /** False for resolutions only BuggyWuggy sets, such as Moved. */
     private boolean selectable;
+    /** Counts as done for a process step; otherwise a rejection (docs/plan-processes.md). */
+    private boolean successful;
 
     protected Resolution() {
     }
@@ -31,4 +33,5 @@ public class Resolution {
     public int getPosition() { return position; }
     public boolean isDefault() { return isDefault; }
     public boolean isSelectable() { return selectable; }
+    public boolean isSuccessful() { return successful; }
 }

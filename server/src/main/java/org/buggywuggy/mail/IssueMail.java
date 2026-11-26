@@ -6,6 +6,7 @@
 package org.buggywuggy.mail;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
@@ -30,7 +31,16 @@ public final class IssueMail {
     public record Model(String actorName, String issueKey, String summary, String issueUrl, String issueType,
             String status, String priority, String assignee, String reporter, String description,
             String projectKey, String projectName, List<Change> changes, List<Comment> comments,
-            List<String> attachments, Set<String> projectKeys) {
+            List<String> attachments, Set<String> projectKeys, Map<String, String> extra) {
+
+        /** Without extra values: every issue mail except those of processes. */
+        public Model(String actorName, String issueKey, String summary, String issueUrl, String issueType,
+                String status, String priority, String assignee, String reporter, String description,
+                String projectKey, String projectName, List<Change> changes, List<Comment> comments,
+                List<String> attachments, Set<String> projectKeys) {
+            this(actorName, issueKey, summary, issueUrl, issueType, status, priority, assignee, reporter, description,
+                    projectKey, projectName, changes, comments, attachments, projectKeys, Map.of());
+        }
     }
 
     /** A new comment in a mail: Markdown, with its time spent (time tracking) if any. Never a cost. */
@@ -72,7 +82,9 @@ public final class IssueMail {
             case "project.key" -> m == null ? null : m.projectKey();
             case "project.name" -> m == null ? null : m.projectName();
             case "attachments" -> m == null ? null : String.join(", ", m.attachments());
-            default -> null;
+            case "process.reason" -> m == null ? null : m.extra().get("process.escalation") == null ? ""
+                    : text("process.escalation." + m.extra().get("process.escalation"), locale, messages);
+            default -> m == null ? null : m.extra().get(name);
         };
     }
 

@@ -30,6 +30,9 @@ import java.util.List;
  * <p>{@code testCaseIds} and {@code testOutcomes} find test runs: of these test cases, and
  * with these outcomes ({@code INCOMPLETE} for runs that are not complete).
  *
+ * <p>{@code processStepStates} finds process steps in these states. Without it, waiting steps
+ * are left out (docs/plan-processes.md): they are nobody's work yet.
+ *
  * <p>Unset conditions are left out of the JSON, also in stored filters.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -51,7 +54,8 @@ public record IssueQuery(
         Direction direction,
         @Size(max = 100) List<@Pattern(regexp = GROUP_PATTERN) String> assigneeGroups,
         @Size(max = 100) List<Long> testCaseIds,
-        @Size(max = 3) List<TestOutcome> testOutcomes) {
+        @Size(max = 3) List<TestOutcome> testOutcomes,
+        @Size(max = 5) List<org.buggywuggy.process.StepState> processStepStates) {
 
     public static final String USER_PATTERN = "^(me|none|\\d{1,18})$";
     public static final String ME = "me";
@@ -70,6 +74,6 @@ public record IssueQuery(
 
     public static IssueQuery ofProject(long projectId) {
         return new IssueQuery(null, List.of(projectId), null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 }

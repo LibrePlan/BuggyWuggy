@@ -22,6 +22,8 @@ import org.buggywuggy.project.ProjectPermission;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.workflow.WorkflowService;
 import org.buggywuggy.workflow.WorkflowService.Transition;
+import org.buggywuggy.process.ProcessRuns;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  * Status changes through workflow transitions. Resolution handling is built in: moving to a
  * status in category DONE sets a resolution (the given one, else the current, else the
  * default); moving to any other status clears it.
+ *
+ * <p>Every transition is published as an {@link IssueTransitioned} event, in the transaction of
+ * the change, so processes can react (docs/plan-processes.md).
  */
 @Service
 @Transactional
@@ -41,9 +46,21 @@ public class IssueWorkflowService {
     private final WorkflowService workflows;
     private final IssueHistory history;
     private final Clock clock;
+    private final ProcessRuns processRuns;
+    private final ApplicationEventPublisher publisher;
+
+    /**
+     * A status change. {@code done}: the new status is of category DONE; {@code resolutionId}:
+     * the resolution it has now; {@code actorId}: who did it, null for BuggyWuggy itself.
+     */
+    public record IssueTransitioned(long issueId, Long actorId, boolean done, Long resolutionId) {
+    }
 
     public IssueWorkflowService(IssueService issueService, IssueRepository issues, StatusRepository statuses,
-            ResolutionRepository resolutions, WorkflowService workflows, IssueHistory history, Clock clock) {
+            ResolutionRepository resolutions, WorkflowService workflows, IssueHistory history, Clock clock,
+            ProcessRuns processRuns, ApplicationEventPublisher publisher) {
+        this.processRuns = processRuns;
+        this.publisher = publisher;
         this.issueService = issueService;
         this.issues = issues;
         this.statuses = statuses;
@@ -79,11 +96,41 @@ public class IssueWorkflowService {
         if (issueService.isMovedStub(issue.getId())) {
             throw conflict("issue.moved-stub", access.key());
         }
+        // A process step that waits, or that the process already finished, cannot be worked on.
+        processRuns.requireTransitionable(issue.getId());
         Transition transition = transitionsOf(access).stream()
                 .filter(t -> t.id() == request.transitionId())
                 .findFirst()
                 .orElseThrow(() -> badRequest("issue.transition-invalid"));
+        apply(issue, transition, request.resolutionId(), user.id(), false);
+        return issueService.toResponse(access);
+    }
 
+    /**
+     * A transition by BuggyWuggy itself (processes): without permission checks, through the first
+     * transition of the issue's workflow to a status of category DONE ({@code toDone}) or of any
+     * other category. {@code actorId}: the user whose action caused it, or null. Nothing happens
+     * when the issue is already in such a status. Returns false when the workflow has no such
+     * transition from the current status.
+     */
+    public boolean transitionBySystem(long issueId, Long actorId, boolean toDone, Long resolutionId) {
+        Issue issue = issues.findById(issueId).orElseThrow();
+        boolean isDone = issue.getStatus().getCategory() == Status.Category.DONE;
+        if (isDone == toDone) {
+            return true; // already there; a resolution it has stays
+        }
+        Transition transition = workflows.availableTransitions(issueService.workflowOf(issue), issue.getStatus().getId())
+                .stream()
+                .filter(t -> (statuses.getReferenceById(t.toStatusId()).getCategory() == Status.Category.DONE) == toDone)
+                .findFirst().orElse(null);
+        if (transition == null) {
+            return false;
+        }
+        apply(issue, transition, toDone ? resolutionId : null, actorId, true);
+        return true;
+    }
+
+    private void apply(Issue issue, Transition transition, Long resolutionId, Long actorId, boolean bySystem) {
         Status from = issue.getStatus();
         Status to = statuses.getReferenceById(transition.toStatusId());
         boolean wasDone = from.getCategory() == Status.Category.DONE;
@@ -93,9 +140,9 @@ public class IssueWorkflowService {
         Instant now = clock.instant();
 
         if (isDone) {
-            if (request.resolutionId() != null) {
-                resolution = resolutions.findById(request.resolutionId()).filter(Resolution::isSelectable)
-                        .orElseThrow(() -> badRequest("issue.resolution-invalid", request.resolutionId()));
+            if (resolutionId != null) {
+                resolution = resolutions.findById(resolutionId).filter(r -> bySystem || r.isSelectable())
+                        .orElseThrow(() -> badRequest("issue.resolution-invalid", resolutionId));
             } else if (oldResolution != null) {
                 resolution = oldResolution;
             } else {
@@ -105,7 +152,7 @@ public class IssueWorkflowService {
                 issue.setResolvedAt(now);
             }
         } else {
-            if (request.resolutionId() != null) {
+            if (resolutionId != null) {
                 throw badRequest("issue.resolution-not-allowed");
             }
             resolution = null;
@@ -119,9 +166,9 @@ public class IssueWorkflowService {
         issue.setStatus(to);
         issue.setResolution(resolution);
         issue.setUpdatedAt(now);
-        history.save(issue.getId(), user.id(), now, changes);
+        history.save(issue.getId(), actorId, now, changes);
         issues.flush();
-        return issueService.toResponse(access);
+        publisher.publishEvent(new IssueTransitioned(issue.getId(), actorId, isDone, idOf(resolution)));
     }
 
     private List<Transition> transitionsOf(IssueAccess access) {
