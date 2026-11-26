@@ -69,7 +69,7 @@ Runs the same checks as `.forgejo/workflows/ci.yml`, on a clean copy of a commit
 
 Starts the jar of a green commit for a manual test:
 
-- PostgreSQL in Docker on port 55432 with an empty database, and the server on <http://localhost:18080>;
+- PostgreSQL in Docker on port 55433 with an empty database, and the server on <http://localhost:18080>;
 - loads the seed data of the current plan from `scripts/seed/<plan>.sql` (users with passwords, projects and issues that show the new feature);
 - prints the logins and the path of the checklist `docs/checklists/<plan>.md`;
 - `scripts/try-branch.sh stop` stops both.

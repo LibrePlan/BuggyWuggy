@@ -8,8 +8,11 @@
 #   bwflow.protect    remotes that get no push at all, e.g. the official repository
 #                     (override once: BW_ALLOW_PUSH=1 git push ...)
 #   bwflow.requireCi  remotes that only get commits whose CI succeeded, e.g. your fork
-#   bwflow.ciCheck    command that checks one commit: called with the commit id, exit 0 = CI
-#                     succeeded for exactly that commit
+#   bwflow.ciCheck    command that checks one commit: called with the commit id and the local
+#                     ref (e.g. refs/heads/plan/x), exit 0 = CI succeeded for exactly that commit
+#   bwflow.ciCheck.<remote>
+#                     the same for one remote, before bwflow.ciCheck; e.g. the local CI for
+#                     origin: git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
 #
 # Several remotes: separate them with spaces. Install the hooks once per clone:
 #   git config core.hooksPath .githooks
@@ -18,7 +21,7 @@ set -euo pipefail
 remote=$1
 protect=" $(git config --get bwflow.protect || true) "
 require_ci=" $(git config --get bwflow.requireCi || true) "
-check=$(git config --get bwflow.ciCheck || true)
+check=$(git config --get "bwflow.ciCheck.$remote" || git config --get bwflow.ciCheck || true)
 zero=0000000000000000000000000000000000000000
 
 if [[ $protect == *" $remote "* && ${BW_ALLOW_PUSH:-} != 1 ]]; then
@@ -29,7 +32,7 @@ fi
 
 [[ $require_ci == *" $remote "* ]] || exit 0
 if [[ -z $check ]]; then
-    echo "pre-push: '$remote' requires CI, but git config bwflow.ciCheck is not set." >&2
+    echo "pre-push: '$remote' requires CI, but neither git config bwflow.ciCheck.$remote nor bwflow.ciCheck is set." >&2
     exit 1
 fi
 
@@ -38,7 +41,7 @@ while read -r local_ref local_sha _remote_ref _remote_sha; do
     [[ $local_sha == "$zero" ]] && continue # deleting a branch
     # An annotated tag arrives as the id of the tag object: CI ran for the commit it points to.
     commit=$(git rev-parse --verify --quiet "$local_sha^{commit}" || echo "$local_sha")
-    if ! $check "$commit" >&2; then
+    if ! $check "$commit" "$local_ref" >&2; then
         echo "pre-push: CI has not succeeded for ${commit:0:10} ($local_ref); not pushed to '$remote'." >&2
         status=1
     fi

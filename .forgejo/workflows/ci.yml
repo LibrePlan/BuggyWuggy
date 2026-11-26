@@ -56,52 +56,9 @@ jobs:
         shell: bash
         env:
           DB_CONTAINER: buggywuggy-ci-${{ github.run_id }}-${{ github.run_attempt }}
-          BUGGYWUGGY_DB_USER: buggywuggy
-          BUGGYWUGGY_DB_PASSWORD: buggywuggy
           BUGGYWUGGY_PORT: "18080"
-          BUGGYWUGGY_DATA_DIR: ${{ runner.temp }}/buggywuggy-data
-          BUGGYWUGGY_CONFIG_GENERATE: "false"
-          BUGGYWUGGY_API_URL: http://localhost:18080
-        run: |
-          # A throwaway database for the server, on a free port of localhost only.
-          docker run -d --rm --name "$DB_CONTAINER" -p 127.0.0.1::5432 \
-            -e POSTGRES_DB=buggywuggy -e POSTGRES_USER="$BUGGYWUGGY_DB_USER" \
-            -e POSTGRES_PASSWORD="$BUGGYWUGGY_DB_PASSWORD" postgres:16-alpine > /dev/null
-          server=""
-          trap '[ -n "$server" ] && kill $server 2> /dev/null; docker rm -f "$DB_CONTAINER" > /dev/null' EXIT
-          # Over TCP: at its first start the image runs a temporary server for the initialisation,
-          # reachable only through the Unix socket, and restarts after it.
-          for i in $(seq 1 30); do
-            docker exec "$DB_CONTAINER" pg_isready -q -h 127.0.0.1 -U "$BUGGYWUGGY_DB_USER" -d buggywuggy && break
-            if [ "$i" = 30 ]; then
-              docker logs "$DB_CONTAINER"
-              echo "PostgreSQL did not start" >&2
-              exit 1
-            fi
-            sleep 2
-          done
-          db_port=$(docker port "$DB_CONTAINER" 5432/tcp | head -n 1 | sed 's/.*://')
-          export BUGGYWUGGY_DB_URL="jdbc:postgresql://127.0.0.1:$db_port/buggywuggy"
-
-          java -jar server/target/buggywuggy.jar > "$RUNNER_TEMP/server.log" 2>&1 &
-          server=$!
-          for i in $(seq 1 60); do
-            curl -fsS -o /dev/null "$BUGGYWUGGY_API_URL/api/openapi" && break
-            if ! kill -0 $server 2>/dev/null || [ "$i" = 60 ]; then
-              cat "$RUNNER_TEMP/server.log"
-              echo "The server did not start" >&2
-              exit 1
-            fi
-            sleep 2
-          done
-          cd web
-          # The Node.js and npm that the Maven build installed; the runner need not have them.
-          export PATH="$PWD/node:$PATH"
-          npm run -s api:types
-          if ! git diff --exit-code -- src/api/schema.d.ts; then
-            echo "::error::web/src/api/schema.d.ts is out of date: run 'npm run api:types' against the server and commit it." >&2
-            exit 1
-          fi
+        # The same script runs locally in scripts/ci-local.sh.
+        run: scripts/ci/check-api-types.sh
 
       - name: Keep the jar
         uses: https://data.forgejo.org/forgejo/upload-artifact@v4

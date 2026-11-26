@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# BuggyWuggy — open source, self-hosted issue tracker
+# Copyright (C) 2026 The BuggyWuggy contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Local CI: the checks of .forgejo/workflows/ci.yml, on this machine, before a push.
+#
+#   scripts/ci-local.sh [commit]           build and test a commit (default HEAD)
+#   scripts/ci-local.sh check <commit> [ref]
+#                                          exit 0 when that commit passed (for the pre-push hook)
+#   scripts/ci-local.sh jar [commit]       print the path of the jar of a commit that passed
+#
+# The commit is checked out into a separate worktree (target/ci-local/work), so changes that
+# are not committed and old build output cannot influence the result: what passes here is
+# exactly what Forgejo CI builds. A commit that passes is marked in .git/bw-ci-local/<commit>,
+# and its jar and SBOMs are kept in target/ci-local/<commit>/; a failure keeps the log and the
+# test reports there.
+#
+# The pre-push hook uses "check" for the remotes in git config bwflow.ciCheck.<remote>, e.g.
+#   git config bwflow.requireCi "origin"
+#   git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
+# Only the branches develop/* and plan/* are checked; other refs pass.
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+marks=$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd)/bw-ci-local
+
+commit_of() {
+    git -C "$root" rev-parse --verify --quiet "${1:-HEAD}^{commit}" \
+        || { echo "error: '${1:-HEAD}' is not a commit" >&2; exit 2; }
+}
+
+cmd_check() {
+    local sha ref=${2:-}
+    sha=$(commit_of "${1:?usage: scripts/ci-local.sh check <commit> [ref]}")
+    case $ref in
+        "" | refs/heads/develop/* | refs/heads/plan/*) ;;
+        *) return 0 ;; # not a 2.0 branch: not gated
+    esac
+    [[ -f $marks/$sha ]] && return 0
+    echo "Local CI has not passed for ${sha:0:10}: run scripts/ci-local.sh ${sha:0:10}" >&2
+    return 1
+}
+
+cmd_jar() {
+    local sha
+    sha=$(commit_of "${1:-HEAD}")
+    [[ -f $marks/$sha && -f $root/target/ci-local/$sha/buggywuggy.jar ]] \
+        || { echo "No jar for ${sha:0:10}: run scripts/ci-local.sh ${sha:0:10}" >&2; return 1; }
+    echo "$root/target/ci-local/$sha/buggywuggy.jar"
+}
+
+cmd_run() {
+    local sha out work status=0 started
+    sha=$(commit_of "${1:-HEAD}")
+    if [[ $sha == $(git -C "$root" rev-parse HEAD) && -n $(git -C "$root" status --porcelain --untracked-files=no) ]]; then
+        echo "error: the working tree has changes that are not committed; they would not be in this build." >&2
+        echo "  Commit them (or put them aside with git stash) and run again." >&2
+        exit 1
+    fi
+    out=$root/target/ci-local/$sha
+    work=$root/target/ci-local/work
+    rm -rf "$out"
+    mkdir -p "$out" "$marks"
+    rm -f "$marks/$sha"
+
+    git -C "$root" worktree remove --force "$work" 2> /dev/null || rm -rf "$work"
+    git -C "$root" worktree prune
+    git -C "$root" worktree add --detach --quiet "$work" "$sha"
+    trap 'git -C "$root" worktree remove --force "$work" 2> /dev/null || true' EXIT
+    # The Node.js that an earlier build downloaded: saves a download, does not change the build.
+    [[ -d $root/web/node ]] && cp -a "$root/web/node" "$work/web/"
+
+    started=$(date +%s)
+    echo "Local CI for ${sha:0:10} ($(git -C "$root" log -1 --format=%s "$sha"))"
+    echo "Log: $out/build.log"
+    (
+        cd "$work"
+        echo "== ./mvnw -B -ntp verify"
+        # As on the server: the single sign-on tests use the built-in OpenID Connect provider.
+        BUGGYWUGGY_TEST_OIDC=mock ./mvnw -B -ntp verify
+        echo "== scripts/ci/check-api-types.sh"
+        DB_CONTAINER=buggywuggy-ci-local-$$ RUNNER_TEMP="$out/tmp" scripts/ci/check-api-types.sh
+    ) > "$out/build.log" 2>&1 || status=$?
+
+    if [[ $status -ne 0 ]]; then
+        mkdir -p "$out/reports"
+        for dir in server/target/surefire-reports server/target/failsafe-reports web/target/vitest-reports; do
+            [[ -d $work/$dir ]] && cp -a "$work/$dir" "$out/reports/"
+        done
+        grep -E "Tests run:.*(Failures: [1-9]|Errors: [1-9])|\[ERROR\]|::error::|FAIL" "$out/build.log" | head -n 30 >&2 || true
+        echo >&2
+        echo "FAILED after $(( $(date +%s) - started ))s: ${sha:0:10}. Log: $out/build.log, reports: $out/reports/" >&2
+        exit 1
+    fi
+
+    cp "$work/server/target/buggywuggy.jar" "$out/"
+    mkdir -p "$out/sbom"
+    cp "$work/server/target/classes/META-INF/sbom/application.cdx.json" \
+       "$work/web/target/classes/META-INF/sbom/web.cdx.json" "$out/sbom/" 2> /dev/null || true
+    date -Iseconds > "$marks/$sha"
+    echo "PASSED after $(( $(date +%s) - started ))s: ${sha:0:10}. Jar: $out/buggywuggy.jar"
+    echo "Try it: scripts/try-branch.sh"
+}
+
+case ${1:-} in
+    check) shift; cmd_check "$@" ;;
+    jar) shift; cmd_jar "$@" ;;
+    -h | --help) grep -E '^#( |$)' "$0" | head -n 22 | cut -c3- ;;
+    *) cmd_run "$@" ;;
+esac
