@@ -17,7 +17,8 @@
 # in target/try/.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+# The repository of this script, wherever it is started from.
+root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
 cd "$root"
 PORT=18080
 DB_PORT=55433

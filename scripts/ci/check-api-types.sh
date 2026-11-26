@@ -14,7 +14,7 @@
 #   RUNNER_TEMP       directory for the server's data and log (default target/ci-tmp)
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)"
 export BUGGYWUGGY_PORT=${BUGGYWUGGY_PORT:-18081}
 export BUGGYWUGGY_DB_USER=${BUGGYWUGGY_DB_USER:-buggywuggy}
 export BUGGYWUGGY_DB_PASSWORD=${BUGGYWUGGY_DB_PASSWORD:-buggywuggy}

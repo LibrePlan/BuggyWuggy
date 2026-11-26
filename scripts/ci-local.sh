@@ -22,7 +22,8 @@
 # Only the branches develop/* and plan/* are checked; other refs pass.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+# The repository of this script, wherever it is started from.
+root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
 marks=$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd)/bw-ci-local
 
 commit_of() {
