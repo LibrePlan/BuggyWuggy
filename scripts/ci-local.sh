@@ -51,6 +51,29 @@ cmd_jar() {
     echo "$root/target/ci-local/$sha/buggywuggy.jar"
 }
 
+# Reads the build output and prints a line with the time when a phase starts; everything else
+# goes only to the log.
+phases() {
+    local line
+    while IFS= read -r line; do
+        case $line in
+            *"npm (npm-ci) @ buggywuggy-web"*) step "web UI: installing the npm packages" ;;
+            *"npm (npm-build) @ buggywuggy-web"*) step "web UI: building" ;;
+            *"npm (npm-test) @ buggywuggy-web"*) step "web UI: tests" ;;
+            *"compiler:"*":compile (default-compile) @ buggywuggy-server"*) step "server: compiling" ;;
+            *"surefire:"*":test (default-test) @ buggywuggy-server"*) step "server: tests (the longest phase)" ;;
+            *"Tests run: "*", Skipped: "[0-9]*) [[ $line == *" -- in "* ]] || step "  ${line#\[*\] }" ;;
+            *"repackage (repackage) @ buggywuggy-server"*) step "server: the jar" ;;
+            "== scripts/ci/check-api-types.sh") step "API types: starting the jar and comparing" ;;
+            *"BUILD FAILURE"*) step "build failed" ;;
+        esac
+    done
+}
+
+step() {
+    echo "[$(date +%T)] $*"
+}
+
 cmd_run() {
     local sha out work status=0 started
     sha=$(commit_of "${1:-HEAD}")
@@ -84,7 +107,7 @@ cmd_run() {
         BUGGYWUGGY_TEST_OIDC=mock ./mvnw -B -ntp verify
         echo "== scripts/ci/check-api-types.sh"
         DB_CONTAINER=buggywuggy-ci-local-$$ RUNNER_TEMP="$out/tmp" scripts/ci/check-api-types.sh
-    ) > "$out/build.log" 2>&1 || status=$?
+    ) 2>&1 | tee "$out/build.log" | phases || status=$?
 
     if [[ $status -ne 0 ]]; then
         mkdir -p "$out/reports"

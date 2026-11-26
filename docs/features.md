@@ -30,6 +30,8 @@
 - **Saved filters** that can be private, shared with everyone, or shared with the members of a project. "Current user" filters work for every person who opens them.
 - **Kanban boards** for every project, with configurable columns and swimlanes by assignee, epic or priority. Drag and drop moves issues through the workflow, reassigns them or re-ranks them, and cards can also be moved with the keyboard.
 - **TaskWarrior-style urgency score** for every issue. You can sort by it, and click it to see how it was calculated.
+- **Time tracking:** enter the time spent with every comment (`1d 2h 30m`, `1.5h`), read as you type. Projects can require a time with every comment.
+- **Project budgets and cost rates:** budget managers set a budget per project and a cost rate per person; rates are frozen at booking. The issue page shows them the time, the cost and what is left of the budget. Hours are visible to everyone, money only to budget managers.
 
 ## Migration from other trackers
 

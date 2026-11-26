@@ -24,5 +24,7 @@ public enum ProjectPermission {
     DELETE_OWN_ATTACHMENTS,
     LINK_ISSUE,
     MANAGE_WATCHERS,
-    ADMINISTER_PROJECT
+    ADMINISTER_PROJECT,
+    /** Budget manager: the budget, the cost rates and "time required" of a project; sees costs. */
+    MANAGE_BUDGET
 }

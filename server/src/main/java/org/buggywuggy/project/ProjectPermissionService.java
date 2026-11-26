@@ -96,6 +96,21 @@ public class ProjectPermissionService {
         return schemeGrants(userId, projectId, permission);
     }
 
+    /**
+     * The active users who hold {@code permission} in the project through its permission scheme
+     * (not through global administration), by id. For lists such as "who may comment".
+     */
+    public java.util.List<Long> usersWith(long projectId, ProjectPermission permission) {
+        return jdbc.queryForList("""
+                select u.id from user_account u
+                where u.active and exists (
+                    select 1 from project p
+                    join permission_grant pg on pg.permission_scheme_id = p.permission_scheme_id
+                    where p.id = :projectId and pg.permission = :permission and """
+                + GRANT_APPLIES_TO_USER.replace(":userId", "u.id") + ")\norder by u.id",
+                Map.of("projectId", projectId, "permission", permission.name()), Long.class);
+    }
+
     private boolean schemeGrants(long userId, long projectId, ProjectPermission permission) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 select exists (

@@ -48,7 +48,7 @@ class DatabaseMigrationTest {
                 select count(distinct pg.permission) from permission_grant pg
                 join project_role r on r.id = pg.holder_ref
                 where pg.holder_type = 'PROJECT_ROLE' and r.name = 'Administrators'""", Integer.class);
-        assertThat(perms).isEqualTo(18);
+        assertThat(perms).isEqualTo(org.buggywuggy.project.ProjectPermission.values().length);
     }
 
     @Test

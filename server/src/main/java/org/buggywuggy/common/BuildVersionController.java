@@ -6,6 +6,8 @@
 package org.buggywuggy.common;
 
 import org.buggywuggy.demo.DemoMode;
+import org.buggywuggy.timetracking.TimeTrackingSettings;
+import org.buggywuggy.timetracking.TimeTrackingSettings.TimeTrackingSettingsResponse;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,27 +28,36 @@ public class BuildVersionController {
      * {@code sourceUrl}: where to get the source code (AGPL section 13).
      */
     public record BuildVersionResponse(String version, @ApiNullable String commit, String sourceUrl,
-            @ApiNullable DemoInfo demo) {
+            @ApiNullable DemoInfo demo, TimeTrackingSettingsResponse timeTracking) {
     }
 
     /** Set in demo mode: the shared account, filled in on the login page, and its project. */
     public record DemoInfo(String username, String password, String projectKey) {
     }
 
-    private final BuildVersionResponse response;
+    private final String version;
+    private final String commit;
+    private final String sourceUrl;
+    private final DemoInfo demo;
+    private final TimeTrackingSettings timeTracking;
 
     public BuildVersionController(ObjectProvider<BuildProperties> build, ObjectProvider<GitProperties> git,
-            @Value("${buggywuggy.source-url}") String sourceUrl, DemoMode demo) {
+            @Value("${buggywuggy.source-url}") String sourceUrl, DemoMode demo, TimeTrackingSettings timeTracking) {
         BuildProperties b = build.getIfAvailable();
         GitProperties g = git.getIfAvailable();
-        this.response = new BuildVersionResponse(b == null ? "development" : b.getVersion(),
-                g == null ? null : g.getShortCommitId(), sourceUrl, demo.enabled()
-                        ? new DemoInfo(DemoMode.USERNAME, DemoMode.PASSWORD, DemoMode.PROJECT_KEY)
-                        : null);
+        this.version = b == null ? "development" : b.getVersion();
+        this.commit = g == null ? null : g.getShortCommitId();
+        this.sourceUrl = sourceUrl;
+        this.demo = demo.enabled() ? new DemoInfo(DemoMode.USERNAME, DemoMode.PASSWORD, DemoMode.PROJECT_KEY) : null;
+        this.timeTracking = timeTracking;
     }
 
+    /**
+     * Also the currency and hours per day of time tracking: every client reads this, and the
+     * time input of the web UI needs the hours per day.
+     */
     @GetMapping("/api/v1/version")
     public BuildVersionResponse version() {
-        return response;
+        return new BuildVersionResponse(version, commit, sourceUrl, demo, timeTracking.get());
     }
 }

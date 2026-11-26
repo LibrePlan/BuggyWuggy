@@ -24,6 +24,7 @@ import {
   IconArrowsSplit2,
   IconChevronDown,
   IconChevronRight,
+  IconClock,
   IconCornerDownRight,
   IconDots,
   IconMail,
@@ -35,25 +36,42 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { del, patch, post, seg } from '../api/client';
+import { del, patch, post, put, seg } from '../api/client';
 import { keys, useAttachments, useComments, useMailSender } from '../api/queries';
-import type { CommentResponse } from '../api/types';
+import type { CommentResponse, CommentTimeInfo } from '../api/types';
 import { ApiError } from '../lib/apiError';
 import { formatDateTime } from '../lib/format';
+import { formatTimeSpent } from '../lib/timeSpent';
+import { HelpHint } from './HelpHint';
 import { Markdown } from './Markdown';
 import { MarkdownEditor } from './MarkdownEditor';
 import { ErrorAlert, PageLoader } from './QueryState';
 import { SplitAnswerModal } from './SplitAnswerModal';
+import { timeText, TimeSpentInput, useTimeValue } from './TimeSpentInput';
 import { initials } from './UserLabel';
 
 const MAX_LENGTH = 100_000;
 
 /** Comments of an issue, oldest first, with a form to add one at the bottom. */
-export function IssueComments({ issueKey, canAdd }: { issueKey: string; canAdd: boolean }) {
+export function IssueComments({
+  issueKey,
+  canAdd,
+  timeTracking,
+}: {
+  issueKey: string;
+  canAdd: boolean;
+  timeTracking: CommentTimeInfo;
+}) {
   const { t } = useTranslation();
   const comments = useComments(issueKey);
   const invalidate = useInvalidateComments(issueKey);
   const [draft, setDraft] = useState('');
+  const [timeDraft, setTimeDraft] = useState('');
+  const time = useTimeValue(timeDraft);
+  // Time required and no cost rate: the editor is disabled, never hidden, with who can help.
+  const blocked = !timeTracking.canComment;
+  const timeMissing = !!time.error || (timeTracking.required && time.minutes == null);
+  const canSubmit = !!draft.trim() && !blocked && !timeMissing;
   const attachments = useAttachments(issueKey).data;
   // Issues made from a mail: a comment can also be mailed to the sender. Internal is the default.
   const sender = useMailSender(issueKey).data;
@@ -62,9 +80,14 @@ export function IssueComments({ issueKey, canAdd }: { issueKey: string; canAdd: 
 
   const add = useMutation({
     mutationFn: (body: string) =>
-      post<CommentResponse>(`/api/v1/issues/${seg(issueKey)}/comments`, { body, external: toSender }),
+      post<CommentResponse>(`/api/v1/issues/${seg(issueKey)}/comments`, {
+        body,
+        external: toSender,
+        timeSpentMinutes: time.minutes ?? undefined,
+      }),
     onSuccess: () => {
       setDraft('');
+      setTimeDraft('');
       setExternal(false);
       invalidate();
     },
@@ -93,7 +116,7 @@ export function IssueComments({ issueKey, canAdd }: { issueKey: string; canAdd: 
         .filter((c) => !threaded(c))
         .map((comment) => (
           <Fragment key={comment.id}>
-            <Comment issueKey={issueKey} comment={comment} />
+            <Comment issueKey={issueKey} comment={comment} timeRequired={timeTracking.required} />
             {answers.get(comment.id)?.map((answer) => (
               <Group key={answer.id} gap={6} wrap="nowrap" align="flex-start" pl={{ base: 8, sm: 24 }} mt={-6}>
                 <IconCornerDownRight
@@ -103,7 +126,7 @@ export function IssueComments({ issueKey, canAdd }: { issueKey: string; canAdd: 
                   aria-label={t('comment.answerTo')}
                 />
                 <Box style={{ flex: 1, minWidth: 0 }}>
-                  <Comment issueKey={issueKey} comment={answer} />
+                  <Comment issueKey={issueKey} comment={answer} timeRequired={timeTracking.required} />
                 </Box>
               </Group>
             ))}
@@ -143,25 +166,44 @@ export function IssueComments({ issueKey, canAdd }: { issueKey: string; canAdd: 
             onChange={setDraft}
             attachments={attachments}
             previewSize="sm"
+            disabled={blocked}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && draft.trim() && !(toSender && !sender.canSend))
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && canSubmit && !(toSender && !sender.canSend))
                 add.mutate(draft);
             }}
+          />
+          <TimeSpentInput
+            value={timeDraft}
+            onChange={setTimeDraft}
+            required={timeTracking.required}
+            disabled={blocked}
           />
           <Group justify="space-between">
             <Text size="xs" c="dimmed">
               {t('comment.shortcut')}
             </Text>
-            <Button
-              size="xs"
-              color={toSender ? 'orange' : undefined}
-              leftSection={toSender ? <IconMail size={14} /> : undefined}
-              disabled={!draft.trim() || (toSender && !sender.canSend)}
-              loading={add.isPending}
-              onClick={() => add.mutate(draft)}
-            >
-              {toSender ? t('comment.send') : t('comment.add')}
-            </Button>
+            <Group gap={6} wrap="nowrap">
+              {blocked && (
+                <HelpHint
+                  anchor="time-tracking"
+                  label={
+                    timeTracking.budgetManagers.length > 0
+                      ? t('time.blocked', { names: timeTracking.budgetManagers.map((m) => m.displayName).join(', ') })
+                      : t('time.blockedNoManagers')
+                  }
+                />
+              )}
+              <Button
+                size="xs"
+                color={toSender ? 'orange' : undefined}
+                leftSection={toSender ? <IconMail size={14} /> : undefined}
+                disabled={!canSubmit || (toSender && !sender.canSend)}
+                loading={add.isPending}
+                onClick={() => add.mutate(draft)}
+              >
+                {toSender ? t('comment.send') : t('comment.add')}
+              </Button>
+            </Group>
           </Group>
         </Stack>
       )}
@@ -175,23 +217,43 @@ function useInvalidateComments(issueKey: string) {
     void queryClient.invalidateQueries({ queryKey: keys.comments(issueKey) });
     void queryClient.invalidateQueries({ queryKey: keys.watchers(issueKey) });
     void queryClient.invalidateQueries({ queryKey: keys.issue(issueKey), exact: true });
+    void queryClient.invalidateQueries({ queryKey: keys.issueTime(issueKey) });
+    void queryClient.invalidateQueries({ queryKey: keys.history(issueKey) });
   };
 }
 
-function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResponse }) {
+function Comment({
+  issueKey,
+  comment,
+  timeRequired,
+}: {
+  issueKey: string;
+  comment: CommentResponse;
+  timeRequired: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const invalidate = useInvalidateComments(issueKey);
   const attachments = useAttachments(issueKey).data;
   const [editing, setEditing] = useState<string | null>(null);
+  // Budget managers may correct the time of any comment, without editing its text.
+  const [editingTime, setEditingTime] = useState<string | null>(null);
+  const time = useTimeValue(editingTime ?? '');
+  const timeChanged = editingTime !== null && time.minutes !== (comment.timeSpentMinutes ?? null);
+  const timeInvalid =
+    editingTime !== null && (!!time.error || (timeRequired && time.minutes == null && comment.timeSpentMinutes != null));
   const [showQuoted, setShowQuoted] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const canSplit = comment.received && !comment.splitIssueKey;
   const path = `/api/v1/issues/${seg(issueKey)}/comments/${comment.id}`;
 
   const save = useMutation({
-    mutationFn: (body: string) => patch<CommentResponse>(path, { body, version: comment.version }),
+    mutationFn: async (body: string | null) => {
+      if (body !== null && body !== comment.body) await patch<CommentResponse>(path, { body, version: comment.version });
+      if (timeChanged) await put<CommentResponse>(`${path}/time`, { timeSpentMinutes: time.minutes });
+    },
     onSuccess: () => {
       setEditing(null);
+      setEditingTime(null);
       invalidate();
     },
     onError: (e) => {
@@ -213,6 +275,15 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
 
   const author = comment.author?.displayName ?? t('history.system');
   const edited = comment.updatedAt !== comment.createdAt;
+  const startEditing = () => {
+    if (comment.canEdit) setEditing(comment.body);
+    if (comment.canEditTime) setEditingTime(timeText(comment.timeSpentMinutes));
+  };
+  const isEditing = editing !== null || editingTime !== null;
+  const cancel = () => {
+    setEditing(null);
+    setEditingTime(null);
+  };
 
   return (
     <Paper
@@ -236,6 +307,14 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
               {edited && ` · ${t('comment.edited')}`}
             </Text>
           </div>
+          {comment.timeSpentMinutes != null && (
+            <Tooltip label={t('time.spent', { time: formatTimeSpent(comment.timeSpentMinutes) })}>
+              <Group gap={3} wrap="nowrap" c="dimmed" aria-label={t('time.spent', { time: formatTimeSpent(comment.timeSpentMinutes) })}>
+                <IconClock size={14} />
+                <Text size="xs">{formatTimeSpent(comment.timeSpentMinutes)}</Text>
+              </Group>
+            </Tooltip>
+          )}
           {comment.received && (
             <Tooltip label={t('comment.receivedHelp')} multiline w={260}>
               <Badge size="sm" variant="light" color="blue" leftSection={<IconMailForward size={12} />}>
@@ -251,7 +330,7 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
             </Tooltip>
           )}
         </Group>
-        {(comment.canEdit || comment.canDelete || canSplit) && editing === null && (
+        {(comment.canEdit || comment.canEditTime || comment.canDelete || canSplit) && !isEditing && (
           <Menu position="bottom-end">
             <Menu.Target>
               <ActionIcon variant="subtle" color="gray" aria-label={t('common.more')}>
@@ -265,8 +344,13 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
                 </Menu.Item>
               )}
               {comment.canEdit && (
-                <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => setEditing(comment.body)}>
+                <Menu.Item leftSection={<IconPencil size={16} />} onClick={startEditing}>
                   {t('common.edit')}
+                </Menu.Item>
+              )}
+              {!comment.canEdit && comment.canEditTime && (
+                <Menu.Item leftSection={<IconClock size={16} />} onClick={startEditing}>
+                  {t('time.change')}
                 </Menu.Item>
               )}
               {comment.canDelete && (
@@ -284,7 +368,7 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
           </Menu>
         )}
       </Group>
-      {editing === null ? (
+      {!isEditing ? (
         <Box mt="xs">
           <Markdown text={comment.body} attachments={attachments} size="sm" />
           {comment.quoted && (
@@ -320,22 +404,39 @@ function Comment({ issueKey, comment }: { issueKey: string; comment: CommentResp
         </Box>
       ) : (
         <Stack gap="xs" mt="xs">
-          <MarkdownEditor
-            minRows={7}
-            resizable
-            maxLength={MAX_LENGTH}
-            value={editing}
-            onChange={setEditing}
-            aria-label={t('common.edit')}
-            attachments={attachments}
-            previewSize="sm"
-            autoFocus
-          />
+          {editing !== null ? (
+            <MarkdownEditor
+              minRows={7}
+              resizable
+              maxLength={MAX_LENGTH}
+              value={editing}
+              onChange={setEditing}
+              aria-label={t('common.edit')}
+              attachments={attachments}
+              previewSize="sm"
+              autoFocus
+            />
+          ) : (
+            <Markdown text={comment.body} attachments={attachments} size="sm" />
+          )}
+          {editingTime !== null && (
+            <TimeSpentInput
+              value={editingTime}
+              onChange={setEditingTime}
+              required={timeRequired && comment.timeSpentMinutes != null}
+              onSubmit={() => !timeInvalid && save.mutate(editing)}
+            />
+          )}
           <Group justify="flex-end" gap="xs">
-            <Button size="xs" variant="default" onClick={() => setEditing(null)}>
+            <Button size="xs" variant="default" onClick={cancel}>
               {t('common.cancel')}
             </Button>
-            <Button size="xs" disabled={!editing.trim()} loading={save.isPending} onClick={() => save.mutate(editing)}>
+            <Button
+              size="xs"
+              disabled={(editing !== null && !editing.trim()) || timeInvalid}
+              loading={save.isPending}
+              onClick={() => save.mutate(editing)}
+            >
               {t('common.save')}
             </Button>
           </Group>

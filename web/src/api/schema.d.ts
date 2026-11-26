@@ -52,6 +52,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{idOrKey}/cost-rates/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setRate"];
+        post?: never;
+        delete: operations["removeRate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{idOrKey}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["budget"];
+        put: operations["updateBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{idOrKey}/board/config": {
         parameters: {
             query?: never;
@@ -100,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/comments/{commentId}/time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setCommentTime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/webhooks/{id}": {
         parameters: {
             query?: never;
@@ -125,6 +173,22 @@ export interface paths {
         };
         get?: never;
         put: operations["setPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/time-tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -811,13 +875,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete: operations["delete"];
         options?: never;
         head?: never;
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/api/v1/projects/{idOrKey}/versions/{versionId}": {
@@ -833,7 +897,7 @@ export interface paths {
         delete: operations["delete_1"];
         options?: never;
         head?: never;
-        patch: operations["update_1"];
+        patch: operations["update_2"];
         trace?: never;
     };
     "/api/v1/projects/{idOrKey}/components/{componentId}": {
@@ -849,7 +913,7 @@ export interface paths {
         delete: operations["delete_2"];
         options?: never;
         head?: never;
-        patch: operations["update_2"];
+        patch: operations["update_3"];
         trace?: never;
     };
     "/api/v1/myself": {
@@ -859,13 +923,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/issues/{idOrKey}": {
@@ -875,13 +939,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete: operations["delete_3"];
         options?: never;
         head?: never;
-        patch: operations["update_4"];
+        patch: operations["update_5"];
         trace?: never;
     };
     "/api/v1/issues/{idOrKey}/comments/{commentId}": {
@@ -923,13 +987,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_5"];
+        patch: operations["update_6"];
         trace?: never;
     };
     "/api/v1/admin/languages/{code}": {
@@ -945,7 +1009,7 @@ export interface paths {
         delete: operations["delete_4"];
         options?: never;
         head?: never;
-        patch: operations["update_6"];
+        patch: operations["update_7"];
         trace?: never;
     };
     "/api/v1/admin/groups/{id}": {
@@ -955,13 +1019,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete: operations["delete_5"];
         options?: never;
         head?: never;
-        patch: operations["update_7"];
+        patch: operations["update_8"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -988,6 +1052,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["picker"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/time/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["parse"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1084,6 +1164,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["myPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{idOrKey}/cost-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["costRates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1227,7 +1323,23 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
+        get: operations["get_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{idOrKey}/time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["issueTime"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1833,6 +1945,32 @@ export interface components {
             /** Format: int32 */
             position: number;
         };
+        SetCostRateRequest: {
+            hourlyRate: number;
+        };
+        UpdateBudgetRequest: {
+            amount?: number | null;
+            timeRequired: boolean;
+        };
+        BudgetResponse: {
+            projectKey: string;
+            currency: string;
+            amount: number | null;
+            timeRequired: boolean;
+            /** Format: int64 */
+            minutesBooked: number;
+            used: number;
+            remaining: number | null;
+            /** Format: int64 */
+            minutesWithoutRate: number;
+            blockedUsers: components["schemas"]["UserRef"][];
+        };
+        UserRef: {
+            /** Format: int64 */
+            id: number;
+            username: string;
+            displayName: string;
+        };
         BoardConfigRequest: {
             /** @enum {string} */
             swimlanes: "NONE" | "ASSIGNEE" | "EPIC" | "PRIORITY";
@@ -1862,17 +2000,39 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
-        UserRef: {
-            /** Format: int64 */
-            id: number;
-            username: string;
-            displayName: string;
-        };
         WatchersResponse: {
             watching: boolean;
             /** Format: int32 */
             count: number;
             watchers: components["schemas"]["UserRef"][] | null;
+        };
+        CommentTimeRequest: {
+            /** Format: int32 */
+            timeSpentMinutes?: number | null;
+        };
+        CommentResponse: {
+            /** Format: int64 */
+            id: number;
+            author: components["schemas"]["UserRef"] | null;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            updateAuthor: components["schemas"]["UserRef"] | null;
+            /** Format: int64 */
+            version: number;
+            canEdit: boolean;
+            canDelete: boolean;
+            external: boolean;
+            received: boolean;
+            /** Format: int64 */
+            replyToCommentId: number | null;
+            quoted: string | null;
+            splitIssueKey: string | null;
+            /** Format: int32 */
+            timeSpentMinutes: number | null;
+            canEditTime: boolean;
         };
         WebhookRequest: {
             name: string;
@@ -1910,6 +2070,16 @@ export interface components {
         };
         SetPasswordRequest: {
             password: string;
+        };
+        UpdateTimeTrackingRequest: {
+            currency: string;
+            /** Format: int32 */
+            hoursPerDay: number;
+        };
+        TimeTrackingSettingsResponse: {
+            currency: string;
+            /** Format: int32 */
+            hoursPerDay: number;
         };
         TemplateRequest: {
             subject: string;
@@ -2088,6 +2258,13 @@ export interface components {
             issueType: components["schemas"]["IssueTypeRef"];
             status: components["schemas"]["StatusRef"];
         };
+        CommentTimeInfo: {
+            required: boolean;
+            canComment: boolean;
+            /** @enum {string|null} */
+            blockedReason: "COST_RATE_MISSING" | null;
+            budgetManagers: components["schemas"]["UserRef"][];
+        };
         IssueOrigin: {
             kind: string;
             baseUrl: string | null;
@@ -2133,6 +2310,7 @@ export interface components {
             origin: components["schemas"]["IssueOrigin"] | null;
             remoteLinks: components["schemas"]["RemoteLink"][];
             movedTo: components["schemas"]["IssueRef"] | null;
+            timeTracking: components["schemas"]["CommentTimeInfo"];
         };
         IssueTypeRef: {
             /** Format: int64 */
@@ -2228,27 +2406,8 @@ export interface components {
         CreateCommentRequest: {
             body: string;
             external?: boolean;
-        };
-        CommentResponse: {
-            /** Format: int64 */
-            id: number;
-            author: components["schemas"]["UserRef"] | null;
-            body: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            updateAuthor: components["schemas"]["UserRef"] | null;
-            /** Format: int64 */
-            version: number;
-            canEdit: boolean;
-            canDelete: boolean;
-            external: boolean;
-            received: boolean;
-            /** Format: int64 */
-            replyToCommentId: number | null;
-            quoted: string | null;
-            splitIssueKey: string | null;
+            /** Format: int32 */
+            timeSpentMinutes?: number;
         };
         SplitRequest: {
             summary: string;
@@ -2749,11 +2908,19 @@ export interface components {
             commit: string | null;
             sourceUrl: string;
             demo: components["schemas"]["DemoInfo"] | null;
+            timeTracking: components["schemas"]["TimeTrackingSettingsResponse"];
         };
         DemoInfo: {
             username: string;
             password: string;
             projectKey: string;
+        };
+        ParseResponse: {
+            /** Format: int32 */
+            minutes: number | null;
+            formatted: string | null;
+            error: string | null;
+            message: string | null;
         };
         StatusResponse: {
             /** Format: int64 */
@@ -2792,7 +2959,15 @@ export interface components {
             groups: components["schemas"]["GroupRef"][];
         };
         MyProjectPermissionsResponse: {
-            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT")[];
+            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET")[];
+        };
+        CostRateResponse: {
+            user: components["schemas"]["UserRef"];
+            hourlyRate: number | null;
+            /** Format: int64 */
+            minutes: number;
+            cost: number;
+            blocked: boolean;
         };
         BoardColumn: {
             /** Format: int64 */
@@ -2874,6 +3049,25 @@ export interface components {
             name: string;
             to: components["schemas"]["StatusRef"];
             setsResolution: boolean;
+        };
+        IssueTimeResponse: {
+            /** Format: int64 */
+            minutes: number;
+            cost: number;
+            hasSubTasks: boolean;
+            /** Format: int64 */
+            minutesWithSubTasks: number;
+            costWithSubTasks: number;
+            /** Format: int64 */
+            minutesWithoutRate: number;
+            otherProjects: components["schemas"]["OtherProjectTime"][];
+            project: components["schemas"]["BudgetResponse"];
+        };
+        OtherProjectTime: {
+            projectKey: string;
+            /** Format: int64 */
+            minutes: number;
+            cost: number;
         };
         MoveOptions: {
             movable: boolean;
@@ -3231,6 +3425,100 @@ export interface operations {
             };
         };
     };
+    setRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCostRateRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    budget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BudgetResponse"];
+                };
+            };
+        };
+    };
+    updateBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBudgetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BudgetResponse"];
+                };
+            };
+        };
+    };
     config: {
         parameters: {
             query?: never;
@@ -3369,6 +3657,33 @@ export interface operations {
             };
         };
     };
+    setCommentTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+                commentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentTimeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommentResponse"];
+                };
+            };
+        };
+    };
     getWebhook: {
         parameters: {
             query?: never;
@@ -3458,6 +3773,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeTrackingSettingsResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTimeTrackingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeTrackingSettingsResponse"];
+                };
             };
         };
     };
@@ -4958,7 +5317,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5000,7 +5359,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5047,7 +5406,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5095,7 +5454,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5122,7 +5481,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5142,7 +5501,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5166,7 +5525,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5208,7 +5567,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5350,7 +5709,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5372,7 +5731,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5418,7 +5777,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5444,7 +5803,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5486,7 +5845,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -5552,6 +5911,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserRef"][];
+                };
+            };
+        };
+    };
+    parse: {
+        parameters: {
+            query: {
+                value: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParseResponse"];
                 };
             };
         };
@@ -5681,6 +6062,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyProjectPermissionsResponse"];
+                };
+            };
+        };
+    };
+    costRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CostRateResponse"][];
                 };
             };
         };
@@ -5857,7 +6260,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5875,6 +6278,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UrgencyResponse"];
+                };
+            };
+        };
+    };
+    issueTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IssueTimeResponse"];
                 };
             };
         };

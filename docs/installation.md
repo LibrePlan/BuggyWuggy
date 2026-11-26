@@ -512,7 +512,7 @@ it under a sub-path such as `https://example.org/bugs/` is not supported yet.
 ## Administration
 
 Users with the global permission *Administer BuggyWuggy* (by default the group
-`administrators`) see **Administration** in the top bar. It has seven pages:
+`administrators`) see **Administration** in the top bar. It has nine pages:
 
 - **Users**: find, create and edit users. On a user's page you can change the name and
   e-mail, deactivate the account, set a new password and change group memberships. Only
@@ -531,12 +531,18 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
   for every project that has no columns of its own. A new installation has *To Do*,
   *In Progress* and *Done*, one per status category. Project administrators can give their
   project columns of its own; see *The board* in the [User Guide](user-guide.md#the-board).
+- **Time tracking**: the **currency** of budgets, rates and costs (an ISO 4217 code such as
+  `EUR`; for display only, changing it converts no amounts) and the **hours per day**, how many
+  hours `1d` means when people enter time (default 8; it only affects how input is read, booked
+  time is stored in minutes). Budgets and cost rates are set per project by its budget
+  managers; see *Time tracking* in the [User Guide](user-guide.md#time-tracking).
 - **E-mail**: the mail server status with **Send test mail** and the configuration file in
   use, the mail templates, the languages mails are available in, and mails that could not be
   sent. A language can be enabled or disabled, made the default, added and deleted; the
   default language cannot be disabled or deleted. Failed mails can be sent again or discarded.
 - **Import**: copy the issues of another issue tracker into BuggyWuggy; see
   [Importing from other trackers](#importing-from-other-trackers).
+- **Webhooks**: post what happens to issues to another program; see [Webhooks](#webhooks).
 - **Donation**: support the project; see [Donation](#donation).
 
 ### Mail templates
@@ -1043,8 +1049,10 @@ only some.
   who did it (`actor`), the issue as it is after the change (key, URL, summary, description,
   type, status, priority, project, reporter, assignee, dates), and for `issue.changed` the
   changed fields (`changes`, as in the history), for `issue.commented` the comment (with
-  `external` for comments that were mailed to an outside sender). **Send a test** posts the
-  event `ping`.
+  `external` for comments that were mailed to an outside sender, and `timeSpentMinutes`, null
+  when the comment has no time). A change of the time of a comment is an `issue.changed` with
+  the field `time_spent`. Cost rates and costs are never sent. **Send a test** posts the event
+  `ping`.
 - **Headers.** `X-BuggyWuggy-Event`, `X-BuggyWuggy-Delivery` (the same for every attempt of a
   post: use it to skip a repeat) and `X-BuggyWuggy-Signature: sha256=<hex>`, the HMAC-SHA256
   of the body with the webhook's secret. The secret is shown once, when the webhook is made or
@@ -1081,7 +1089,13 @@ Every new project gets three **project roles**. By default the group `users` is 
 |---|---|
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
-| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, and configuring the project |
+| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, and managing its budget and cost rates (*Budget manager*) |
+
+The project permission *Budget manager* (`MANAGE_BUDGET`) decides who sees and sets the budget,
+the cost rates and *Required time* of a project. It is not part of global administration:
+a BuggyWuggy administrator who is not in such a role of the project does not see costs. The
+web interface cannot change permission schemes yet: to give someone this permission, add them to
+the role *Administrators* of the project.
 
 Note that ordinary users can see every project but cannot work on issues until you add
 them (or a group) to the *Developers* role of a project. To hide a project from everyone

@@ -96,7 +96,7 @@ class WebhookIntegrationTest extends IssueTestSupport {
         assertThat(admin.patch("/api/v1/issues/" + key, """
                 {"version": %d, "summary": "Payment received <EUR>"}""".formatted(version)).status()).isEqualTo(200);
         assertThat(admin.post("/api/v1/issues/" + key + "/comments", """
-                {"body": "Code sent."}""").status()).isEqualTo(201);
+                {"body": "Code sent.", "timeSpentMinutes": 90}""").status()).isEqualTo(201);
 
         sender.sendPending();
         assertThat(received).extracting(r -> r.headers().get("x-buggywuggy-event"))
@@ -120,6 +120,8 @@ class WebhookIntegrationTest extends IssueTestSupport {
         JsonNode commented = received.get(2).json();
         assertThat(commented.path("comment").path("body").asString()).isEqualTo("Code sent.");
         assertThat(commented.path("comment").path("external").asBoolean()).isFalse();
+        assertThat(commented.path("comment").path("timeSpentMinutes").asInt()).isEqualTo(90);
+        assertThat(commented.toString()).doesNotContain("hourlyRate").doesNotContain("cost");
 
         // Deleted: what it was, read before it was gone.
         assertThat(admin.delete("/api/v1/issues/" + key).status()).isEqualTo(204);

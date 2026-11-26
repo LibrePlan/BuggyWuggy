@@ -221,7 +221,8 @@
       "remotelink": "External link",
       "rank": "Rank",
       "project": "Project",
-      "key": "Key"
+      "key": "Key",
+      "time_spent": "Time spent"
     },
     "showMore": "Show more",
     "showLess": "Show less",
@@ -734,7 +735,8 @@
     },
     "board": "Board",
     "donation": "Donation",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "timeTracking": "Time tracking"
   },
   "settings": {
     "title": "Project settings",
@@ -744,7 +746,8 @@
       "components": "Components",
       "versions": "Versions",
       "roles": "People and roles",
-      "board": "Board"
+      "board": "Board",
+      "budget": "Budget"
     },
     "keyHelp": "Changing the key changes all issue keys; the old keys keep working.",
     "keyAdminOnly": "Only BuggyWuggy administrators can change the key.",
@@ -1169,5 +1172,63 @@
     "secretTitle": "Signing secret",
     "secretOnce": "Copy the secret now: it is shown only this once.",
     "secretUse": "Each post has the header X-BuggyWuggy-Signature: sha256=<HMAC-SHA256 of the body with this secret, in hex>. The receiving program checks it to know the post comes from this BuggyWuggy."
+  },
+  "time": {
+    "label": "Time spent",
+    "placeholder": "e.g. 1h 30m",
+    "result": "= {{time}}",
+    "help": "Days (d), hours (h) and minutes (m), such as 1d 2h 30m or 1.5h. A bare number means hours. A day counts as {{hours}} hours.",
+    "requiredHelp": "This project requires a time with every comment. Use 0 for no time.",
+    "spent": "Time spent: {{time}}",
+    "change": "Change time",
+    "blocked": "Your cost rate for this project has not been set yet. Ask a budget manager: {{names}}.",
+    "blockedNoManagers": "Your cost rate for this project has not been set yet, and the project has no budget manager. Ask a project administrator.",
+    "empty": "Enter a time, such as 1h 30m. Use 0 for no time.",
+    "negative": "The time cannot be negative.",
+    "invalid": "Enter the time as days, hours and minutes, such as 1d 2h 30m.",
+    "no-number": "Put a number before '{{argument}}', such as 2{{argument}}.",
+    "missing-unit": "Put a unit after {{argument}}: d, h or m.",
+    "unknown-unit": "Unknown unit '{{argument}}'. Use d, h or m.",
+    "decimal-minutes": "Minutes must be a whole number.",
+    "duplicate-unit": "Use the unit '{{argument}}' only once.",
+    "too-large": "At most 999 hours per comment."
+  },
+  "budget": {
+    "panel": "Time and budget",
+    "thisIssue": "This issue",
+    "withSubTasks": "Including sub-tasks",
+    "project": "Project {{key}}",
+    "budget": "Budget",
+    "used": "Used",
+    "remaining": "Remaining",
+    "over": "{{amount}} over budget",
+    "noBudget": "No budget set",
+    "withoutRate": "{{time}} without a cost rate",
+    "spentIn": "Spent in project {{key}}: {{time}}, {{cost}}",
+    "settingsLink": "Budget settings",
+    "intro": "The budget of the project and the cost rate of each person who works on it. Only budget managers see this tab, rates and costs; everyone sees the hours on the comments.",
+    "amount": "Budget",
+    "amountHelp": "In {{currency}}. Leave empty for no budget.",
+    "timeRequired": "Require time with every comment",
+    "timeRequiredHelp": "Every comment made in the web interface or through the API then needs a time (0 is allowed). Answers by mail and imported comments are exempt.",
+    "blockedWarning_one": "{{count}} person who may comment has no cost rate and cannot comment while time is required: {{names}}.",
+    "blockedWarning_other": "{{count}} people who may comment have no cost rate and cannot comment while time is required: {{names}}.",
+    "overview": "Overview",
+    "hoursBooked": "Hours booked",
+    "rates": "Cost rates",
+    "ratesIntro": "An amount per hour per person. A new rate applies only to time booked from now on: booked time keeps the rate of its moment.",
+    "person": "Person",
+    "rate": "Rate per hour",
+    "hours": "Hours",
+    "cost": "Cost",
+    "noRate": "No rate",
+    "blocked": "Blocked",
+    "removeRate": "Remove rate",
+    "removeRateConfirm": "Remove the cost rate of {{name}}? Booked time keeps its cost.",
+    "adminIntro": "System-wide settings of time tracking. Budgets and cost rates are set per project, in Project settings → Budget.",
+    "currency": "Currency",
+    "currencyHelp": "Used to show budgets, rates and costs. Changing it does not convert any amounts.",
+    "hoursPerDay": "Hours per day",
+    "hoursPerDayHelp": "How many hours '1d' means when people enter time. It only affects how input is read: booked time is stored in minutes and does not change."
   }
 }

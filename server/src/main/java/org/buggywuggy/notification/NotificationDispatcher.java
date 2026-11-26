@@ -184,9 +184,10 @@ public class NotificationDispatcher {
                 default -> log.warn("Unknown issue event type {}", e.type());
             }
         }
-        List<String> comments = commentIds.isEmpty() ? List.of() : jdbc.queryForList(
-                "select body from comment where id in (:ids) order by created_at, id", Map.of("ids", commentIds),
-                String.class);
+        List<IssueMail.Comment> comments = commentIds.isEmpty() ? List.of() : jdbc.query("""
+                select c.body, t.minutes from comment c left join time_entry t on t.comment_id = c.id
+                where c.id in (:ids) order by c.created_at, c.id""", Map.of("ids", commentIds),
+                (rs, n) -> new IssueMail.Comment(rs.getString(1), rs.getObject(2, Integer.class)));
         List<Change> changes = mergeChanges(items);
         List<String> attachments = items.stream()
                 .filter(i -> i.field().equals(Fields.ATTACHMENT) && i.toText() != null).map(Item::toText).toList();
@@ -260,7 +261,7 @@ public class NotificationDispatcher {
     }
 
     /** The most important change decides the template. */
-    static MailTemplateKey templateFor(boolean created, List<Item> items, List<Change> changes, List<String> comments) {
+    static MailTemplateKey templateFor(boolean created, List<Item> items, List<Change> changes, List<?> comments) {
         if (created) {
             return MailTemplateKey.ISSUE_CREATED;
         }

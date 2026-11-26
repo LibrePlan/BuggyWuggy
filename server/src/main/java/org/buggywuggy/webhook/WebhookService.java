@@ -412,8 +412,10 @@ public class WebhookService {
 
     private Map<String, Object> comment(long id) {
         return jdbc.query("""
-                select c.id, c.body, c.external, c.created_at, u.id as u_id, u.username, u.display_name
+                select c.id, c.body, c.external, c.created_at, u.id as u_id, u.username, u.display_name,
+                       t.minutes as time_spent
                 from comment c left join user_account u on u.id = c.author_id
+                left join time_entry t on t.comment_id = c.id
                 where c.id = :id""", Map.of("id", id), (rs, n) -> {
                     Map<String, Object> comment = new LinkedHashMap<>();
                     comment.put("id", rs.getLong("id"));
@@ -422,6 +424,8 @@ public class WebhookService {
                     comment.put("author", userMap((Long) rs.getObject("u_id"), rs.getString("username"),
                             rs.getString("display_name")));
                     comment.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+                    // Hours are open, money is not: never the rate or the cost.
+                    comment.put("timeSpentMinutes", rs.getObject("time_spent", Integer.class));
                     return comment;
                 }).stream().findFirst().orElse(null);
     }

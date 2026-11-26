@@ -100,7 +100,7 @@ Where a hidden step is part of something the user may see, it keeps its place bu
 **Restricted issues (migration V102)**
 - `issue.restricted boolean not null default false`.
 - **`issue_viewer`:** `id`, `issue_id` (FK issue, on delete cascade), `user_id` (FK user_account, on delete cascade, nullable), `group_id` (FK user_group, on delete cascade, nullable). Exactly one of `user_id` and `group_id` is set (check constraint); unique per issue and user or group.
-- **Project permission** `VIEW_RESTRICTED_ISSUES` (*View restricted issues*), granted by default to the project role *Administrators*.
+- **Project permission** `VIEW_RESTRICTED_ISSUES` (*View restricted issues*), granted by default to the project role *Administrators*. Auditors who are not project administrators get it through the permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)), after 2.0.
 - The indexes of *Speed*.
 
 **Assignee groups (migration V101)**
@@ -108,7 +108,7 @@ Where a hidden step is part of something the user may see, it keeps its place bu
 
 **Processes (migration V104)**
 - **Issue type `Process`:** icon `process`, hierarchy level 0, added like `V19__feature_issue_type.sql`.
-- **Project permission** `MANAGE_PROCESSES` (*Process creator*): added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`, granted by default to the project role *Administrators*.
+- **Project permission** `MANAGE_PROCESSES` (*Process creator*): added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`, granted by default to the project role *Administrators* (others: see [proposal-permission-schemes.md](proposal-permission-schemes.md)).
 - **`resolution.successful boolean not null default false`**, set to true for *Fixed* and *Done*. Administrators can change it per resolution in Administration → Resolutions. It decides whether a resolution counts as done or as a rejection (see *Done, rejected, escalated*).
 
 **Definitions**

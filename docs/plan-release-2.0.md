@@ -18,6 +18,8 @@ In this order, each as its own plan branch:
 
 The workflow editor ([proposal-workflow-editor.md](proposal-workflow-editor.md)) is not part of 2.0. When it is picked up, it has to keep `resolution.successful` and the auto-resolve rules of tests and processes working.
 
+The permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)) is not part of 2.0 either. Until it exists, the new project permissions of 2.0 (`MANAGE_BUDGET`, `VIEW_RESTRICTED_ISSUES`, `MANAGE_TESTS`, `MANAGE_PROCESSES`) are granted to the role *Administrators* only, and the web interface cannot give them to anyone else.
+
 A plan is **delivered** when its branch is merged into the 2.0 branch after a green local CI run and a manual test. The next plan starts only after that.
 
 ## Branches
@@ -128,3 +130,4 @@ Taken on 2026-11-26:
 6. **Hidden steps count in budget totals,** but show no details to people who may not see them.
 7. **Per-issue visibility is general:** restricted issues with a list of viewers (users and groups) and the permission `VIEW_RESTRICTED_ISSUES`. Processes use it for hidden steps. See *Restricted issues* in [plan-processes.md](plan-processes.md).
 8. **Speed of `ISSUE_VISIBLE`:** a partial index on restricted issues, indexes on viewers and assignee groups, and a test with 100,000 issues that fails when the issue queries get more than 20 % slower.
+9. **New permissions only through *Administrators* in 2.0** (2026-11-26): who else holds them is decided later, with a permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)), not with an extra project role per permission.

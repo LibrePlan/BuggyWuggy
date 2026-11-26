@@ -10,7 +10,7 @@ import { useDonation, useMyself } from '../../api/queries';
 import { NotFoundPage } from '../NotFoundPage';
 import { ImportStatusLine } from './ImportPage';
 
-const SECTIONS = ['users', 'groups', 'permissions', 'board', 'email', 'import', 'webhooks', 'donation'] as const;
+const SECTIONS = ['users', 'groups', 'permissions', 'board', 'time-tracking', 'email', 'import', 'webhooks', 'donation'] as const;
 
 /** Frame of the administration pages; only for users with the ADMINISTER permission. */
 export function AdminLayout() {
@@ -29,7 +29,7 @@ export function AdminLayout() {
         <Tabs.List>
           {SECTIONS.map((s) => (
             <Tabs.Tab key={s} value={s}>
-              {t(s === 'permissions' ? 'admin.permissions.title' : `admin.${s}`)}
+              {t(s === 'permissions' ? 'admin.permissions.title' : s === 'time-tracking' ? 'admin.timeTracking' : `admin.${s}`)}
             </Tabs.Tab>
           ))}
         </Tabs.List>

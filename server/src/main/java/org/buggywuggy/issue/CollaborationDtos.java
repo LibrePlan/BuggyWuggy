@@ -35,14 +35,20 @@ public final class CollaborationDtos {
     public record CommentResponse(long id, @ApiNullable UserRef author, String body, Instant createdAt,
             Instant updatedAt, @ApiNullable UserRef updateAuthor, long version, boolean canEdit, boolean canDelete,
             boolean external, boolean received, @ApiNullable Long replyToCommentId, @ApiNullable String quoted,
-            @ApiNullable String splitIssueKey) {
+            @ApiNullable String splitIssueKey, @ApiNullable Integer timeSpentMinutes, boolean canEditTime) {
     }
 
     /**
      * {@code external}: also send the comment by e-mail to the person the issue came from (only
      * for issues made from a mail). Without it, a comment is internal.
      */
-    public record CreateCommentRequest(@NotBlank @Size(max = COMMENT_MAX) String body, Boolean external) {
+    /** {@code timeSpentMinutes}: the time the work took (time tracking); required when the project requires time. */
+    public record CreateCommentRequest(@NotBlank @Size(max = COMMENT_MAX) String body, Boolean external,
+            Integer timeSpentMinutes) {
+    }
+
+    /** The time of a comment: set, change, or remove with {@code null}. */
+    public record CommentTimeRequest(@ApiNullable Integer timeSpentMinutes) {
     }
 
     /** When {@code version} is given, the update fails with 409 if the comment changed in the meantime. */

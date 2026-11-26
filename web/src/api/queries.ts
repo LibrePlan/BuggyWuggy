@@ -7,6 +7,10 @@ import { ApiError } from '../lib/apiError';
 import { get, post, seg } from './client';
 import type { IssueQuery } from '../lib/issueQuery';
 import type {
+  BudgetResponse,
+  CostRateResponse,
+  IssueTimeResponse,
+  TimeTrackingSettingsResponse,
   HelpPage,
   SsoResponse,
   SsoIdentityResponse,
@@ -89,6 +93,10 @@ export const keys = {
   donation: ['donation'] as const,
   feedback: ['feedback'] as const,
   version: ['version'] as const,
+  budget: (key: string) => ['project', key, 'budget'] as const,
+  costRates: (key: string) => ['project', key, 'budget', 'rates'] as const,
+  issueTime: (key: string) => ['issue', key, 'time'] as const,
+  timeTrackingSettings: ['admin', 'time-tracking'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
   adminUserSso: (id: number) => ['admin', 'user', id, 'sso'] as const,
@@ -608,5 +616,37 @@ export function useLicenseQuote(country: string | null, users: number | null) {
     queryFn: () => get<LicenseQuote>('/api/v1/admin/license/quote', { country, users }),
     enabled: country !== null && users !== null && users >= 1,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Budget of a project (budget managers only). */
+export function useBudget(projectKey: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.budget(projectKey),
+    queryFn: () => get<BudgetResponse>(`/api/v1/projects/${seg(projectKey)}/budget`),
+    enabled,
+  });
+}
+
+export function useCostRates(projectKey: string) {
+  return useQuery({
+    queryKey: keys.costRates(projectKey),
+    queryFn: () => get<CostRateResponse[]>(`/api/v1/projects/${seg(projectKey)}/cost-rates`),
+  });
+}
+
+/** Time and cost of an issue, for the panel "Time and budget" (budget managers only). */
+export function useIssueTime(issueKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.issueTime(issueKey),
+    queryFn: () => get<IssueTimeResponse>(`/api/v1/issues/${seg(issueKey)}/time`),
+    enabled,
+  });
+}
+
+export function useTimeTrackingSettings() {
+  return useQuery({
+    queryKey: keys.timeTrackingSettings,
+    queryFn: () => get<TimeTrackingSettingsResponse>('/api/v1/admin/time-tracking'),
   });
 }

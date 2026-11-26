@@ -1,6 +1,6 @@
 # Time tracking and project budgets
 
-Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md), [plan-test-runs.md](plan-test-runs.md), [plan-processes.md](plan-processes.md)
+Status: built (release 2.0, branch plan/time-tracking) · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md), [plan-test-runs.md](plan-test-runs.md), [plan-processes.md](plan-processes.md)
 
 Time spent, entered with every comment, valued at a cost rate per person per project and set against a project budget.
 
@@ -61,8 +61,8 @@ A comment with no time has no `time_entry`. A comment with `0` has an entry with
 
 **Entering time**
 - Every comment editor (new and edit) has the field *Time spent*. It is optional, unless the project requires time.
-- **Required time:** when the project has `time_required`, a comment from the web UI or the API without a time is refused (`TIME_REQUIRED`). `0` is accepted.
-- **Missing rate:** when the project has `time_required` and the author has no cost rate in that project, the comment is refused (`COST_RATE_MISSING`). In the UI the editor and the Comment button are disabled. A circled "?" next to them explains: "Your cost rate for this project has not been set yet. Ask a budget manager: Anna, Piet." (the names of the holders of `MANAGE_BUDGET`).
+- **Required time:** when the project has `time_required`, a comment from the web UI or the API without a time is refused (`time.required`). `0` is accepted.
+- **Missing rate:** when the project has `time_required` and the author has no cost rate in that project, the comment is refused (`time.cost-rate-missing`). In the UI the editor and the Comment button are disabled. A circled "?" next to them explains: "Your cost rate for this project has not been set yet. Ask a budget manager: Anna, Piet." (the names of the holders of `MANAGE_BUDGET`).
 - **Without required time,** a person without a rate can still enter time. The entry gets no rate and no cost, and the budget overview counts it as "hours without a rate".
 - **Exempt:** answers that arrive by mail (external reporters, replies by mail), imported comments, and comments made by the system. Time is never required for them, and they never get a time entry.
 
@@ -121,14 +121,16 @@ A new tab **Budget** in Project settings. Holders of `MANAGE_BUDGET` can open Pr
 - **Mail notifications:** a comment mail shows "Time spent: 1h 30m" below the comment. Costs never appear in mails.
 - **Webhooks:**
   - the comment object gets `timeSpentMinutes` (null when none);
-  - event `comment.updated` also fires when only the time changes;
+  - there is no event `comment.updated`: a change of the time is an `issue.changed` with the history field `time_spent`;
   - rates and costs are never sent.
 
 ## REST API
 
-- **Comments** (`POST` and `PUT /api/v1/issues/{key}/comments[/{id}]`):
-  - field `timeSpentMinutes` (integer, optional). The response always has `timeSpentMinutes` (nullable);
-  - errors: `422 TIME_REQUIRED`, `422 COST_RATE_MISSING`, `400 TIME_INVALID` (out of range).
+- **Comments:**
+  - `POST /api/v1/issues/{key}/comments` takes `timeSpentMinutes` (integer, optional);
+  - `PUT /api/v1/issues/{key}/comments/{id}/time` with `{ timeSpentMinutes }` sets, changes or (with `null`) removes the time of a comment, for whoever may edit the comment and for budget managers. Editing the text (`PATCH`) leaves the time alone;
+  - the response always has `timeSpentMinutes` (nullable) and `canEditTime`;
+  - errors (the `code` of the error body): `422 time.required`, `422 time.cost-rate-missing`, `422 time.cannot-clear`, `400 time.out-of-range`.
   - Parsing text such as "1d 2h" is done by the client. A helper endpoint, `GET /api/v1/time/parse?value=1d+2h`, returns the minutes or the error message. Scripts can use it, so they do not need to know the day length.
 - **Budget** (`MANAGE_BUDGET`):
   - `GET /api/v1/projects/{key}/budget` returns amount, currency, time required, minutes booked, used, remaining, and minutes without a rate;
@@ -157,10 +159,10 @@ A new tab **Budget** in Project settings. Holders of `MANAGE_BUDGET` can open Pr
 1. **Migration and permission:** V100, `MANAGE_BUDGET` in the enum, the default grant, and the role/permission screens (label *Budget manager*).
 2. **Time parser:** `TimeSpent.parse(text, hoursPerDay)` and `format(minutes)` in Java and in TypeScript, with one shared table of examples (`server/src/test/resources/time-spent-cases.json`, also read by the web tests).
 3. **Settings:** currency and hours per day (`TimeTrackingSettings`), the admin endpoint and page, and both values in `GET /api/v1/version`.
-4. **Budget and rates:** the `budget` package (`BudgetService`, `CostRateService`, controller), the tab Budget and access to Project settings for budget managers.
+4. **Budget and rates:** the package `timetracking` (`BudgetService` for budgets, rates and issue time, `BudgetController`), the tab Budget and access to Project settings for budget managers.
 5. **Time entries on comments:**
-   - `CommentService` creates, changes and deletes the `time_entry` in the same transaction as the comment, with the checks for required time and missing rate, and the history field `time_spent`;
-   - mail and import paths explicitly mark comments as exempt.
+   - `CommentService` creates, changes and deletes the `time_entry` (through `TimeEntryService`) in the same transaction as the comment, with the checks for required time and missing rate, and the history field `time_spent`;
+   - mail and import paths write their comments without `CommentService`, so they are exempt without a flag.
 6. **Issue response and editor:** `timeTracking` in the issue response, the `TimeSpentInput` in the editor, the blocked state with "?", and the time in the comment view.
 7. **Right column:** `GET /issues/{key}/time` and `TimeBudgetPanel`.
 8. **Mails and webhooks:** the time in comment mails and `timeSpentMinutes` in the webhook payload.
@@ -182,7 +184,7 @@ A new tab **Budget** in Project settings. Holders of `MANAGE_BUDGET` can open Pr
 - **Permissions:**
   - without `MANAGE_BUDGET`, the budget, rates and issue time endpoints give 403 (or 404 for projects you cannot browse);
   - the comment response never contains rates or costs;
-  - a budget manager without `ADMINISTER_PROJECT` sees only the Budget tab.
+  - a budget manager without `ADMINISTER_PROJECT` sees only the Budget tab (the web interface supports it; such a grant needs the permission scheme editor, or SQL, until then).
 - **Editing:**
   - the time follows the comment edit rights;
   - a budget manager may correct any time;
@@ -208,7 +210,7 @@ Taken on 2026-11-23:
 
 Proposed in this plan (change them if you want otherwise):
 
-9. **Budget manager** is a new project permission, `MANAGE_BUDGET`, granted by default to the role Administrators. It also decides on *Required time*.
+9. **Budget manager** is a new project permission, `MANAGE_BUDGET`, granted by default to the role Administrators. It also decides on *Required time*. Until the permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)) exists, it can only be given or taken away in the web interface by adding someone to, or removing them from, the role Administrators (decided 2026-11-26).
 10. **Time is spent where it was booked:** moving an issue does not move its cost to the other project's budget.
 11. **Deleting a comment** deletes its time, with a history item.
 12. **Without required time,** people without a rate may book time, which is then shown as "hours without a rate".
@@ -222,4 +224,5 @@ Proposed in this plan (change them if you want otherwise):
 - Budget alerts by mail at 80 % and 100 %.
 - Importing worklogs from the import wizards (Jira worklogs, Redmine time entries, GitLab time tracking).
 - An audit log of project settings, including budgets and rates.
+- Giving `MANAGE_BUDGET` to other roles, groups or users than the role Administrators: the permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)).
 - Showing the time per person in the TaskWarrior urgency or on the board cards.

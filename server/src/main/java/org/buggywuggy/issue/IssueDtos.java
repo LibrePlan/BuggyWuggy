@@ -72,7 +72,8 @@ public final class IssueDtos {
             @ApiNullable IssueRef parent, List<ChildIssueRef> children,
             Instant createdAt, Instant updatedAt, @ApiNullable Instant resolvedAt, long version,
             @ApiNullable IssueOrigin origin, List<RemoteLink> remoteLinks,
-            @ApiNullable IssueRef movedTo) {
+            @ApiNullable IssueRef movedTo,
+            org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking) {
     }
 
     /** Where an imported issue came from: e.g. kind FORGEJO, key {@code owner/repo#12}. */
