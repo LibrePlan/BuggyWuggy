@@ -1,6 +1,6 @@
 # Time tracking and project budgets
 
-Status: proposal · Last updated: 2026-11-23 · See also: [domain-model.md](domain-model.md), [plan-test-runs.md](plan-test-runs.md), [plan-processes.md](plan-processes.md)
+Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md), [plan-test-runs.md](plan-test-runs.md), [plan-processes.md](plan-processes.md)
 
 Time spent, entered with every comment, valued at a cost rate per person per project and set against a project budget.
 
@@ -33,9 +33,9 @@ Time spent, entered with every comment, valued at a cost rate per person per pro
 - **Shown in hours and minutes,** never in days: `32h`, `1h 30m`, `45m`. A day is not always 8 hours to everyone who reads it.
 - The UI parses as you type and shows the result next to the field ("= 32h"), or says what is wrong ("Unknown unit 'u'. Use d, h or m."). The server parses the same way (one shared rule set, with tests against the same table of examples).
 
-## Data model (migration V31)
+## Data model (migration V100)
 
-V29 and V30 are reserved by the tests and processes plans. If this one is built first, it takes the next free number.
+Release 2.0 numbers its migrations from V100, in the order of [plan-release-2.0.md](plan-release-2.0.md); this plan is the first.
 
 - **Project permission `MANAGE_BUDGET`** (shown as *Budget manager*):
   - added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`;
@@ -81,6 +81,7 @@ A comment with no time has no `time_entry`. A comment with `0` has an entry with
 **Moving issues**
 - Time entries keep their `project_id`. The time and the cost stay with the budget of the project where the work was done.
 - The issue page shows the time of all its entries, from every project. To budget managers of the new project, the costs of entries from another project are shown as "spent in project ABC".
+- **Restricted issues** (from [plan-processes.md](plan-processes.md), built later in 2.0): their time and cost count in the totals, but a budget manager who may not see such an issue gets no details of it.
 
 ## The right column of an issue
 
@@ -153,7 +154,7 @@ A new tab **Budget** in Project settings. Holders of `MANAGE_BUDGET` can open Pr
 
 ## Implementation steps
 
-1. **Migration and permission:** V31, `MANAGE_BUDGET` in the enum, the default grant, and the role/permission screens (label *Budget manager*).
+1. **Migration and permission:** V100, `MANAGE_BUDGET` in the enum, the default grant, and the role/permission screens (label *Budget manager*).
 2. **Time parser:** `TimeSpent.parse(text, hoursPerDay)` and `format(minutes)` in Java and in TypeScript, with one shared table of examples (`server/src/test/resources/time-spent-cases.json`, also read by the web tests).
 3. **Settings:** currency and hours per day (`TimeTrackingSettings`), the admin endpoint and page, and both values in `GET /api/v1/version`.
 4. **Budget and rates:** the `budget` package (`BudgetService`, `CostRateService`, controller), the tab Budget and access to Project settings for budget managers.

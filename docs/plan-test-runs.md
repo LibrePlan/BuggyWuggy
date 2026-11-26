@@ -1,6 +1,6 @@
 # Tests: test cases and test runs
 
-Status: proposal · Last updated: 2026-11-20 · See also: [domain-model.md](domain-model.md)
+Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md)
 
 Reusable test cases with steps, run as issues of type Test.
 
@@ -19,7 +19,7 @@ Reusable test cases with steps, run as issues of type Test.
 
 A test run copies the steps when it is created. Editing a test case later never changes runs that already exist, so a finished run always shows what was actually tested.
 
-## Data model (migration V29)
+## Data model (migration V103)
 
 - **Issue type `Test`:** icon `test`, hierarchy level 0, after *Feature*. It is added like `V19__feature_issue_type.sql`: only when no type named "test" exists.
 - **Project permission `MANAGE_TESTS`** (shown as *Test creator*):
@@ -59,6 +59,7 @@ A test run copies the steps when it is created. Editing a test case later never 
 - Changing a result of a complete run recomputes this. Back to *not run* makes the run incomplete again (`outcome` and `completed_at` cleared); passed ↔ failed changes the outcome.
 - By default, completion does **not** change the issue's status: resolving or closing stays a normal workflow step for the user.
 - **Auto-resolve:** a test case can have *Resolve the run automatically when it passes* switched on. The run copies this setting when it is created. When such a run completes with outcome `PASSED`, and the user who set the last result may transition the issue, the issue goes through a transition from its current status to a Done status, with resolution *Done* (in the Default workflow: *Resolve Issue*). A run that completes as `FAILED` is never resolved automatically: someone has to look at it. When there is no such transition, or the user may not transition, the run is only marked complete.
+- **On a process step,** a passed run always resolves the step's Sub-task with *Done*, whatever the auto-resolve setting (see [plan-processes.md](plan-processes.md), *Steps that are tests*). The processes feature does this, not the tests module.
 - The completion check runs in the same transaction as the result change, with a row lock on the run. Two people finishing the last two steps at the same moment then still get one consistent outcome.
 
 **Other actions**
@@ -76,15 +77,15 @@ A test run copies the steps when it is created. Editing a test case later never 
 
 All endpoints follow the existing conventions (project key in the path, ProblemDetails errors) and are added to `web/src/api/schema.d.ts`.
 
-- `GET    /api/projects/{key}/test-cases` lists the test cases. With `?archived=true`, the archived ones are included.
-- `POST   /api/projects/{key}/test-cases` creates one (`MANAGE_TESTS`).
-- `GET    /api/projects/{key}/test-cases/{id}` returns one, with its steps.
-- `PUT    /api/projects/{key}/test-cases/{id}` saves the name, description and all steps at once (`MANAGE_TESTS`).
-- `POST   /api/projects/{key}/test-cases/{id}/archive` and `/unarchive` (`MANAGE_TESTS`).
-- `DELETE /api/projects/{key}/test-cases/{id}` deletes one, only when it has no runs (`MANAGE_TESTS`).
-- `POST   /api/issues` gets an optional `testCaseId`.
-- `GET    /api/issues/{key}/test-steps` returns the steps with result, note, by whom and when, plus `outcome` and `completedAt`.
-- `PUT    /api/issues/{key}/test-steps/{stepId}` with `{ "result": "FAILED", "note": "…" }` sets the result of a step.
+- `GET    /api/v1/projects/{key}/test-cases` lists the test cases. With `?archived=true`, the archived ones are included.
+- `POST   /api/v1/projects/{key}/test-cases` creates one (`MANAGE_TESTS`).
+- `GET    /api/v1/projects/{key}/test-cases/{id}` returns one, with its steps.
+- `PUT    /api/v1/projects/{key}/test-cases/{id}` saves the name, description and all steps at once (`MANAGE_TESTS`).
+- `POST   /api/v1/projects/{key}/test-cases/{id}/archive` and `/unarchive` (`MANAGE_TESTS`).
+- `DELETE /api/v1/projects/{key}/test-cases/{id}` deletes one, only when it has no runs (`MANAGE_TESTS`).
+- `POST   /api/v1/issues` gets an optional `testCaseId`.
+- `GET    /api/v1/issues/{key}/test-steps` returns the steps with result, note, by whom and when, plus `outcome` and `completedAt`.
+- `PUT    /api/v1/issues/{key}/test-steps/{stepId}` with `{ "result": "FAILED", "note": "…" }` sets the result of a step.
 - The list of possible results, with their *final* and *fails the run* properties, is part of the lookups, so the UI and API clients pick up new states without a change.
 
 ## Web UI
@@ -109,7 +110,7 @@ All endpoints follow the existing conventions (project key in the path, ProblemD
 
 ## Implementation steps
 
-1. **Migration and model:** V29 with the issue type, the permission, the tables and the default grants. Add `ProjectPermission.MANAGE_TESTS` and the enum for step results.
+1. **Migration and model:** V103 with the issue type, the permission, the tables and the default grants. Add `ProjectPermission.MANAGE_TESTS` and the enum for step results.
 2. **Backend for test cases:** a package `org.buggywuggy.testcase` with service, controller, DTOs and permission checks.
 3. **Backend for runs:** creating a run in `IssueService`, the steps endpoints, the completion rule and outcome, history, and the type-change and move rules in `IssueService` and `IssueMover`.
 4. **Web, test cases:** the Tests tab and the test case editor.

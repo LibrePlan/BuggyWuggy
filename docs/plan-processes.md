@@ -1,6 +1,6 @@
 # Processes: steps done by different people
 
-Status: proposal · Last updated: 2026-11-20 · See also: [plan-test-runs.md](plan-test-runs.md), [domain-model.md](domain-model.md)
+Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [plan-test-runs.md](plan-test-runs.md), [domain-model.md](domain-model.md)
 
 Reusable process definitions whose steps become sub-tasks for different people or groups, each step starting when the steps it depends on are done.
 
@@ -54,10 +54,18 @@ Today an issue has at most one assignee, a user. Every issue gets a second, opti
 A definition step can be marked **hidden**. Its step in a run is then visible only to:
 
 - the **initiator** of the run;
-- the step's **assignee** and the members of its **assignee group**;
-- holders of the new project permission **View all process steps** (`VIEW_PROCESS_STEPS`), for example auditors.
+- the step's **assignee** and the members of its **assignee group** (while the step is waiting: its planned user or group);
+- holders of the project permission **View restricted issues** (`VIEW_RESTRICTED_ISSUES`), for example auditors.
 
 Nobody else sees it, even when they may browse the project.
+
+### Restricted issues (general)
+
+Hidden steps are built on a general mechanism, built before processes (see [plan-release-2.0.md](plan-release-2.0.md), step 3):
+
+- An issue can be **restricted** (`issue.restricted`). A restricted issue is visible only to its assignee, the members of its assignee group, the users and groups in its list of **viewers** (`issue_viewer`), and holders of `VIEW_RESTRICTED_ISSUES` in its project.
+- A hidden process step is a restricted issue. The process puts the initiator and the planned user or group in its viewers.
+- Other uses later (for example a confidential security bug) need no new access rules.
 
 This is the first access check in BuggyWuggy **per issue** instead of per project, so it must hold everywhere. One central SQL fragment, `ISSUE_VISIBLE` (next to the existing `ProjectPermissionService.PROJECT_BROWSABLE`), combines both checks, and every query that returns issues or anything of an issue uses it:
 
@@ -72,12 +80,36 @@ This is the first access check in BuggyWuggy **per issue** instead of per projec
 
 Where a hidden step is part of something the user may see, it keeps its place but shows no content: in the process view it is shown as *Step 3: no access rights*, with only its state. A direct link to a hidden step answers *not found*, the same as for an issue that does not exist, so its existence does not leak either.
 
-## Data model (migration V30, after V29 of tests)
+**Time and budget.** The time and cost of a restricted issue count in the budget totals of its project and in "including sub-tasks" of its parent, so the budget stays complete. To a budget manager who may not see the issue, it shows no details: no key, summary or comment, only *Step n: no access rights* (or *a restricted issue*) with its time and cost.
 
-**General**
+### Speed
+
+`ISSUE_VISIBLE` is in every issue query, so it must not make them slower:
+
+- **The common case costs nothing extra:** the fragment starts with `not i.restricted`. Almost all issues are not restricted, so the rest is only evaluated for the few that are.
+- **The user's groups are looked up once per request,** and passed to the query as an array parameter (`= any(:groupIds)`), instead of a join on the group membership in every row.
+- **The checks on viewers are `exists` subqueries** on indexed columns.
+- **Indexes:**
+  - `issue (project_id) where restricted`, a partial index: small, because only restricted issues are in it;
+  - `issue (assignee_group_id)`;
+  - `issue_viewer (issue_id)`, `issue_viewer (user_id)` and `issue_viewer (group_id)`.
+- **Measured, not assumed:** a test database with 100,000 issues in 50 projects, 1 % restricted. The test runs `explain analyze` of the issue list, search with count, the board and *My issues* with and without the fragment, and fails when a query with the fragment becomes more than 20 % slower or stops using its index. The same test runs again with processes.
+
+## Data model
+
+**Restricted issues (migration V102)**
+- `issue.restricted boolean not null default false`.
+- **`issue_viewer`:** `id`, `issue_id` (FK issue, on delete cascade), `user_id` (FK user_account, on delete cascade, nullable), `group_id` (FK user_group, on delete cascade, nullable). Exactly one of `user_id` and `group_id` is set (check constraint); unique per issue and user or group.
+- **Project permission** `VIEW_RESTRICTED_ISSUES` (*View restricted issues*), granted by default to the project role *Administrators*.
+- The indexes of *Speed*.
+
+**Assignee groups (migration V101)**
 - `issue.assignee_group_id` (FK user_group, on delete set null, nullable), with an index.
+
+**Processes (migration V104)**
 - **Issue type `Process`:** icon `process`, hierarchy level 0, added like `V19__feature_issue_type.sql`.
-- **Project permissions** `MANAGE_PROCESSES` (*Process creator*) and `VIEW_PROCESS_STEPS` (*View all process steps*): added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`, both granted by default to the project role *Administrators*.
+- **Project permission** `MANAGE_PROCESSES` (*Process creator*): added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`, granted by default to the project role *Administrators*.
+- **`resolution.successful boolean not null default false`**, set to true for *Fixed* and *Done*. Administrators can change it per resolution in Administration → Resolutions. It decides whether a resolution counts as done or as a rejection (see *Done, rejected, escalated*).
 
 **Definitions**
 - **`process_definition`:** `id`, `project_id` (FK, on delete cascade), `name`, `description` (Markdown), `auto_resolve boolean default false`, `archived boolean`, `created_by`, `created_at`, `updated_at`. Unique `(project_id, lower(name))`.
@@ -119,8 +151,8 @@ The dependencies live in these tables, not as *Blocks* links between issues. A l
   - the assignee, or every member of the group, gets the mail *It's your turn: <step> in <process>*.
 
 ### Done, rejected, escalated
-- An ordinary step is **done** when its issue enters a status of category *Done* with resolution *Done* or *Fixed*.
-- Any other resolution (*Won't Fix*, *Duplicate*, *Cannot Reproduce*) is a **rejection**. The step becomes *escalated* with reason `REJECTED`.
+- An ordinary step is **done** when its issue enters a status of category *Done* with a **successful** resolution (`resolution.successful`; by default *Done* and *Fixed*).
+- Any other resolution (by default *Won't Fix*, *Duplicate*, *Cannot Reproduce*) is a **rejection**. The step becomes *escalated* with reason `REJECTED`.
 - A **deadline** that passes (`due_at`) escalates the step with reason `OVERDUE`. The step stays with its assignee, who can continue, and is escalated only once.
 - An escalation:
   - sets the run to `ESCALATED`;
@@ -148,7 +180,7 @@ When none of the steps are escalated any more, the run is `RUNNING` again.
 
 ### Steps that are tests
 - A definition step can have a **test case**. Its sub-task in a run gets a test run of that test case: the steps of the test appear on the step's issue.
-- The step is **done** when its test run completes with outcome `PASSED`. A run that completes as `FAILED` escalates the step with reason `TEST_FAILED`.
+- The step is **done** when its test run completes with outcome `PASSED`. The step's Sub-task is then always resolved with resolution *Done*, also when the test case has no auto-resolve, so the step's state and its issue never disagree. A run that completes as `FAILED` escalates the step with reason `TEST_FAILED`.
 - The process uses one call of the tests module: "create a test run on this issue" and "the outcome of this issue's run". It knows nothing else about tests.
 
 ### Other actions
@@ -188,11 +220,11 @@ When none of the steps are escalated any more, the run is `RUNNING` again.
 
 The API follows the existing conventions and is added to `web/src/api/schema.d.ts`. Everything goes through `ISSUE_VISIBLE`.
 
-- `GET/POST /api/projects/{key}/process-definitions`, `GET/PUT/DELETE …/{id}`, `POST …/{id}/archive` and `/unarchive` (changes need `MANAGE_PROCESSES`).
-- `POST /api/issues` gets optional `processDefinitionId` and `processAssignees` (for `CHOSEN_AT_START` steps).
-- `GET /api/issues/{key}/process` returns the flow of the run, with hidden steps reduced to position and state.
-- `POST /api/issues/{key}/process/steps/{stepKey}/reopen`, `/reassign`, `/skip`, `/deadline`, and `POST /api/issues/{key}/process/steps` to add a step, plus `POST /api/issues/{key}/process/stop` (initiator only).
-- `POST /api/issues/{key}/take` and `/release` (assignee groups, for every issue).
+- `GET/POST /api/v1/projects/{key}/process-definitions`, `GET/PUT/DELETE …/{id}`, `POST …/{id}/archive` and `/unarchive` (changes need `MANAGE_PROCESSES`).
+- `POST /api/v1/issues` gets optional `processDefinitionId` and `processAssignees` (for `CHOSEN_AT_START` steps).
+- `GET /api/v1/issues/{key}/process` returns the flow of the run, with hidden steps reduced to position and state.
+- `POST /api/v1/issues/{key}/process/steps/{stepKey}/reopen`, `/reassign`, `/skip`, `/deadline`, and `POST /api/v1/issues/{key}/process/steps` to add a step, plus `POST /api/v1/issues/{key}/process/stop` (initiator only).
+- `POST /api/v1/issues/{key}/take` and `/release` (assignee groups, for every issue).
 
 ## Web UI
 
@@ -213,13 +245,15 @@ The API follows the existing conventions and is added to `web/src/api/schema.d.t
 
 ## Implementation steps
 
-1. **Assignee groups**, for all issues: column, Take and Release, *My issues*, board, search, mail, API and webhooks. Useful on its own.
-2. **Per-issue visibility:** the `ISSUE_VISIBLE` fragment, used by every query that returns issues. Add tests that check every list and endpoint against a hidden issue. This is the security groundwork, done before any step can be hidden.
-3. **Migration V30 and definitions:** issue type, permissions, tables, the definitions API with loop detection.
-4. **Run engine:** start, activation, done and rejection, escalation, initiator actions, completion and auto-resolve, the deadline job.
+This plan is built in three plan branches (see [plan-release-2.0.md](plan-release-2.0.md)): steps 1 and 2 each on their own, before tests; steps 3 to 8 after tests.
+
+1. **Assignee groups** (`plan/assignee-groups`, V101), for all issues: column, Take and Release, *My issues*, board, search, mail, API and webhooks. Useful on its own.
+2. **Restricted issues** (`plan/issue-visibility`, V102): `issue.restricted`, `issue_viewer`, `VIEW_RESTRICTED_ISSUES`, the `ISSUE_VISIBLE` fragment in every query that returns issues, and the indexes. Tests that check every list and endpoint against a restricted issue, and the speed test (see *Speed*). This is the security groundwork, done before any step can be hidden.
+3. **Migration V104 and definitions** (`plan/processes`): issue type, permission, `resolution.successful` with its admin screen, tables, the definitions API with loop detection.
+4. **Run engine:** start, activation, done and rejection, escalation, initiator actions, completion and auto-resolve, the deadline job. Hidden steps as restricted issues with their viewers.
 5. **Web, definitions:** the Processes tab and the editor with the flow preview.
 6. **Web, runs:** the create dialog, the process view, the step banners, the initiator's actions.
-7. **Test steps:** the link to the tests module, once that feature exists.
+7. **Test steps:** the link to the tests module, which is built by then.
 8. **Docs:**
    - user guide: *Processes* and *Assigning to a group*;
    - installation guide: the new permissions and mail templates;
@@ -239,7 +273,10 @@ The API follows the existing conventions and is added to `web/src/api/schema.d.t
   - mail and webhooks;
   - the API.
 
-  A direct link gives *not found*. The initiator, the assignee, the group members and `VIEW_PROCESS_STEPS` holders see it.
+  A direct link gives *not found*. The initiator, the assignee, the group members, the viewers and `VIEW_RESTRICTED_ISSUES` holders see it.
+- **Speed:** with 100,000 issues, 1 % restricted, the issue list, search with count, the board and *My issues* are at most 20 % slower with `ISSUE_VISIBLE` than without, and use their indexes.
+- **Budget:** a restricted step's time and cost count in the project totals; a budget manager who may not see it gets no key, summary or comment of it.
+- **Resolutions:** a resolution switched to *not successful* makes a step with that resolution a rejection; a passed test resolves its step with *Done*.
 - **Definitions:** a loop is refused, also through three steps; a definition without a starting step is refused; an archived definition cannot be started.
 - **Activation:**
   - a linear process activates one step at a time;
@@ -260,7 +297,7 @@ The API follows the existing conventions and is added to `web/src/api/schema.d.t
 Taken on 2026-11-20:
 
 1. **Branches:** steps can wait for several steps and run in parallel. The flow is shown as a tree with indents and arrows.
-2. **Hidden steps,** per step. Visible only to the initiator, the assignee, the members of the assignee group, and holders of `VIEW_PROCESS_STEPS`. Elsewhere shown as *no access rights*. Every step issue links to the process view.
+2. **Hidden steps,** per step. Visible only to the initiator, the assignee, the members of the assignee group, and holders of `VIEW_RESTRICTED_ISSUES`. Elsewhere shown as *no access rights*. Every step issue links to the process view.
 3. **Assignee group plus Take and Release,** as a general feature for all issues.
 4. **Waiting steps** cannot be worked on. A step that waits for nothing may be started right away. This applies only within processes.
 5. **Rejection** (and a failed test) is an escalation to the initiator, shown prominently and mailed.
@@ -269,8 +306,16 @@ Taken on 2026-11-20:
 8. **Process creator** is its own project permission, `MANAGE_PROCESSES`.
 9. **Tests and processes stay separate.** A step can be a test run; it is done when that test **passed**.
 10. **Deadlines and durations** are optional. An overdue step escalates to the initiator.
-11. **Rejection:** every resolution other than *Done* and *Fixed* counts as a rejection.
+11. **Rejection:** every resolution that is not *successful* counts as a rejection (see decision 17).
 12. **Deactivated initiator:** the project administrators take over the initiator's role and escalation mails for that run.
 13. **Durations** are counted in calendar time.
 14. **Planned assignees** of waiting steps are visible to everyone who may see the step.
 15. **Test steps** are test runs on a Sub-task; the tests plan allows this as its one exception to "a test run is an issue of type Test".
+
+Taken on 2026-11-26:
+
+16. **A passed test resolves its step** with resolution *Done*, also when the test case has no auto-resolve.
+17. **`resolution.successful`** decides between done and rejection, instead of the fixed names *Done* and *Fixed* (which are successful by default).
+18. **Hidden steps are restricted issues,** a general mechanism with `issue_viewer` and the permission `VIEW_RESTRICTED_ISSUES` (instead of `VIEW_PROCESS_STEPS`). It is built before processes.
+19. **Restricted issues count in budget totals,** without details for people who may not see them.
+20. **Speed:** `ISSUE_VISIBLE` gets the indexes of *Speed*, and a test with 100,000 issues guards it.
