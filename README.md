@@ -1,11 +1,25 @@
 # BuggyWuggy
 
-BuggyWuggy is an open source, self-hosted issue tracker — a familiar home for teams
-coming from a self-hosted Jira installation.
+BuggyWuggy is an open source, self-hosted issue tracker: a single jar with PostgreSQL as its
+only dependency, and your project data on your own server.
 
-> **Status:** early development. Projects, issues, comments, attachments, links, watchers,
-> search, saved filters, kanban boards, TaskWarrior urgency, administration screens, e-mail notifications and importing from Bugzilla, Forgejo, GitHub, GitLab, Jira, Redmine and Trac work; much of
-> Jira's feature set is still to come.
+Projects and issues with a full change history, Markdown, attachments, links and watchers;
+kanban boards; full-text search and saved filters; e-mail notifications, mail to issue and
+replies by mail; two-factor login and single sign-on (OpenID Connect); a REST API with API
+tokens and webhooks; and import wizards for Bugzilla, Forgejo/Codeberg, GitHub, GitLab, Jira,
+Redmine and Trac.
+
+## Getting BuggyWuggy
+
+- **Download:** the jar of every release, with its checksum and SBOMs, is on the
+  [releases page](https://github.com/LibrePlan/BuggyWuggy/releases). The first public release
+  is 1.4.9 (November 2026).
+- **Try it first:** the demo server at https://demo.buggywuggy.org (log in as demo / demo).
+- **Install it:** follow the [installation guide](docs/installation.md).
+- **Courses and support:** [Coderial BV](https://coderial.com) offers training and commercial
+  support for BuggyWuggy.
+
+## Documentation
 
 - Features: [docs/features.md](docs/features.md)
 - Installation guide: [docs/installation.md](docs/installation.md)
