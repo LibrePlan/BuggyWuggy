@@ -33,7 +33,10 @@ final class SampleData {
                         new Change("priority", "Medium", "High")),
                 List.of(new IssueMail.Comment("I can reproduce this in Firefox and Chrome.\nLooking into it now.",
                         90)),
-                List.of("screenshot.png", "server.log"), Set.of("BUG"));
+                List.of("screenshot.png", "server.log"), Set.of("BUG"),
+                key.isProcess() ? java.util.Map.of("process.name", "Onboarding a new employee",
+                        "process.key", "BUG-118", "process.url", INSTANCE_URL + "/browse/BUG-118",
+                        "process.escalation", "REJECTED") : java.util.Map.of());
         Recipient recipient = new Recipient("Grace Hopper", "grace", INSTANCE_URL, INSTANCE_URL + "/profile");
         return IssueMail.render(key, template, key == MailTemplateKey.TEST_MAIL ? null : model, recipient, locale,
                 messages);

@@ -26,6 +26,12 @@ public enum MailTemplateKey {
     ISSUE_COMMENTED("issue-commented"),
     ISSUE_ATTACHMENT_ADDED("issue-attachment-added"),
     ISSUE_DELETED("issue-deleted"),
+    /** A process step became someone's turn (docs/plan-processes.md). */
+    PROCESS_YOUR_TURN("process-your-turn"),
+    /** A process step was rejected, its test failed or its deadline passed: to the initiator. */
+    PROCESS_ESCALATED("process-escalated"),
+    /** Every step of a process is done or skipped: to the initiator. */
+    PROCESS_COMPLETED("process-completed"),
     TEST_MAIL("test-mail");
 
     private static final List<Keyword> COMMON = List.of(
@@ -51,6 +57,13 @@ public enum MailTemplateKey {
             new Keyword("comments", true),
             new Keyword("attachments", false));
 
+    /** Process mails: the issue keywords are those of the step (or of the process when completed). */
+    private static final List<Keyword> PROCESS = List.of(
+            new Keyword("process.name", false),
+            new Keyword("process.key", false),
+            new Keyword("process.url", false),
+            new Keyword("process.reason", false));
+
     private final String key;
 
     MailTemplateKey(String key) {
@@ -67,8 +80,15 @@ public enum MailTemplateKey {
         if (this != TEST_MAIL) {
             ISSUE.forEach(k -> result.put(k.name(), k));
         }
+        if (isProcess()) {
+            PROCESS.forEach(k -> result.put(k.name(), k));
+        }
         COMMON.forEach(k -> result.put(k.name(), k));
         return result;
+    }
+
+    public boolean isProcess() {
+        return this == PROCESS_YOUR_TURN || this == PROCESS_ESCALATED || this == PROCESS_COMPLETED;
     }
 
     public static Optional<MailTemplateKey> of(String key) {

@@ -1,6 +1,6 @@
 # Processes: steps done by different people
 
-Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [plan-test-runs.md](plan-test-runs.md), [domain-model.md](domain-model.md)
+Status: **built** (release 2.0, BW-78, branch `plan/processes`, migration V104; see *As built* before *Decisions*) · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [plan-test-runs.md](plan-test-runs.md), [domain-model.md](domain-model.md)
 
 Reusable process definitions whose steps become sub-tasks for different people or groups, each step starting when the steps it depends on are done.
 
@@ -320,6 +320,22 @@ This plan is built in three plan branches (see [plan-release-2.0.md](plan-releas
 - **Initiator:** only the initiator can reopen, reassign, skip, add, change a deadline or stop. A skipped step lets the next ones activate.
 - **Completion:** with auto-resolve the process issue is resolved; without it, it is only completed.
 - **Snapshot:** editing a definition does not change running processes.
+
+## As built
+
+- **Package** `org.buggywuggy.process`: `ProcessDefinitionService` (definitions, checks, loop detection with Kahn's algorithm), `ProcessEngine` (start, activation, done and rejection, escalation, the initiator's actions, completion, the process view), `ProcessDeadlines` (the job), `ProcessRuns` (what the issue module uses: the rules for new issues, type and parent changes and transitions, and `IssueResponse.process`), `ProcessController`, and the enums `AssigneeKind`, `StepState`, `RunState`, `Escalation`.
+- **The type Process** is recognised by its icon `process`. A step's sub-task gets the first sub-task type; it is created without assignee and without a *created* mail. `POST /api/v1/issues` with `processDefinitionId` goes through `ProcessEngine.create`, which creates the issue as usual and then the run, in one transaction.
+- **Coupling without cycles:** `IssueWorkflowService` publishes `IssueTransitioned` after every transition and `TestRunService` publishes `TestRunCompleted` (Spring events, in the same transaction); the engine listens. The tests module does not know processes. BuggyWuggy's own transitions (`transitionBySystem`) take the first transition of the workflow to a status of the wanted category, without permission checks.
+- **Waiting steps:** search leaves them out unless `processStepStates` is given (URL parameter `stepState`), and so do the board, *My issues* and the queues (they have no assignee yet). Transitions of a waiting step, of a done or skipped step, of a rejected step and of a step of a finished process are refused: `process.step-waiting`, `process.step-finished`, `process.step-rejected` (409). Comments are allowed.
+- **Done and rejected:** the listener locks the run (`select … for update of r`) before it reads the step, so two steps finishing together activate a shared next step once (`ProcessIntegrationTest` runs this in parallel). A step resolved with a resolution that is not successful escalates as `REJECTED`; when a test run fails it escalates as `TEST_FAILED`; when it passes, the step is resolved with *Done*.
+- **Deadlines:** `durationHours` per step (the editor offers days or hours), `due_at` from activation. The job (`buggywuggy.processes.deadline-interval`, default 60 s) claims steps with `for update skip locked` and escalates each once (`escalated_at`). A later deadline ends an overdue escalation.
+- **The initiator's actions** lock the run too. *Skip* closes the step's issue with *Won't Fix* after marking it skipped, so it is no rejection. *Stop* marks the open steps skipped and closes them and the process issue with *Won't Fix*. *Add step* puts the step at the end; it can only wait for existing steps, so it cannot make a loop. When the initiator is deactivated, holders of `ADMINISTER_PROJECT` may act and get the escalation mails.
+- **History** field `process` (value: the new state, text: what happened), on the step and on the process issue; entries of the process itself have no author and show as *The process*. Activation writes the assignee change without the usual *assigned* mail: the step's own mail is *Your turn*.
+- **Mail:** templates `process-your-turn`, `process-escalated` and `process-completed` (en, nl), with the keywords `process.name`, `process.key`, `process.url` and `process.reason` (in the recipient's language). They are sent right away, not bundled, also when the recipient caused them. **Webhooks:** `process.step_activated`, `process.escalated` and `process.completed`, with `process` (`key`, `name`, `state`, `escalation`; without the name for a hidden step).
+- **Endpoints** as in *REST API*; the process view is also available through a step's key. **Errors:** `process-definition.permission` (403), `process-definition.name-taken` and `process-definition.has-runs` (409), `process-definition.no-steps`, `.no-start`, `.loop`, `.dependency-invalid`, `.user-required`, `.user-not-assignable`, `.group-required`, `.group-not-assignable`, `.test-case-invalid`, `issue.process-required`, `issue.process-not-allowed`, `issue.process-invalid`, `issue.type-change-process`, `issue.parent-change-process`, `process.assignee-required` (400), `process.manage-permission` (403), `process.finished`, `process.step-not-escalated`, `process.reopen-impossible` (409).
+- **Resolutions:** `PUT /api/v1/admin/resolutions/{id}` with `successful`; `ResolutionResponse.successful`. Web: **Administration → Resolutions**.
+- **Web:** tab **Processes** with the editor and its live flow (`ProcessFlow`: indent by depth, an arrow for steps that wait); the create dialog with **Process** and the steps chosen at the start; the panel **Process** with the initiator's actions; on a step the banner *Part of the process … — view the flow* (waiting, escalated, deadline) and the workflow buttons disabled with a **?**; the search filter *Process step state*.
+- **Not built:** a run cannot be moved, which the existing move rules already ensure (a sub-task, or an issue with sub-tasks), so there is no separate move blocker.
 
 ## Decisions
 

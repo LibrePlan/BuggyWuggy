@@ -2,13 +2,22 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core';
+import { Alert, Button, Group, Modal, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { post } from '../api/client';
-import { keys, useIssueTypes, useMyself, usePriorities, useProjectPermissions, useTestCases } from '../api/queries';
+import {
+  keys,
+  useIssueTypes,
+  useMyself,
+  usePriorities,
+  useProcessDefinition,
+  useProcessDefinitions,
+  useProjectPermissions,
+  useTestCases,
+} from '../api/queries';
 import type { CreateIssueRequest, GroupRef, IssueResponse, UserRef } from '../api/types';
 import { fieldErrorMap } from '../lib/apiError';
 import { childTypes, topLevelTypes } from '../lib/issueTypes';
@@ -46,6 +55,9 @@ interface Values {
   fixVersionIds: string[];
   dueDate: string;
   testCaseId: string | null;
+  processDefinitionId: string | null;
+  /** Who does the steps chosen at the start, by definition step id. */
+  processAssignees: Record<number, { user: UserRef | null; group: GroupRef | null }>;
 }
 
 export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreated }: Props) {
@@ -70,13 +82,16 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
   const testCases = useTestCases(projectKey, false, opened).data;
   const testType = types.find((type) => type.icon === 'test');
   const testTypeId = testType ? String(testType.id) : null;
-  const unavailable = useMemo(
-    () =>
-      testType && testCases && testCases.length === 0
-        ? new Map([[testType.id, t('tests.noTestCasesYet')]])
-        : undefined,
-    [testType, testCases, t],
-  );
+  // Processes (docs/plan-processes.md): type Process needs a definition; without any, it cannot be chosen.
+  const definitions = useProcessDefinitions(projectKey, false, opened).data;
+  const processType = types.find((type) => type.icon === 'process');
+  const processTypeId = processType ? String(processType.id) : null;
+  const unavailable = useMemo(() => {
+    const map = new Map<number, string>();
+    if (testType && testCases && testCases.length === 0) map.set(testType.id, t('tests.noTestCasesYet'));
+    if (processType && definitions && definitions.length === 0) map.set(processType.id, t('process.noDefinitionsYet'));
+    return map.size > 0 ? map : undefined;
+  }, [testType, testCases, processType, definitions, t]);
 
   const form = useForm<Values>({
     initialValues: {
@@ -91,10 +106,14 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       fixVersionIds: [],
       dueDate: '',
       testCaseId: null,
+      processDefinitionId: null,
+      processAssignees: {},
     },
     validate: {
       issueTypeId: (v) => (v ? null : t('validation.required')),
       testCaseId: (v, values) => (values.issueTypeId === testTypeId && !v ? t('validation.required') : null),
+      processDefinitionId: (v, values) =>
+        values.issueTypeId === processTypeId && !v ? t('validation.required') : null,
       summary: (v) => (v.trim() ? null : t('validation.required')),
     },
   });
@@ -136,7 +155,18 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
     onClose();
   }
 
+  const isProcess = !!processTypeId && form.values.issueTypeId === processTypeId;
+  const definition = useProcessDefinition(
+    projectKey,
+    isProcess && form.values.processDefinitionId ? Number(form.values.processDefinitionId) : null,
+  ).data;
+  const chosenSteps = (definition?.steps ?? []).filter((s) => s.assigneeKind === 'CHOSEN_AT_START');
+
   function submit(v: Values) {
+    if (isProcess && chosenSteps.some((s) => !v.processAssignees[s.id]?.user && !v.processAssignees[s.id]?.group)) {
+      form.setFieldError('processAssignees', t('process.chooseAssignees'));
+      return;
+    }
     create.mutate({
       project: projectKey,
       parent: parent?.key,
@@ -151,6 +181,14 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       fixVersionIds: toIds(v.fixVersionIds),
       dueDate: v.dueDate || undefined,
       testCaseId: v.issueTypeId === testTypeId && v.testCaseId ? Number(v.testCaseId) : undefined,
+      processDefinitionId: isProcess && v.processDefinitionId ? Number(v.processDefinitionId) : undefined,
+      processAssignees: isProcess
+        ? chosenSteps.map((s) => ({
+            definitionStepId: s.id,
+            userId: v.processAssignees[s.id]?.user?.id,
+            groupId: v.processAssignees[s.id]?.user ? undefined : v.processAssignees[s.id]?.group?.id,
+          }))
+        : undefined,
     });
   }
 
@@ -190,6 +228,65 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
                 }
               }}
             />
+          )}
+          {isProcess && (
+            <Select
+              label={t('process.field')}
+              description={t('process.fieldHelp')}
+              required
+              searchable
+              data={(definitions ?? []).map((d) => ({ value: String(d.id), label: d.name }))}
+              value={form.values.processDefinitionId}
+              error={form.errors.processDefinitionId}
+              onChange={(id) => {
+                const previous = (definitions ?? []).find((d) => String(d.id) === form.values.processDefinitionId);
+                const chosen = (definitions ?? []).find((d) => String(d.id) === id);
+                form.setFieldValue('processDefinitionId', id);
+                form.setFieldValue('processAssignees', {});
+                const summary = form.values.summary.trim();
+                if (chosen && (!summary || (previous && summary === previous.name))) {
+                  form.setFieldValue('summary', chosen.name);
+                }
+              }}
+            />
+          )}
+          {isProcess && chosenSteps.length > 0 && (
+            <Paper withBorder p="sm">
+              <Stack gap="xs">
+                <Text size="sm" fw={600}>
+                  {t('process.chosenAtStart')}
+                </Text>
+                {form.errors.processAssignees && (
+                  <Text size="xs" c="red">
+                    {form.errors.processAssignees}
+                  </Text>
+                )}
+                {chosenSteps.map((s) => {
+                  const current = form.values.processAssignees[s.id] ?? { user: null, group: null };
+                  const set = (next: { user: UserRef | null; group: GroupRef | null }) =>
+                    form.setFieldValue('processAssignees', { ...form.values.processAssignees, [s.id]: next });
+                  return (
+                    <Group key={s.id} grow align="flex-end">
+                      <UserPicker
+                        label={s.summary}
+                        projectKey={projectKey}
+                        allowUnassigned={false}
+                        placeholder={t('process.user')}
+                        value={current.user}
+                        onChange={(user) => set({ user, group: user ? null : current.group })}
+                      />
+                      <GroupPicker
+                        aria-label={t('process.groupFor', { step: s.summary })}
+                        projectKey={projectKey}
+                        placeholder={t('process.group')}
+                        value={current.group}
+                        onChange={(group) => set({ user: group ? null : current.user, group })}
+                      />
+                    </Group>
+                  );
+                })}
+              </Stack>
+            </Paper>
           )}
           <TextInput label={t('issue.summary')} required data-autofocus maxLength={255} {...form.getInputProps('summary')} />
           <MarkdownEditor label={t('issue.description')} minRows={6} maxRows={20} {...form.getInputProps('description')} />

@@ -135,7 +135,10 @@ export function IssueHistory({ issueKey }: { issueKey: string }) {
       {entries.map((entry) => (
         <div key={entry.id}>
           <Group gap={6} mb={4}>
-            <UserLabel user={entry.author} emptyLabel={t('history.system')} />
+            <UserLabel
+              user={entry.author}
+              emptyLabel={entry.items.some((i) => i.field === 'process') ? t('history.process') : t('history.system')}
+            />
             <Text size="sm" c="dimmed">
               {t('history.madeChanges')} · {formatDateTime(entry.createdAt, i18n.language)}
             </Text>

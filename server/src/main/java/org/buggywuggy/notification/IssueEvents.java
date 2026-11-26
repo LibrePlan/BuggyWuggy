@@ -32,6 +32,18 @@ public class IssueEvents {
     public static final String CHANGED = "issue.changed";
     public static final String COMMENTED = "issue.commented";
     public static final String DELETED = "issue.deleted";
+    /** Process events (docs/plan-processes.md): mailed right away to the recipients in the payload. */
+    public static final String PROCESS_STEP_ACTIVATED = "process.step_activated";
+    public static final String PROCESS_ESCALATED = "process.escalated";
+    public static final String PROCESS_COMPLETED = "process.completed";
+
+    /**
+     * A process event about an issue (a step, or the process itself when completed):
+     * {@code recipients} get its mail; {@code escalation} is the reason of an escalation.
+     */
+    public record ProcessEvent(List<Long> recipients, long runIssueId, String runKey, String processName,
+            String state, String escalation) {
+    }
 
     /** Payload of {@link #CHANGED}: the change items as stored in the history. */
     public record Changed(List<Item> items) {
@@ -72,6 +84,21 @@ public class IssueEvents {
 
     public void commented(long issueId, Long actorId, Instant at, long commentId) {
         record(COMMENTED, issueId, actorId, at, new Commented(commentId));
+    }
+
+    public void process(String type, long issueId, Long actorId, Instant at, ProcessEvent event) {
+        jdbc.update("""
+                insert into outbox_event (event_type, payload, created_at, issue_id, actor_id)
+                values (:type, cast(:payload as jsonb), :at, :issue, :actor)""",
+                new MapSqlParameterSource().addValue("type", type)
+                        .addValue("payload", json.writeValueAsString(event))
+                        .addValue("at", Timestamp.from(at)).addValue("issue", issueId).addValue("actor", actorId));
+        Map<String, Object> process = new java.util.LinkedHashMap<>();
+        process.put("key", event.runKey());
+        process.put("name", event.processName());
+        process.put("state", event.state());
+        process.put("escalation", event.escalation());
+        webhooks.enqueue(type, issueId, actorId, at, process);
     }
 
     /** Call before the issue is deleted: who to tell is taken from the issue as it is now. */

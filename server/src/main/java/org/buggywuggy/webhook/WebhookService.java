@@ -54,7 +54,7 @@ public class WebhookService {
     public static final String PING = "ping";
     /** The events a webhook can subscribe to; the same names as in IssueEvents. */
     public static final List<String> EVENTS = List.of("issue.created", "issue.changed", "issue.commented",
-            "issue.deleted");
+            "issue.deleted", "process.step_activated", "process.escalated", "process.completed");
     static final String SECRET_PREFIX = "bwwh_";
 
     public record WebhookRequest(@NotBlank @Size(max = 100) String name, @NotBlank @Size(max = 2000) String url,
@@ -296,20 +296,30 @@ public class WebhookService {
      * fields (issue.changed); {@code commentId}: issue.commented.
      */
     public void enqueue(String event, long issueId, Long actorId, Instant at, List<Item> changes, Long commentId) {
+        enqueue(event, issueId, actorId, at, changes, commentId, null);
+    }
+
+    /** A process event (docs/plan-processes.md): {@code process} holds its key, name, state and escalation. */
+    public void enqueue(String event, long issueId, Long actorId, Instant at, Map<String, Object> process) {
+        enqueue(event, issueId, actorId, at, null, null, process);
+    }
+
+    private void enqueue(String event, long issueId, Long actorId, Instant at, List<Item> changes, Long commentId,
+            Map<String, Object> process) {
         if (!"issue.deleted".equals(event) && TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void beforeCommit(boolean readOnly) {
-                    enqueueNow(event, issueId, actorId, at, changes, commentId);
+                    enqueueNow(event, issueId, actorId, at, changes, commentId, process);
                 }
             });
         } else {
-            enqueueNow(event, issueId, actorId, at, changes, commentId);
+            enqueueNow(event, issueId, actorId, at, changes, commentId, process);
         }
     }
 
     private void enqueueNow(String event, long issueId, Long actorId, Instant at, List<Item> changes,
-            Long commentId) {
+            Long commentId, Map<String, Object> process) {
         if (jdbc.queryForList("select 1 from issue where id = :id", Map.of("id", issueId)).isEmpty()) {
             return; // Deleted later in the same transaction: its own event says so.
         }
@@ -338,6 +348,11 @@ public class WebhookService {
             if (commentId != null) {
                 body.put("comment", Map.of("id", commentId));
             }
+            if (process != null) {
+                Map<String, Object> reduced = new LinkedHashMap<>(process);
+                reduced.remove("name");
+                body.put("process", reduced);
+            }
         } else {
             body.put("issue", issue);
             if (changes != null) {
@@ -345,6 +360,9 @@ public class WebhookService {
             }
             if (commentId != null) {
                 body.put("comment", comment(commentId));
+            }
+            if (process != null) {
+                body.put("process", process);
             }
         }
         String text = json.writeValueAsString(body);

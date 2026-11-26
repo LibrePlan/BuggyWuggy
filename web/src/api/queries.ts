@@ -40,6 +40,9 @@ import type {
   ProjectRef,
   TestCaseResponse,
   TestCaseSummary,
+  ProcessDefinitionResponse,
+  ProcessDefinitionSummary,
+  ProcessView,
   TestRunResponse,
   TestStepResultResponse,
   ProjectRoleMembers,
@@ -109,6 +112,9 @@ export const keys = {
   testCases: (projectKey: string) => ['project', projectKey, 'test-cases'] as const,
   testCase: (projectKey: string, id: number) => ['project', projectKey, 'test-cases', id] as const,
   testStepResults: ['test-step-results'] as const,
+  processDefinitions: (projectKey: string) => ['project', projectKey, 'process-definitions'] as const,
+  processDefinition: (projectKey: string, id: number) => ['project', projectKey, 'process-definitions', id] as const,
+  process: (issueKey: string) => ['issue', issueKey, 'process'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
@@ -728,5 +734,32 @@ export function useTimeTrackingSettings() {
   return useQuery({
     queryKey: keys.timeTrackingSettings,
     queryFn: () => get<TimeTrackingSettingsResponse>('/api/v1/admin/time-tracking'),
+  });
+}
+
+/** The process definitions of a project; with {@code archived} also the archived ones. */
+export function useProcessDefinitions(projectKey: string, archived = false, enabled = true) {
+  return useQuery({
+    queryKey: [...keys.processDefinitions(projectKey), archived],
+    queryFn: () =>
+      get<ProcessDefinitionSummary[]>(`/api/v1/projects/${seg(projectKey)}/process-definitions`, { archived }),
+    enabled,
+  });
+}
+
+export function useProcessDefinition(projectKey: string, id: number | null) {
+  return useQuery({
+    queryKey: keys.processDefinition(projectKey, id ?? 0),
+    queryFn: () => get<ProcessDefinitionResponse>(`/api/v1/projects/${seg(projectKey)}/process-definitions/${id}`),
+    enabled: id != null,
+  });
+}
+
+/** The flow of the process of an issue (the process issue or one of its steps). */
+export function useProcess(issueKey: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.process(issueKey),
+    queryFn: () => get<ProcessView>(`/api/v1/issues/${seg(issueKey)}/process`),
+    enabled,
   });
 }

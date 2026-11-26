@@ -43,9 +43,11 @@ public class IssueController {
     private final IssueWorkflowService workflowService;
     private final IssueMover mover;
     private final RestrictionService restrictions;
+    private final org.buggywuggy.process.ProcessEngine processes;
 
     public IssueController(IssueService issueService, IssueWorkflowService workflowService, IssueMover mover,
-            RestrictionService restrictions) {
+            RestrictionService restrictions, org.buggywuggy.process.ProcessEngine processes) {
+        this.processes = processes;
         this.restrictions = restrictions;
         this.issueService = issueService;
         this.workflowService = workflowService;
@@ -68,7 +70,9 @@ public class IssueController {
     @PostMapping("/api/v1/issues")
     public ResponseEntity<IssueResponse> create(@AuthenticationPrincipal BuggyWuggyPrincipal user,
             @Valid @RequestBody CreateIssueRequest request) {
-        IssueResponse created = issueService.create(user, request);
+        // A process issue starts its run in the same transaction (docs/plan-processes.md).
+        IssueResponse created = request.processDefinitionId() != null ? processes.create(user, request)
+                : issueService.create(user, request);
         return ResponseEntity.created(URI.create("/api/v1/issues/" + created.key())).body(created);
     }
 

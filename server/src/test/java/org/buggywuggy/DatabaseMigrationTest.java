@@ -23,7 +23,7 @@ class DatabaseMigrationTest {
 
     @Test
     void seedsDefaultLookups() {
-        assertThat(count("issue_type")).isEqualTo(7);
+        assertThat(count("issue_type")).isEqualTo(8);
         assertThat(count("priority")).isEqualTo(5);
         assertThat(count("resolution")).isEqualTo(6);
         assertThat(count("status")).isEqualTo(5);
@@ -46,8 +46,11 @@ class DatabaseMigrationTest {
     void theTestsMigrationAddsItsTypeAndGrantsOnce() throws Exception {
         String sql = new String(getClass().getResourceAsStream("/db/migration/V103__tests.sql").readAllBytes(),
                 java.nio.charset.StandardCharsets.UTF_8);
-        // Everything before the new tables: the issue type, the permission and its grants.
+        // Everything before the new tables: the issue type and the grants. Without the check
+        // constraint, which a later migration (V104) extends.
         String again = sql.substring(0, sql.indexOf("create table test_case"));
+        again = again.substring(0, again.indexOf("alter table permission_grant drop"))
+                + again.substring(again.indexOf("insert into permission_grant"));
         Integer grants = jdbc.queryForObject(
                 "select count(*) from permission_grant where permission = 'MANAGE_TESTS'", Integer.class);
         jdbc.execute(again);
@@ -60,6 +63,28 @@ class DatabaseMigrationTest {
                 .isEqualTo(grants).isPositive();
         assertThat(jdbc.queryForObject("select count(distinct position) = count(*) from issue_type", Boolean.class))
                 .isTrue();
+    }
+
+    @Test
+    void theProcessesMigrationAddsItsTypeAndGrantsOnce() throws Exception {
+        String sql = new String(getClass().getResourceAsStream("/db/migration/V104__processes.sql").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        // The issue type, the permission and its grants; not the new column and tables.
+        String again = sql.substring(0, sql.indexOf("alter table resolution"));
+        Integer grants = jdbc.queryForObject(
+                "select count(*) from permission_grant where permission = 'MANAGE_PROCESSES'", Integer.class);
+        jdbc.execute(again);
+        assertThat(jdbc.queryForObject("select count(*) from issue_type where lower(name) = 'process'",
+                Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select icon from issue_type where lower(name) = 'process'", String.class))
+                .isEqualTo("process");
+        assertThat(jdbc.queryForObject(
+                "select count(*) from permission_grant where permission = 'MANAGE_PROCESSES'", Integer.class))
+                .isEqualTo(grants).isPositive();
+        assertThat(jdbc.queryForObject("select count(distinct position) = count(*) from issue_type", Boolean.class))
+                .isTrue();
+        assertThat(jdbc.queryForList("select name from resolution where successful order by name", String.class))
+                .containsExactly("Done", "Fixed");
     }
 
     @Test

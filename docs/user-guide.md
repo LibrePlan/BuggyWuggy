@@ -24,15 +24,16 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 14. [Watching issues](#watching-issues)
 15. [Restricted issues](#restricted-issues)
 16. [Tests](#tests)
-17. [Searching for issues](#searching-for-issues)
-18. [The board](#the-board)
-19. [Saved filters](#saved-filters)
-20. [Your profile](#your-profile)
-21. [E-mail notifications](#e-mail-notifications)
-22. [Project settings](#project-settings)
-23. [Permissions: why can't I…?](#permissions-why-cant-i)
-24. [Sending feedback to the developers](#sending-feedback-to-the-developers)
-25. [Not available yet](#not-available-yet)
+17. [Processes](#processes)
+18. [Searching for issues](#searching-for-issues)
+19. [The board](#the-board)
+20. [Saved filters](#saved-filters)
+21. [Your profile](#your-profile)
+22. [E-mail notifications](#e-mail-notifications)
+23. [Project settings](#project-settings)
+24. [Permissions: why can't I…?](#permissions-why-cant-i)
+25. [Sending feedback to the developers](#sending-feedback-to-the-developers)
+26. [Not available yet](#not-available-yet)
 
 ## Concepts
 
@@ -552,6 +553,94 @@ mark or a cross when complete. In the search, **More** has the filters **Test ca
 project first) and **Test outcome** (*Not complete*, *Passed*, *Failed*). The number of runs on
 the Tests tab links to the runs of that test case.
 
+## Processes
+
+A **process** is work that several people do in a fixed order, such as onboarding a new
+colleague: IT creates the account, then Finance orders a laptop while HR does a background
+check, and when both are done the manager has a welcome meeting. A **process definition**
+describes the steps once; every time you **start** it, BuggyWuggy creates an issue of type
+**Process** with one **sub-task per step**. A step becomes someone's work only when the steps it
+**waits for** are done.
+
+### Describing a process
+
+Open a project and choose the tab **Processes**. It lists the definitions with their number of
+steps, the processes still running and all runs. Click a name to see its flow.
+
+People with the project permission *Process creator* (by default the project's
+*Administrators*) use **New process**, and the **⋯** menu for **Edit**, **Copy**, **Archive** and
+**Delete**. For others these are greyed out with a **?**. In the editor, per step:
+
+- **Summary** and **Description** (Markdown): they become the step's sub-task;
+- **Who does it:** *a user*, *a group* (the step waits in the group's
+  [queue](#assigning-to-a-group)), *whoever starts the process*, or *chosen at the start* (the
+  person who starts it chooses a user or group);
+- **Waits for:** the steps that must be done first. A new step waits for the previous one, so
+  a simple list stays simple; choose several steps to bring parallel steps together, or none for
+  a step that starts right away;
+- **Duration** (optional), in days or hours of calendar time: the step's deadline, counted from
+  when it becomes someone's turn;
+- **Test case** (optional): the step is a [test run](#tests) of this test case;
+- **Hidden:** only the person who started the process, whoever does the step and people with
+  *View restricted issues* can see it (see [Restricted issues](#restricted-issues)).
+
+The **Flow** next to the steps shows the result as a tree: each step indented by how many steps
+come before it, with an arrow for the steps it waits for. BuggyWuggy refuses a definition
+without a step that starts right away, and a **loop** (a step that waits for itself, also through
+other steps). *Resolve the process automatically when it completes* resolves the process issue as
+*Done* when the last step is done.
+
+Changing a definition never changes processes that are already running. A definition that has
+been started cannot be deleted; **archive** it instead.
+
+### Starting a process
+
+**Create issue**, type **Process**, and choose the **Process**. When steps are *chosen at the
+start*, the dialog asks who does each of them. When the project has no processes, the type
+*Process* is greyed out. You are the process's **initiator**.
+
+Steps that wait for nothing start right away; the others are **waiting**. A waiting step has
+nobody assigned yet (the panel shows who is *planned*), is left out of issue lists, *My issues*,
+group queues and the board, and cannot be moved through the workflow: its buttons are greyed out
+with a **?** that names the steps it waits for. You can comment on it. In the search, **More →
+Process step state** finds steps by state, also waiting ones.
+
+When it is a step's turn, its user or group is assigned *by the process* and they get the mail
+*Your turn*. The step page says *Part of the process … — view the flow*.
+
+### Done, rejected, escalated
+
+A step is **done** when its issue is resolved with a resolution that **counts as done** (by
+default *Done* and *Fixed*; administrators change this in **Administration → Resolutions**). The
+steps that wait for it then start. Any other resolution, such as *Won't Fix*, **rejects** the
+step. A step with a test case is done when its test passes; its sub-task is then resolved as
+*Done*.
+
+A rejected step, a failed test or a passed deadline **escalates** the process to its initiator:
+the process and the step show a red banner, the step is red in the flow, and the initiator gets
+the mail *Process escalated*. An overdue step stays with its assignee, who can go on.
+
+The **Process** panel on the process issue shows the flow with every step's state, who does it,
+its deadline and escalation. Hidden steps you may not see appear as *Step 3: no access rights*.
+
+### Changing a running process
+
+Only the **initiator** can change a running process, from the **⋯** menu of a step or the buttons
+below the flow (for others they are greyed out with a **?**):
+
+- **Reopen** an escalated step: a rejected step's issue is reopened;
+- **Reassign** a step to another user or group, also while it waits;
+- **Skip** a step, with a reason: the steps that wait for it go on as if it were done, and its
+  issue is closed;
+- **Change deadline**, or remove it; a later deadline ends an overdue escalation;
+- **Add step**, waiting for steps of the process;
+- **Stop process**: open steps and the process issue are closed with *Won't Fix*.
+
+When the initiator is deactivated, the project administrators take over these actions and the
+escalation mails. When every step is done or skipped, the process is **completed** and the
+initiator gets the mail *Process completed*. The steps and the process cannot be moved to another
+project, change their type, or leave the process.
+
 ## Searching for issues
 
 Open **Issues** in the top bar. The page shows a list of issues and, above it, the search
@@ -686,6 +775,8 @@ BuggyWuggy mails you when something happens to an issue that you **watch**, **re
 or an attachment, or is deleted. When an issue is assigned to someone else, the previous
 assignee gets a mail too. While an issue waits in the queue of a [group](#assigning-to-a-group),
 all members of the group get its mails; once someone has taken it, only the assignee does.
+[Processes](#processes) send their own mails: *Your turn* when a step becomes yours, and *Process
+escalated* and *Process completed* to the initiator. They are sent right away.
 
 - **One mail per burst of changes.** When someone makes several changes to an issue in a short
   time, for example edits it and then comments, you get one mail with all of them, about a
@@ -753,6 +844,9 @@ the default settings:
 | Create, change, archive and delete test cases | *Administrators* of the project (permission *Test creator*) |
 | Run a test | Everyone who may create issues in the project |
 | Record test results | The run's assignee and reporter, and those who may edit issues |
+| Create, change, archive and delete process definitions | *Administrators* of the project (permission *Process creator*) |
+| Start a process | Everyone who may create issues in the project |
+| Reopen, reassign, skip or add steps, change deadlines, stop a process | Its initiator (the project administrators when the initiator is deactivated) |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
 | See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
 | Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |
