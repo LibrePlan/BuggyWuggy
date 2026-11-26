@@ -55,7 +55,9 @@ git config core.hooksPath .githooks
 Major and minor versions are set by hand, e.g. a new minor version for a database change:
 `scripts/set-version.sh 0.2.0`, then commit; a version changed by hand is committed as it is.
 When a commit adds a database migration without a new minor version, the hook reminds you.
-`git commit --amend` keeps the version; `git commit --no-verify` skips the hook.
+`git commit --amend` keeps the version; `git commit --no-verify` skips the hook. The hook
+counts on `main`, on `develop/*` (the development branch of a major release, such as
+`develop/2.0`) and on `plan/*`; other branches keep their version.
 
 ### 1. Database
 
@@ -145,7 +147,8 @@ BUGGYWUGGY_DB_URL=jdbc:postgresql://localhost:5432/buggywuggy_test \
 1. builds the server and the web UI and runs all tests (`./mvnw -B verify`), with
    Testcontainers as on a developer machine;
 2. starts the built jar and checks that `web/src/api/schema.d.ts` matches its OpenAPI
-   document, so a forgotten `npm run api:types` fails the build;
+   document, so a forgotten `npm run api:types` fails the build
+   (`scripts/ci/check-api-types.sh`);
 3. keeps `buggywuggy.jar` and the SBOMs (see [Building](#building)) as artifacts for 14 days
    (and the test reports when tests fail).
 
@@ -154,6 +157,35 @@ Actions enabled for the repository, whose jobs can use Docker: the tests and the
 the API types each start a throwaway PostgreSQL container. The
 runner downloads the actions from data.forgejo.org, Java 25 (Temurin), Node.js (through the
 Maven build) and the npm and Maven packages, so it needs internet access.
+
+### Local CI and manual tests
+
+The same checks run on your own machine, before a push:
+
+```sh
+scripts/ci-local.sh          # build and test HEAD on a clean copy (a separate git worktree)
+scripts/try-branch.sh        # start that jar with seed data on http://localhost:18080
+scripts/try-branch.sh stop
+```
+
+`ci-local.sh` refuses a working tree with changes that are not committed, because they would
+not be in the build. A commit that passes is marked in `.git/bw-ci-local/`, and its jar is kept
+in `target/ci-local/<commit>/`. `try-branch.sh` always starts from an empty database
+(PostgreSQL in Docker on port 55433) and loads `scripts/seed/base.sh`, plus
+`scripts/seed/<topic>.sh` on a branch `plan/<topic>`. It prints the logins and the checklist
+`docs/checklists/<topic>.md`. While building, `scripts/try-branch.sh --working-tree` starts
+the jar of the working tree instead.
+
+To allow pushes of `develop/*` and `plan/*` branches to a remote only after a green local
+run, set this once per clone (other branches and tags are not affected):
+
+```sh
+git config bwflow.requireCi "origin"          # add other remotes that require CI, space separated
+git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
+```
+
+A merge into `develop/*` creates a new commit, unless it is a fast-forward: run
+`scripts/ci-local.sh` on it before pushing.
 
 ### Working on the web UI
 

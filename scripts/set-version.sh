@@ -11,7 +11,7 @@
 # a version set with this script is committed as it is.
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)"
 POMS=(pom.xml web/pom.xml server/pom.xml)
 new=${1:?usage: scripts/set-version.sh x.y.z}
 if [[ ! $new =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
