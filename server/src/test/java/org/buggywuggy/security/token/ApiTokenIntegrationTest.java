@@ -107,6 +107,21 @@ class ApiTokenIntegrationTest extends IntegrationTest {
                 {"name": " ", "readOnly": true}""").status()).isEqualTo(400);
     }
 
+    /** BW-72: readOnly is optional in the API document, so leaving it out must work. */
+    @Test
+    void readOnlyMayBeLeftOutAndThenTheTokenMayAlsoWrite() {
+        setupAndLoginAdmin();
+        ApiClient session = loginAs(ADMIN, ADMIN_PASSWORD);
+        var created = session.post("/api/v1/myself/tokens", """
+                {"name": "Script without readOnly"}""");
+        assertThat(created.status()).as(created.toString()).isEqualTo(200);
+        assertThat(created.<Boolean>json("$.token.readOnly")).isFalse();
+
+        var write = withToken(created.json("$.secret")).patch("/api/v1/myself", """
+                {"displayName": "Changed by script"}""");
+        assertThat(write.status()).as(write.toString()).isEqualTo(200);
+    }
+
     @Test
     void administratorsSeeAndRemoveTheTokensOfAUser() {
         ApiClient admin = setupAndLoginAdmin();
