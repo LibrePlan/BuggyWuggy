@@ -1188,6 +1188,25 @@ Database changes are applied automatically at startup and are recorded in the ta
 `flyway_schema_history`. Do not downgrade to an older jar after an upgrade has changed the
 database; restore the backup instead.
 
+### From 1.x to 2.0
+
+Release 2.0 adds time tracking, assignee groups, restricted issues, tests and processes (see the
+[release notes](release-notes-2.0.md)). The upgrade is the same as any other: make a backup,
+replace the jar, start it. A 1.x database first gets the migrations of its own 1.x version, and
+then the five of 2.0 (V100 to V104), which:
+
+- give the role *Administrators* the new project permissions *Budget manager*, *View restricted
+  issues*, *Test creator* and *Process creator*, in every permission scheme;
+- add the issue types *Test* and *Process* after *Feature*;
+- mark the resolutions *Fixed* and *Done* as *counts as done* (see **Administration →
+  Resolutions**);
+- leave every existing issue as it was: not restricted, in no group queue, without time.
+
+Nothing else is needed: there are no required new settings, and the web interface and mail
+templates of 2.0 come with the jar. Mail templates that you changed yourself are kept; the
+three new ones for processes start with the text of the jar. Go back to 1.x only by restoring
+the backup.
+
 ### Automatic deployment to a test server
 
 The CI workflow (`.forgejo/workflows/ci.yml`) can install every successful build of `main` on

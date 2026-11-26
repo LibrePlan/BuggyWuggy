@@ -22,6 +22,7 @@ Redmine and Trac.
 ## Documentation
 
 - Features: [docs/features.md](docs/features.md)
+- What is new in 2.0: [docs/release-notes-2.0.md](docs/release-notes-2.0.md)
 - Installation guide: [docs/installation.md](docs/installation.md)
 - User guide: [docs/user-guide.md](docs/user-guide.md)
 - Single sign-on (OpenID Connect): [docs/single-sign-on.md](docs/single-sign-on.md)
