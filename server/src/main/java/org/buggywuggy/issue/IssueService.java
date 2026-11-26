@@ -56,6 +56,7 @@ import org.buggywuggy.timetracking.TimeEntryService;
 import org.buggywuggy.search.IssueQuery;
 import org.buggywuggy.search.IssueSearchService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
+import org.buggywuggy.testcase.TestRuns;
 import org.buggywuggy.user.UserAccount;
 import org.buggywuggy.user.UserAccountRepository;
 import org.buggywuggy.user.UserDtos.GroupRef;
@@ -83,7 +84,7 @@ public class IssueService {
             return project.project().getProjectKey() + "-" + issue.getNumber();
         }
 
-        void requireWritable() {
+        public void requireWritable() {
             if (project.project().isArchived()) {
                 throw conflict("project.archived", project.project().getProjectKey());
             }
@@ -110,6 +111,7 @@ public class IssueService {
     private final TimeEntryService timeEntries;
     private final UserGroupRepository groups;
     private final IssueVisibility visibility;
+    private final TestRuns testRuns;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
@@ -117,8 +119,9 @@ public class IssueService {
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
             AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries,
-            UserGroupRepository groups, IssueVisibility visibility) {
+            UserGroupRepository groups, IssueVisibility visibility, TestRuns testRuns) {
         this.visibility = visibility;
+        this.testRuns = testRuns;
         this.timeEntries = timeEntries;
         this.groups = groups;
         this.issues = issues;
@@ -214,6 +217,7 @@ public class IssueService {
                 .orElseThrow(() -> badRequest("issue.type-invalid", request.issueTypeId()));
         Issue parent = request.parent() == null ? null : resolveParent(access, request.parent());
         validateParent(null, type, parent);
+        testRuns.validate(project.getId(), type, request.testCaseId());
         long workflowId = workflows.workflowFor(project.getWorkflowSchemeId(), type.getId());
         Status status = statuses.getReferenceById(workflows.initialStatus(workflowId));
         Instant now = clock.instant();
@@ -252,6 +256,9 @@ public class IssueService {
 
         issues.save(issue);
         long id = issue.getId();
+        if (TestRuns.isTestType(type)) {
+            testRuns.create(id, request.testCaseId());
+        }
         fields.replaceLabels(id, normalizeLabels(request.labels()));
         fields.replaceComponents(id, componentIds);
         fields.replaceVersions(id, VersionKind.AFFECTS, validVersions(project.getId(), request.affectsVersionIds()));
@@ -495,6 +502,10 @@ public class IssueService {
         validateParent(issue, type, parent);
 
         if (!type.getId().equals(oldType.getId())) {
+            // A run keeps its type, and no other issue becomes a run (docs/plan-test-runs.md).
+            if (TestRuns.isTestType(type) || testRuns.isRun(issue.getId())) {
+                throw badRequest("issue.type-change-test");
+            }
             long workflowId = workflows.workflowFor(access.project().project().getWorkflowSchemeId(), type.getId());
             if (!workflows.containsStatus(workflowId, issue.getStatus().getId())) {
                 throw badRequest("issue.type-change-workflow", type.getName());
@@ -704,6 +715,6 @@ public class IssueService {
                 i.getCreatedAt(), i.getUpdatedAt(), i.getResolvedAt(), i.getVersion(),
                 fields.origin(id), fields.remoteLinks(id), fields.movedTo(id),
                 timeEntries.editorInfo(p.getId(), access.project().user().id()),
-                GroupRef.of(i.getAssigneeGroup()), queueActions(access), restriction);
+                GroupRef.of(i.getAssigneeGroup()), queueActions(access), restriction, testRuns.isRun(id));
     }
 }

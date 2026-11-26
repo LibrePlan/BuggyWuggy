@@ -40,6 +40,10 @@ public class IssueHistory {
         public static final String RESTRICTED = "restricted";
         /** The viewers of a restricted issue (text: their names, comma-separated). */
         public static final String VIEWERS = "viewers";
+        /** A test step result; text: 'step "action": result (note)' (docs/plan-test-runs.md). */
+        public static final String TEST_STEP = "teststep";
+        /** Completion of a test run: value PASSED or FAILED, null when incomplete again. */
+        public static final String TEST_RUN = "testrun";
         public static final String REPORTER = "reporter";
         public static final String DUE_DATE = "duedate";
         public static final String LABELS = "labels";

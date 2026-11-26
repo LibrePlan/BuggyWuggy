@@ -2,13 +2,13 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core';
+import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { post } from '../api/client';
-import { keys, useIssueTypes, useMyself, usePriorities, useProjectPermissions } from '../api/queries';
+import { keys, useIssueTypes, useMyself, usePriorities, useProjectPermissions, useTestCases } from '../api/queries';
 import type { CreateIssueRequest, GroupRef, IssueResponse, UserRef } from '../api/types';
 import { fieldErrorMap } from '../lib/apiError';
 import { childTypes, topLevelTypes } from '../lib/issueTypes';
@@ -45,6 +45,7 @@ interface Values {
   componentIds: string[];
   fixVersionIds: string[];
   dueDate: string;
+  testCaseId: string | null;
 }
 
 export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreated }: Props) {
@@ -65,6 +66,18 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
     [allTypes, parent],
   );
 
+  // Tests (docs/plan-test-runs.md): type Test needs a test case; without any, it cannot be chosen.
+  const testCases = useTestCases(projectKey, false, opened).data;
+  const testType = types.find((type) => type.icon === 'test');
+  const testTypeId = testType ? String(testType.id) : null;
+  const unavailable = useMemo(
+    () =>
+      testType && testCases && testCases.length === 0
+        ? new Map([[testType.id, t('tests.noTestCasesYet')]])
+        : undefined,
+    [testType, testCases, t],
+  );
+
   const form = useForm<Values>({
     initialValues: {
       issueTypeId: null,
@@ -77,9 +90,11 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       componentIds: [],
       fixVersionIds: [],
       dueDate: '',
+      testCaseId: null,
     },
     validate: {
       issueTypeId: (v) => (v ? null : t('validation.required')),
+      testCaseId: (v, values) => (values.issueTypeId === testTypeId && !v ? t('validation.required') : null),
       summary: (v) => (v.trim() ? null : t('validation.required')),
     },
   });
@@ -135,6 +150,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       componentIds: toIds(v.componentIds),
       fixVersionIds: toIds(v.fixVersionIds),
       dueDate: v.dueDate || undefined,
+      testCaseId: v.issueTypeId === testTypeId && v.testCaseId ? Number(v.testCaseId) : undefined,
     });
   }
 
@@ -152,7 +168,29 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
             value={form.values.issueTypeId}
             onChange={(v) => form.setFieldValue('issueTypeId', v)}
             error={form.errors.issueTypeId}
+            unavailable={unavailable}
           />
+          {testTypeId && form.values.issueTypeId === testTypeId && (
+            <Select
+              label={t('tests.testCase')}
+              description={t('tests.testCaseHelp')}
+              required
+              searchable
+              data={(testCases ?? []).map((tc) => ({ value: String(tc.id), label: tc.name }))}
+              value={form.values.testCaseId}
+              error={form.errors.testCaseId}
+              onChange={(id) => {
+                const previous = (testCases ?? []).find((tc) => String(tc.id) === form.values.testCaseId);
+                const chosen = (testCases ?? []).find((tc) => String(tc.id) === id);
+                form.setFieldValue('testCaseId', id);
+                // Prefill the summary, unless the user wrote their own.
+                const summary = form.values.summary.trim();
+                if (chosen && (!summary || (previous && summary === t('tests.runSummary', { name: previous.name })))) {
+                  form.setFieldValue('summary', t('tests.runSummary', { name: chosen.name }));
+                }
+              }}
+            />
+          )}
           <TextInput label={t('issue.summary')} required data-autofocus maxLength={255} {...form.getInputProps('summary')} />
           <MarkdownEditor label={t('issue.description')} minRows={6} maxRows={20} {...form.getInputProps('description')} />
           <PrioritySelect value={form.values.priorityId} onChange={(v) => form.setFieldValue('priorityId', v)} />

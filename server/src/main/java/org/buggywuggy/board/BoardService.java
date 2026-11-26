@@ -66,10 +66,12 @@ public class BoardService {
     private final UrgencyService urgency;
     private final Clock clock;
     private final IssueVisibility visibility;
+    private final org.buggywuggy.testcase.TestRuns testRuns;
 
     public BoardService(NamedParameterJdbcTemplate jdbc, ProjectService projects, UrgencyService urgency,
-            Clock clock, IssueVisibility visibility) {
+            Clock clock, IssueVisibility visibility, org.buggywuggy.testcase.TestRuns testRuns) {
         this.visibility = visibility;
+        this.testRuns = testRuns;
         this.jdbc = jdbc;
         this.projects = projects;
         this.urgency = urgency;
@@ -256,16 +258,17 @@ public class BoardService {
                         ref(rs, key, "parent"), ref(rs, key, "epic"), null, rs.getLong("version"),
                         rs.getLong("board_column_id"),
                         rs.getObject("group_id") == null ? null : new org.buggywuggy.user.UserDtos.GroupRef(
-                                rs.getLong("group_id"), rs.getString("group_name")))));
+                                rs.getLong("group_id"), rs.getString("group_name")), null)));
         boolean truncated = issues.size() > MAX_ISSUES;
         if (truncated) {
             issues.subList(MAX_ISSUES, issues.size()).clear();
         }
         Map<Long, Urgency.Result> urgencies = urgency.of(issues.stream().map(BoardIssue::id).toList());
+        var tests = testRuns.progress(issues.stream().map(BoardIssue::id).toList());
         List<BoardIssue> withUrgency = issues.stream().map(i -> new BoardIssue(i.id(), i.key(), i.summary(),
                 i.issueType(), i.status(), i.priority(), i.assignee(), i.parent(), i.epic(),
                 urgencies.containsKey(i.id()) ? urgencies.get(i.id()).urgency() : null, i.version(),
-                i.columnId(), i.assigneeGroup())).toList();
+                i.columnId(), i.assigneeGroup(), tests.get(i.id()))).toList();
 
         List<StatusRef> unmapped = jdbc.queryForList("""
                 select distinct ws.status_id

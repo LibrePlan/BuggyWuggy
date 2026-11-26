@@ -7,8 +7,8 @@ import { useDebouncedCallback } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconFilterOff, IconSearch, IconSortAscending, IconSortDescending } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useStatuses } from '../api/queries';
-import { hasConditions, SORT_FIELDS, type IssueQuery, type SortField } from '../lib/issueQuery';
+import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useStatuses, useTestCases } from '../api/queries';
+import { hasConditions, SORT_FIELDS, TEST_OUTCOMES, type IssueQuery, type SortField } from '../lib/issueQuery';
 import { LabelFilterInput } from './LabelFilterInput';
 import { UserFilterSelect } from './UserFilterSelect';
 
@@ -30,7 +30,7 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
   const commitText = useDebouncedCallback((value: string) => onChange({ ...query, text: value || undefined }), 350);
 
   const set = <K extends keyof IssueQuery>(key: K, value: IssueQuery[K]) => onChange({ ...query, [key]: value });
-  const moreCount = [query.reporters?.length, query.assigneeGroups?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
+  const moreCount = [query.reporters?.length, query.assigneeGroups?.length, query.testCaseIds?.length, query.testOutcomes?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
     .filter(Boolean).length;
   const sort: SortField = query.sort ?? (query.text ? 'RELEVANCE' : 'UPDATED');
   const descending = (query.direction ?? (sort === 'KEY' ? 'ASC' : 'DESC')) === 'DESC';
@@ -151,6 +151,22 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
                 onChange={(v) => set('reporters', v)}
               />
               <GroupFilterSelect value={query.assigneeGroups ?? []} onChange={(v) => set('assigneeGroups', v)} />
+              <TestCaseFilterSelect
+                projectKey={
+                  query.projectIds?.length === 1
+                    ? projects.find((p) => p.id === query.projectIds![0])?.key
+                    : undefined
+                }
+                value={query.testCaseIds ?? []}
+                onChange={(v) => set('testCaseIds', v.length ? v : undefined)}
+              />
+              <MultiSelect
+                label={t('tests.filterOutcome')}
+                data={TEST_OUTCOMES.map((o) => ({ value: o, label: t(`tests.outcome.${o}`) }))}
+                value={query.testOutcomes ?? []}
+                onChange={(v) => set('testOutcomes', v.length ? (v as IssueQuery['testOutcomes']) : undefined)}
+                clearable
+              />
               <DateRange
                 label={t('issue.created')}
                 from={query.createdFrom}
@@ -224,5 +240,39 @@ function DateRange({
         onChange={(e) => onChange(from, e.currentTarget.value || undefined)}
       />
     </Group>
+  );
+}
+
+/**
+ * Test case: the test cases of the one project in the filter. With several projects or none,
+ * the chosen test cases stay in the filter but cannot be picked.
+ */
+function TestCaseFilterSelect({
+  projectKey,
+  value,
+  onChange,
+}: {
+  projectKey: string | undefined;
+  value: number[];
+  onChange: (value: number[]) => void;
+}) {
+  const { t } = useTranslation();
+  const testCases = useTestCases(projectKey ?? '', true, !!projectKey).data ?? [];
+  const known = new Set(testCases.map((tc) => tc.id));
+  const data = [
+    ...testCases.map((tc) => ({ value: String(tc.id), label: tc.name })),
+    ...value.filter((id) => !known.has(id)).map((id) => ({ value: String(id), label: t('tests.testCaseId', { id }) })),
+  ];
+  return (
+    <MultiSelect
+      label={t('tests.testCase')}
+      description={projectKey ? undefined : t('tests.filterOneProject')}
+      disabled={!projectKey && value.length === 0}
+      data={data}
+      value={value.map(String)}
+      onChange={(v) => onChange(v.map(Number))}
+      searchable
+      clearable
+    />
   );
 }

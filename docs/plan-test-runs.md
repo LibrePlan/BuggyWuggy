@@ -1,6 +1,6 @@
 # Tests: test cases and test runs
 
-Status: proposal · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md)
+Status: **built** (release 2.0, BW-77, branch `plan/tests`, migration V103) · Last updated: 2026-11-26 · See also: [plan-release-2.0.md](plan-release-2.0.md), [domain-model.md](domain-model.md)
 
 Reusable test cases with steps, run as issues of type Test.
 
@@ -141,6 +141,19 @@ All endpoints follow the existing conventions (project key in the path, ProblemD
   - changing the type of a run is refused;
   - a move keeps the steps and results.
 - **Migration:** on an existing database, the issue type, the permission and the grants are added once, and running the migration again adds nothing (the issue type is guarded by `not exists`).
+
+## As built
+
+- **Package** `org.buggywuggy.testcase`: `TestCaseService` (test cases), `TestRunService` (steps and results, completion, auto-resolve), `TestRuns` (what the issue module uses: validate and create a run, `isRun`, progress for lists), `TestStepResult` with the interface `TestStepState`, and `TestCaseController`.
+- **The type Test** is recognised by its icon `test`, not by its name. Issues of type Test that are no run (for example from a Jira import) have no steps panel; `IssueResponse.testRun` says whether an issue is a run.
+- **Endpoints** as in *REST API*; copying is done by the UI (read, then create). The copy can go to another project: `GET /api/v1/test-case-projects` lists the projects where the user is a test creator (not archived), and the copy is created there with its name, or as *Copy of …* in the same project. The step results are `GET /api/v1/test-step-results` (`name`, `isFinal`, `failsRun`).
+- **Errors:** `test-case.permission` (403), `test-case.name-taken` and `test-case.has-runs` (409), `test-case.no-steps`, `issue.test-case-required`, `issue.test-case-not-allowed`, `issue.test-case-invalid`, `issue.type-change-test`, `test-run.result-invalid` (400), `test-run.record-permission` (403), `test-run.not-found`, `test-run.step-not-found` (404).
+- **History:** field `teststep` (value: the result; text `2 "Log in as admin": failed (note)`) and `testrun` (value: the outcome; text `failed (1 of 7 steps failed)`, or `not complete`). Both go through the normal history, so mails and webhooks (`issue.changed`) carry them.
+- **Completion:** `TestStepResult.outcome(results)` works only from `isFinal` and `failsRun`. The run row is locked with `select … for update`, and the issue is read again after the lock, so two people finishing the last two steps get one outcome and one completion entry.
+- **Auto-resolve** takes the first available transition to a Done status, with the selectable resolution named *Done* (otherwise the default resolution), through the normal transition: history and permissions as when the user clicks it.
+- **Lists and board:** `IssueSummaryResponse.test` and `BoardIssue.test` (`run`, `total`, `failed`, `outcome`). **Search:** `testCaseIds` and `testOutcomes` (`INCOMPLETE`, `PASSED`, `FAILED`); URL parameters `testCase` and `testOutcome`.
+- **Create dialog:** the type Test is greyed out, with the reason, while the project has no test cases. The split-answer dialog and the repository import do not offer the type Test, because they create issues without a test case.
+- **Archived project:** test cases and results are read-only (409 `project.archived`).
 
 ## Decisions
 

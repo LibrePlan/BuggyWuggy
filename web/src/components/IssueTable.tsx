@@ -10,6 +10,7 @@ import type { IssueSummaryResponse } from '../api/types';
 import { formatDateTime } from '../lib/format';
 import { formatUrgency } from '../lib/urgency';
 import { IssueTypeIcon, PriorityIcon, StatusBadge } from './IssueIcons';
+import { TestProgressIndicator } from './tests/TestRunPanel';
 import { UserLabel } from './UserLabel';
 
 /** A list of issues; rows open the issue. {@code showUrgency} adds TaskWarrior's urgency. */
@@ -79,6 +80,11 @@ export function IssueTable({
                     />
                   )}
                   {issue.summary}
+                  {issue.test && (
+                    <span style={{ marginLeft: 6, verticalAlign: '1px' }}>
+                      <TestProgressIndicator progress={issue.test} />
+                    </span>
+                  )}
                 </Text>
               </Table.Td>
               {showProject && (

@@ -1092,7 +1092,7 @@ Every new project gets three **project roles**. By default the group `users` is 
 |---|---|
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
-| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), and seeing and restricting restricted issues (*View restricted issues*) |
+| Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), seeing and restricting restricted issues (*View restricted issues*), and managing test cases (*Test creator*) |
 
 The project permission *Budget manager* (`MANAGE_BUDGET`) decides who sees and sets the budget,
 the cost rates and *Required time* of a project. It is not part of global administration:
@@ -1104,6 +1104,10 @@ The project permission *View restricted issues* (`VIEW_RESTRICTED_ISSUES`) lets 
 restricted issue of the project and restrict issues; see the User Guide, *Restricted issues*.
 Like *Budget manager*, it is not part of global administration, and you give it by adding
 someone to the role *Administrators* of the project.
+
+The project permission *Test creator* (`MANAGE_TESTS`) lets someone create, change, archive and
+delete the test cases of the project; see the User Guide, *Tests*. Running a test only needs
+permission to create issues. It is also given through the role *Administrators*.
 
 Note that ordinary users can see every project but cannot work on issues until you add
 them (or a group) to the *Developers* role of a project. To hide a project from everyone

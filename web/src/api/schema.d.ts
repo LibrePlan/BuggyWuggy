@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/projects/{projectKey}/test-cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{idOrKey}/versions/order": {
         parameters: {
             query?: never;
@@ -132,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/test-steps/{stepId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setResult"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/{idOrKey}/restriction": {
         parameters: {
             query?: never;
@@ -203,8 +235,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
-        put: operations["update"];
+        get: operations["get_1"];
+        put: operations["update_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -308,7 +340,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/projects/{idOrKey}/versions": {
+    "/api/v1/projects/{projectKey}/test-cases": {
         parameters: {
             query?: never;
             header?: never;
@@ -324,7 +356,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/projects/{idOrKey}/components": {
+    "/api/v1/projects/{projectKey}/test-cases/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectKey}/test-cases/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{idOrKey}/versions": {
         parameters: {
             query?: never;
             header?: never;
@@ -334,6 +398,22 @@ export interface paths {
         get: operations["list_2"];
         put?: never;
         post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{idOrKey}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -381,7 +461,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -507,7 +587,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post: operations["upload"];
         delete?: never;
@@ -683,9 +763,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -797,7 +877,7 @@ export interface paths {
         };
         get: operations["all"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -907,9 +987,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -923,23 +1003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
-        put?: never;
-        post?: never;
-        delete: operations["delete"];
-        options?: never;
-        head?: never;
-        patch: operations["update_1"];
-        trace?: never;
-    };
-    "/api/v1/projects/{idOrKey}/versions/{versionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete: operations["delete_1"];
@@ -948,7 +1012,7 @@ export interface paths {
         patch: operations["update_2"];
         trace?: never;
     };
-    "/api/v1/projects/{idOrKey}/components/{componentId}": {
+    "/api/v1/projects/{idOrKey}/versions/{versionId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -964,23 +1028,23 @@ export interface paths {
         patch: operations["update_3"];
         trace?: never;
     };
-    "/api/v1/myself": {
+    "/api/v1/projects/{idOrKey}/components/{componentId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch: operations["update_4"];
         trace?: never;
     };
-    "/api/v1/issues/{idOrKey}": {
+    "/api/v1/myself": {
         parameters: {
             query?: never;
             header?: never;
@@ -990,10 +1054,26 @@ export interface paths {
         get: operations["get_3"];
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete?: never;
         options?: never;
         head?: never;
         patch: operations["update_5"];
+        trace?: never;
+    };
+    "/api/v1/issues/{idOrKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_4"];
+        options?: never;
+        head?: never;
+        patch: operations["update_6"];
         trace?: never;
     };
     "/api/v1/issues/{idOrKey}/comments/{commentId}": {
@@ -1035,13 +1115,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_6"];
+        patch: operations["update_7"];
         trace?: never;
     };
     "/api/v1/admin/languages/{code}": {
@@ -1054,10 +1134,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
-        patch: operations["update_7"];
+        patch: operations["update_8"];
         trace?: never;
     };
     "/api/v1/admin/groups/{id}": {
@@ -1067,13 +1147,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
-        patch: operations["update_8"];
+        patch: operations["update_9"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -1116,6 +1196,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["parse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-step-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stepResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-case-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["targetProjects"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1403,7 +1515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1420,6 +1532,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["issueTime"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{idOrKey}/test-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["steps"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1883,7 +2011,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1934,7 +2062,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2008,6 +2136,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TestCaseRequest: {
+            name: string;
+            description?: string;
+            autoResolve?: boolean;
+            steps: components["schemas"]["TestCaseStepRequest"][];
+        };
+        TestCaseStepRequest: {
+            action: string;
+            expectedResult?: string;
+        };
+        TestCaseResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description: string | null;
+            autoResolve: boolean;
+            archived: boolean;
+            /** Format: int32 */
+            runs: number;
+            steps: components["schemas"]["TestCaseStep"][];
+            createdBy: components["schemas"]["UserRef"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TestCaseStep: {
+            /** Format: int64 */
+            id: number | null;
+            action: string;
+            expectedResult: string | null;
+        };
+        UserRef: {
+            /** Format: int64 */
+            id: number;
+            username: string;
+            displayName: string;
+        };
         VersionOrderRequest: {
             versionIds: number[];
         };
@@ -2045,12 +2211,6 @@ export interface components {
             minutesWithoutRate: number;
             blockedUsers: components["schemas"]["UserRef"][];
         };
-        UserRef: {
-            /** Format: int64 */
-            id: number;
-            username: string;
-            displayName: string;
-        };
         BoardConfigRequest: {
             /** @enum {string} */
             swimlanes: "NONE" | "ASSIGNEE" | "EPIC" | "PRIORITY";
@@ -2085,6 +2245,35 @@ export interface components {
             /** Format: int32 */
             count: number;
             watchers: components["schemas"]["UserRef"][] | null;
+        };
+        SetStepResultRequest: {
+            result: string;
+            note?: string;
+        };
+        TestRunResponse: {
+            /** Format: int64 */
+            testCaseId: number | null;
+            testCaseName: string;
+            autoResolve: boolean;
+            /** @enum {string|null} */
+            outcome: "PASSED" | "FAILED" | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            canRecord: boolean;
+            steps: components["schemas"]["TestRunStep"][];
+        };
+        TestRunStep: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            position: number;
+            action: string;
+            expectedResult: string | null;
+            result: string;
+            note: string | null;
+            resultBy: components["schemas"]["UserRef"] | null;
+            /** Format: date-time */
+            resultAt: string | null;
         };
         RestrictionRequest: {
             restricted: boolean;
@@ -2341,6 +2530,8 @@ export interface components {
             dueDate?: string;
             /** Format: int64 */
             assigneeGroupId?: number;
+            /** Format: int64 */
+            testCaseId?: number;
         };
         ChildIssueRef: {
             /** Format: int64 */
@@ -2406,6 +2597,7 @@ export interface components {
             assigneeGroup: components["schemas"]["GroupRef"] | null;
             queue: components["schemas"]["QueueActions"];
             restriction: components["schemas"]["Restriction"];
+            testRun: boolean;
         };
         IssueTypeRef: {
             /** Format: int64 */
@@ -2562,6 +2754,8 @@ export interface components {
             /** @enum {string} */
             direction?: "ASC" | "DESC";
             assigneeGroups?: string[];
+            testCaseIds?: number[];
+            testOutcomes?: ("INCOMPLETE" | "PASSED" | "FAILED")[];
         };
         IssueSummaryResponse: {
             /** Format: int64 */
@@ -2582,6 +2776,7 @@ export interface components {
             urgency: number | null;
             assigneeGroup: components["schemas"]["GroupRef"] | null;
             restricted: boolean;
+            test: components["schemas"]["TestProgress"] | null;
         };
         PageResponseIssueSummaryResponse: {
             items: components["schemas"]["IssueSummaryResponse"][];
@@ -2591,6 +2786,15 @@ export interface components {
             size: number;
             /** Format: int64 */
             total: number;
+        };
+        TestProgress: {
+            /** Format: int32 */
+            run: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            failed: number;
+            outcome: string | null;
         };
         CreateFilterRequest: {
             name: string;
@@ -3036,6 +3240,11 @@ export interface components {
             error: string | null;
             message: string | null;
         };
+        TestStepResultResponse: {
+            name: string;
+            isFinal: boolean;
+            failsRun: boolean;
+        };
         StatusResponse: {
             /** Format: int64 */
             id: number;
@@ -3064,6 +3273,21 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        TestCaseSummary: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            autoResolve: boolean;
+            archived: boolean;
+            /** Format: int32 */
+            steps: number;
+            /** Format: int32 */
+            runs: number;
+            /** @enum {string|null} */
+            lastOutcome: "PASSED" | "FAILED" | null;
+            /** Format: date-time */
+            lastRunAt: string | null;
+        };
         ProjectRoleMembersResponse: {
             /** Format: int64 */
             id: number;
@@ -3073,7 +3297,7 @@ export interface components {
             groups: components["schemas"]["GroupRef"][];
         };
         MyProjectPermissionsResponse: {
-            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES")[];
+            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS")[];
         };
         CostRateResponse: {
             user: components["schemas"]["UserRef"];
@@ -3107,6 +3331,7 @@ export interface components {
             /** Format: int64 */
             columnId: number;
             assigneeGroup: components["schemas"]["GroupRef"] | null;
+            test: components["schemas"]["TestProgress"] | null;
         };
         BoardPermissions: {
             transition: boolean;
@@ -3427,6 +3652,77 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reorder: {
         parameters: {
             query?: never;
@@ -3773,6 +4069,33 @@ export interface operations {
             };
         };
     };
+    setResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+                stepId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetStepResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestRunResponse"];
+                };
+            };
+        };
+    };
     restriction: {
         parameters: {
             query?: never;
@@ -3940,7 +4263,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3960,7 +4283,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4260,6 +4583,102 @@ export interface operations {
     };
     list_1: {
         parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header?: never;
+            path: {
+                projectKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseSummary"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseResponse"];
+                };
+            };
+        };
+    };
+    unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseResponse"];
+                };
+            };
+        };
+    };
+    archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestCaseResponse"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
             query?: never;
             header?: never;
             path: {
@@ -4280,7 +4699,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -4306,7 +4725,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4328,7 +4747,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4422,7 +4841,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -4709,7 +5128,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5077,7 +5496,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 query?: string;
@@ -5101,7 +5520,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5303,7 +5722,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5477,7 +5896,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 query?: string;
@@ -5501,7 +5920,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5525,7 +5944,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5547,7 +5966,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5567,7 +5986,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5593,7 +6012,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5614,7 +6033,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5641,7 +6060,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5662,7 +6081,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5689,7 +6108,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5709,7 +6128,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5733,7 +6152,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5755,7 +6174,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5775,7 +6194,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5917,7 +6336,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5939,7 +6358,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5965,7 +6384,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5985,7 +6404,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -6011,7 +6430,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -6033,7 +6452,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -6053,7 +6472,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -6141,6 +6560,46 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ParseResponse"];
+                };
+            };
+        };
+    };
+    stepResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestStepResultResponse"][];
+                };
+            };
+        };
+    };
+    targetProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectRef"][];
                 };
             };
         };
@@ -6513,7 +6972,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -6553,6 +7012,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IssueTimeResponse"];
+                };
+            };
+        };
+    };
+    steps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestRunResponse"];
                 };
             };
         };
@@ -7158,7 +7639,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -7219,7 +7700,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;

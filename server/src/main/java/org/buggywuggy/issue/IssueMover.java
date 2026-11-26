@@ -211,6 +211,8 @@ public class IssueMover {
         Changes onStub = new Changes();
         onStub.record(Fields.LINK, null, null, newKey, "moved to " + newKey);
         history.record(stubId, user.id(), now, onStub);
+        // A test run keeps its steps and results; its test case belongs to the old project.
+        jdbc.update("update issue_test_run set test_case_id = null where issue_id = :id", Map.of("id", id));
 
         history.save(id, user.id(), now, changes);
         issueRepository.flush();

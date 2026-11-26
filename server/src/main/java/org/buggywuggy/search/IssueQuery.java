@@ -27,6 +27,9 @@ import java.util.List;
  * <p>{@code text} matches words in summary, description and comments, also as prefix
  * ("migr" finds "migration"), and issue keys ("BUG-12").
  *
+ * <p>{@code testCaseIds} and {@code testOutcomes} find test runs: of these test cases, and
+ * with these outcomes ({@code INCOMPLETE} for runs that are not complete).
+ *
  * <p>Unset conditions are left out of the JSON, also in stored filters.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -46,7 +49,9 @@ public record IssueQuery(
         LocalDate updatedTo,
         Sort sort,
         Direction direction,
-        @Size(max = 100) List<@Pattern(regexp = GROUP_PATTERN) String> assigneeGroups) {
+        @Size(max = 100) List<@Pattern(regexp = GROUP_PATTERN) String> assigneeGroups,
+        @Size(max = 100) List<Long> testCaseIds,
+        @Size(max = 3) List<TestOutcome> testOutcomes) {
 
     public static final String USER_PATTERN = "^(me|none|\\d{1,18})$";
     public static final String ME = "me";
@@ -56,12 +61,15 @@ public record IssueQuery(
 
     public enum Resolution { UNRESOLVED, RESOLVED }
 
+    /** Test runs (docs/plan-test-runs.md): not complete yet, passed or failed. */
+    public enum TestOutcome { INCOMPLETE, PASSED, FAILED }
+
     public enum Sort { RELEVANCE, KEY, CREATED, UPDATED, PRIORITY, STATUS, DUE_DATE, URGENCY }
 
     public enum Direction { ASC, DESC }
 
     public static IssueQuery ofProject(long projectId) {
         return new IssueQuery(null, List.of(projectId), null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null, null, null, null);
     }
 }

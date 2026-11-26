@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Group, MultiSelect, Select, TagsInput, Text, TextInput } from '@mantine/core';
+import { IconHelpCircle } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { useComponents, usePriorities, useVersions } from '../api/queries';
 import type { IssueTypeResponse, PriorityResponse } from '../api/types';
@@ -15,11 +16,18 @@ export function IssueTypeSelect({
   value,
   onChange,
   error,
+  unavailable,
+  disabled,
+  description,
 }: {
   types: IssueTypeResponse[];
   value: string | null;
   onChange: (value: string | null) => void;
   error?: React.ReactNode;
+  /** Types that cannot be chosen now, with the reason shown in the list. */
+  unavailable?: Map<number, string>;
+  disabled?: boolean;
+  description?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const byId = new Map(types.map((type) => [String(type.id), type]));
@@ -28,15 +36,29 @@ export function IssueTypeSelect({
       label={t('issue.type')}
       required
       allowDeselect={false}
-      data={types.map((type) => ({ value: String(type.id), label: type.name }))}
+      data={types.map((type) => ({
+        value: String(type.id),
+        label: type.name,
+        disabled: unavailable?.has(type.id) && String(type.id) !== value,
+      }))}
       value={value}
       onChange={onChange}
       error={error}
+      disabled={disabled}
+      description={description}
       leftSection={value && byId.get(value) ? <IssueTypeIcon type={byId.get(value)!} size={16} /> : undefined}
       renderOption={({ option }) => (
         <Group gap={8} wrap="nowrap">
           <IssueTypeIcon type={byId.get(option.value)!} size={16} />
           <Text size="sm">{option.label}</Text>
+          {unavailable?.get(Number(option.value)) && (
+            <Group gap={4} wrap="nowrap">
+              <IconHelpCircle size={14} color="var(--mantine-color-dimmed)" />
+              <Text size="xs" c="dimmed">
+                {unavailable.get(Number(option.value))}
+              </Text>
+            </Group>
+          )}
         </Group>
       )}
     />
