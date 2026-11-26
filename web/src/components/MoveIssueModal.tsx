@@ -42,6 +42,7 @@ export function MoveIssueModal({
         ...p.droppedAffectsVersions.map((name) => t('issue.move.dropAffectsVersion', { name })),
         ...p.droppedFixVersions.map((name) => t('issue.move.dropFixVersion', { name })),
         ...(p.removedAssignee ? [t('issue.move.unassign', { name: p.removedAssignee.displayName })] : []),
+        ...(p.removedAssigneeGroup ? [t('issue.move.dropGroup', { name: p.removedAssigneeGroup.name })] : []),
         ...(p.leavesEpic ? [t('issue.move.leaveEpic', { key: p.leavesEpic.key })] : []),
       ]
     : [];

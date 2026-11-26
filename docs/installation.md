@@ -1047,7 +1047,8 @@ only some.
 
 - **The post.** `POST` with a JSON body (`"format": "buggywuggy-webhook/1"`): the event, when,
   who did it (`actor`), the issue as it is after the change (key, URL, summary, description,
-  type, status, priority, project, reporter, assignee, dates), and for `issue.changed` the
+  type, status, priority, project, reporter, assignee, `assigneeGroup` (`{id, name}` or null),
+  dates), and for `issue.changed` the
   changed fields (`changes`, as in the history), for `issue.commented` the comment (with
   `external` for comments that were mailed to an outside sender, and `timeSpentMinutes`, null
   when the comment has no time). A change of the time of a comment is an `issue.changed` with

@@ -20,6 +20,10 @@ import java.util.List;
  * the search, so a shared filter "assigned to me" works for everyone) or {@code "none"}
  * (no assignee / reporter).
  *
+ * <p>{@code assigneeGroups} contains group ids, {@code "mine"} (the groups of the user running
+ * the search) or {@code "none"} (no assignee group). "Waiting in my groups" is
+ * {@code assigneeGroups=[mine]} with {@code assignees=[none]}.
+ *
  * <p>{@code text} matches words in summary, description and comments, also as prefix
  * ("migr" finds "migration"), and issue keys ("BUG-12").
  *
@@ -41,11 +45,14 @@ public record IssueQuery(
         LocalDate updatedFrom,
         LocalDate updatedTo,
         Sort sort,
-        Direction direction) {
+        Direction direction,
+        @Size(max = 100) List<@Pattern(regexp = GROUP_PATTERN) String> assigneeGroups) {
 
     public static final String USER_PATTERN = "^(me|none|\\d{1,18})$";
     public static final String ME = "me";
     public static final String NONE = "none";
+    public static final String GROUP_PATTERN = "^(mine|none|\\d{1,18})$";
+    public static final String MINE = "mine";
 
     public enum Resolution { UNRESOLVED, RESOLVED }
 
@@ -55,6 +62,6 @@ public record IssueQuery(
 
     public static IssueQuery ofProject(long projectId) {
         return new IssueQuery(null, List.of(projectId), null, null, null, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 }

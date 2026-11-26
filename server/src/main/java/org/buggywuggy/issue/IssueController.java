@@ -85,6 +85,18 @@ public class IssueController {
         issueService.delete(user, idOrKey);
     }
 
+    /** A member of the issue's assignee group takes it from the queue and becomes its assignee. */
+    @PostMapping("/api/v1/issues/{idOrKey}/take")
+    public IssueResponse take(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey) {
+        return issueService.take(user, idOrKey);
+    }
+
+    /** Puts the issue back into the queue of its assignee group (the assignee is cleared). */
+    @PostMapping("/api/v1/issues/{idOrKey}/release")
+    public IssueResponse release(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey) {
+        return issueService.release(user, idOrKey);
+    }
+
     /** Whether the issue can be moved to another project, and to which projects. */
     @GetMapping("/api/v1/issues/{idOrKey}/move")
     public MoveOptions moveOptions(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey) {

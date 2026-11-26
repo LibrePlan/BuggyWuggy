@@ -203,6 +203,36 @@ name to search, and choose a person or **Unassigned**. The change is saved immed
 people who may work on issues in the project (by default the *Developers* and *Administrators*
 of the project) can be assigned.
 
+### Assigning to a group
+
+An issue can also be assigned to a **group**, such as *Support* or *Second line*, when it does
+not matter yet who picks it up. The issue then waits in the group's **queue** until one of its
+members takes it. Choose the group in the **Assignee group** field on the right, or when you
+create the issue. Only groups with at least one member who may be assigned issues in the project
+can be chosen, and you need the same permission as for assigning.
+
+An issue with a group is in one of three states:
+
+| Assignee | Assignee group | Meaning |
+|---|---|---|
+| a person | — | An ordinary assigned issue. |
+| — | a group | In the queue: every member of the group sees it under **Waiting in my groups** and gets the mails about it. |
+| a person | a group | Taken: that member works on it; the group stays, so it can go back to the queue. |
+
+- **Take** (under the fields on the right) makes you the assignee. You can take an issue when you
+  are a member of the group *and* may be assigned issues in the project. Otherwise the button is
+  greyed out, with a **?** that says why.
+- **Back to *group*** (Release) removes the assignee, so the issue waits in the queue again. The
+  assignee can do this, and anyone who may assign issues.
+- Take and Release appear in the issue's **History**, like any change of assignee.
+- **My issues** (the **Issues** link at the top) shows the issues *Waiting in my groups* below
+  your own issues. **Filters** has the same search as a shortcut.
+- When a group is deleted, its issues leave the queue (with an entry in the history); an issue
+  that a member had already taken stays with that member. A member who leaves the group keeps
+  the issues they took.
+- When an issue moves to another project where nobody in the group may be assigned issues, it
+  leaves the group's queue; the move dialog tells you beforehand.
+
 ### Moving through the workflow
 
 The workflow buttons move the issue to another status:
@@ -439,7 +469,7 @@ conditions. Each issue shows its TaskWarrior *urgency* (see [TaskWarrior urgency
 | **Assignee** | **Current user** (whoever uses the search), **Unassigned**, or named people. |
 | **Resolution** | **Unresolved** (still open work), **Resolved**, or any. |
 | **Labels** | One or more labels; issues with any of them match. |
-| **More** | **Reporter**, and date ranges for **Created** and **Updated**. |
+| **More** | **Reporter**, **Assignee group** (**In my groups**, **No group** or one of your groups), and date ranges for **Created** and **Updated**. |
 
 Within one condition, the values are alternatives (status *Open* **or** *Reopened*). Different
 conditions must all match (status … **and** assignee …).
@@ -468,7 +498,9 @@ A card shows the issue's type, key, summary, priority, assignee, epic and
 **Swimlanes** divide the board into horizontal lanes: **None**, or one lane per **Assignee**,
 **Epic** or **Priority**. The administrator sets which one a board starts with; the choice you
 make above the board is remembered in your browser, per project. Sub-tasks are in the lane of
-their parent's epic, and an epic is in its own lane.
+their parent's epic, and an epic is in its own lane. With **Assignee** lanes, every group queue
+with waiting issues has a lane of its own (*Queue Support*); a taken issue is in the lane of the
+member who took it.
 
 **Drag a card** to change it:
 
@@ -477,7 +509,7 @@ their parent's epic, and an epic is in its own lane.
   column, or the column means *done*, BuggyWuggy asks which transition and which resolution to
   use. When no transition leads there from the issue's status, the card goes back.
 - **To another lane**: the field of the lane changes: the assignee (to *Unassigned* removes
-  it), the epic (to *No epic* removes it), or the priority. Only standard issues can move to
+  it and the assignee group; to a group queue puts the issue in that queue, without assignee), the epic (to *No epic* removes it), or the priority. Only standard issues can move to
   another epic; a sub-task follows its parent.
 - **Up or down**: the order of the issues on the board. The order is the same in every lane
   and column: an issue you move to the top of *To Do* stays above the others when it moves on.
@@ -556,7 +588,8 @@ cannot make tokens.
 BuggyWuggy mails you when something happens to an issue that you **watch**, **reported** or are
 **assigned** to: when it is created, changed, assigned, moves to another status, gets a comment
 or an attachment, or is deleted. When an issue is assigned to someone else, the previous
-assignee gets a mail too.
+assignee gets a mail too. While an issue waits in the queue of a [group](#assigning-to-a-group),
+all members of the group get its mails; once someone has taken it, only the assignee does.
 
 - **One mail per burst of changes.** When someone makes several changes to an issue in a short
   time, for example edits it and then comments, you get one mail with all of them, about a
@@ -619,6 +652,7 @@ the default settings:
 |---|---|
 | See a project and its issues, create issues, comment, attach files, delete your own attachments | Everyone in the project's *Users* role (by default all users) |
 | Edit, assign, transition and link issues; be assigned issues; manage watchers | *Developers* and *Administrators* of the project |
+| Take an issue from a group's queue | Members of that group who may be assigned issues in the project |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
 | See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
 | Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |

@@ -144,6 +144,7 @@ Named `project_version` to avoid confusion with the optimistic-locking `version`
 | description | text (Markdown), nullable | |
 | reporter_id | FK user_account, nullable | |
 | assignee_id | FK user_account, nullable | |
+| assignee_group_id | FK user_group, nullable, on delete set null | The group whose queue the issue is in (V101). Without `assignee_id`: waiting; with it: taken by that member |
 | creator_id | FK user_account, nullable | Who actually created it (differs from reporter on import or "create on behalf of") |
 | due_date | date, nullable | |
 | created_at, updated_at, resolved_at | timestamptz | `resolved_at` set when resolution becomes non-null |
@@ -173,8 +174,8 @@ to the maximum afterwards.
 The issue row itself moves: same id (so comments, attachments, history, watchers and links
 stay attached), new `project_id` and the next `number` of the new project, `board_rank` reset.
 Components and versions are mapped by name (case-insensitive) to those of the new project and
-dropped otherwise; an assignee who is not `ASSIGNABLE_USER` there is removed; an issue leaves
-its epic. One change group on the moved issue records `project`, `key`, the dropped values and
+dropped otherwise; an assignee who is not `ASSIGNABLE_USER` there is removed, and so is an
+assignee group without a member who is; an issue leaves its epic. One change group on the moved issue records `project`, `key`, the dropped values and
 a `link` item, and notifies its watchers.
 
 In the old place a **stub** is inserted with the old number: same type, summary and priority,
@@ -315,7 +316,7 @@ groups added to a role when a project is created (seeded: `users` → Users,
 - `change_group(id, issue_id, author_id nullable, created_at)`
 - `change_item(id, change_group_id, field_key, field_kind, old_value, old_text, new_value, new_text)`
   - `field_key`: field identifier. System fields: `summary`, `description`, `issuetype`, `priority`,
-    `assignee`, `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
+    `assignee`, `assigneegroup` (value = group id, text = group name), `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
     `fixversion`, `parent`; from the workflow step: `status`, `resolution`; for issue links:
     `link` (value = the other issue's key, text = the phrase from this issue's side, e.g.
     "blocks BUG-2"; recorded on both issues); `project` and `key` when an issue moved to another

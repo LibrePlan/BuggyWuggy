@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { post } from '../api/client';
 import { keys, useIssueTypes, useMyself, usePriorities, useProjectPermissions } from '../api/queries';
-import type { CreateIssueRequest, IssueResponse, UserRef } from '../api/types';
+import type { CreateIssueRequest, GroupRef, IssueResponse, UserRef } from '../api/types';
 import { fieldErrorMap } from '../lib/apiError';
 import { childTypes, topLevelTypes } from '../lib/issueTypes';
 import {
@@ -22,6 +22,7 @@ import {
   toIds,
 } from './IssueFormFields';
 import { MarkdownEditor } from './MarkdownEditor';
+import { GroupPicker } from './GroupPicker';
 import { UserPicker } from './UserPicker';
 
 interface Props {
@@ -39,6 +40,7 @@ interface Values {
   description: string;
   priorityId: string | null;
   assignee: UserRef | null;
+  assigneeGroup: GroupRef | null;
   labels: string[];
   componentIds: string[];
   fixVersionIds: string[];
@@ -70,6 +72,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       description: '',
       priorityId: null,
       assignee: null,
+      assigneeGroup: null,
       labels: [],
       componentIds: [],
       fixVersionIds: [],
@@ -127,6 +130,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
       description: v.description.trim() || undefined,
       priorityId: v.priorityId ? Number(v.priorityId) : undefined,
       assigneeId: v.assignee?.id,
+      assigneeGroupId: v.assigneeGroup?.id,
       labels: v.labels,
       componentIds: toIds(v.componentIds),
       fixVersionIds: toIds(v.fixVersionIds),
@@ -158,6 +162,19 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
               projectKey={projectKey}
               value={form.values.assignee}
               onChange={(u) => form.setFieldValue('assignee', u)}
+            />
+          )}
+          {canAssign && (
+            <GroupPicker
+              label={t('issue.assigneeGroup')}
+              description={t('queue.createHelp')}
+              projectKey={projectKey}
+              value={form.values.assigneeGroup}
+              onChange={(g) => {
+                form.setFieldValue('assigneeGroup', g);
+                // For a group, the issue goes into its queue: nobody has taken it yet.
+                if (g) form.setFieldValue('assignee', null);
+              }}
             />
           )}
           <LabelsInput value={form.values.labels} onChange={(v) => form.setFieldValue('labels', v)} />

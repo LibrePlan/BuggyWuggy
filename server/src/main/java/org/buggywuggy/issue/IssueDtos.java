@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import org.buggywuggy.issue.IssueFieldStore.Named;
+import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
 
 /** Request and response bodies of the issue API. */
@@ -73,8 +74,19 @@ public final class IssueDtos {
             Instant createdAt, Instant updatedAt, @ApiNullable Instant resolvedAt, long version,
             @ApiNullable IssueOrigin origin, List<RemoteLink> remoteLinks,
             @ApiNullable IssueRef movedTo,
-            org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking) {
+            org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking,
+            @ApiNullable GroupRef assigneeGroup, QueueActions queue) {
     }
+
+    /**
+     * Take and Release of an issue with an assignee group. {@code takeBlocked}: why the user
+     * cannot take it ({@code NOT_MEMBER}, {@code NOT_ASSIGNABLE}, {@code ARCHIVED}), null when
+     * Take is possible or not relevant (no group, or the user has it already).
+     */
+    public record QueueActions(boolean canTake, @ApiNullable TakeBlocker takeBlocked, boolean canRelease) {
+    }
+
+    public enum TakeBlocker { NOT_MEMBER, NOT_ASSIGNABLE, ARCHIVED }
 
     /** Where an imported issue came from: e.g. kind FORGEJO, key {@code owner/repo#12}. */
     public record IssueOrigin(String kind, @ApiNullable String baseUrl, String key, @ApiNullable String url) {
@@ -91,11 +103,11 @@ public final class IssueDtos {
     public record IssueSummaryResponse(long id, String key, ProjectRef project, String summary,
             IssueTypeRef issueType, StatusRef status, @ApiNullable PriorityRef priority,
             @ApiNullable ResolutionRef resolution, @ApiNullable UserRef assignee, Instant createdAt,
-            Instant updatedAt, @ApiNullable Double urgency) {
+            Instant updatedAt, @ApiNullable Double urgency, @ApiNullable GroupRef assigneeGroup) {
 
         public IssueSummaryResponse withUrgency(Double value) {
             return new IssueSummaryResponse(id, key, project, summary, issueType, status, priority, resolution,
-                    assignee, createdAt, updatedAt, value);
+                    assignee, createdAt, updatedAt, value, assigneeGroup);
         }
     }
 
@@ -116,7 +128,8 @@ public final class IssueDtos {
             List<Long> componentIds,
             List<Long> affectsVersionIds,
             List<Long> fixVersionIds,
-            LocalDate dueDate) {
+            LocalDate dueDate,
+            Long assigneeGroupId) {
     }
 
     /**
@@ -140,7 +153,9 @@ public final class IssueDtos {
             List<Long> affectsVersionIds,
             List<Long> fixVersionIds,
             LocalDate dueDate,
-            Boolean clearDueDate) {
+            Boolean clearDueDate,
+            Long assigneeGroupId,
+            Boolean clearAssigneeGroup) {
 
         boolean editsFields() {
             return summary != null || description != null || issueTypeId != null || priorityId != null
@@ -151,6 +166,10 @@ public final class IssueDtos {
 
         boolean changesAssignee() {
             return assigneeId != null || Boolean.TRUE.equals(unassign);
+        }
+
+        boolean changesAssigneeGroup() {
+            return assigneeGroupId != null || Boolean.TRUE.equals(clearAssigneeGroup);
         }
 
         boolean changesHierarchy() {
@@ -225,7 +244,8 @@ public final class IssueDtos {
      */
     public record MovePreview(ProjectRef target, List<String> droppedComponents, List<String> droppedAffectsVersions,
             List<String> droppedFixVersions, @ApiNullable UserRef removedAssignee, @ApiNullable IssueRef leavesEpic,
-            @ApiNullable String mailboxFrom, @ApiNullable String mailboxTo) {
+            @ApiNullable String mailboxFrom, @ApiNullable String mailboxTo,
+            @ApiNullable GroupRef removedAssigneeGroup) {
     }
 
     /** {@code version}: the issue's version as the client saw it, to detect concurrent changes. */

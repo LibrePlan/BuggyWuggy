@@ -111,6 +111,38 @@ public class ProjectPermissionService {
                 Map.of("projectId", projectId, "permission", permission.name()), Long.class);
     }
 
+    /** Whether at least one active member of the group holds {@code permission} in the project. */
+    public boolean groupHasMemberWith(long groupId, long projectId, ProjectPermission permission) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists (
+                    select 1 from group_membership gm join user_account u on u.id = gm.user_id
+                    where gm.group_id = :groupId and u.active and exists (
+                        select 1 from project p
+                        join permission_grant pg on pg.permission_scheme_id = p.permission_scheme_id
+                        where p.id = :projectId and pg.permission = :permission and """
+                + GRANT_APPLIES_TO_USER.replace(":userId", "u.id") + "))",
+                Map.of("groupId", groupId, "projectId", projectId, "permission", permission.name()), Boolean.class));
+    }
+
+    /** The active members of a group who hold {@code permission} in the project, by id. */
+    public java.util.List<Long> groupMembersWith(long groupId, long projectId, ProjectPermission permission) {
+        return jdbc.queryForList("""
+                select u.id from group_membership gm join user_account u on u.id = gm.user_id
+                where gm.group_id = :groupId and u.active and exists (
+                    select 1 from project p
+                    join permission_grant pg on pg.permission_scheme_id = p.permission_scheme_id
+                    where p.id = :projectId and pg.permission = :permission and """
+                + GRANT_APPLIES_TO_USER.replace(":userId", "u.id") + ")\norder by u.id",
+                Map.of("groupId", groupId, "projectId", projectId, "permission", permission.name()), Long.class);
+    }
+
+    /** Whether the user is a member of the group. */
+    public boolean isMember(long userId, long groupId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "select exists (select 1 from group_membership where user_id = :u and group_id = :g)",
+                Map.of("u", userId, "g", groupId), Boolean.class));
+    }
+
     private boolean schemeGrants(long userId, long projectId, ProjectPermission permission) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 select exists (

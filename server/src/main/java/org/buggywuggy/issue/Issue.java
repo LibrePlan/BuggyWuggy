@@ -17,6 +17,7 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.buggywuggy.user.UserAccount;
+import org.buggywuggy.user.UserGroup;
 
 /**
  * An issue. Multi-valued fields (labels, components, versions) live in their own tables and
@@ -63,6 +64,11 @@ public class Issue {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignee_id")
     private UserAccount assignee;
+
+    /** The group whose queue the issue is in; with an assignee, a member who has taken it. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignee_group_id")
+    private UserGroup assigneeGroup;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_id")
@@ -118,6 +124,8 @@ public class Issue {
     public void setReporter(UserAccount reporter) { this.reporter = reporter; }
     public UserAccount getAssignee() { return assignee; }
     public void setAssignee(UserAccount assignee) { this.assignee = assignee; }
+    public UserGroup getAssigneeGroup() { return assigneeGroup; }
+    public void setAssigneeGroup(UserGroup assigneeGroup) { this.assigneeGroup = assigneeGroup; }
     public UserAccount getCreator() { return creator; }
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }

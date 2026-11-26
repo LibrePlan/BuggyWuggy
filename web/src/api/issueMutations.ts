@@ -49,5 +49,17 @@ export function useIssueMutations(issue: IssueResponse | undefined) {
     onError,
   });
 
-  return { update, transition };
+  // Assignee groups: take the issue from the group's queue, or put it back.
+  const take = useMutation({
+    mutationFn: () => post<IssueResponse>(`/api/v1/issues/${seg(issue!.key)}/take`),
+    onSuccess,
+    onError,
+  });
+  const release = useMutation({
+    mutationFn: () => post<IssueResponse>(`/api/v1/issues/${seg(issue!.key)}/release`),
+    onSuccess,
+    onError,
+  });
+
+  return { update, transition, take, release };
 }

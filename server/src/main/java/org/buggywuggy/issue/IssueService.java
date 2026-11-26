@@ -35,6 +35,8 @@ import org.buggywuggy.issue.IssueDtos.IssueSummaryResponse;
 import org.buggywuggy.issue.IssueDtos.IssueTypeRef;
 import org.buggywuggy.issue.IssueDtos.PriorityRef;
 import org.buggywuggy.issue.IssueDtos.ProjectRef;
+import org.buggywuggy.issue.IssueDtos.QueueActions;
+import org.buggywuggy.issue.IssueDtos.TakeBlocker;
 import org.buggywuggy.issue.IssueDtos.ResolutionRef;
 import org.buggywuggy.issue.IssueDtos.StatusRef;
 import org.buggywuggy.issue.IssueDtos.UpdateIssueRequest;
@@ -55,7 +57,10 @@ import org.buggywuggy.search.IssueSearchService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.user.UserAccount;
 import org.buggywuggy.user.UserAccountRepository;
+import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
+import org.buggywuggy.user.UserGroup;
+import org.buggywuggy.user.UserGroupRepository;
 import org.buggywuggy.user.UserService;
 import org.buggywuggy.workflow.WorkflowService;
 import org.springframework.data.domain.PageRequest;
@@ -102,14 +107,17 @@ public class IssueService {
     private final AttachmentFiles attachmentFiles;
     private final IssueEvents events;
     private final TimeEntryService timeEntries;
+    private final UserGroupRepository groups;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
             ProjectPermissionService permissions, UserService userService, UserAccountRepository users,
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
-            AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries) {
+            AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries,
+            UserGroupRepository groups) {
         this.timeEntries = timeEntries;
+        this.groups = groups;
         this.issues = issues;
         this.issueTypes = issueTypes;
         this.priorities = priorities;
@@ -225,10 +233,15 @@ public class IssueService {
         }
 
         Set<Long> componentIds = validComponents(project.getId(), request.componentIds());
+        if (request.assigneeGroupId() != null) {
+            access.require(ProjectPermission.ASSIGN_ISSUE);
+            issue.setAssigneeGroup(assignableGroup(project.getId(), request.assigneeGroupId()));
+        }
         if (request.assigneeId() != null) {
             access.require(ProjectPermission.ASSIGN_ISSUE);
             issue.setAssignee(assignable(project.getId(), request.assigneeId()));
-        } else {
+        } else if (issue.getAssigneeGroup() == null) {
+            // An issue for a group goes into its queue, not to the default assignee.
             issue.setAssignee(defaultAssignee(project, componentIds));
         }
 
@@ -259,7 +272,7 @@ public class IssueService {
         if (request.editsFields()) {
             project.require(ProjectPermission.EDIT_ISSUE);
         }
-        if (request.changesAssignee()) {
+        if (request.changesAssignee() || request.changesAssigneeGroup()) {
             project.require(ProjectPermission.ASSIGN_ISSUE);
         }
         if (request.reporterId() != null && !project.has(ProjectPermission.ADMINISTER_PROJECT)) {
@@ -292,6 +305,12 @@ public class IssueService {
                     ? null : assignable(project.projectId(), request.assigneeId());
             recordUser(changes, Fields.ASSIGNEE, issue.getAssignee(), assignee);
             issue.setAssignee(assignee);
+        }
+        if (request.changesAssigneeGroup()) {
+            UserGroup group = Boolean.TRUE.equals(request.clearAssigneeGroup())
+                    ? null : assignableGroup(project.projectId(), request.assigneeGroupId());
+            recordGroup(changes, issue.getAssigneeGroup(), group);
+            issue.setAssigneeGroup(group);
         }
         if (request.reporterId() != null) {
             UserAccount reporter = userService.requireActiveUser(request.reporterId(), "issue.reporter-invalid");
@@ -332,6 +351,88 @@ public class IssueService {
             issues.flush();
         }
         return toResponse(access);
+    }
+
+    // --- assignee groups: Take and Release -------------------------------------------
+
+    /** A member of the issue's assignee group who may be assigned takes it from the queue. */
+    public IssueResponse take(BuggyWuggyPrincipal user, String idOrKey) {
+        IssueAccess access = access(user, idOrKey);
+        access.requireWritable();
+        Issue issue = access.issue();
+        if (issue.getAssigneeGroup() == null) {
+            throw conflict("issue.no-group");
+        }
+        TakeBlocker blocked = takeBlocker(access);
+        if (blocked != null) {
+            throw forbidden(blocked == TakeBlocker.NOT_MEMBER ? "issue.take-not-member" : "issue.take-not-assignable",
+                    issue.getAssigneeGroup().getName());
+        }
+        if (issue.getAssignee() == null || issue.getAssignee().getId() != user.id()) {
+            UserAccount me = users.findById(user.id()).orElseThrow();
+            Changes changes = new Changes();
+            recordUser(changes, Fields.ASSIGNEE, issue.getAssignee(), me);
+            issue.setAssignee(me);
+            touch(issue, user, changes);
+        }
+        return toResponse(access);
+    }
+
+    /** The assignee (or a holder of ASSIGN_ISSUE) puts the issue back into the group's queue. */
+    public IssueResponse release(BuggyWuggyPrincipal user, String idOrKey) {
+        IssueAccess access = access(user, idOrKey);
+        access.requireWritable();
+        Issue issue = access.issue();
+        if (issue.getAssigneeGroup() == null) {
+            throw conflict("issue.no-group");
+        }
+        if (!canRelease(access)) {
+            throw forbidden("issue.release-permission");
+        }
+        if (issue.getAssignee() != null) {
+            Changes changes = new Changes();
+            recordUser(changes, Fields.ASSIGNEE, issue.getAssignee(), null);
+            issue.setAssignee(null);
+            touch(issue, user, changes);
+        }
+        return toResponse(access);
+    }
+
+    private void touch(Issue issue, BuggyWuggyPrincipal user, Changes changes) {
+        Instant now = clock.instant();
+        issue.setUpdatedAt(now);
+        history.save(issue.getId(), user.id(), now, changes);
+        issues.flush();
+    }
+
+    private TakeBlocker takeBlocker(IssueAccess access) {
+        UserGroup group = access.issue().getAssigneeGroup();
+        long userId = access.project().user().id();
+        if (!permissions.isMember(userId, group.getId())) {
+            return TakeBlocker.NOT_MEMBER;
+        }
+        if (!access.project().has(ProjectPermission.ASSIGNABLE_USER)) {
+            return TakeBlocker.NOT_ASSIGNABLE;
+        }
+        return access.project().project().isArchived() ? TakeBlocker.ARCHIVED : null;
+    }
+
+    private boolean canRelease(IssueAccess access) {
+        UserAccount assignee = access.issue().getAssignee();
+        return access.issue().getAssigneeGroup() != null && assignee != null
+                && !access.project().project().isArchived()
+                && (assignee.getId() == access.project().user().id()
+                        || access.project().has(ProjectPermission.ASSIGN_ISSUE));
+    }
+
+    private QueueActions queueActions(IssueAccess access) {
+        Issue issue = access.issue();
+        if (issue.getAssigneeGroup() == null) {
+            return new QueueActions(false, null, false);
+        }
+        boolean mine = issue.getAssignee() != null && issue.getAssignee().getId() == access.project().user().id();
+        TakeBlocker blocked = mine ? null : takeBlocker(access);
+        return new QueueActions(!mine && blocked == null, blocked, canRelease(access));
     }
 
     // --- delete ------------------------------------------------------------------------
@@ -480,6 +581,11 @@ public class IssueService {
                 });
     }
 
+    static void recordGroup(Changes changes, UserGroup from, UserGroup to) {
+        changes.record(Fields.ASSIGNEE_GROUP, from == null ? null : from.getId(), from == null ? null : from.getName(),
+                to == null ? null : to.getId(), to == null ? null : to.getName());
+    }
+
     static void recordUser(Changes changes, String field, UserAccount from, UserAccount to) {
         changes.record(field, from == null ? null : from.getId(), from == null ? null : from.getDisplayName(),
                 to == null ? null : to.getId(), to == null ? null : to.getDisplayName());
@@ -487,6 +593,15 @@ public class IssueService {
 
     private Priority priorityById(long id) {
         return priorities.findById(id).orElseThrow(() -> badRequest("issue.priority-invalid", id));
+    }
+
+    /** A group can be chosen when at least one of its members may be assigned in the project. */
+    private UserGroup assignableGroup(long projectId, long groupId) {
+        UserGroup group = groups.findById(groupId).orElseThrow(() -> badRequest("issue.group-invalid", groupId));
+        if (!permissions.groupHasMemberWith(groupId, projectId, ProjectPermission.ASSIGNABLE_USER)) {
+            throw badRequest("issue.group-not-assignable", group.getName());
+        }
+        return group;
     }
 
     private UserAccount assignable(long projectId, long userId) {
@@ -569,6 +684,7 @@ public class IssueService {
                 i.getDueDate(), parent, children,
                 i.getCreatedAt(), i.getUpdatedAt(), i.getResolvedAt(), i.getVersion(),
                 fields.origin(id), fields.remoteLinks(id), fields.movedTo(id),
-                timeEntries.editorInfo(p.getId(), access.project().user().id()));
+                timeEntries.editorInfo(p.getId(), access.project().user().id()),
+                GroupRef.of(i.getAssigneeGroup()), queueActions(access));
     }
 }

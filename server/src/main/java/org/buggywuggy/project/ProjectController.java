@@ -90,6 +90,15 @@ public class ProjectController {
         return projectService.assignableUsers(user, idOrKey, query, limit);
     }
 
+    /** Groups that can be an assignee group in this project (for the group picker). */
+    @GetMapping("/{idOrKey}/assignable-groups")
+    public List<org.buggywuggy.user.UserDtos.GroupRef> assignableGroups(
+            @AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey,
+            @RequestParam(required = false) String query,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+        return projectService.assignableGroups(user, idOrKey, query, limit);
+    }
+
     /** The current user's permissions in this project, e.g. to show or hide UI actions. */
     @GetMapping("/{idOrKey}/my-permissions")
     public MyProjectPermissionsResponse myPermissions(@AuthenticationPrincipal BuggyWuggyPrincipal user,

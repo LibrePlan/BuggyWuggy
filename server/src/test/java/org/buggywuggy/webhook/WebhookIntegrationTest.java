@@ -114,6 +114,8 @@ class WebhookIntegrationTest extends IssueTestSupport {
         assertThat(first.path("issue").path("key").asString()).isEqualTo(key);
         assertThat(first.path("issue").path("url").asString()).isEqualTo("http://bugs.test/browse/" + key);
         assertThat(first.path("issue").path("project").path("key").asString()).isEqualTo("WH");
+        assertThat(first.path("issue").has("assigneeGroup")).isTrue();
+        assertThat(first.path("issue").path("assigneeGroup").isNull()).isTrue();
         JsonNode changed = received.get(1).json();
         assertThat(changed.path("issue").path("summary").asString()).isEqualTo("Payment received <EUR>");
         assertThat(changed.path("changes").toString()).contains("summary", "Payment received <EUR>");

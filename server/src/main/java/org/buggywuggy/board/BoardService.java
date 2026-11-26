@@ -213,13 +213,15 @@ public class BoardService {
                        i.status_id, p.id as priority_id, p.name as priority_name, p.icon as priority_icon,
                        p.color as priority_color, u.id as user_id, u.username, u.display_name,
                        par.id as parent_id, par.number as parent_number, par.summary as parent_summary,
-                       ep.id as epic_id, ep.number as epic_number, ep.summary as epic_summary
+                       ep.id as epic_id, ep.number as epic_number, ep.summary as epic_summary,
+                       g.id as group_id, g.name as group_name
                 from issue i
                 join board_column_status cs on cs.board_id = :board and cs.status_id = i.status_id
                 join status s on s.id = i.status_id
                 join issue_type t on t.id = i.issue_type_id
                 left join priority p on p.id = i.priority_id
                 left join user_account u on u.id = i.assignee_id
+                left join user_group g on g.id = i.assignee_group_id
                 left join issue par on par.id = i.parent_id
                 left join issue_type pt on pt.id = par.issue_type_id
                 left join issue ep on ep.id = case
@@ -245,7 +247,9 @@ public class BoardService {
                         rs.getObject("user_id") == null ? null : new UserRef(rs.getLong("user_id"),
                                 rs.getString("username"), rs.getString("display_name")),
                         ref(rs, key, "parent"), ref(rs, key, "epic"), null, rs.getLong("version"),
-                        rs.getLong("board_column_id"))));
+                        rs.getLong("board_column_id"),
+                        rs.getObject("group_id") == null ? null : new org.buggywuggy.user.UserDtos.GroupRef(
+                                rs.getLong("group_id"), rs.getString("group_name")))));
         boolean truncated = issues.size() > MAX_ISSUES;
         if (truncated) {
             issues.subList(MAX_ISSUES, issues.size()).clear();
@@ -254,7 +258,7 @@ public class BoardService {
         List<BoardIssue> withUrgency = issues.stream().map(i -> new BoardIssue(i.id(), i.key(), i.summary(),
                 i.issueType(), i.status(), i.priority(), i.assignee(), i.parent(), i.epic(),
                 urgencies.containsKey(i.id()) ? urgencies.get(i.id()).urgency() : null, i.version(),
-                i.columnId())).toList();
+                i.columnId(), i.assigneeGroup())).toList();
 
         List<StatusRef> unmapped = jdbc.queryForList("""
                 select distinct ws.status_id

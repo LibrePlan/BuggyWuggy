@@ -110,6 +110,37 @@ class MailNotificationIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void theGroupHearsOfAQueuedIssueAndOnlyTheAssigneeOnceTaken() throws Exception {
+        long support = ((Number) admin.post("/api/v1/admin/groups", """
+                {"name": "Support"}""").json("$.id")).longValue();
+        long adaId = jdbc.queryForObject("select id from user_account where username = 'ada'", Long.class);
+        admin.put("/api/v1/admin/groups/" + support + "/members/" + adaId, null);
+        admin.put("/api/v1/admin/groups/" + support + "/members/" + bobId, null);
+        var created = admin.post("/api/v1/issues", """
+                {"project": "BUG", "issueTypeId": %d, "summary": "Printer on fire", "assigneeGroupId": %d}"""
+                .formatted(typeId("Bug"), support));
+        String key = created.json("$.key");
+
+        MimeMessage[] queued = deliver();
+        assertThat(Arrays.stream(queued).map(m -> {
+            try {
+                return to(m);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        })).containsExactlyInAnyOrder("[ada@example.org]", "[bob@example.org]");
+
+        smtp.purgeEmailFromAllMailboxes();
+        assertThat(ada.post("/api/v1/issues/" + key + "/take", null).status()).isEqualTo(200);
+        jdbc.update("update outbox_event set processed_at = now() where processed_at is null"); // the take itself
+        admin.post("/api/v1/issues/" + key + "/comments", """
+                {"body": "Any news?"}""");
+        MimeMessage[] taken = deliver();
+        assertThat(taken).hasSize(1);
+        assertThat(to(taken[0])).contains("ada@example.org");
+    }
+
+    @Test
     void bundlesAreHeldBackDuringTheQuietPeriod() {
         String key = createIssue(ada, "BUG", "Bug", "Slow page");
         bob.put("/api/v1/issues/" + key + "/watchers/" + bobId, null);

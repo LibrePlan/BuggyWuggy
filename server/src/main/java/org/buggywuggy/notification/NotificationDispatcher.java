@@ -54,7 +54,8 @@ import tools.jackson.databind.json.JsonMapper;
  * than {@code max-delay} after its first event. A bundle gets one mail per recipient, with
  * the template of its most important change and in the recipient's language.
  *
- * <p>Recipients are the reporter, the assignee (also the previous one, when it changed) and
+ * <p>Recipients are the reporter, the assignee (also the previous one, when it changed),
+ * the members of the assignee group while the issue waits in its queue (no assignee), and
  * the watchers; only active users with an e-mail address who may still see the issue, who
  * did not turn notifications off, and not the person who made the change unless they asked
  * for that.
@@ -66,7 +67,7 @@ public class NotificationDispatcher {
     private static final int BATCH = 2000;
     /** Fields with one value: several changes in a bundle are shown as one, first → last. */
     private static final Set<String> SINGLE_VALUED = Set.of(Fields.SUMMARY, Fields.DESCRIPTION, Fields.ISSUE_TYPE,
-            Fields.PRIORITY, Fields.ASSIGNEE, Fields.REPORTER, Fields.DUE_DATE, Fields.PARENT, Fields.STATUS,
+            Fields.PRIORITY, Fields.ASSIGNEE, Fields.ASSIGNEE_GROUP, Fields.REPORTER, Fields.DUE_DATE, Fields.PARENT, Fields.STATUS,
             Fields.RESOLUTION, Fields.PROJECT, Fields.KEY);
 
     private record Event(long id, String type, long issueId, Long actorId, String payload, Instant at) {
@@ -77,7 +78,7 @@ public class NotificationDispatcher {
 
     private record IssueRow(long projectId, String key, String summary, String description, String type,
             String status, String priority, String assignee, String reporter, Long reporterId, Long assigneeId,
-            String projectKey, String projectName) {
+            String projectKey, String projectName, Long assigneeGroupId) {
     }
 
     private record UserRow(long id, String username, String displayName, String email, String locale) {
@@ -202,6 +203,10 @@ public class NotificationDispatcher {
         }
         if (issue.assigneeId() != null) {
             recipients.add(issue.assigneeId());
+        } else if (issue.assigneeGroupId() != null) {
+            // In the group's queue: every member hears of it, until one of them takes it.
+            recipients.addAll(jdbc.queryForList("select user_id from group_membership where group_id = :g",
+                    Map.of("g", issue.assigneeGroupId()), Long.class));
         }
         recipients.addAll(jdbc.queryForList("select user_id from watcher where issue_id = :id",
                 Map.of("id", issueId), Long.class));
@@ -303,7 +308,8 @@ public class NotificationDispatcher {
     private IssueRow loadIssue(long issueId) {
         return jdbc.query("""
                 select p.id, p.key || '-' || i.number, i.summary, i.description, t.name, s.name, pr.name,
-                       a.display_name, r.display_name, i.reporter_id, i.assignee_id, p.key, p.name
+                       a.display_name, r.display_name, i.reporter_id, i.assignee_id, p.key, p.name,
+                       i.assignee_group_id
                 from issue i
                 join project p on p.id = i.project_id
                 join issue_type t on t.id = i.issue_type_id
@@ -318,7 +324,7 @@ public class NotificationDispatcher {
             Long assigneeId = rs.wasNull() ? null : assignee;
             return new IssueRow(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
                     rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9), reporterId, assigneeId,
-                    rs.getString(12), rs.getString(13));
+                    rs.getString(12), rs.getString(13), rs.getObject(14, Long.class));
         }).stream().findFirst().orElse(null);
     }
 

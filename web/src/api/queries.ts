@@ -76,6 +76,8 @@ export const keys = {
   components: (key: string) => ['project', key, 'components'] as const,
   versions: (key: string) => ['project', key, 'versions'] as const,
   assignable: (key: string, query: string) => ['project', key, 'assignable', query] as const,
+  assignableGroups: (key: string, query: string) => ['project', key, 'assignableGroups', query] as const,
+  myGroups: ['myself', 'groups'] as const,
   issue: (key: string) => ['issue', key] as const,
   transitions: (key: string) => ['issue', key, 'transitions'] as const,
   history: (key: string) => ['issue', key, 'history'] as const,
@@ -205,6 +207,20 @@ export function useAssignableUsers(key: string | undefined, query: string, enabl
     enabled: enabled && !!key,
     placeholderData: keepPreviousData,
   });
+}
+
+export function useAssignableGroups(key: string | undefined, query: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.assignableGroups(key ?? '', query),
+    queryFn: () => get<GroupRef[]>(`/api/v1/projects/${seg(key!)}/assignable-groups`, { query, limit: 20 }),
+    enabled: enabled && !!key,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** The groups the current user is a member of. */
+export function useMyGroups(enabled = true) {
+  return useQuery({ queryKey: keys.myGroups, queryFn: () => get<GroupRef[]>('/api/v1/myself/groups'), enabled });
 }
 
 export function useIssue(key: string) {

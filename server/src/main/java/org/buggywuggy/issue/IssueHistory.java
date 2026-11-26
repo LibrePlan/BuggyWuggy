@@ -34,6 +34,8 @@ public class IssueHistory {
         public static final String ISSUE_TYPE = "issuetype";
         public static final String PRIORITY = "priority";
         public static final String ASSIGNEE = "assignee";
+        /** The group whose queue the issue is in (value: group id, text: group name). */
+        public static final String ASSIGNEE_GROUP = "assigneegroup";
         public static final String REPORTER = "reporter";
         public static final String DUE_DATE = "duedate";
         public static final String LABELS = "labels";
