@@ -50,9 +50,12 @@ public class IssueLinkService {
     private final ProjectPermissionService permissions;
     private final NamedParameterJdbcTemplate jdbc;
     private final Clock clock;
+    private final IssueVisibility visibility;
 
     public IssueLinkService(IssueService issues, IssueFieldStore fields, IssueHistory history,
-            ProjectPermissionService permissions, NamedParameterJdbcTemplate jdbc, Clock clock) {
+            ProjectPermissionService permissions, NamedParameterJdbcTemplate jdbc, Clock clock,
+            IssueVisibility visibility) {
+        this.visibility = visibility;
         this.issues = issues;
         this.fields = fields;
         this.history = history;
@@ -73,9 +76,14 @@ public class IssueLinkService {
         IssueAccess access = issues.access(user, issueIdOrKey);
         Map<Long, Boolean> browsable = new HashMap<>();
         browsable.put(access.project().projectId(), true);
-        return query(access.issue().getId(), null).stream()
+        List<Row> rows = query(access.issue().getId(), null).stream()
                 .filter(l -> browsable.computeIfAbsent(l.projectId(), projectId ->
                         permissions.permissionsOf(user, projectId).contains(ProjectPermission.BROWSE_PROJECT)))
+                .toList();
+        // Restricted issues the user may not see are left out, as if the link did not exist.
+        java.util.Set<Long> visible = visibility.visibleIds(user,
+                rows.stream().filter(Row::restricted).map(r -> r.response().issue().id()).toList());
+        return rows.stream().filter(r -> !r.restricted() || visible.contains(r.response().issue().id()))
                 .map(Row::response)
                 .toList();
     }
@@ -152,7 +160,7 @@ public class IssueLinkService {
         fields.touch(issueId, now);
     }
 
-    private record Row(long projectId, IssueLinkResponse response) {
+    private record Row(long projectId, boolean restricted, IssueLinkResponse response) {
     }
 
     private List<Row> query(long issueId, Long linkId) {
@@ -160,7 +168,7 @@ public class IssueLinkService {
         return jdbc.query("""
                 select l.id, t.id as type_id, t.name as type_name, t.outward_description, t.inward_description,
                        l.source_issue_id = :issue as outward,
-                       o.id as other_id, o.number, o.summary, p.id as project_id, p.key as project_key,
+                       o.id as other_id, o.number, o.summary, o.restricted, p.id as project_id, p.key as project_key,
                        it.name as type_name2, it.icon, it.hierarchy_level, it.id as issue_type_id,
                        s.id as status_id, s.name as status_name, s.category
                 from issue_link l
@@ -182,7 +190,7 @@ public class IssueLinkService {
                             rs.getInt("hierarchy_level")),
                     new StatusRef(rs.getLong("status_id"), rs.getString("status_name"),
                             Status.Category.valueOf(rs.getString("category"))));
-            return new Row(rs.getLong("project_id"), new IssueLinkResponse(rs.getLong("id"), type,
+            return new Row(rs.getLong("project_id"), rs.getBoolean("restricted"), new IssueLinkResponse(rs.getLong("id"), type,
                     outward ? LinkDirection.OUTWARD : LinkDirection.INWARD,
                     outward ? type.outward() : type.inward(), other));
         });

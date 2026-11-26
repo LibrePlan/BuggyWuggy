@@ -325,12 +325,27 @@ public class WebhookService {
         }
         Map<String, Object> body = envelope(event, at);
         body.put("actor", actorId == null ? null : user(actorId));
-        body.put("issue", issue(issueId));
-        if (changes != null) {
-            body.put("changes", changes);
-        }
-        if (commentId != null) {
-            body.put("comment", comment(commentId));
+        Map<String, Object> issue = issue(issueId);
+        if (Boolean.TRUE.equals(issue.get("restricted"))) {
+            // A restricted issue: only its key and state, no summary, description, comments or
+            // changed values (docs/plan-processes.md, "Restricted issues").
+            issue.keySet().retainAll(List.of("id", "key", "url", "status", "project", "restricted", "updatedAt",
+                    "resolvedAt"));
+            body.put("issue", issue);
+            if (changes != null) {
+                body.put("changes", changes.stream().map(c -> Map.of("field", c.field())).distinct().toList());
+            }
+            if (commentId != null) {
+                body.put("comment", Map.of("id", commentId));
+            }
+        } else {
+            body.put("issue", issue);
+            if (changes != null) {
+                body.put("changes", changes);
+            }
+            if (commentId != null) {
+                body.put("comment", comment(commentId));
+            }
         }
         String text = json.writeValueAsString(body);
         for (Long webhook : webhooks) {
@@ -379,7 +394,7 @@ public class WebhookService {
                        r.id as r_id, r.username as r_username, r.display_name as r_name,
                        a.id as a_id, a.username as a_username, a.display_name as a_name,
                        g.id as g_id, g.name as g_name,
-                       i.due_date, i.created_at, i.updated_at, i.resolved_at
+                       i.due_date, i.created_at, i.updated_at, i.resolved_at, i.restricted
                 from issue i join project p on p.id = i.project_id
                 join issue_type t on t.id = i.issue_type_id join status s on s.id = i.status_id
                 left join priority pr on pr.id = i.priority_id
@@ -411,6 +426,7 @@ public class WebhookService {
                     issue.put("updatedAt", rs.getTimestamp("updated_at").toInstant().toString());
                     Timestamp resolved = rs.getTimestamp("resolved_at");
                     issue.put("resolvedAt", resolved == null ? null : resolved.toInstant().toString());
+                    issue.put("restricted", rs.getBoolean("restricted"));
                     return issue;
                 });
     }

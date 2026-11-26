@@ -49,9 +49,11 @@ public class IssueEvents {
     private final ProjectPermissionService permissions;
     private final JsonMapper json;
     private final WebhookService webhooks;
+    private final org.buggywuggy.issue.IssueVisibility visibility;
 
     public IssueEvents(NamedParameterJdbcTemplate jdbc, ProjectPermissionService permissions, JsonMapper json,
-            WebhookService webhooks) {
+            WebhookService webhooks, org.buggywuggy.issue.IssueVisibility visibility) {
+        this.visibility = visibility;
         this.jdbc = jdbc;
         this.permissions = permissions;
         this.json = json;
@@ -87,8 +89,10 @@ public class IssueEvents {
                 select reporter_id from issue where id = :id and reporter_id is not null
                 union select assignee_id from issue where id = :id and assignee_id is not null
                 union select user_id from watcher where issue_id = :id""", params, Long.class));
+        Set<Long> visible = visibility.visibleTo(issueId, recipients);
         List<Long> allowed = recipients.stream()
                 .filter(u -> permissions.userHas(u, row.projectId(), ProjectPermission.BROWSE_PROJECT))
+                .filter(visible::contains)
                 .toList();
         Deleted d = row.deleted();
         record(DELETED, issueId, actorId, at, new Deleted(d.key(), d.summary(), d.issueType(), d.status(),

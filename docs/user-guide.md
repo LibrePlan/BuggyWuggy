@@ -22,15 +22,16 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 12. [Attachments](#attachments)
 13. [Linking issues](#linking-issues)
 14. [Watching issues](#watching-issues)
-15. [Searching for issues](#searching-for-issues)
-16. [The board](#the-board)
-17. [Saved filters](#saved-filters)
-18. [Your profile](#your-profile)
-19. [E-mail notifications](#e-mail-notifications)
-20. [Project settings](#project-settings)
-21. [Permissions: why can't I…?](#permissions-why-cant-i)
-22. [Sending feedback to the developers](#sending-feedback-to-the-developers)
-23. [Not available yet](#not-available-yet)
+15. [Restricted issues](#restricted-issues)
+16. [Searching for issues](#searching-for-issues)
+17. [The board](#the-board)
+18. [Saved filters](#saved-filters)
+19. [Your profile](#your-profile)
+20. [E-mail notifications](#e-mail-notifications)
+21. [Project settings](#project-settings)
+22. [Permissions: why can't I…?](#permissions-why-cant-i)
+23. [Sending feedback to the developers](#sending-feedback-to-the-developers)
+24. [Not available yet](#not-available-yet)
 
 ## Concepts
 
@@ -457,6 +458,40 @@ comment on.
 
 Watchers get [e-mail notifications](#e-mail-notifications) about changes.
 
+## Restricted issues
+
+Most issues can be seen by everyone who may see the project. A **restricted** issue, for example a
+security problem or a matter about one person, can only be seen by:
+
+- its **assignee** and the members of its **assignee group** (see
+  [Assigning to a group](#assigning-to-a-group));
+- its **viewers**: people and groups chosen for this issue;
+- people with the project permission *View restricted issues* (by default the project's
+  *Administrators*).
+
+For everyone else the issue does not exist: it is not in searches, filters, counts, the board,
+*My issues* or the links and sub-tasks of other issues, and a direct link answers *Not found*.
+Its comments, attachments and history are hidden in the same way. Mails about it only go to
+people who may see it, and webhooks send only its key and status.
+
+The right column of the issue page shows **Visibility**: *Everyone in the project* or
+**Restricted** with the viewers. **Change** opens a dialog with a switch **Restricted** and the
+viewers, where you add people and groups or remove them. Only holders of *View restricted
+issues* can change this; for others the button is greyed out with a **?**. Every change appears
+in the issue's history.
+
+Things to know:
+
+- **The reporter is not a viewer by itself.** Add them when they should keep following the issue.
+- A restricted issue in a list shows a **lock** before its summary.
+- When an issue's **parent** is restricted and you may not see it, the issue shows
+  *a restricted issue* in its place. An epic or issue tells how many of its restricted sub-tasks
+  it leaves out.
+- Time spent on a restricted issue still counts in the project's budget and in *including
+  sub-tasks* of its parent, without telling budget managers which issue it is.
+- When a restricted issue moves to another project, the closed issue with the old key that stays
+  behind is restricted for the same people.
+
 ## Searching for issues
 
 Open **Issues** in the top bar. The page shows a list of issues and, above it, the search
@@ -481,7 +516,8 @@ priority, status, due date or urgency. The button next to it switches between as
 The search conditions are part of the page address, so you can bookmark a search or send its
 link to a colleague. They will see the same search, limited to the projects they have access to.
 
-You only ever find issues in projects you may see.
+You only ever find issues in projects you may see, and of the [restricted issues](#restricted-issues)
+only those you may see.
 
 ## The board
 
@@ -653,6 +689,7 @@ the default settings:
 | See a project and its issues, create issues, comment, attach files, delete your own attachments | Everyone in the project's *Users* role (by default all users) |
 | Edit, assign, transition and link issues; be assigned issues; manage watchers | *Developers* and *Administrators* of the project |
 | Take an issue from a group's queue | Members of that group who may be assigned issues in the project |
+| See every restricted issue; restrict issues and choose their viewers | *Administrators* of the project (permission *View restricted issues*) |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
 | See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
 | Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |

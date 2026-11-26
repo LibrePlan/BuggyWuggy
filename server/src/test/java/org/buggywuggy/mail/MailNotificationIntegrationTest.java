@@ -141,6 +141,24 @@ class MailNotificationIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void aRestrictedIssueOnlyMailsThoseWhoMaySeeIt() throws Exception {
+        String key = createIssue(ada, "BUG", "Bug", "Secret flaw");
+        bob.put("/api/v1/issues/" + key + "/watchers/" + bobId, null);
+        long adaId = jdbc.queryForObject("select id from user_account where username = 'ada'", Long.class);
+        // ada is the reporter, bob a watcher; only ada becomes a viewer.
+        var restricted = admin.put("/api/v1/issues/" + key + "/restriction", """
+                {"restricted": true, "userIds": [%d]}""".formatted(adaId));
+        assertThat(restricted.status()).as(restricted.toString()).isEqualTo(200);
+        jdbc.update("delete from outbox_event");
+        admin.post("/api/v1/issues/" + key + "/comments", """
+                {"body": "Patched."}""");
+
+        MimeMessage[] mails = deliver();
+        assertThat(mails).hasSize(1);
+        assertThat(to(mails[0])).contains("ada@example.org");
+    }
+
+    @Test
     void bundlesAreHeldBackDuringTheQuietPeriod() {
         String key = createIssue(ada, "BUG", "Bug", "Slow page");
         bob.put("/api/v1/issues/" + key + "/watchers/" + bobId, null);

@@ -36,6 +36,7 @@ import type {
   GroupPage,
   GroupRef,
   GroupResponse,
+  RestrictionResponse,
   ProjectRoleMembers,
   UserPage,
   UserResponse,
@@ -98,6 +99,7 @@ export const keys = {
   budget: (key: string) => ['project', key, 'budget'] as const,
   costRates: (key: string) => ['project', key, 'budget', 'rates'] as const,
   issueTime: (key: string) => ['issue', key, 'time'] as const,
+  restriction: (key: string) => ['issue', key, 'restriction'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
@@ -648,6 +650,15 @@ export function useCostRates(projectKey: string) {
   return useQuery({
     queryKey: keys.costRates(projectKey),
     queryFn: () => get<CostRateResponse[]>(`/api/v1/projects/${seg(projectKey)}/cost-rates`),
+  });
+}
+
+/** Whether the issue is restricted, and its viewers. */
+export function useRestriction(issueKey: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.restriction(issueKey),
+    queryFn: () => get<RestrictionResponse>(`/api/v1/issues/${seg(issueKey)}/restriction`),
+    enabled,
   });
 }
 

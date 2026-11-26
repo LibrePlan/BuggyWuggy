@@ -9,6 +9,7 @@
 - **Full change history** for every issue, covering who changed what, when, and from what to what. The history is read-only.
 - **Safe concurrent editing:** nobody overwrites someone else's changes by accident.
 - **Assigning to a group:** an issue can wait in the queue of a group (such as *Support*) until a member takes it, and can be released back to the queue. Members see *Waiting in my groups* on My issues and get its mails while it waits; the board has a lane per group queue.
+- **Restricted issues:** an issue can be visible only to its assignee, its assignee group, chosen people and groups, and holders of *View restricted issues*. For everyone else it does not exist: not in search, counts, the board, links, mail or webhooks.
 - **Moving issues to another project:** the issue gets a new key and keeps its comments, attachments, history and links; a closed issue with the old key points to it.
 
 ## Collaboration

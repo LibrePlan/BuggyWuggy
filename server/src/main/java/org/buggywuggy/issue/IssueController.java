@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -41,8 +42,11 @@ public class IssueController {
     private final IssueService issueService;
     private final IssueWorkflowService workflowService;
     private final IssueMover mover;
+    private final RestrictionService restrictions;
 
-    public IssueController(IssueService issueService, IssueWorkflowService workflowService, IssueMover mover) {
+    public IssueController(IssueService issueService, IssueWorkflowService workflowService, IssueMover mover,
+            RestrictionService restrictions) {
+        this.restrictions = restrictions;
         this.issueService = issueService;
         this.workflowService = workflowService;
         this.mover = mover;
@@ -95,6 +99,20 @@ public class IssueController {
     @PostMapping("/api/v1/issues/{idOrKey}/release")
     public IssueResponse release(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey) {
         return issueService.release(user, idOrKey);
+    }
+
+    /** Whether the issue is restricted, and its viewers. */
+    @GetMapping("/api/v1/issues/{idOrKey}/restriction")
+    public RestrictionService.RestrictionResponse restriction(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String idOrKey) {
+        return restrictions.get(user, idOrKey);
+    }
+
+    /** Restricts the issue (or lifts it) and replaces its viewers; needs View restricted issues. */
+    @PutMapping("/api/v1/issues/{idOrKey}/restriction")
+    public RestrictionService.RestrictionResponse setRestriction(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String idOrKey, @Valid @RequestBody RestrictionService.RestrictionRequest request) {
+        return restrictions.set(user, idOrKey, request);
     }
 
     /** Whether the issue can be moved to another project, and to which projects. */

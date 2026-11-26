@@ -136,6 +136,25 @@ public class ProjectPermissionService {
                 Map.of("groupId", groupId, "projectId", projectId, "permission", permission.name()), Long.class);
     }
 
+    /**
+     * The ids of the projects where the user holds {@code permission} through the permission
+     * scheme (with the demo user's fixed permissions), e.g. to put in a query as a parameter.
+     */
+    public java.util.List<Long> projectsWith(BuggyWuggyPrincipal user, ProjectPermission permission) {
+        if (demo.isDemoUser(user)) {
+            return demo.demoPermissions(DemoMode.PROJECT_KEY, Set.of()).contains(permission)
+                    ? jdbc.queryForList("select id from project where key = :key",
+                            Map.of("key", DemoMode.PROJECT_KEY), Long.class)
+                    : java.util.List.of();
+        }
+        return jdbc.queryForList("""
+                select p.id from project p
+                where exists (select 1 from permission_grant pg
+                              where pg.permission_scheme_id = p.permission_scheme_id
+                                and pg.permission = :permission and """ + GRANT_APPLIES_TO_USER + ")",
+                Map.of("userId", user.id(), "permission", permission.name()), Long.class);
+    }
+
     /** Whether the user is a member of the group. */
     public boolean isMember(long userId, long groupId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(

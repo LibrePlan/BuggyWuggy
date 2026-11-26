@@ -36,6 +36,10 @@ public class IssueHistory {
         public static final String ASSIGNEE = "assignee";
         /** The group whose queue the issue is in (value: group id, text: group name). */
         public static final String ASSIGNEE_GROUP = "assigneegroup";
+        /** Restricted issue (text: "true" / "false"). */
+        public static final String RESTRICTED = "restricted";
+        /** The viewers of a restricted issue (text: their names, comma-separated). */
+        public static final String VIEWERS = "viewers";
         public static final String REPORTER = "reporter";
         public static final String DUE_DATE = "duedate";
         public static final String LABELS = "labels";

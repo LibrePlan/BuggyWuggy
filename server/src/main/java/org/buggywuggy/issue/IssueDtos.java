@@ -75,7 +75,16 @@ public final class IssueDtos {
             @ApiNullable IssueOrigin origin, List<RemoteLink> remoteLinks,
             @ApiNullable IssueRef movedTo,
             org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking,
-            @ApiNullable GroupRef assigneeGroup, QueueActions queue) {
+            @ApiNullable GroupRef assigneeGroup, QueueActions queue, Restriction restriction) {
+    }
+
+    /**
+     * Per-issue visibility. {@code restricted}: only the assignee, the assignee group, the viewers
+     * and holders of View restricted issues see the issue. {@code canRestrict}: the user may change
+     * that and the viewers. {@code parentHidden}: the issue has a parent the user may not see
+     * ({@code parent} is then null); {@code hiddenChildren}: sub-tasks or epic issues left out.
+     */
+    public record Restriction(boolean restricted, boolean canRestrict, boolean parentHidden, int hiddenChildren) {
     }
 
     /**
@@ -103,11 +112,11 @@ public final class IssueDtos {
     public record IssueSummaryResponse(long id, String key, ProjectRef project, String summary,
             IssueTypeRef issueType, StatusRef status, @ApiNullable PriorityRef priority,
             @ApiNullable ResolutionRef resolution, @ApiNullable UserRef assignee, Instant createdAt,
-            Instant updatedAt, @ApiNullable Double urgency, @ApiNullable GroupRef assigneeGroup) {
+            Instant updatedAt, @ApiNullable Double urgency, @ApiNullable GroupRef assigneeGroup, boolean restricted) {
 
         public IssueSummaryResponse withUrgency(Double value) {
             return new IssueSummaryResponse(id, key, project, summary, issueType, status, priority, resolution,
-                    assignee, createdAt, updatedAt, value, assigneeGroup);
+                    assignee, createdAt, updatedAt, value, assigneeGroup, restricted);
         }
     }
 

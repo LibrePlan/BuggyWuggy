@@ -78,6 +78,8 @@ Nobody else sees it, even when they may browse the project.
 
 Hidden steps are built on a general mechanism, built before processes (see [plan-release-2.0.md](plan-release-2.0.md), step 3):
 
+Status: **built** (release 2.0, branch `plan/issue-visibility`, migration V102). See *As built* after *Speed*.
+
 - An issue can be **restricted** (`issue.restricted`). A restricted issue is visible only to its assignee, the members of its assignee group, the users and groups in its list of **viewers** (`issue_viewer`), and holders of `VIEW_RESTRICTED_ISSUES` in its project.
 - A hidden process step is a restricted issue. The process puts the initiator and the planned user or group in its viewers.
 - Other uses later (for example a confidential security bug) need no new access rules.
@@ -110,6 +112,18 @@ Where a hidden step is part of something the user may see, it keeps its place bu
   - `issue_viewer (issue_id)`, `issue_viewer (user_id)` and `issue_viewer (group_id)`.
 - **Measured, not assumed:** a test database with 100,000 issues in 50 projects, 1 % restricted. The test runs `explain analyze` of the issue list, search with count, the board and *My issues* with and without the fragment, and fails when a query with the fragment becomes more than 20 % slower or stops using its index. The same test runs again with processes.
 
+
+### As built
+
+- **Rule:** `IssueVisibility.ISSUE_VISIBLE` is `(not i.restricted or i.id in (:visIssueIds) or i.project_id in (:visProjectIds))`. Per request, `IssueVisibility.viewer(user)` looks up the restricted issues the user sees as assignee, member of the assignee group or viewer (one indexed query), and the projects where the user holds `VIEW_RESTRICTED_ISSUES`. An `exists` on `issue_viewer` in every row made PostgreSQL hash the viewers up front and give up the early stop of lists with `limit` (the issue list went from 0.3 to 2 ms); with the list of ids the plans stay the same.
+- **Single issues:** `IssueService.access` answers *not found* for a restricted issue the user may not see, so the issue page, comments, history, attachments (also the download), links, watchers, urgency, transitions, Take and Release, moving and the restriction itself all follow.
+- **Lists:** search with its count (also *My issues* and saved filters), labels, the board (cards, and the parent and epic of a card), the links of an issue, its sub-tasks (`restriction.hiddenChildren`), its parent (`parent` null, `restriction.parentHidden`), and a parent chosen for a new or changed issue.
+- **Mail:** recipients who may not see the issue are left out, also for the mail about a deleted issue. **Webhooks:** for a restricted issue only `id`, `key`, `url`, `status`, `project`, `restricted` and the dates; `changes` only the field names; `comment` only its id.
+- **Restricting:** `GET` and `PUT /api/v1/issues/{key}/restriction` (`restricted`, `userIds`, `groupIds`); changing needs `VIEW_RESTRICTED_ISSUES`. History fields `restricted` and `viewers`. On the issue page: the field *Visibility* with a dialog; a lock in lists. Errors: `issue.restrict-permission` (403), `issue.viewer-user-invalid`, `issue.viewer-group-invalid` (400).
+- **Moving:** the stub with the old key of a restricted issue is restricted too, with the same assignee, group and viewers.
+- **Budget:** the totals include restricted issues; no endpoint lists issues by key or summary, so nothing leaks there.
+- **Not hidden:** the history of a visible issue keeps link entries such as *blocks RI-7* that were written before the other issue was restricted (key only, no summary).
+- **Speed test:** `IssueVisibilityPerformanceTest` (JUnit tag `performance`, run by `./mvnw verify -Pperformance` and so by `scripts/ci-local.sh`). Measured at the time of building, per request, with 333 visible restricted issues: the lookup 0.7 ms; then the issue list and the board about +1 %, *My issues* +6 %, the count over all 100,000 issues +15 %. The test allows 20 % plus 1 ms.
 ## Data model
 
 **Restricted issues (migration V102)**

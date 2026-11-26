@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/restriction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["restriction"];
+        put: operations["setRestriction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/{idOrKey}/comments/{commentId}/time": {
         parameters: {
             query?: never;
@@ -2070,6 +2086,21 @@ export interface components {
             count: number;
             watchers: components["schemas"]["UserRef"][] | null;
         };
+        RestrictionRequest: {
+            restricted: boolean;
+            userIds?: number[];
+            groupIds?: number[];
+        };
+        GroupRef: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        RestrictionResponse: {
+            restricted: boolean;
+            users: components["schemas"]["UserRef"][];
+            groups: components["schemas"]["GroupRef"][];
+        };
         CommentTimeRequest: {
             /** Format: int32 */
             timeSpentMinutes?: number | null;
@@ -2182,11 +2213,6 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
-        };
-        GroupRef: {
-            /** Format: int64 */
-            id: number;
-            name: string;
         };
         UserResponse: {
             /** Format: int64 */
@@ -2379,6 +2405,7 @@ export interface components {
             timeTracking: components["schemas"]["CommentTimeInfo"];
             assigneeGroup: components["schemas"]["GroupRef"] | null;
             queue: components["schemas"]["QueueActions"];
+            restriction: components["schemas"]["Restriction"];
         };
         IssueTypeRef: {
             /** Format: int64 */
@@ -2425,6 +2452,13 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        Restriction: {
+            restricted: boolean;
+            canRestrict: boolean;
+            parentHidden: boolean;
+            /** Format: int32 */
+            hiddenChildren: number;
         };
         StatusRef: {
             /** Format: int64 */
@@ -2547,6 +2581,7 @@ export interface components {
             /** Format: double */
             urgency: number | null;
             assigneeGroup: components["schemas"]["GroupRef"] | null;
+            restricted: boolean;
         };
         PageResponseIssueSummaryResponse: {
             items: components["schemas"]["IssueSummaryResponse"][];
@@ -3038,7 +3073,7 @@ export interface components {
             groups: components["schemas"]["GroupRef"][];
         };
         MyProjectPermissionsResponse: {
-            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET")[];
+            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES")[];
         };
         CostRateResponse: {
             user: components["schemas"]["UserRef"];
@@ -3734,6 +3769,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WatchersResponse"];
+                };
+            };
+        };
+    };
+    restriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestrictionResponse"];
+                };
+            };
+        };
+    };
+    setRestriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestrictionResponse"];
                 };
             };
         };

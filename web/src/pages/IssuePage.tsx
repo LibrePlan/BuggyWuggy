@@ -57,6 +57,7 @@ import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { TransitionModal } from '../components/TransitionModal';
 import { UserLabel } from '../components/UserLabel';
 import { GroupPicker } from '../components/GroupPicker';
+import { RestrictedBadge, RestrictionField } from '../components/IssueRestriction';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -140,15 +141,23 @@ function IssueView({ issue }: { issue: IssueResponse }) {
             {issue.parent.key}
           </Anchor>
         )}
+        {issue.restriction.parentHidden && (
+          <Text size="sm" c="dimmed">
+            {t('restriction.hiddenParent')}
+          </Text>
+        )}
         <Group gap={6} wrap="nowrap">
           <IssueTypeIcon type={issue.issueType} size={16} />
           <Text size="sm">{issue.key}</Text>
         </Group>
       </Breadcrumbs>
 
-      <Title order={2} className="bw-pre-wrap">
-        {issue.summary}
-      </Title>
+      <Group gap="sm" align="center" wrap="nowrap">
+        <Title order={2} className="bw-pre-wrap">
+          {issue.summary}
+        </Title>
+        {issue.restriction.restricted && <RestrictedBadge />}
+      </Group>
 
       {issue.movedTo && (
         <Alert color="blue" icon={<IconArrowForward size={16} />}>
@@ -229,6 +238,11 @@ function IssueView({ issue }: { issue: IssueResponse }) {
               )}
             </Section>
 
+            {issue.children.length === 0 && issue.restriction.hiddenChildren > 0 && (
+              <Text size="sm" c="dimmed">
+                {t('restriction.hiddenChildren', { count: issue.restriction.hiddenChildren })}
+              </Text>
+            )}
             {issue.children.length > 0 && (
               <Section title={issue.issueType.hierarchyLevel > 0 ? t('issue.issuesInEpic') : t('issue.subtasks')}>
                 <Table verticalSpacing={6}>
@@ -253,6 +267,11 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                     ))}
                   </Table.Tbody>
                 </Table>
+                {issue.restriction.hiddenChildren > 0 && (
+                  <Text size="sm" c="dimmed" mt="xs">
+                    {t('restriction.hiddenChildren', { count: issue.restriction.hiddenChildren })}
+                  </Text>
+                )}
               </Section>
             )}
 
@@ -360,6 +379,9 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                     onRelease={() => release.mutate()}
                   />
                 )}
+                <Field label={t('restriction.visibility')}>
+                  <RestrictionField issue={issue} />
+                </Field>
                 <Field label={t('issue.reporter')}>
                   <UserLabel user={issue.reporter} emptyLabel="—" />
                 </Field>

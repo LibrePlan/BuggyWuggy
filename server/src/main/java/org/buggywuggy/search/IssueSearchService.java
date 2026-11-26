@@ -31,6 +31,7 @@ import org.buggywuggy.search.IssueQuery.Sort;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.taskwarrior.Urgency;
 import org.buggywuggy.taskwarrior.UrgencyService;
+import org.buggywuggy.issue.IssueVisibility;
 import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -64,7 +65,7 @@ public class IssueSearchService {
             """;
 
     private static final String COLUMNS = """
-            select i.id, i.number, i.summary, i.created_at, i.updated_at,
+            select i.id, i.number, i.summary, i.created_at, i.updated_at, i.restricted,
                    p.id as p_id, p.key as p_key, p.name as p_name,
                    it.id as it_id, it.name as it_name, it.icon as it_icon, it.hierarchy_level as it_level,
                    s.id as s_id, s.name as s_name, s.category as s_category,
@@ -79,15 +80,19 @@ public class IssueSearchService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final UrgencyService urgency;
+    private final IssueVisibility visibility;
 
-    public IssueSearchService(NamedParameterJdbcTemplate jdbc, UrgencyService urgency) {
+    public IssueSearchService(NamedParameterJdbcTemplate jdbc, UrgencyService urgency, IssueVisibility visibility) {
         this.jdbc = jdbc;
         this.urgency = urgency;
+        this.visibility = visibility;
     }
 
     public PageResponse<IssueSummaryResponse> search(BuggyWuggyPrincipal user, IssueQuery query, int page, int size) {
         Conditions where = new Conditions(user);
         where.add("(" + ProjectPermissionService.PROJECT_BROWSABLE + ")");
+        where.add(IssueVisibility.ISSUE_VISIBLE);
+        visibility.bind(user, where.params);
         String rank = textCondition(query.text(), where);
         ids(where, "i.project_id", "projects", query.projectIds());
         ids(where, "i.issue_type_id", "types", query.issueTypeIds());
@@ -282,7 +287,8 @@ public class IssueSearchService {
                         Status.Category.valueOf(rs.getString("s_category"))),
                 priority, resolution, assignee,
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), null,
-                rs.getObject("ag_id") == null ? null : new GroupRef(rs.getLong("ag_id"), rs.getString("ag_name")));
+                rs.getObject("ag_id") == null ? null : new GroupRef(rs.getLong("ag_id"), rs.getString("ag_name")),
+                rs.getBoolean("restricted"));
     }
 
     /** The WHERE conditions and parameters of one search. */

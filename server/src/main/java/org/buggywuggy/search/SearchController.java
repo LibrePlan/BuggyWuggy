@@ -38,8 +38,11 @@ public class SearchController {
     private final IssueSearchService search;
     private final SavedFilterService filters;
     private final NamedParameterJdbcTemplate jdbc;
+    private final org.buggywuggy.issue.IssueVisibility visibility;
 
-    public SearchController(IssueSearchService search, SavedFilterService filters, NamedParameterJdbcTemplate jdbc) {
+    public SearchController(IssueSearchService search, SavedFilterService filters, NamedParameterJdbcTemplate jdbc,
+            org.buggywuggy.issue.IssueVisibility visibility) {
+        this.visibility = visibility;
         this.search = search;
         this.filters = filters;
         this.jdbc = jdbc;
@@ -67,9 +70,12 @@ public class SearchController {
                 join issue i on i.id = l.issue_id
                 join project p on p.id = i.project_id
                 where lower(l.label) like :pattern escape '\\'
-                  and """ + " " + ProjectPermissionService.PROJECT_BROWSABLE + """
+                  and """ + " " + ProjectPermissionService.PROJECT_BROWSABLE
+                + " and " + org.buggywuggy.issue.IssueVisibility.ISSUE_VISIBLE + """
                  order by l.label limit :limit""",
-                Map.of("pattern", SqlLike.containsPattern(query == null ? "" : query), "userId", user.id(), "limit", limit),
+                visibility.bind(user, new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
+                        .addValue("pattern", SqlLike.containsPattern(query == null ? "" : query))
+                        .addValue("userId", user.id()).addValue("limit", limit)),
                 String.class);
     }
 

@@ -102,9 +102,10 @@ cmd_run() {
     echo "Log: $out/build.log"
     (
         cd "$work"
-        echo "== ./mvnw -B -ntp verify"
+        echo "== ./mvnw -B -ntp verify -Pperformance"
         # As on the server: the single sign-on tests use the built-in OpenID Connect provider.
-        BUGGYWUGGY_TEST_OIDC=mock ./mvnw -B -ntp verify
+        # Locally also the speed tests (@Tag("performance"), e.g. IssueVisibilityPerformanceTest).
+        BUGGYWUGGY_TEST_OIDC=mock ./mvnw -B -ntp verify -Pperformance
         echo "== scripts/ci/check-api-types.sh"
         DB_CONTAINER=buggywuggy-ci-local-$$ RUNNER_TEMP="$out/tmp" scripts/ci/check-api-types.sh
     ) 2>&1 | tee "$out/build.log" | phases || status=$?
