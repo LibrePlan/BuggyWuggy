@@ -24,7 +24,7 @@ A test run copies the steps when it is created. Editing a test case later never 
 - **Issue type `Test`:** icon `test`, hierarchy level 0, after *Feature*. It is added like `V19__feature_issue_type.sql`: only when no type named "test" exists.
 - **Project permission `MANAGE_TESTS`** (shown as *Test creator*):
   - added to `ProjectPermission` and to the check constraint `permission_grant_permission_ck`;
-  - granted by default to the project role *Administrators* in every permission scheme.
+  - granted by default to the project role *Administrators* in every permission scheme. Giving it to testers who are not project administrators needs the permission scheme editor ([proposal-permission-schemes.md](proposal-permission-schemes.md)), which comes after 2.0.
 - **`test_case`:** `id`, `project_id` (FK project, on delete cascade), `name`, `description` (Markdown), `auto_resolve boolean default false`, `archived boolean`, `created_by`, `created_at`, `updated_at`. Unique `(project_id, lower(name))`.
 - **`test_case_step`:** `id`, `test_case_id` (FK, on delete cascade), `position`, `action` (Markdown, required), `expected_result` (Markdown, optional). Unique `(test_case_id, position)`.
 - **`issue_test_run`:** `issue_id` (PK, FK issue, on delete cascade), `test_case_id` (FK test_case, on delete set null), `test_case_name` (a copy, so the run still says which test it was), `auto_resolve` (copied from the test case), `outcome` (`PASSED` or `FAILED`; null while not complete), `completed_at` (null while not complete).

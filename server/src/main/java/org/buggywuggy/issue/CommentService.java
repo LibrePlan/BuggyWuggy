@@ -18,6 +18,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.buggywuggy.issue.CollaborationDtos.CommentResponse;
+import org.buggywuggy.issue.CollaborationDtos.CommentTimeRequest;
+import org.buggywuggy.timetracking.TimeEntryService;
 import org.buggywuggy.issue.CollaborationDtos.CreateCommentRequest;
 import org.buggywuggy.issue.CollaborationDtos.UpdateCommentRequest;
 import org.buggywuggy.issue.IssueService.IssueAccess;
@@ -47,12 +49,13 @@ public class CommentService {
             select c.id, c.author_id, c.body, c.created_at, c.updated_at, c.update_author_id, c.version, c.external,
                    c.received, c.reply_to_comment_id, c.quoted, sp.key || '-' || si.number as split_key,
                    a.username as a_username, a.display_name as a_display_name,
-                   u.username as u_username, u.display_name as u_display_name
+                   u.username as u_username, u.display_name as u_display_name, te.minutes as time_spent
             from comment c
             left join user_account a on a.id = c.author_id
             left join user_account u on u.id = c.update_author_id
             left join issue si on si.id = c.split_issue_id
             left join project sp on sp.id = si.project_id
+            left join time_entry te on te.comment_id = c.id
             """;
 
     private final IssueService issues;
@@ -60,9 +63,11 @@ public class CommentService {
     private final NamedParameterJdbcTemplate jdbc;
     private final Clock clock;
     private final ExternalReplies replies;
+    private final TimeEntryService timeEntries;
 
     public CommentService(IssueService issues, IssueFieldStore fields, NamedParameterJdbcTemplate jdbc, Clock clock,
-            IssueEvents events, ExternalReplies replies) {
+            IssueEvents events, ExternalReplies replies, TimeEntryService timeEntries) {
+        this.timeEntries = timeEntries;
         this.replies = replies;
         this.events = events;
         this.issues = issues;
@@ -94,6 +99,8 @@ public class CommentService {
             }
         }
         String body = request.body().strip();
+        long projectId = access.project().projectId();
+        timeEntries.checkNewComment(projectId, user.id(), request.timeSpentMinutes());
         Long id = jdbc.queryForObject("""
                 insert into comment (issue_id, author_id, body, created_at, updated_at, external)
                 values (:issue, :author, :body, :now, :now, :external) returning id""",
@@ -101,6 +108,7 @@ public class CommentService {
                         .addValue("body", body).addValue("now", Timestamp.from(now))
                         .addValue("external", external),
                 Long.class);
+        timeEntries.book(id, issueId, projectId, user.id(), request.timeSpentMinutes(), now);
         if (target != null) {
             replies.send(target, id, access.key(), user.displayName(), body);
         }
@@ -143,7 +151,27 @@ public class CommentService {
             throw forbidden("comment.delete-permission");
         }
         access.requireWritable();
+        timeEntries.commentDeleted(commentId, access.issue().getId(), user.id(), clock.instant());
         jdbc.update("delete from comment where id = :id", Map.of("id", commentId));
+    }
+
+    /**
+     * Sets, changes or removes the time of a comment. Allowed for whoever may edit the comment,
+     * and for budget managers of the project (to correct mistakes). The entry keeps its rate.
+     */
+    public CommentResponse setTime(BuggyWuggyPrincipal user, String issueIdOrKey, long commentId,
+            CommentTimeRequest request) {
+        IssueAccess access = issues.access(user, issueIdOrKey);
+        CommentResponse current = find(access, commentId);
+        if (!current.canEditTime()) {
+            throw forbidden("comment.edit-permission");
+        }
+        access.requireWritable();
+        Instant now = clock.instant();
+        timeEntries.change(commentId, access.issue().getId(), access.project().projectId(),
+                current.author() == null ? null : current.author().id(), request.timeSpentMinutes(), user.id(), now);
+        fields.touch(access.issue().getId(), now);
+        return find(access, commentId);
     }
 
     private CommentResponse find(IssueAccess access, long commentId) {
@@ -161,11 +189,16 @@ public class CommentService {
                 || own && project.has(ProjectPermission.EDIT_OWN_COMMENTS);
         boolean canDelete = project.has(ProjectPermission.DELETE_ALL_COMMENTS)
                 || own && project.has(ProjectPermission.DELETE_OWN_COMMENTS);
+        // Mail answers have no author here: their time is not tracked, so it cannot be set either.
+        boolean received = rs.getBoolean("received");
+        boolean canEditTime = !received && author != null
+                && (canEdit || project.has(ProjectPermission.MANAGE_BUDGET));
         return new CommentResponse(rs.getLong("id"), author, rs.getString("body"),
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
                 user(rs, "update_author_id", "u_"), rs.getLong("version"), canEdit, canDelete,
-                rs.getBoolean("external"), rs.getBoolean("received"), rs.getObject("reply_to_comment_id", Long.class),
-                rs.getString("quoted"), rs.getString("split_key"));
+                rs.getBoolean("external"), received, rs.getObject("reply_to_comment_id", Long.class),
+                rs.getString("quoted"), rs.getString("split_key"), rs.getObject("time_spent", Integer.class),
+                canEditTime);
     }
 
     private static UserRef user(ResultSet rs, String idColumn, String prefix) throws SQLException {

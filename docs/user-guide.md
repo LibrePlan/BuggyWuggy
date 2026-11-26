@@ -17,19 +17,20 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 7. [Working on an issue](#working-on-an-issue)
 8. [Sub-tasks and epics](#sub-tasks-and-epics)
 9. [Comments](#comments)
-10. [Formatting text with Markdown](#formatting-text-with-markdown)
-11. [Attachments](#attachments)
-12. [Linking issues](#linking-issues)
-13. [Watching issues](#watching-issues)
-14. [Searching for issues](#searching-for-issues)
-15. [The board](#the-board)
-16. [Saved filters](#saved-filters)
-17. [Your profile](#your-profile)
-18. [E-mail notifications](#e-mail-notifications)
-19. [Project settings](#project-settings)
-20. [Permissions: why can't I…?](#permissions-why-cant-i)
-21. [Sending feedback to the developers](#sending-feedback-to-the-developers)
-22. [Not available yet](#not-available-yet)
+10. [Time tracking](#time-tracking)
+11. [Formatting text with Markdown](#formatting-text-with-markdown)
+12. [Attachments](#attachments)
+13. [Linking issues](#linking-issues)
+14. [Watching issues](#watching-issues)
+15. [Searching for issues](#searching-for-issues)
+16. [The board](#the-board)
+17. [Saved filters](#saved-filters)
+18. [Your profile](#your-profile)
+19. [E-mail notifications](#e-mail-notifications)
+20. [Project settings](#project-settings)
+21. [Permissions: why can't I…?](#permissions-why-cant-i)
+22. [Sending feedback to the developers](#sending-feedback-to-the-developers)
+23. [Not available yet](#not-available-yet)
 
 ## Concepts
 
@@ -289,6 +290,55 @@ Comments, like descriptions, can be formatted with Markdown: see the next sectio
 Adding a comment updates the issue's *Updated* time, but never interferes with someone who is
 editing the issue at the same time.
 
+## Time tracking
+
+Below every comment editor is a field **Time spent**: what the work took. Type it as days,
+hours and minutes, in any order, with or without spaces:
+
+| You type | It means |
+|---|---|
+| `15h`, `13m`, `1h 30m`, `2h30m` | hours and minutes |
+| `1.5h`, `0,5d` | decimals for days and hours |
+| `4d` | 4 days of 8 hours (the day length is set by your BuggyWuggy administrator) |
+| `2` | a bare number is hours |
+| `0` | no time, on purpose |
+
+The field shows what it read as you type (*= 32h*), or what is wrong with it. Times are stored
+in minutes, at most 999 hours per comment, and always shown in hours and minutes: a clock with
+*1h 30m* next to the date of the comment. Everyone who can see the comment sees its time.
+
+- **Changing the time**: edit the comment with the **⋯** menu. You can also add a time to an
+  older comment. Every change of a time is in the issue's history.
+- **Required time**: a project can require a time with every comment. The field then has a
+  red asterisk, and **Add comment** stays disabled until it is filled in (`0` is fine). A time
+  that is required can be set to `0`, but not removed.
+- **No cost rate yet**: in a project that requires time, you can only comment once a budget
+  manager has set your cost rate. Until then the editor is disabled, and the **?** next to it
+  names the budget managers of the project.
+
+Answers by mail and imported comments never need a time.
+
+### Budgets and cost rates
+
+Budget managers (by default the project's *Administrators* role, with the permission *Budget
+manager*) see what time costs. Nobody else sees rates, costs or budgets: not on the issue page,
+in mails, through the API or in webhooks.
+
+- **Project settings → Budget**: the budget of the project (empty for no budget), whether time
+  is required, and the **cost rate** (an amount per hour) of each person who may comment in the
+  project. People without a rate come first.
+- **Who is a budget manager**: members of the project's *Administrators* role. To give someone
+  this right, add them to that role under **People and roles**; to take it away, remove them.
+  Giving it without project administration is not possible in the web interface yet.
+- **Rates are frozen at booking**: a time keeps the rate of the moment it was entered, so a new
+  rate applies only to time booked from then on. Time booked without a rate has no cost and is
+  shown as *hours without a cost rate*.
+- **Time and budget** in the right column of an issue: the time and cost of the issue (with its
+  sub-tasks, if it has them) and the budget of the project: used and remaining, with a bar that
+  turns orange from 90 % and red over budget.
+- **Moving an issue** to another project leaves its time and cost in the budget of the project
+  where the work was done; the panel shows it as *spent in project ABC*.
+
 ## Formatting text with Markdown
 
 Descriptions and comments are written in **Markdown**, the format GitHub and GitLab use. Text
@@ -525,7 +575,8 @@ see the [Installation Guide](installation.md#mail-templates).
 ## Project settings
 
 Project administrators (by default the project's *Administrators* role) see a **Project
-settings** button on the project page. The settings have five tabs.
+settings** button on the project page. The settings have six tabs; the tab **Budget** is
+described under [Budgets and cost rates](#budgets-and-cost-rates).
 
 **Details**: name, description, project lead and **default assignee** (who new issues are
 assigned to when the reporter chooses nobody: nobody, or the project lead). BuggyWuggy
@@ -569,6 +620,7 @@ the default settings:
 | See a project and its issues, create issues, comment, attach files, delete your own attachments | Everyone in the project's *Users* role (by default all users) |
 | Edit, assign, transition and link issues; be assigned issues; manage watchers | *Developers* and *Administrators* of the project |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
+| See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
 | Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |
 
 If you need to do more in a project, ask your BuggyWuggy administrator to add you to the
@@ -601,4 +653,6 @@ These features are planned but not available in the current version:
 
 - Scrum boards with sprints and a backlog, dashboards and reports
 - A text query language like Jira's JQL
+- Changing which role holds which permission (permission schemes), for example a budget manager
+  who is not a project administrator
 - The web interface in other languages than English (e-mails are available in English and Dutch)

@@ -8,6 +8,7 @@ package org.buggywuggy.issue;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.buggywuggy.issue.CollaborationDtos.CommentResponse;
+import org.buggywuggy.issue.CollaborationDtos.CommentTimeRequest;
 import org.buggywuggy.issue.CollaborationDtos.CreateCommentRequest;
 import org.buggywuggy.issue.CollaborationDtos.CreateLinkRequest;
 import org.buggywuggy.issue.CollaborationDtos.IssueLinkResponse;
@@ -68,6 +69,13 @@ public class CollaborationController {
     public void deleteComment(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey,
             @PathVariable long commentId) {
         comments.delete(user, idOrKey, commentId);
+    }
+
+    /** The time spent of a comment (time tracking); {@code null} removes it. */
+    @PutMapping("/api/v1/issues/{idOrKey}/comments/{commentId}/time")
+    public CommentResponse setCommentTime(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String idOrKey, @PathVariable long commentId, @RequestBody CommentTimeRequest request) {
+        return comments.setTime(user, idOrKey, commentId, request);
     }
 
     // --- links -----------------------------------------------------------------------

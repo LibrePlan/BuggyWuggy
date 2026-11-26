@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.function.Function;
 import org.buggywuggy.mail.MailTemplateService.RenderedMail;
 import org.buggywuggy.mail.MailTemplateService.Template;
+import org.buggywuggy.timetracking.TimeSpent;
 import org.jsoup.nodes.Entities;
 import org.springframework.context.MessageSource;
 
@@ -28,8 +29,12 @@ public final class IssueMail {
      */
     public record Model(String actorName, String issueKey, String summary, String issueUrl, String issueType,
             String status, String priority, String assignee, String reporter, String description,
-            String projectKey, String projectName, List<Change> changes, List<String> comments,
+            String projectKey, String projectName, List<Change> changes, List<Comment> comments,
             List<String> attachments, Set<String> projectKeys) {
+    }
+
+    /** A new comment in a mail: Markdown, with its time spent (time tracking) if any. Never a cost. */
+    public record Comment(String body, Integer timeSpentMinutes) {
     }
 
     /** Who the mail is for and where BuggyWuggy is. */
@@ -81,9 +86,16 @@ public final class IssueMail {
                 case "changes" -> changesTable(m.changes(), locale, messages);
                 case "comments" -> {
                     StringBuilder html = new StringBuilder();
-                    for (String comment : m.comments()) {
+                    for (Comment comment : m.comments()) {
                         html.append("<div style=\"margin: 8px 0; padding: 4px 12px; border-left: 3px solid #d0d7de;\">")
-                                .append(IssueMarkdown.toHtml(comment, links)).append("</div>");
+                                .append(IssueMarkdown.toHtml(comment.body(), links));
+                        if (comment.timeSpentMinutes() != null) {
+                            html.append("<p style=\"color: #57606a;\">")
+                                    .append(Entities.escape(messages.getMessage("mail.time-spent",
+                                            new Object[] {TimeSpent.format(comment.timeSpentMinutes())}, locale)))
+                                    .append("</p>");
+                        }
+                        html.append("</div>");
                     }
                     yield html.toString();
                 }

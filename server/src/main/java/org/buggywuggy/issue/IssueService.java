@@ -49,6 +49,7 @@ import org.buggywuggy.project.ProjectComponent;
 import org.buggywuggy.project.ProjectPermission;
 import org.buggywuggy.project.ProjectPermissionService;
 import org.buggywuggy.project.ProjectService;
+import org.buggywuggy.timetracking.TimeEntryService;
 import org.buggywuggy.search.IssueQuery;
 import org.buggywuggy.search.IssueSearchService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
@@ -100,13 +101,15 @@ public class IssueService {
     private final IssueSearchService search;
     private final AttachmentFiles attachmentFiles;
     private final IssueEvents events;
+    private final TimeEntryService timeEntries;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
             ProjectPermissionService permissions, UserService userService, UserAccountRepository users,
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
-            AttachmentFiles attachmentFiles, IssueEvents events) {
+            AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries) {
+        this.timeEntries = timeEntries;
         this.issues = issues;
         this.issueTypes = issueTypes;
         this.priorities = priorities;
@@ -565,6 +568,7 @@ public class IssueService {
                 fields.versions(id, VersionKind.AFFECTS), fields.versions(id, VersionKind.FIX),
                 i.getDueDate(), parent, children,
                 i.getCreatedAt(), i.getUpdatedAt(), i.getResolvedAt(), i.getVersion(),
-                fields.origin(id), fields.remoteLinks(id), fields.movedTo(id));
+                fields.origin(id), fields.remoteLinks(id), fields.movedTo(id),
+                timeEntries.editorInfo(p.getId(), access.project().user().id()));
     }
 }

@@ -7,6 +7,7 @@ import {
   Alert,
   Anchor,
   Badge,
+  Box,
   Breadcrumbs,
   Button,
   Card,
@@ -45,6 +46,7 @@ import { HelpHint } from '../components/HelpHint';
 import { IssueAttachments } from '../components/IssueAttachments';
 import { Markdown } from '../components/Markdown';
 import { IssueComments } from '../components/IssueComments';
+import { TimeBudgetPanel } from '../components/TimeBudgetPanel';
 import { PreviewSlotContext } from '../components/PreviewSlot';
 import { IssueHistory } from '../components/IssueHistory';
 import { IssueLinks } from '../components/IssueLinks';
@@ -282,7 +284,11 @@ function IssueView({ issue }: { issue: IssueResponse }) {
               </Tabs.List>
               <Tabs.Panel value="comments" pt="md">
                 <PreviewSlotContext.Provider value={twoColumns ? previewSlot : null}>
-                  <IssueComments issueKey={issue.key} canAdd={permissions.has('ADD_COMMENT')} />
+                  <IssueComments
+                    issueKey={issue.key}
+                    canAdd={permissions.has('ADD_COMMENT')}
+                    timeTracking={issue.timeTracking}
+                  />
                 </PreviewSlotContext.Provider>
               </Tabs.Panel>
               <Tabs.Panel value="history" pt="md">
@@ -396,6 +402,11 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                 )}
               </Stack>
             </Card>
+            {permissions.has('MANAGE_BUDGET') && (
+              <Box mt="md">
+                <TimeBudgetPanel issueKey={issue.key} projectKey={issue.project.key} />
+              </Box>
+            )}
           </div>
         </Grid.Col>
       </Grid>

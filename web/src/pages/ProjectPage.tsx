@@ -61,7 +61,7 @@ export function ProjectPage() {
           </Text>
         </div>
         <Group gap="xs">
-          {permissions?.has('ADMINISTER_PROJECT') && (
+          {(permissions?.has('ADMINISTER_PROJECT') || permissions?.has('MANAGE_BUDGET')) && (
             <Button
               variant="default"
               leftSection={<IconSettings size={16} />}

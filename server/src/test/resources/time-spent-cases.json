@@ -1,0 +1,40 @@
+{
+  "_comment": "Time spent: the rules of TimeSpent.java and web/src/lib/timeSpent.ts. Both test suites read this file.",
+  "parse": [
+    { "input": "15h", "hoursPerDay": 8, "minutes": 900 },
+    { "input": "13m", "hoursPerDay": 8, "minutes": 13 },
+    { "input": "4d", "hoursPerDay": 8, "minutes": 1920 },
+    { "input": "4d", "hoursPerDay": 6, "minutes": 1440 },
+    { "input": "1d 2h 30m", "hoursPerDay": 8, "minutes": 630 },
+    { "input": "2h30m", "hoursPerDay": 8, "minutes": 150 },
+    { "input": "30m 2h", "hoursPerDay": 8, "minutes": 150 },
+    { "input": "  1H 5M ", "hoursPerDay": 8, "minutes": 65 },
+    { "input": "1.5h", "hoursPerDay": 8, "minutes": 90 },
+    { "input": "0,5d", "hoursPerDay": 8, "minutes": 240 },
+    { "input": "1.25d", "hoursPerDay": 8, "minutes": 600 },
+    { "input": "0.01h", "hoursPerDay": 8, "minutes": 1 },
+    { "input": "2", "hoursPerDay": 8, "minutes": 120 },
+    { "input": "1,5", "hoursPerDay": 8, "minutes": 90 },
+    { "input": "0", "hoursPerDay": 8, "minutes": 0 },
+    { "input": "0h", "hoursPerDay": 8, "minutes": 0 },
+    { "input": "999h", "hoursPerDay": 8, "minutes": 59940 },
+    { "input": "-1h", "hoursPerDay": 8, "error": "time.negative" },
+    { "input": "1u", "hoursPerDay": 8, "error": "time.unknown-unit", "argument": "u" },
+    { "input": "h", "hoursPerDay": 8, "error": "time.no-number", "argument": "h" },
+    { "input": "1h 2", "hoursPerDay": 8, "error": "time.missing-unit", "argument": "2" },
+    { "input": "1h 2h", "hoursPerDay": 8, "error": "time.duplicate-unit", "argument": "h" },
+    { "input": "1.5m", "hoursPerDay": 8, "error": "time.decimal-minutes" },
+    { "input": "1000h", "hoursPerDay": 8, "error": "time.too-large" },
+    { "input": "125d", "hoursPerDay": 8, "error": "time.too-large" },
+    { "input": "1h, 2m", "hoursPerDay": 8, "error": "time.invalid" },
+    { "input": "", "hoursPerDay": 8, "error": "time.empty" },
+    { "input": "   ", "hoursPerDay": 8, "error": "time.empty" }
+  ],
+  "format": [
+    { "minutes": 0, "text": "0m" },
+    { "minutes": 45, "text": "45m" },
+    { "minutes": 90, "text": "1h 30m" },
+    { "minutes": 1920, "text": "32h" },
+    { "minutes": 59940, "text": "999h" }
+  ]
+}

@@ -287,14 +287,14 @@ v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every 
     `ASSIGN_ISSUE`, `ASSIGNABLE_USER`, `TRANSITION_ISSUE`, `ADD_COMMENT`,
     `EDIT_ALL_COMMENTS`, `EDIT_OWN_COMMENTS`, `DELETE_ALL_COMMENTS`, `DELETE_OWN_COMMENTS`,
     `CREATE_ATTACHMENT`, `DELETE_ALL_ATTACHMENTS`, `DELETE_OWN_ATTACHMENTS`, `LINK_ISSUE`,
-    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`
+    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0)
   - `holder_type` ∈ `PROJECT_ROLE`, `GROUP`, `USER`, `REPORTER`, `ASSIGNEE`, `PROJECT_LEAD`, `ANYONE_LOGGED_IN`, `ANONYMOUS`
   - `holder_ref` holds the role/group/user ID where applicable.
 
 Global permissions (system admin, create projects, browse users) live on `user_account.system_admin`
 plus `global_permission_grant(permission, group_id)`.
 
-v1 seeds one default permission scheme; the UI only edits role membership per project.
+v1 seeds one default permission scheme; the UI only edits role membership per project. Editing schemes in the UI is proposed in [proposal-permission-schemes.md](proposal-permission-schemes.md).
 
 **Evaluation rules**
 - Permissions are evaluated per request from the database, so role and group changes take effect immediately.

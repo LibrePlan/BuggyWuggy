@@ -53,14 +53,26 @@ bw_setup() {
     rm -f "$jar"
 }
 
-# bw_admin_token USER PASSWORD: logs in once with a session and creates an API token.
-bw_admin_token() {
+# bw_token USER PASSWORD: logs in once with a session and prints a new API token of that user.
+bw_token() {
     local jar
     jar=$(mktemp -p "${BW_TRY_DIR:?}" cookies.XXXXXX)
     bw_session_post "$jar" /api/v1/auth/login "$(jq -nc --arg u "$1" --arg p "$2" '{username: $u, password: $p}')" > /dev/null
-    BW_TOKEN=$(bw_session_post "$jar" /api/v1/myself/tokens '{"name": "try-branch seed", "readOnly": false}' | jq -r .secret)
+    bw_session_post "$jar" /api/v1/myself/tokens '{"name": "try-branch seed", "readOnly": false}' | jq -r .secret
     rm -f "$jar"
+}
+
+# bw_admin_token USER PASSWORD: the API token the seed works with (BW_TOKEN).
+bw_admin_token() {
+    BW_TOKEN=$(bw_token "$1" "$2")
     export BW_TOKEN
+}
+
+# bw_as TOKEN COMMAND...: runs a helper as another user, e.g. bw_as "$PIET_TOKEN" bw_comment KEY "Text".
+bw_as() {
+    local BW_TOKEN=$1
+    shift
+    "$@"
 }
 
 # bw_user USERNAME "Display name" [systemAdmin]: prints the user id.
@@ -95,7 +107,8 @@ bw_issue() {
          + (if $d == "" then {} else {description: $d} end)')" | jq -r .key
 }
 
-# bw_comment ISSUE_KEY "Text"
+# bw_comment ISSUE_KEY "Text" [minutes]: a comment, with a time spent when minutes is given.
 bw_comment() {
-    bw_api POST "/api/v1/issues/$1/comments" "$(jq -nc --arg b "$2" '{body: $b}')" > /dev/null
+    bw_api POST "/api/v1/issues/$1/comments" "$(jq -nc --arg b "$2" --arg m "${3:-}" \
+        '{body: $b} + (if $m == "" then {} else {timeSpentMinutes: ($m | tonumber)} end)')" > /dev/null
 }

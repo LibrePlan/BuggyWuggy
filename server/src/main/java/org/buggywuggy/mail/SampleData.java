@@ -31,7 +31,8 @@ final class SampleData {
                 List.of(new Change("status", "Open", "In Progress"),
                         new Change("assignee", null, "Ada Lovelace"),
                         new Change("priority", "Medium", "High")),
-                List.of("I can reproduce this in Firefox and Chrome.\nLooking into it now."),
+                List.of(new IssueMail.Comment("I can reproduce this in Firefox and Chrome.\nLooking into it now.",
+                        90)),
                 List.of("screenshot.png", "server.log"), Set.of("BUG"));
         Recipient recipient = new Recipient("Grace Hopper", "grace", INSTANCE_URL, INSTANCE_URL + "/profile");
         return IssueMail.render(key, template, key == MailTemplateKey.TEST_MAIL ? null : model, recipient, locale,
