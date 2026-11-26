@@ -64,6 +64,7 @@ export type UpdateMyselfRequest = Schemas['UpdateMyselfRequest'];
 export type GroupRef = Schemas['GroupRef'];
 export type RestrictionResponse = Schemas['RestrictionResponse'];
 export type TestCaseSummary = Schemas['TestCaseSummary'];
+export type ProjectRef = Schemas['ProjectRef'];
 export type TestCaseResponse = Schemas['TestCaseResponse'];
 export type TestCaseRequest = Schemas['TestCaseRequest'];
 export type TestCaseStepRequest = Schemas['TestCaseStepRequest'];

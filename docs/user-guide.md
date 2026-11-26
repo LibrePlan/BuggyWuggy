@@ -506,7 +506,9 @@ and runs, and the outcome and date of the last complete run. Click a name to rea
 
 People with the project permission *Test creator* (by default the project's *Administrators*)
 use **New test case**, and the **⋯** menu of a test case for **Edit**, **Copy**, **Archive** and
-**Delete**. For others these are greyed out with a **?**. In the editor:
+**Delete**. For others these are greyed out with a **?**. **Copy** asks for the **project** of the
+copy: this project or another one where you are a test creator. In another project the copy
+keeps its name; in the same project it starts as *Copy of …*. In the editor:
 
 - the name must be unique in the project; the description, actions and expected results are
   Markdown;

@@ -16,7 +16,9 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import org.buggywuggy.issue.IssueDtos.ProjectRef;
 import org.buggywuggy.project.ProjectAccess;
+import org.buggywuggy.project.ProjectPermissionService;
 import org.buggywuggy.project.ProjectPermission;
 import org.buggywuggy.project.ProjectService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
@@ -41,11 +43,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class TestCaseService {
 
     private final ProjectService projects;
+    private final ProjectPermissionService permissions;
     private final NamedParameterJdbcTemplate jdbc;
     private final Clock clock;
 
-    public TestCaseService(ProjectService projects, NamedParameterJdbcTemplate jdbc, Clock clock) {
+    public TestCaseService(ProjectService projects, ProjectPermissionService permissions,
+            NamedParameterJdbcTemplate jdbc, Clock clock) {
         this.projects = projects;
+        this.permissions = permissions;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -68,6 +73,21 @@ public class TestCaseService {
                 (rs, n) -> new TestCaseSummary(rs.getLong("id"), rs.getString("name"),
                         rs.getBoolean("auto_resolve"), rs.getBoolean("archived"), rs.getInt("steps"),
                         rs.getInt("runs"), outcome(rs.getString("last_outcome")), instant(rs, "last_run_at")));
+    }
+
+    /**
+     * The projects where the user may add test cases (Test creator, not archived): where a copy
+     * of a test case can go.
+     */
+    @Transactional(readOnly = true)
+    public List<ProjectRef> targetProjects(BuggyWuggyPrincipal user) {
+        List<Long> ids = permissions.projectsWith(user, ProjectPermission.MANAGE_TESTS);
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query("select id, key, name from project where id in (:ids) and not archived order by lower(name)",
+                new MapSqlParameterSource("ids", ids),
+                (rs, n) -> new ProjectRef(rs.getLong("id"), rs.getString("key"), rs.getString("name")));
     }
 
     @Transactional(readOnly = true)

@@ -107,6 +107,16 @@ class TestRunIntegrationTest extends IssueTestSupport {
         assertThat(refused.<String>json("$.code")).isEqualTo("issue.test-case-invalid");
         assertThat(dev.get("/api/v1/issues/" + key + "/test-steps").status()).isEqualTo(200);
 
+        // A copy can go to another project where the user is a test creator.
+        createProject(admin, "OT", "Other tests");
+        createProject(admin, "AR", "Archived tests");
+        jdbc.update("update project set archived = true where key = 'AR'");
+        assertThat(admin.get("/api/v1/test-case-projects").<List<String>>json("$[*].key"))
+                .containsExactly("OT", "TC");
+        assertThat(dev.get("/api/v1/test-case-projects").<List<Object>>json("$")).isEmpty();
+        assertThat(admin.post("/api/v1/projects/OT/test-cases", body("Login", false, "Open")).status())
+                .isEqualTo(201);
+
         long unused = testCase("Unused", false, "Nothing");
         assertThat(admin.delete("/api/v1/projects/TC/test-cases/" + unused).status()).isEqualTo(204);
         assertThat(admin.get("/api/v1/test-step-results").<List<String>>json("$[*].name"))

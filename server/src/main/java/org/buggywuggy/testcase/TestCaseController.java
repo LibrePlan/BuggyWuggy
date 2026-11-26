@@ -83,6 +83,13 @@ public class TestCaseController {
         testCases.delete(user, projectKey, id);
     }
 
+    /** The projects where the user may add test cases, e.g. as the target of a copy. */
+    @GetMapping("/api/v1/test-case-projects")
+    public List<org.buggywuggy.issue.IssueDtos.ProjectRef> targetProjects(
+            @AuthenticationPrincipal BuggyWuggyPrincipal user) {
+        return testCases.targetProjects(user);
+    }
+
     @GetMapping("/api/v1/test-step-results")
     public List<TestStepResultResponse> stepResults() {
         return Arrays.stream(TestStepResult.values())

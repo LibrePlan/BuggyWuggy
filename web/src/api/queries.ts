@@ -37,6 +37,7 @@ import type {
   GroupRef,
   GroupResponse,
   RestrictionResponse,
+  ProjectRef,
   TestCaseResponse,
   TestCaseSummary,
   TestRunResponse,
@@ -683,6 +684,15 @@ export function useTestSteps(issueKey: string, enabled: boolean) {
   return useQuery({
     queryKey: keys.testSteps(issueKey),
     queryFn: () => get<TestRunResponse>(`/api/v1/issues/${seg(issueKey)}/test-steps`),
+    enabled,
+  });
+}
+
+/** The projects where the user may add test cases: where a copy of a test case can go. */
+export function useTestCaseProjects(enabled: boolean) {
+  return useQuery({
+    queryKey: ['test-case-projects'],
+    queryFn: () => get<ProjectRef[]>('/api/v1/test-case-projects'),
     enabled,
   });
 }

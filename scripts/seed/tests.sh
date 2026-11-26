@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Seed data for plan/tests (docs/plan-test-runs.md), on top of base.sh. In TRY:
+#   project     SHOP: anna is an administrator there, so copies of test cases can go to it
 #   test cases  "Log in and out" (3 steps), "Checkout with a voucher" (auto-resolve, 2 steps),
 #               "Old smoke test" (archived)
 #   runs        TS_PASSED complete and passed, TS_FAILED complete with a failed step,
@@ -38,6 +39,10 @@ bw_results() {
         i=$((i + 1))
     done
 }
+
+# A second project where anna is a test creator: the target of a copy.
+bw_project SHOP "Shop"
+bw_role SHOP Administrators "$ANNA"
 
 TS_LOGIN=$(bw_test_case "Log in and out" false \
     "Open the login page|The form shows username and password" \

@@ -12,8 +12,11 @@ script. Everything happens in project TRY.
 - [ ] Click *Log in and out*: the steps with their Markdown (bold *anna*).
 - [ ] **New test case**: saving without a name or with an empty action shows the errors. Add
       three steps, move the last one up with the arrows, remove one, save: it is in the list.
-- [ ] **⋯ → Copy** of *Log in and out*: the editor opens with *Copy of Log in and out* and the
-      same steps; saved as a new test case.
+- [ ] **⋯ → Copy** of *Log in and out*: the editor opens with **Project** *Try project*, the name
+      *Copy of Log in and out* and the same steps; saved as a new test case.
+- [ ] **⋯ → Copy** again and choose **Project** *Shop*: the name becomes *Log in and out*. Save:
+      *copied to Shop*. The Tests tab of Shop has it, with the same steps and no runs.
+- [ ] As **piet** (no test creator anywhere) **Copy** is greyed out.
 - [ ] **⋯ → Delete** of *Log in and out* is greyed out and says *Used by 2 runs*. Delete the
       copy: it is gone. Archive *Checkout with a voucher* and restore it again.
 - [ ] Click the number of runs of *Log in and out*: the search with the two runs, filter

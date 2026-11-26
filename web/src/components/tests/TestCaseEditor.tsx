@@ -2,14 +2,14 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ActionIcon, Button, Checkbox, Group, Modal, Paper, Stack, Text, TextInput } from '@mantine/core';
+import { ActionIcon, Button, Checkbox, Group, Modal, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { post, put, seg } from '../../api/client';
-import { keys, useTestCase } from '../../api/queries';
+import { keys, useTestCase, useTestCaseProjects } from '../../api/queries';
 import type { TestCaseRequest, TestCaseResponse } from '../../api/types';
 import { Markdown } from '../Markdown';
 import { MarkdownEditor } from '../MarkdownEditor';
@@ -51,6 +51,9 @@ export function TestCaseEditor({
   const [autoResolve, setAutoResolve] = useState(false);
   const [steps, setSteps] = useState<Step[]>(() => [step()]);
   const [tried, setTried] = useState(false);
+  // A copy can go to another project where the user is a test creator.
+  const [target, setTarget] = useState(projectKey);
+  const targets = useTestCaseProjects(!!copy).data;
 
   useEffect(() => {
     const tc = existing.data;
@@ -65,11 +68,19 @@ export function TestCaseEditor({
     mutationFn: (request: TestCaseRequest) =>
       testCaseId != null && !copy
         ? put<TestCaseResponse>(`/api/v1/projects/${seg(projectKey)}/test-cases/${testCaseId}`, request)
-        : post<TestCaseResponse>(`/api/v1/projects/${seg(projectKey)}/test-cases`, request),
+        : post<TestCaseResponse>(`/api/v1/projects/${seg(copy ? target : projectKey)}/test-cases`, request),
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: keys.testCases(projectKey) });
-      queryClient.setQueryData(keys.testCase(projectKey, saved.id), saved);
-      notifications.show({ color: 'green', message: t('tests.saved', { name: saved.name }) });
+      const savedIn = copy ? target : projectKey;
+      void queryClient.invalidateQueries({ queryKey: keys.testCases(savedIn) });
+      queryClient.setQueryData(keys.testCase(savedIn, saved.id), saved);
+      const other = targets?.find((p) => p.key === savedIn);
+      notifications.show({
+        color: 'green',
+        message:
+          savedIn !== projectKey && other
+            ? t('tests.copiedTo', { name: saved.name, project: other.name })
+            : t('tests.saved', { name: saved.name }),
+      });
       onClose();
     },
     onError: (e) => notifications.show({ color: 'red', title: t('error.title'), message: e.message }),
@@ -136,6 +147,26 @@ export function TestCaseEditor({
   return (
     <Modal opened onClose={onClose} title={title} size="xl" closeOnClickOutside={false}>
       <Stack>
+        {copy && (
+          <Select
+            label={t('tests.copyProject')}
+            description={t('tests.copyProjectHelp')}
+            required
+            allowDeselect={false}
+            searchable
+            data={(targets ?? []).map((p) => ({ value: p.key, label: `${p.name} (${p.key})` }))}
+            value={target}
+            onChange={(key) => {
+              if (!key) return;
+              // In another project the copy keeps the name; in the same project it needs another one.
+              const original = existing.data?.name ?? '';
+              const copyName = t('tests.copyName', { name: original });
+              if (key !== projectKey && name === copyName) setName(original);
+              if (key === projectKey && name === original) setName(copyName);
+              setTarget(key);
+            }}
+          />
+        )}
         <TextInput
           label={t('tests.name')}
           required
