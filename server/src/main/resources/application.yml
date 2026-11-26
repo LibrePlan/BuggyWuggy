@@ -14,6 +14,11 @@ spring:
   messages:
     basename: i18n/messages
     fallback-to-system-locale: false
+  jackson:
+    deserialization:
+      # Optional request fields may be left out (see OpenApiConfiguration); a boolean or number
+      # that is left out then gets false or 0, instead of the whole request failing (BW-72).
+      fail-on-null-for-primitives: false
   mvc:
     problemdetails:
       enabled: true

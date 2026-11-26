@@ -202,6 +202,14 @@ class WebhookIntegrationTest extends IssueTestSupport {
                 "\"allProjects\": false, \"projectKeys\": [\"NOPE\"]"))).isEqualTo("webhook.unknown-project");
         assertThat(loginAs("otto", "otto-password-12").get("/api/v1/admin/webhooks").status()).isEqualTo(403);
 
+        // Optional booleans may be left out (BW-72): then they are false.
+        var sparse = admin.post("/api/v1/admin/webhooks", """
+                {"name": "Sparse", "url": "%s", "events": ["issue.created"], "projectKeys": ["WH"]}""".formatted(url()));
+        assertThat(sparse.status()).as(sparse.toString()).isLessThan(300);
+        assertThat(sparse.<Boolean>json("$.webhook.allProjects")).isFalse();
+        assertThat(sparse.<Boolean>json("$.webhook.active")).isFalse();
+        admin.delete("/api/v1/admin/webhooks/" + ((Number) sparse.json("$.webhook.id")).longValue());
+
         var created = createWebhook(admin, "[\"issue.created\"]", "\"allProjects\": true");
         long id = ((Number) created.json("$.webhook.id")).longValue();
         String secret = created.json("$.secret");
