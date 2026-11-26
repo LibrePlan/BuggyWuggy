@@ -31,6 +31,8 @@ Tests and processes stay separate: each has its own definitions, tables and code
 
 This is a general change to issues, also useful outside processes (for example a support desk). It is built first.
 
+Status: **built** (release 2.0, branch `plan/assignee-groups`, migration V101). See *As built* at the end of this section.
+
 Today an issue has at most one assignee, a user. Every issue gets a second, optional field: the **assignee group**.
 
 | Assignee group | Assignee | Meaning |
@@ -48,6 +50,19 @@ Today an issue has at most one assignee, a user. Every issue gets a second, opti
 - **Search:** a filter *Assignee group*, and *In my groups' queues*.
 - **API and webhooks:** `assigneeGroup` next to `assignee` in issue requests, responses and webhook payloads.
 - **Deactivated users and deleted groups:** a deleted group clears the assignee group of its issues (history entry); a member leaving the group keeps an issue they already took.
+
+### As built
+
+- **Column:** `issue.assignee_group_id` (FK `user_group`, `on delete set null`, partial index). History field `assigneegroup` (value: group id, text: group name).
+- **Requests:** `assigneeGroupId` on create; `assigneeGroupId` / `clearAssigneeGroup` on update (needs `ASSIGN_ISSUE`). A new issue with a group and no assignee goes into the queue, not to the default assignee.
+- **Responses:** `assigneeGroup` (`GroupRef`) on issues, search results and board cards; `queue` on the issue: `canTake`, `takeBlocked` (`NOT_MEMBER`, `NOT_ASSIGNABLE`, `ARCHIVED`) and `canRelease`.
+- **Take and Release:** `POST /api/v1/issues/{key}/take` and `/release`. Release is allowed to the assignee and to holders of `ASSIGN_ISSUE`. Errors: `issue.no-group` (409), `issue.take-not-member`, `issue.take-not-assignable`, `issue.release-permission` (403), `issue.group-invalid`, `issue.group-not-assignable` (400).
+- **Pickers:** `GET /api/v1/projects/{key}/assignable-groups` (groups with an active, assignable member) and `GET /api/v1/myself/groups` (for the search filter).
+- **Search:** `assigneeGroups` in `IssueQuery` with group ids, `mine` and `none`; URL parameter `group`. *Waiting in my groups* is `assigneeGroups=[mine]`, `assignees=[none]`, unresolved. It is shown below the results of My issues and in the **Filters** menu.
+- **Board:** in `ASSIGNEE` lanes a queued issue is in the lane `g:<group id>`; dropping a card there sets that group and removes the assignee, dropping it on *Unassigned* removes both.
+- **Mail:** while queued, the members of the group are recipients (still only those who may browse the project).
+- **Moving:** the group goes along when one of its members may be assigned in the new project, otherwise it is removed (shown in the move preview as `removedAssigneeGroup`).
+- **Deleting a group:** one history entry per queued or taken issue, by the administrator who deleted it; the assignee stays.
 
 ## Hidden steps
 

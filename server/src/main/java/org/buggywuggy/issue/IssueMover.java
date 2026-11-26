@@ -42,7 +42,9 @@ import org.buggywuggy.project.ProjectService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.user.UserAccount;
 import org.buggywuggy.user.UserAccountRepository;
+import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
+import org.buggywuggy.user.UserGroup;
 import org.buggywuggy.workflow.WorkflowService;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -150,6 +152,10 @@ public class IssueMover {
         if (plan.removedAssignee() != null) {
             IssueService.recordUser(changes, Fields.ASSIGNEE, issue.getAssignee(), null);
             issue.setAssignee(null);
+        }
+        if (plan.removedAssigneeGroup() != null) {
+            IssueService.recordGroup(changes, issue.getAssigneeGroup(), null);
+            issue.setAssigneeGroup(null);
         }
         plan.components().dropped().forEach(n -> changes.record(Fields.COMPONENT, n.id(), n.name(), null, null));
         plan.affects().dropped().forEach(n -> changes.record(Fields.AFFECTS_VERSION, n.id(), n.name(), null, null));
@@ -290,10 +296,10 @@ public class IssueMover {
     }
 
     private record Plan(ProjectRef target, Mapped components, Mapped affects, Mapped fixes, UserRef removedAssignee,
-            IssueRef leavesEpic, String mailboxFrom, String mailboxTo) {
+            IssueRef leavesEpic, String mailboxFrom, String mailboxTo, GroupRef removedAssigneeGroup) {
         MovePreview preview() {
             return new MovePreview(target, components.droppedNames(), affects.droppedNames(), fixes.droppedNames(),
-                    removedAssignee, leavesEpic, mailboxFrom, mailboxTo);
+                    removedAssignee, leavesEpic, mailboxFrom, mailboxTo, removedAssigneeGroup);
         }
     }
 
@@ -308,6 +314,11 @@ public class IssueMover {
         UserRef removedAssignee = assignee != null
                 && !permissions.userHas(assignee.getId(), targetId, ProjectPermission.ASSIGNABLE_USER)
                 ? UserRef.of(assignee) : null;
+        // The group goes along when one of its members may be assigned in the new project.
+        UserGroup group = issue.getAssigneeGroup();
+        GroupRef removedGroup = group != null
+                && !permissions.groupHasMemberWith(group.getId(), targetId, ProjectPermission.ASSIGNABLE_USER)
+                ? GroupRef.of(group) : null;
         Issue parent = issue.getParent();
         IssueRef epic = parent == null ? null : new IssueRef(parent.getId(),
                 access.project().project().getProjectKey() + "-" + parent.getNumber(), parent.getSummary());
@@ -318,7 +329,7 @@ public class IssueMover {
                 .filter(box -> box.project() != null && box.project().strip().equalsIgnoreCase(p.getProjectKey()))
                 .map(Mailbox::name).findFirst().orElse(mailboxFrom);
         return new Plan(new ProjectRef(p.getId(), p.getProjectKey(), p.getName()), components, affects, fixes,
-                removedAssignee, epic, mailboxFrom, mailboxTo);
+                removedAssignee, epic, mailboxFrom, mailboxTo, removedGroup);
     }
 
     /** Components or versions of the new project with the same name (ignoring case). */

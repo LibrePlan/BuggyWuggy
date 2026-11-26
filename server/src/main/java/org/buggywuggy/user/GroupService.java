@@ -9,7 +9,13 @@ import static org.buggywuggy.common.ApiException.conflict;
 import static org.buggywuggy.common.ApiException.forbidden;
 import static org.buggywuggy.common.ApiException.notFound;
 
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
+import org.buggywuggy.issue.IssueHistory;
+import org.buggywuggy.issue.IssueHistory.Changes;
+import org.buggywuggy.issue.IssueHistory.Fields;
 import org.buggywuggy.common.PageResponse;
 import org.buggywuggy.common.SqlLike;
 import org.buggywuggy.security.SessionInvalidator;
@@ -29,9 +35,13 @@ public class GroupService {
     private final UserAccountRepository users;
     private final SessionInvalidator sessions;
     private final JdbcTemplate jdbc;
+    private final IssueHistory history;
+    private final Clock clock;
 
     public GroupService(UserGroupRepository groups, UserAccountRepository users, SessionInvalidator sessions,
-            JdbcTemplate jdbc) {
+            JdbcTemplate jdbc, IssueHistory history, Clock clock) {
+        this.history = history;
+        this.clock = clock;
         this.groups = groups;
         this.users = users;
         this.sessions = sessions;
@@ -77,10 +87,24 @@ public class GroupService {
         return toResponse(group);
     }
 
-    public void delete(long id) {
+    /**
+     * Deletes a group. Issues in its queue lose their assignee group, with a history entry by
+     * {@code actorId}; an assignee who had taken such an issue keeps it.
+     */
+    public void delete(long id, Long actorId) {
         UserGroup group = find(id);
         if (group.isBuiltIn()) {
             throw forbidden("group.protected", group.getName());
+        }
+        Instant now = clock.instant();
+        List<Long> queued = jdbc.queryForList("select id from issue where assignee_group_id = ? order by id",
+                Long.class, id);
+        jdbc.update("update issue set assignee_group_id = null, updated_at = ?, version = version + 1"
+                + " where assignee_group_id = ?", Timestamp.from(now), id);
+        for (long issueId : queued) {
+            Changes changes = new Changes();
+            changes.record(Fields.ASSIGNEE_GROUP, group.getId(), group.getName(), null, null);
+            history.save(issueId, actorId, now, changes);
         }
         List<String> affected = grantsGlobalPermissions(group)
                 ? group.getMembers().stream().map(UserAccount::getUsername).toList()

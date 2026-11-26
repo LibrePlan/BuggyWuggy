@@ -97,8 +97,23 @@ public class BoardMoveService {
         return switch (lane.by()) {
             case NONE -> null;
             case ASSIGNEE -> {
+                if (value != null && value.startsWith("g:")) {
+                    // The queue of a group: that group, nobody has taken it yet.
+                    long groupId = number(value.substring(2));
+                    boolean inQueue = issue.getAssignee() == null && issue.getAssigneeGroup() != null
+                            && issue.getAssigneeGroup().getId() == groupId;
+                    yield inQueue ? null : new UpdateIssueRequest(null, null, null, null, null, null, null, null,
+                            issue.getAssignee() == null ? null : Boolean.TRUE, null, null, null, null, null, null,
+                            null, groupId, null);
+                }
                 Long assigneeId = value == null ? null : number(value);
                 Long current = issue.getAssignee() == null ? null : issue.getAssignee().getId();
+                if (assigneeId == null && issue.getAssigneeGroup() != null) {
+                    // Unassigned: out of the group's queue as well.
+                    yield new UpdateIssueRequest(null, null, null, null, null, null, null, null,
+                            current == null ? null : Boolean.TRUE, null, null, null, null, null, null, null, null,
+                            Boolean.TRUE);
+                }
                 yield Objects.equals(current, assigneeId) ? null
                         : update(null, null, null, assigneeId, assigneeId == null ? Boolean.TRUE : null);
             }
@@ -138,7 +153,7 @@ public class BoardMoveService {
     private static UpdateIssueRequest update(String parent, Boolean clearParent, Long priorityId, Long assigneeId,
             Boolean unassign) {
         return new UpdateIssueRequest(null, null, null, null, parent, clearParent, priorityId, assigneeId, unassign,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     private static long number(String value) {

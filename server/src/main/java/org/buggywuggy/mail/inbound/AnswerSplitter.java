@@ -89,7 +89,7 @@ public class AnswerSplitter {
 
         // Created as any issue (permissions, workflow, notifications), then reported by the sender.
         IssueResponse created = issues.create(user, new CreateIssueRequest(project, typeId, null,
-                request.summary().strip(), request.description(), null, null, null, null, null, null, null, null));
+                request.summary().strip(), request.description(), null, null, null, null, null, null, null, null, null));
         // The rest is plain SQL: write the new issue first, and read it afresh at the end.
         entities.flush();
         Long author = comment.get("author_id") == null ? null : ((Number) comment.get("author_id")).longValue();

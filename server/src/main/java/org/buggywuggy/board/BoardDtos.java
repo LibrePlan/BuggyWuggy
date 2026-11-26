@@ -56,10 +56,12 @@ public final class BoardDtos {
     /**
      * An issue on the board. {@code epic}: the epic it belongs to (for a sub-task, that of its
      * parent; for an epic, itself). {@code columnId}: the column of its status.
+     * {@code assigneeGroup}: the group whose queue it is in (without assignee: not yet taken).
      */
     public record BoardIssue(long id, String key, String summary, IssueTypeRef issueType, StatusRef status,
             @ApiNullable PriorityRef priority, @ApiNullable UserRef assignee, @ApiNullable IssueRef parent,
-            @ApiNullable IssueRef epic, @ApiNullable Double urgency, long version, long columnId) {
+            @ApiNullable IssueRef epic, @ApiNullable Double urgency, long version, long columnId,
+            @ApiNullable org.buggywuggy.user.UserDtos.GroupRef assigneeGroup) {
     }
 
     /** What the current user may do on the board. */
@@ -81,6 +83,10 @@ public final class BoardDtos {
     /**
      * A lane of a board: {@code value} is the user id (ASSIGNEE), the epic's key (EPIC) or the
      * priority id (PRIORITY); null is the lane without (unassigned, no epic).
+     */
+    /**
+     * A swimlane. For {@code ASSIGNEE}, {@code value} is a user id, {@code g:<group id>} for the
+     * queue of a group (the issue gets that group and loses its assignee), or empty for unassigned.
      */
     public record Lane(@NotNull Swimlanes by, @ApiNullable String value) {
     }

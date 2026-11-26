@@ -56,6 +56,7 @@ import { MoveIssueModal } from '../components/MoveIssueModal';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { TransitionModal } from '../components/TransitionModal';
 import { UserLabel } from '../components/UserLabel';
+import { GroupPicker } from '../components/GroupPicker';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -90,7 +91,7 @@ function IssueView({ issue }: { issue: IssueResponse }) {
   const canEdit = permissions.has('EDIT_ISSUE');
   const canTransition = permissions.has('TRANSITION_ISSUE');
   const transitions = useTransitions(issue.key, canTransition);
-  const { update, transition } = useIssueMutations(issue);
+  const { update, transition, take, release } = useIssueMutations(issue);
   const issueTypes = useIssueTypes().data ?? [];
   // Links (blocks) and comments change the urgency; comments also change updatedAt.
   const links = useLinks(issue.key);
@@ -333,6 +334,32 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                     <UserLabel user={issue.assignee} />
                   )}
                 </Field>
+                {(issue.assigneeGroup || permissions.has('ASSIGN_ISSUE')) && (
+                  <Field label={t('issue.assigneeGroup')}>
+                    {permissions.has('ASSIGN_ISSUE') ? (
+                      <GroupPicker
+                        projectKey={issue.project.key}
+                        value={issue.assigneeGroup ?? null}
+                        disabled={update.isPending}
+                        size="xs"
+                        aria-label={t('issue.assigneeGroup')}
+                        onChange={(group) =>
+                          update.mutate(group ? { assigneeGroupId: group.id } : { clearAssigneeGroup: true })
+                        }
+                      />
+                    ) : (
+                      <Text size="sm">{issue.assigneeGroup?.name}</Text>
+                    )}
+                  </Field>
+                )}
+                {issue.assigneeGroup && (
+                  <QueueButtons
+                    issue={issue}
+                    busy={take.isPending || release.isPending}
+                    onTake={() => take.mutate()}
+                    onRelease={() => release.mutate()}
+                  />
+                )}
                 <Field label={t('issue.reporter')}>
                   <UserLabel user={issue.reporter} emptyLabel="—" />
                 </Field>
@@ -462,6 +489,45 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <Title order={4}>{title}</Title>
       {children}
     </Stack>
+  );
+}
+
+/** Take and Release for an issue with an assignee group; Take stays visible, disabled with a reason. */
+function QueueButtons({
+  issue,
+  busy,
+  onTake,
+  onRelease,
+}: {
+  issue: IssueResponse;
+  busy: boolean;
+  onTake: () => void;
+  onRelease: () => void;
+}) {
+  const { t } = useTranslation();
+  const { canTake, takeBlocked, canRelease } = issue.queue;
+  const mine = !canTake && !takeBlocked;
+  return (
+    <Group gap="xs" justify="flex-end">
+      {!mine && (
+        <Group gap={4} wrap="nowrap">
+          <Button size="xs" variant="light" disabled={!canTake || busy} onClick={onTake}>
+            {t('queue.take')}
+          </Button>
+          {takeBlocked && (
+            <HelpHint
+              anchor="assigning-to-a-group"
+              label={t(`queue.blocked.${takeBlocked}`, { group: issue.assigneeGroup?.name })}
+            />
+          )}
+        </Group>
+      )}
+      {issue.assignee && (
+        <Button size="xs" variant="default" disabled={!canRelease || busy} onClick={onRelease}>
+          {t('queue.release', { group: issue.assigneeGroup?.name })}
+        </Button>
+      )}
+    </Group>
   );
 }
 

@@ -7,7 +7,7 @@ import { useDebouncedCallback } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconFilterOff, IconSearch, IconSortAscending, IconSortDescending } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAllProjects, useIssueTypes, usePriorities, useStatuses } from '../api/queries';
+import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useStatuses } from '../api/queries';
 import { hasConditions, SORT_FIELDS, type IssueQuery, type SortField } from '../lib/issueQuery';
 import { LabelFilterInput } from './LabelFilterInput';
 import { UserFilterSelect } from './UserFilterSelect';
@@ -30,7 +30,7 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
   const commitText = useDebouncedCallback((value: string) => onChange({ ...query, text: value || undefined }), 350);
 
   const set = <K extends keyof IssueQuery>(key: K, value: IssueQuery[K]) => onChange({ ...query, [key]: value });
-  const moreCount = [query.reporters?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
+  const moreCount = [query.reporters?.length, query.assigneeGroups?.length, query.createdFrom, query.createdTo, query.updatedFrom, query.updatedTo]
     .filter(Boolean).length;
   const sort: SortField = query.sort ?? (query.text ? 'RELEVANCE' : 'UPDATED');
   const descending = (query.direction ?? (sort === 'KEY' ? 'ASC' : 'DESC')) === 'DESC';
@@ -150,6 +150,7 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
                 value={query.reporters ?? []}
                 onChange={(v) => set('reporters', v)}
               />
+              <GroupFilterSelect value={query.assigneeGroups ?? []} onChange={(v) => set('assigneeGroups', v)} />
               <DateRange
                 label={t('issue.created')}
                 from={query.createdFrom}
@@ -167,6 +168,32 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
         </Popover>
       </SimpleGrid>
     </Stack>
+  );
+}
+
+/**
+ * Assignee group: "In my groups", "No group" and the groups the user is a member of. Other
+ * group ids (e.g. from a shared filter) are shown by number.
+ */
+function GroupFilterSelect({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
+  const { t } = useTranslation();
+  const groups = useMyGroups().data ?? [];
+  const known = new Set(groups.map((g) => String(g.id)));
+  const data = [
+    { value: 'mine', label: t('filter.myGroups') },
+    { value: 'none', label: t('issue.noGroup') },
+    ...groups.map((g) => ({ value: String(g.id), label: g.name })),
+    ...value.filter((v) => /^\d+$/.test(v) && !known.has(v)).map((v) => ({ value: v, label: `#${v}` })),
+  ];
+  return (
+    <MultiSelect
+      label={t('issue.assigneeGroup')}
+      data={data}
+      value={value}
+      onChange={onChange}
+      clearable
+      comboboxProps={{ withinPortal: true }}
+    />
   );
 }
 

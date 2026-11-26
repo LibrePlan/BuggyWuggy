@@ -7,11 +7,15 @@ package org.buggywuggy.user;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Map;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.user.UserDtos.ChangeOwnPasswordRequest;
+import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.MyselfResponse;
 import org.buggywuggy.user.UserDtos.UpdateMyselfRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,9 +31,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class MyselfController {
 
     private final UserService userService;
+    private final NamedParameterJdbcTemplate jdbc;
 
-    public MyselfController(UserService userService) {
+    public MyselfController(UserService userService, NamedParameterJdbcTemplate jdbc) {
         this.userService = userService;
+        this.jdbc = jdbc;
+    }
+
+    /** The groups the current user is a member of, by name (e.g. for the assignee group filter). */
+    @GetMapping("/groups")
+    public List<GroupRef> groups(@AuthenticationPrincipal BuggyWuggyPrincipal principal) {
+        return jdbc.query("""
+                select g.id, g.name from user_group g join group_membership m on m.group_id = g.id
+                where m.user_id = :user order by lower(g.name), g.id""",
+                Map.of("user", principal.id()), (rs, n) -> new GroupRef(rs.getLong(1), rs.getString(2)));
     }
 
     @GetMapping

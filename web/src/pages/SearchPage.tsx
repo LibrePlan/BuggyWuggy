@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { del, patch } from '../api/client';
-import { keys, useAllProjects, useFilter, useIssueSearch } from '../api/queries';
+import { keys, useAllProjects, useFilter, useIssueSearch, useMyGroups } from '../api/queries';
 import type { FilterResponse, SharedWith, UpdateFilterRequest } from '../api/types';
 import { FilterBar } from '../components/FilterBar';
 import { FiltersMenu } from '../components/FiltersMenu';
@@ -20,7 +20,15 @@ import { IssueTable } from '../components/IssueTable';
 import { ErrorAlert, PageLoader } from '../components/QueryState';
 import { SaveFilterModal, ShareSelect } from '../components/SaveFilterModal';
 import { fieldErrorMap } from '../lib/apiError';
-import { normalizeQuery, paramsToQuery, queryToParams, sameQuery, type IssueQuery } from '../lib/issueQuery';
+import {
+  MY_ISSUES,
+  normalizeQuery,
+  paramsToQuery,
+  queryToParams,
+  sameQuery,
+  WAITING_IN_MY_GROUPS,
+  type IssueQuery,
+} from '../lib/issueQuery';
 
 const PAGE_SIZE = 50;
 
@@ -110,7 +118,7 @@ export function SearchPage() {
           )}
         </Group>
         <Group gap="xs">
-          <FiltersMenu onSelect={open} />
+          <FiltersMenu onSelect={open} onQuery={(q) => show(q, null)} />
           {filter.data?.mine && changed && (
             <>
               <Button variant="subtle" color="gray" onClick={() => show(filter.data!.query)}>
@@ -163,6 +171,10 @@ export function SearchPage() {
             )}
           </Group>
         </>
+      )}
+
+      {filterId === null && sameQuery(query, MY_ISSUES) && (
+        <WaitingInMyGroups onShowAll={() => show(WAITING_IN_MY_GROUPS, null)} />
       )}
 
       <SaveFilterModal
@@ -249,5 +261,29 @@ function EditFilterModal({ filter, opened, onClose }: { filter: FilterResponse; 
         </Stack>
       </form>
     </Modal>
+  );
+}
+
+const WAITING_SHOWN = 10;
+
+/** On My issues: the issues waiting in the queues of the user's groups, for one of them to take. */
+function WaitingInMyGroups({ onShowAll }: { onShowAll: () => void }) {
+  const { t } = useTranslation();
+  const inGroups = (useMyGroups().data ?? []).length > 0;
+  const waiting = useIssueSearch(normalizeQuery(WAITING_IN_MY_GROUPS), 0, WAITING_SHOWN, inGroups);
+  const data = waiting.data;
+  if (!inGroups || !data || data.items.length === 0) return null;
+  return (
+    <Stack gap="xs" mt="md">
+      <Title order={4}>{t('queue.waiting')}</Title>
+      <IssueTable issues={data.items} showProject showUrgency />
+      {data.total > WAITING_SHOWN && (
+        <Group>
+          <Button variant="subtle" size="compact-sm" onClick={onShowAll}>
+            {t('queue.showAll', { count: data.total })}
+          </Button>
+        </Group>
+      )}
+    </Stack>
   );
 }

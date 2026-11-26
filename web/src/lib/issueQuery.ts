@@ -11,10 +11,11 @@ export type SortDirection = NonNullable<IssueQuery['direction']>;
 export const SORT_FIELDS: SortField[] = ['RELEVANCE', 'UPDATED', 'CREATED', 'KEY', 'PRIORITY', 'STATUS', 'DUE_DATE', 'URGENCY'];
 const RESOLUTIONS = ['UNRESOLVED', 'RESOLVED'] as const;
 const USER_VALUE = /^(me|none|\d{1,18})$/;
+const GROUP_VALUE = /^(mine|none|\d{1,18})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type IdListKey = 'projectIds' | 'issueTypeIds' | 'statusIds' | 'priorityIds';
-type StringListKey = 'assignees' | 'reporters' | 'labels';
+type StringListKey = 'assignees' | 'reporters' | 'labels' | 'assigneeGroups';
 type DateKey = 'createdFrom' | 'createdTo' | 'updatedFrom' | 'updatedTo';
 
 /** URL parameter names, short and readable: /issues?project=3&status=1,2&assignee=me */
@@ -28,6 +29,7 @@ const STRING_PARAMS: [StringListKey, string][] = [
   ['assignees', 'assignee'],
   ['reporters', 'reporter'],
   ['labels', 'label'],
+  ['assigneeGroups', 'group'],
 ];
 const DATE_PARAMS: DateKey[] = ['createdFrom', 'createdTo', 'updatedFrom', 'updatedTo'];
 
@@ -43,7 +45,8 @@ export function paramsToQuery(params: URLSearchParams): IssueQuery {
     if (ids.length) query[key] = ids;
   }
   for (const [key, name] of STRING_PARAMS) {
-    const values = list(params.get(name)).filter((v) => key === 'labels' || USER_VALUE.test(v));
+    const valid = key === 'assigneeGroups' ? GROUP_VALUE : key === 'labels' ? /./ : USER_VALUE;
+    const values = list(params.get(name)).filter((v) => valid.test(v));
     if (values.length) query[key] = values;
   }
   const resolution = params.get('resolution')?.toUpperCase();
@@ -88,6 +91,12 @@ export function normalizeQuery(query: IssueQuery): IssueQuery {
 export function sameQuery(a: IssueQuery, b: IssueQuery): boolean {
   return queryToParams(normalizeQuery(a)).toString() === queryToParams(normalizeQuery(b)).toString();
 }
+
+/** My issues: unresolved and assigned to me (the Issues link at the top). */
+export const MY_ISSUES: IssueQuery = { assignees: ['me'], resolution: 'UNRESOLVED' };
+
+/** Unresolved issues waiting in the queue of one of my groups: nobody has taken them yet. */
+export const WAITING_IN_MY_GROUPS: IssueQuery = { assigneeGroups: ['mine'], assignees: ['none'], resolution: 'UNRESOLVED' };
 
 /** Whether the query has any condition (sorting does not count). */
 export function hasConditions(query: IssueQuery): boolean {

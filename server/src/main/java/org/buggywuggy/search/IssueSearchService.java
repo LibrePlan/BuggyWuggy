@@ -31,6 +31,7 @@ import org.buggywuggy.search.IssueQuery.Sort;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.taskwarrior.Urgency;
 import org.buggywuggy.taskwarrior.UrgencyService;
+import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -59,6 +60,7 @@ public class IssueSearchService {
             left join priority pr on pr.id = i.priority_id
             left join resolution r on r.id = i.resolution_id
             left join user_account a on a.id = i.assignee_id
+            left join user_group ag on ag.id = i.assignee_group_id
             """;
 
     private static final String COLUMNS = """
@@ -68,7 +70,8 @@ public class IssueSearchService {
                    s.id as s_id, s.name as s_name, s.category as s_category,
                    pr.id as pr_id, pr.name as pr_name, pr.icon as pr_icon, pr.color as pr_color,
                    r.id as r_id, r.name as r_name,
-                   a.id as a_id, a.username as a_username, a.display_name as a_display_name
+                   a.id as a_id, a.username as a_username, a.display_name as a_display_name,
+                   ag.id as ag_id, ag.name as ag_name
             """;
 
     /** Sorting by urgency calculates it for at most this many issues. */
@@ -92,6 +95,7 @@ public class IssueSearchService {
         ids(where, "i.priority_id", "priorities", query.priorityIds());
         users(where, "i.assignee_id", "assignees", query.assignees());
         users(where, "i.reporter_id", "reporters", query.reporters());
+        groups(where, query.assigneeGroups());
         if (query.resolution() != null) {
             where.add(query.resolution() == IssueQuery.Resolution.UNRESOLVED
                     ? "i.resolution_id is null" : "i.resolution_id is not null");
@@ -206,6 +210,29 @@ public class IssueSearchService {
         where.add("(" + String.join(" or ", alternatives) + ")");
     }
 
+    private static void groups(Conditions where, List<String> values) {
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        List<String> alternatives = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
+        for (String value : values) {
+            if (IssueQuery.NONE.equals(value)) {
+                alternatives.add("i.assignee_group_id is null");
+            } else if (IssueQuery.MINE.equals(value)) {
+                alternatives.add("i.assignee_group_id in (select m.group_id from group_membership m"
+                        + " where m.user_id = :userId)");
+            } else {
+                ids.add(Long.parseLong(value));
+            }
+        }
+        if (!ids.isEmpty()) {
+            alternatives.add("i.assignee_group_id in (:assigneeGroups)");
+            where.params.addValue("assigneeGroups", ids);
+        }
+        where.add("(" + String.join(" or ", alternatives) + ")");
+    }
+
     /** Inclusive date range on a timestamp column, with whole days in UTC. */
     private static void dateRange(Conditions where, String column, String name, LocalDate from, LocalDate to) {
         if (from != null) {
@@ -254,7 +281,8 @@ public class IssueSearchService {
                 new StatusRef(rs.getLong("s_id"), rs.getString("s_name"),
                         Status.Category.valueOf(rs.getString("s_category"))),
                 priority, resolution, assignee,
-                rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), null);
+                rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), null,
+                rs.getObject("ag_id") == null ? null : new GroupRef(rs.getLong("ag_id"), rs.getString("ag_name")));
     }
 
     /** The WHERE conditions and parameters of one search. */

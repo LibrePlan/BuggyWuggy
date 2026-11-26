@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["take"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{idOrKey}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/{idOrKey}/move": {
         parameters: {
             query?: never;
@@ -1220,6 +1252,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{idOrKey}/assignable-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assignableGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/keys": {
         parameters: {
             query?: never;
@@ -1260,6 +1308,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["priorities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/myself/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["groups"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2249,6 +2313,8 @@ export interface components {
             fixVersionIds?: number[];
             /** Format: date */
             dueDate?: string;
+            /** Format: int64 */
+            assigneeGroupId?: number;
         };
         ChildIssueRef: {
             /** Format: int64 */
@@ -2311,6 +2377,8 @@ export interface components {
             remoteLinks: components["schemas"]["RemoteLink"][];
             movedTo: components["schemas"]["IssueRef"] | null;
             timeTracking: components["schemas"]["CommentTimeInfo"];
+            assigneeGroup: components["schemas"]["GroupRef"] | null;
+            queue: components["schemas"]["QueueActions"];
         };
         IssueTypeRef: {
             /** Format: int64 */
@@ -2337,6 +2405,12 @@ export interface components {
             id: number;
             key: string;
             name: string;
+        };
+        QueueActions: {
+            canTake: boolean;
+            /** @enum {string|null} */
+            takeBlocked: "NOT_MEMBER" | "NOT_ASSIGNABLE" | "ARCHIVED" | null;
+            canRelease: boolean;
         };
         RemoteLink: {
             /** Format: int64 */
@@ -2453,6 +2527,7 @@ export interface components {
             sort?: "RELEVANCE" | "KEY" | "CREATED" | "UPDATED" | "PRIORITY" | "STATUS" | "DUE_DATE" | "URGENCY";
             /** @enum {string} */
             direction?: "ASC" | "DESC";
+            assigneeGroups?: string[];
         };
         IssueSummaryResponse: {
             /** Format: int64 */
@@ -2471,6 +2546,7 @@ export interface components {
             updatedAt: string;
             /** Format: double */
             urgency: number | null;
+            assigneeGroup: components["schemas"]["GroupRef"] | null;
         };
         PageResponseIssueSummaryResponse: {
             items: components["schemas"]["IssueSummaryResponse"][];
@@ -2870,6 +2946,9 @@ export interface components {
             /** Format: date */
             dueDate?: string;
             clearDueDate?: boolean;
+            /** Format: int64 */
+            assigneeGroupId?: number;
+            clearAssigneeGroup?: boolean;
         };
         UpdateCommentRequest: {
             body: string;
@@ -2992,6 +3071,7 @@ export interface components {
             version: number;
             /** Format: int64 */
             columnId: number;
+            assigneeGroup: components["schemas"]["GroupRef"] | null;
         };
         BoardPermissions: {
             transition: boolean;
@@ -3084,6 +3164,7 @@ export interface components {
             leavesEpic: components["schemas"]["IssueRef"] | null;
             mailboxFrom: string | null;
             mailboxTo: string | null;
+            removedAssigneeGroup: components["schemas"]["GroupRef"] | null;
         };
         MailSender: {
             address: string | null;
@@ -4318,6 +4399,50 @@ export interface operations {
                 "application/json": components["schemas"]["TransitionRequest"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IssueResponse"];
+                };
+            };
+        };
+    };
+    take: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IssueResponse"];
+                };
+            };
+        };
+    };
+    release: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -6135,6 +6260,31 @@ export interface operations {
             };
         };
     };
+    assignableGroups: {
+        parameters: {
+            query?: {
+                query?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GroupRef"][];
+                };
+            };
+        };
+    };
     keys: {
         parameters: {
             query?: never;
@@ -6191,6 +6341,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PriorityResponse"][];
+                };
+            };
+        };
+    };
+    groups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GroupRef"][];
                 };
             };
         };

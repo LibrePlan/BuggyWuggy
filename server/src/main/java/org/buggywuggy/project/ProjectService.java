@@ -178,6 +178,32 @@ public class ProjectService {
                 params, (rs, n) -> new UserRef(rs.getLong(1), rs.getString(2), rs.getString(3)));
     }
 
+    /** Groups that can be an assignee group here: with at least one member who may be assigned. */
+    @Transactional(readOnly = true)
+    public List<org.buggywuggy.user.UserDtos.GroupRef> assignableGroups(BuggyWuggyPrincipal user, String idOrKey,
+            String query, int limit) {
+        ProjectAccess access = access(user, idOrKey).require(ProjectPermission.BROWSE_PROJECT);
+        Map<String, Object> params = new HashMap<>();
+        params.put("projectId", access.projectId());
+        params.put("limit", limit);
+        String filter = "";
+        if (query != null && !query.isBlank()) {
+            filter = " and lower(g.name) like :pattern escape '\\'";
+            params.put("pattern", SqlLike.containsPattern(query));
+        }
+        return jdbc.query("""
+                select g.id, g.name from user_group g
+                where exists (
+                    select 1 from group_membership gm join user_account u on u.id = gm.user_id
+                    where gm.group_id = g.id and u.active and not u.placeholder
+                      and exists (select 1 from project p
+                                  join permission_grant pg on pg.permission_scheme_id = p.permission_scheme_id
+                                  where p.id = :projectId and pg.permission = 'ASSIGNABLE_USER'
+                                    and """ + ProjectPermissionService.GRANT_APPLIES_TO_USER.replace(":userId", "u.id")
+                + "))" + filter + " order by lower(g.name), g.id limit :limit",
+                params, (rs, n) -> new org.buggywuggy.user.UserDtos.GroupRef(rs.getLong(1), rs.getString(2)));
+    }
+
     public ProjectResponse create(BuggyWuggyPrincipal user, CreateProjectRequest request) {
         if (!user.hasAuthority(Authorities.CREATE_PROJECT)) {
             throw forbidden("project.create-permission-required");

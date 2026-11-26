@@ -8,6 +8,7 @@
 - **Built-in workflow:** Open → In Progress → Resolved → Closed, plus Reopen, with a resolution when work is done.
 - **Full change history** for every issue, covering who changed what, when, and from what to what. The history is read-only.
 - **Safe concurrent editing:** nobody overwrites someone else's changes by accident.
+- **Assigning to a group:** an issue can wait in the queue of a group (such as *Support*) until a member takes it, and can be released back to the queue. Members see *Waiting in my groups* on My issues and get its mails while it waits; the board has a lane per group queue.
 - **Moving issues to another project:** the issue gets a new key and keeps its comments, attachments, history and links; a closed issue with the old key points to it.
 
 ## Collaboration
@@ -25,7 +26,7 @@
 
 ## Search and planning
 
-- **Fast full-text search** across summaries, descriptions and comments, with structured filters on project, type, status, priority, assignee, resolution, labels, reporter and dates.
+- **Fast full-text search** across summaries, descriptions and comments, with structured filters on project, type, status, priority, assignee, assignee group, resolution, labels, reporter and dates.
 - **Bookmarkable searches:** every search has its own URL that you can share.
 - **Saved filters** that can be private, shared with everyone, or shared with the members of a project. "Current user" filters work for every person who opens them.
 - **Kanban boards** for every project, with configurable columns and swimlanes by assignee, epic or priority. Drag and drop moves issues through the workflow, reassigns them or re-ranks them, and cards can also be moved with the keyboard.

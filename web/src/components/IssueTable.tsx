@@ -84,7 +84,13 @@ export function IssueTable({
               </Table.Td>
               <Table.Td>{issue.priority && <PriorityIcon priority={issue.priority} />}</Table.Td>
               <Table.Td>
-                <UserLabel user={issue.assignee} />
+                {!issue.assignee && issue.assigneeGroup ? (
+                  <Text size="sm" c="dimmed">
+                    {t('queue.inQueue', { group: issue.assigneeGroup.name })}
+                  </Text>
+                ) : (
+                  <UserLabel user={issue.assignee} />
+                )}
               </Table.Td>
               <Table.Td>
                 <Text size="sm" c="dimmed">

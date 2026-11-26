@@ -378,12 +378,14 @@ public class WebhookService {
                        s.name as status, pr.name as priority, p.key as project_key, p.name as project_name,
                        r.id as r_id, r.username as r_username, r.display_name as r_name,
                        a.id as a_id, a.username as a_username, a.display_name as a_name,
+                       g.id as g_id, g.name as g_name,
                        i.due_date, i.created_at, i.updated_at, i.resolved_at
                 from issue i join project p on p.id = i.project_id
                 join issue_type t on t.id = i.issue_type_id join status s on s.id = i.status_id
                 left join priority pr on pr.id = i.priority_id
                 left join user_account r on r.id = i.reporter_id
                 left join user_account a on a.id = i.assignee_id
+                left join user_group g on g.id = i.assignee_group_id
                 where i.id = :id""", Map.of("id", id), (rs, n) -> {
                     Map<String, Object> issue = new LinkedHashMap<>();
                     issue.put("id", rs.getLong("id"));
@@ -400,6 +402,9 @@ public class WebhookService {
                             rs.getString("r_name")));
                     issue.put("assignee", userMap((Long) rs.getObject("a_id"), rs.getString("a_username"),
                             rs.getString("a_name")));
+                    Long groupId = (Long) rs.getObject("g_id");
+                    issue.put("assigneeGroup", groupId == null ? null
+                            : Map.of("id", groupId, "name", rs.getString("g_name")));
                     LocalDate due = rs.getObject("due_date", LocalDate.class);
                     issue.put("dueDate", due == null ? null : due.toString());
                     issue.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());

@@ -44,7 +44,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconSettings } from '@tabler/icons-react';
+import { IconSettings, IconUsers } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -56,6 +56,7 @@ import type {
   BoardColumn,
   BoardIssue,
   BoardResponse,
+  GroupRef,
   MoveRequest,
   PriorityRef,
   PriorityResponse,
@@ -77,6 +78,8 @@ interface Lane {
   value: string | null;
   label: string;
   user?: UserRef | null;
+  /** ASSIGNEE lanes: the queue of a group (issues with this group that nobody has taken). */
+  group?: GroupRef | null;
   epic?: BoardIssue['epic'];
   priority?: PriorityRef | null;
 }
@@ -111,7 +114,8 @@ function parseCell(id: string): { lane: string; column: number } {
 function laneValue(issue: BoardIssue, by: Swimlanes): string | null {
   switch (by) {
     case 'ASSIGNEE':
-      return issue.assignee ? String(issue.assignee.id) : null;
+      if (issue.assignee) return String(issue.assignee.id);
+      return issue.assigneeGroup ? `g:${issue.assigneeGroup.id}` : null;
     case 'EPIC':
       return issue.epic?.key ?? null;
     case 'PRIORITY':
@@ -319,7 +323,9 @@ export function BoardPage() {
         ...issue,
         columnId: column.id,
         status: transition?.to ?? issue.status,
-        ...(request.lane && by === 'ASSIGNEE' ? { assignee: lane.user ?? undefined } : {}),
+        ...(request.lane && by === 'ASSIGNEE'
+          ? { assignee: lane.user ?? undefined, assigneeGroup: lane.group ?? (lane.user ? issue.assigneeGroup : undefined) }
+          : {}),
         ...(request.lane && by === 'EPIC' ? { epic: lane.epic ?? undefined } : {}),
         ...(request.lane && by === 'PRIORITY' ? { priority: lane.priority ?? undefined } : {}),
       };
@@ -458,11 +464,23 @@ function lanesOf(
   switch (by) {
     case 'ASSIGNEE': {
       const users = new Map<number, UserRef>();
-      issues.forEach((i) => i.assignee && users.set(i.assignee.id, i.assignee));
+      const groups = new Map<number, GroupRef>();
+      issues.forEach((i) => {
+        if (i.assignee) users.set(i.assignee.id, i.assignee);
+        else if (i.assigneeGroup) groups.set(i.assigneeGroup.id, i.assigneeGroup);
+      });
       return [
         ...[...users.values()]
           .sort((a, c) => a.displayName.localeCompare(c.displayName))
           .map((u) => ({ id: laneId(by, String(u.id)), value: String(u.id), label: u.displayName, user: u })),
+        ...[...groups.values()]
+          .sort((a, c) => a.name.localeCompare(c.name))
+          .map((g) => ({
+            id: laneId(by, `g:${g.id}`),
+            value: `g:${g.id}`,
+            label: t('queue.inQueue', { group: g.name }),
+            group: g,
+          })),
         { id: laneId(by, null), value: null, label: t('board.lane.unassigned'), user: null },
       ];
     }
@@ -523,6 +541,11 @@ function LaneRows({
           {lane.user && (
             <Avatar size="sm" radius="xl" color="initials" name={lane.user.displayName}>
               {initials(lane.user.displayName)}
+            </Avatar>
+          )}
+          {lane.group && (
+            <Avatar size="sm" radius="xl" color="gray">
+              <IconUsers size={14} />
             </Avatar>
           )}
           {lane.epic ? (

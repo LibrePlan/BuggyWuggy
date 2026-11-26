@@ -15,6 +15,8 @@ import org.buggywuggy.user.GroupResponse.UpdateGroupRequest;
 import org.buggywuggy.user.UserDtos.UserResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.buggywuggy.security.BuggyWuggyPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -64,8 +66,8 @@ public class AdminGroupController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) {
-        groupService.delete(id);
+    public void delete(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable long id) {
+        groupService.delete(id, user.id());
     }
 
     @GetMapping("/{id}/members")

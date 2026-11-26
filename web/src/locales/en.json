@@ -107,6 +107,19 @@
     "searchIssues": "Search issues",
     "archived": "Archived"
   },
+  "queue": {
+    "take": "Take",
+    "inQueue": "Queue {{group}}",
+    "createHelp": "The issue waits in the group's queue until a member takes it.",
+    "release": "Back to {{group}}",
+    "waiting": "Waiting in my groups",
+    "showAll": "Show all {{count}}",
+    "blocked": {
+      "NOT_MEMBER": "Only members of {{group}} can take this issue.",
+      "NOT_ASSIGNABLE": "You are a member of {{group}}, but you cannot be assigned issues in this project. Ask a project administrator.",
+      "ARCHIVED": "The project is archived."
+    }
+  },
   "issue": {
     "create": "Create issue",
     "createChild": "Create issue under {{parent}}",
@@ -133,6 +146,8 @@
     "priority": "Priority",
     "assignee": "Assignee",
     "unassigned": "Unassigned",
+    "assigneeGroup": "Assignee group",
+    "noGroup": "No group",
     "reporter": "Reporter",
     "labels": "Labels",
     "labelsHelp": "Press Enter, space or comma after each label.",
@@ -185,6 +200,7 @@
       "dropAffectsVersion": "Affects version {{name}} is removed: the project has no version of that name.",
       "dropFixVersion": "Fix version {{name}} is removed: the project has no version of that name.",
       "unassign": "{{name}} cannot be assigned issues in that project, so the issue becomes unassigned.",
+      "dropGroup": "Nobody in group {{name}} can be assigned issues in that project, so the issue leaves its queue.",
       "leaveEpic": "The issue leaves epic {{key}}.",
       "noChanges": "All fields are kept.",
       "submit": "Move",
@@ -206,6 +222,7 @@
       "issuetype": "Issue type",
       "priority": "Priority",
       "assignee": "Assignee",
+      "assigneegroup": "Assignee group",
       "reporter": "Reporter",
       "duedate": "Due date",
       "labels": "Labels",
@@ -338,6 +355,8 @@
     "to": "to",
     "filters": "Filters",
     "myFilters": "My filters",
+    "myIssues": "My open issues",
+    "myGroups": "In my groups",
     "sharedFilters": "Shared with me",
     "noFilters": "No saved filters yet.",
     "save": "Save filter",

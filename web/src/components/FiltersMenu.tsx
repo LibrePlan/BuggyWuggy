@@ -5,13 +5,21 @@
 import { Button, Menu, Text } from '@mantine/core';
 import { IconChevronDown, IconFilter, IconUsers, IconWorld } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { useFilters } from '../api/queries';
+import { useFilters, useMyGroups } from '../api/queries';
 import type { FilterResponse } from '../api/types';
+import { MY_ISSUES, WAITING_IN_MY_GROUPS, type IssueQuery } from '../lib/issueQuery';
 
-/** Lists the user's own and shared filters. */
-export function FiltersMenu({ onSelect }: { onSelect: (filter: FilterResponse) => void }) {
+/** Lists the built-in searches and the user's own and shared filters. */
+export function FiltersMenu({
+  onSelect,
+  onQuery,
+}: {
+  onSelect: (filter: FilterResponse) => void;
+  onQuery: (query: IssueQuery) => void;
+}) {
   const { t } = useTranslation();
   const filters = useFilters().data ?? [];
+  const inGroups = (useMyGroups().data ?? []).length > 0;
   const mine = filters.filter((f) => f.mine);
   const shared = filters.filter((f) => !f.mine);
 
@@ -23,6 +31,9 @@ export function FiltersMenu({ onSelect }: { onSelect: (filter: FilterResponse) =
         </Button>
       </Menu.Target>
       <Menu.Dropdown mah={420} style={{ overflowY: 'auto' }}>
+        <Menu.Item onClick={() => onQuery(MY_ISSUES)}>{t('filter.myIssues')}</Menu.Item>
+        {inGroups && <Menu.Item onClick={() => onQuery(WAITING_IN_MY_GROUPS)}>{t('queue.waiting')}</Menu.Item>}
+        <Menu.Divider />
         <Menu.Label>{t('filter.myFilters')}</Menu.Label>
         {mine.length === 0 && (
           <Text size="sm" c="dimmed" px="sm" pb="xs">

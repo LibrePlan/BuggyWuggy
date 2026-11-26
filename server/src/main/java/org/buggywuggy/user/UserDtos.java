@@ -66,6 +66,10 @@ public final class UserDtos {
     }
 
     public record GroupRef(long id, String name) {
+
+        public static GroupRef of(UserGroup g) {
+            return g == null ? null : new GroupRef(g.getId(), g.getName());
+        }
     }
 
     /** Short reference to a user, embedded in other resources. */

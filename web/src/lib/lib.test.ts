@@ -162,6 +162,11 @@ describe('issue query in the URL', () => {
     );
     expect(query).toEqual({ projectIds: [1], assignees: ['me'] });
   });
+  it('reads and writes the assignee group', () => {
+    const query = paramsToQuery(new URLSearchParams('group=mine,7,me,x&assignee=none'));
+    expect(query).toEqual({ assigneeGroups: ['mine', '7'], assignees: ['none'] });
+    expect(queryToParams(query).toString()).toBe('assignee=none&group=mine%2C7');
+  });
   it('compares queries regardless of list order and empty parts', () => {
     expect(sameQuery({ projectIds: [2, 1], labels: [] }, { projectIds: [1, 2], text: ' ' })).toBe(true);
     expect(sameQuery({ projectIds: [1] }, { projectIds: [1], sort: 'KEY' })).toBe(false);
