@@ -23,15 +23,16 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 13. [Linking issues](#linking-issues)
 14. [Watching issues](#watching-issues)
 15. [Restricted issues](#restricted-issues)
-16. [Searching for issues](#searching-for-issues)
-17. [The board](#the-board)
-18. [Saved filters](#saved-filters)
-19. [Your profile](#your-profile)
-20. [E-mail notifications](#e-mail-notifications)
-21. [Project settings](#project-settings)
-22. [Permissions: why can't I…?](#permissions-why-cant-i)
-23. [Sending feedback to the developers](#sending-feedback-to-the-developers)
-24. [Not available yet](#not-available-yet)
+16. [Tests](#tests)
+17. [Searching for issues](#searching-for-issues)
+18. [The board](#the-board)
+19. [Saved filters](#saved-filters)
+20. [Your profile](#your-profile)
+21. [E-mail notifications](#e-mail-notifications)
+22. [Project settings](#project-settings)
+23. [Permissions: why can't I…?](#permissions-why-cant-i)
+24. [Sending feedback to the developers](#sending-feedback-to-the-developers)
+25. [Not available yet](#not-available-yet)
 
 ## Concepts
 
@@ -492,6 +493,63 @@ Things to know:
 - When a restricted issue moves to another project, the closed issue with the old key that stays
   behind is restricted for the same people.
 
+## Tests
+
+A **test case** is a reusable test: a name, a description and a list of steps. Each step has an
+**action** (what to do) and, optionally, an **expected result**. A **test run** is an issue of type
+**Test** that runs one test case: it gets its own copy of the steps, and each step gets a result.
+
+### Writing test cases
+
+Open a project and choose the tab **Tests**. It lists the test cases with their number of steps
+and runs, and the outcome and date of the last complete run. Click a name to read its steps.
+
+People with the project permission *Test creator* (by default the project's *Administrators*)
+use **New test case**, and the **⋯** menu of a test case for **Edit**, **Copy**, **Archive** and
+**Delete**. For others these are greyed out with a **?**. In the editor:
+
+- the name must be unique in the project; the description, actions and expected results are
+  Markdown;
+- **Add a step** adds one at the end; the arrows move a step up or down;
+- *Resolve the run automatically when it passes*: see below.
+
+Changing a test case never changes runs that already exist: a finished run always shows what was
+actually tested. A test case that has runs cannot be deleted; **archive** it instead. An archived
+test case can no longer be chosen for a new run (switch on *Show archived test cases* to see and
+restore it).
+
+### Running a test
+
+Anyone who may create issues in the project can run a test: **Create issue**, type **Test**, and
+choose the **Test case**. The summary becomes *Test: <name>*, which you can change. When the
+project has no test cases yet, the type *Test* is greyed out in the list.
+
+The issue page then shows the panel **Test steps**: the test case, a progress bar
+(*5 / 7 run, 1 failed*) and per step the action, the expected result and the buttons
+**Passed**, **Failed** and **Not run**. When a step fails, a **Note** field opens for what went
+wrong. Each step shows who set its result and when. Steps can be done in any order.
+
+Results can be set by the run's **assignee**, its **reporter** and people who may **edit** the
+issue. For others the buttons are greyed out with a **?**.
+
+When no step is *not run* any more, the run is **complete**: *Passed* when every step passed,
+otherwise *Failed*. Setting a step back to *not run* makes it incomplete again. Completing a run
+does not change its status: resolve it as any other issue. Except when the test case has
+**Resolve the run automatically when it passes**: a run that passes is then resolved as *Done*,
+provided that the person who set the last result may transition the issue. A run that fails is
+never resolved automatically.
+
+Every result and the completion appear in the issue's history, and watchers get them in one
+*issue updated* mail. The type of a run cannot be changed, and no other issue can become a run.
+Moved to another project, a run keeps its steps and results.
+
+### Finding runs
+
+Issue lists and the board show a run's progress as **5/7**: red when a step failed, with a check
+mark or a cross when complete. In the search, **More** has the filters **Test case** (choose one
+project first) and **Test outcome** (*Not complete*, *Passed*, *Failed*). The number of runs on
+the Tests tab links to the runs of that test case.
+
 ## Searching for issues
 
 Open **Issues** in the top bar. The page shows a list of issues and, above it, the search
@@ -690,6 +748,9 @@ the default settings:
 | Edit, assign, transition and link issues; be assigned issues; manage watchers | *Developers* and *Administrators* of the project |
 | Take an issue from a group's queue | Members of that group who may be assigned issues in the project |
 | See every restricted issue; restrict issues and choose their viewers | *Administrators* of the project (permission *View restricted issues*) |
+| Create, change, archive and delete test cases | *Administrators* of the project (permission *Test creator*) |
+| Run a test | Everyone who may create issues in the project |
+| Record test results | The run's assignee and reporter, and those who may edit issues |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
 | See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
 | Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |

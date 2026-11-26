@@ -14,7 +14,9 @@ const USER_VALUE = /^(me|none|\d{1,18})$/;
 const GROUP_VALUE = /^(mine|none|\d{1,18})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-type IdListKey = 'projectIds' | 'issueTypeIds' | 'statusIds' | 'priorityIds';
+type IdListKey = 'projectIds' | 'issueTypeIds' | 'statusIds' | 'priorityIds' | 'testCaseIds';
+export type TestOutcome = NonNullable<IssueQuery['testOutcomes']>[number];
+export const TEST_OUTCOMES: TestOutcome[] = ['INCOMPLETE', 'PASSED', 'FAILED'];
 type StringListKey = 'assignees' | 'reporters' | 'labels' | 'assigneeGroups';
 type DateKey = 'createdFrom' | 'createdTo' | 'updatedFrom' | 'updatedTo';
 
@@ -24,6 +26,7 @@ const ID_PARAMS: [IdListKey, string][] = [
   ['issueTypeIds', 'type'],
   ['statusIds', 'status'],
   ['priorityIds', 'priority'],
+  ['testCaseIds', 'testCase'],
 ];
 const STRING_PARAMS: [StringListKey, string][] = [
   ['assignees', 'assignee'],
@@ -49,6 +52,10 @@ export function paramsToQuery(params: URLSearchParams): IssueQuery {
     const values = list(params.get(name)).filter((v) => valid.test(v));
     if (values.length) query[key] = values;
   }
+  const outcomes = list(params.get('testOutcome'))
+    .map((v) => v.toUpperCase())
+    .filter((v): v is TestOutcome => TEST_OUTCOMES.includes(v as TestOutcome));
+  if (outcomes.length) query.testOutcomes = outcomes;
   const resolution = params.get('resolution')?.toUpperCase();
   if (RESOLUTIONS.includes(resolution as (typeof RESOLUTIONS)[number])) {
     query.resolution = resolution as IssueQuery['resolution'];
@@ -74,6 +81,7 @@ export function queryToParams(query: IssueQuery): URLSearchParams {
   for (const [key, name] of STRING_PARAMS) {
     if (query[key]?.length) params.set(name, query[key]!.join(','));
   }
+  if (query.testOutcomes?.length) params.set('testOutcome', query.testOutcomes.join(',').toLowerCase());
   if (query.resolution) params.set('resolution', query.resolution.toLowerCase());
   for (const key of DATE_PARAMS) {
     if (query[key]) params.set(key, query[key]!);

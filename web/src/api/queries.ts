@@ -37,6 +37,10 @@ import type {
   GroupRef,
   GroupResponse,
   RestrictionResponse,
+  TestCaseResponse,
+  TestCaseSummary,
+  TestRunResponse,
+  TestStepResultResponse,
   ProjectRoleMembers,
   UserPage,
   UserResponse,
@@ -100,6 +104,10 @@ export const keys = {
   costRates: (key: string) => ['project', key, 'budget', 'rates'] as const,
   issueTime: (key: string) => ['issue', key, 'time'] as const,
   restriction: (key: string) => ['issue', key, 'restriction'] as const,
+  testSteps: (key: string) => ['issue', key, 'test-steps'] as const,
+  testCases: (projectKey: string) => ['project', projectKey, 'test-cases'] as const,
+  testCase: (projectKey: string, id: number) => ['project', projectKey, 'test-cases', id] as const,
+  testStepResults: ['test-step-results'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
@@ -650,6 +658,41 @@ export function useCostRates(projectKey: string) {
   return useQuery({
     queryKey: keys.costRates(projectKey),
     queryFn: () => get<CostRateResponse[]>(`/api/v1/projects/${seg(projectKey)}/cost-rates`),
+  });
+}
+
+/** The test cases of a project; with {@code archived} also the archived ones. */
+export function useTestCases(projectKey: string, archived = false, enabled = true) {
+  return useQuery({
+    queryKey: [...keys.testCases(projectKey), archived],
+    queryFn: () => get<TestCaseSummary[]>(`/api/v1/projects/${seg(projectKey)}/test-cases`, { archived }),
+    enabled,
+  });
+}
+
+export function useTestCase(projectKey: string, id: number | null) {
+  return useQuery({
+    queryKey: keys.testCase(projectKey, id ?? 0),
+    queryFn: () => get<TestCaseResponse>(`/api/v1/projects/${seg(projectKey)}/test-cases/${id}`),
+    enabled: id != null,
+  });
+}
+
+/** The steps of a test run with their results. */
+export function useTestSteps(issueKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.testSteps(issueKey),
+    queryFn: () => get<TestRunResponse>(`/api/v1/issues/${seg(issueKey)}/test-steps`),
+    enabled,
+  });
+}
+
+/** The possible step results with their properties (final, fails the run). */
+export function useTestStepResults() {
+  return useQuery({
+    queryKey: keys.testStepResults,
+    queryFn: () => get<TestStepResultResponse[]>('/api/v1/test-step-results'),
+    staleTime: Infinity,
   });
 }
 

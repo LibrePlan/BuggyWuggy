@@ -75,7 +75,7 @@ public final class IssueDtos {
             @ApiNullable IssueOrigin origin, List<RemoteLink> remoteLinks,
             @ApiNullable IssueRef movedTo,
             org.buggywuggy.timetracking.TimeEntryService.CommentTimeInfo timeTracking,
-            @ApiNullable GroupRef assigneeGroup, QueueActions queue, Restriction restriction) {
+            @ApiNullable GroupRef assigneeGroup, QueueActions queue, Restriction restriction, boolean testRun) {
     }
 
     /**
@@ -112,12 +112,25 @@ public final class IssueDtos {
     public record IssueSummaryResponse(long id, String key, ProjectRef project, String summary,
             IssueTypeRef issueType, StatusRef status, @ApiNullable PriorityRef priority,
             @ApiNullable ResolutionRef resolution, @ApiNullable UserRef assignee, Instant createdAt,
-            Instant updatedAt, @ApiNullable Double urgency, @ApiNullable GroupRef assigneeGroup, boolean restricted) {
+            Instant updatedAt, @ApiNullable Double urgency, @ApiNullable GroupRef assigneeGroup, boolean restricted,
+            @ApiNullable TestProgress test) {
 
         public IssueSummaryResponse withUrgency(Double value) {
             return new IssueSummaryResponse(id, key, project, summary, issueType, status, priority, resolution,
-                    assignee, createdAt, updatedAt, value, assigneeGroup, restricted);
+                    assignee, createdAt, updatedAt, value, assigneeGroup, restricted, test);
         }
+
+        public IssueSummaryResponse withTest(TestProgress value) {
+            return new IssueSummaryResponse(id, key, project, summary, issueType, status, priority, resolution,
+                    assignee, createdAt, updatedAt, urgency, assigneeGroup, restricted, value);
+        }
+    }
+
+    /**
+     * Progress of a test run (docs/plan-test-runs.md): steps with a final result, all steps, steps
+     * that fail the run, and the outcome ({@code PASSED} or {@code FAILED}) once complete.
+     */
+    public record TestProgress(int run, int total, int failed, @ApiNullable String outcome) {
     }
 
     /**
@@ -138,7 +151,8 @@ public final class IssueDtos {
             List<Long> affectsVersionIds,
             List<Long> fixVersionIds,
             LocalDate dueDate,
-            Long assigneeGroupId) {
+            Long assigneeGroupId,
+            Long testCaseId) {
     }
 
     /**

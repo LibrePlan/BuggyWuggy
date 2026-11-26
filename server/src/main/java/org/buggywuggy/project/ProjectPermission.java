@@ -31,5 +31,7 @@ public enum ProjectPermission {
      * Sees every restricted issue of the project, and may restrict issues and choose their
      * viewers (docs/plan-processes.md, "Restricted issues").
      */
-    VIEW_RESTRICTED_ISSUES
+    VIEW_RESTRICTED_ISSUES,
+    /** Test creator: creates, edits, archives and deletes the project's test cases (docs/plan-test-runs.md). */
+    MANAGE_TESTS
 }

@@ -68,6 +68,7 @@ import { SWIMLANES } from '../components/BoardConfigEditor';
 import { IssueTypeIcon, PriorityIcon, StatusBadge } from '../components/IssueIcons';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { initials } from '../components/UserLabel';
+import { TestProgressIndicator } from '../components/tests/TestRunPanel';
 import { formatUrgency } from '../lib/urgency';
 import { notifyError } from '../lib/notify';
 import { NotFoundPage } from './NotFoundPage';
@@ -668,6 +669,7 @@ function CardContent({ issue, column, by }: { issue: BoardIssue; column: BoardCo
               </Tooltip>
             )}
             {column && column.statuses.length > 1 && <StatusBadge status={issue.status} size="xs" />}
+            {issue.test && <TestProgressIndicator progress={issue.test} />}
             {by !== 'EPIC' && issue.epic && issue.epic.key !== issue.key && (
               <Badge size="xs" variant="light" color="violet" maw={140} title={issue.epic.summary}>
                 {issue.epic.summary}

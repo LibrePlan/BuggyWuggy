@@ -2,9 +2,9 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Anchor, Badge, Breadcrumbs, Button, Group, Pagination, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Badge, Breadcrumbs, Button, Group, Pagination, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLayoutKanban, IconPlus, IconSearch, IconSettings } from '@tabler/icons-react';
+import { IconFlask, IconLayoutKanban, IconList, IconPlus, IconSearch, IconSettings } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -12,6 +12,7 @@ import { useProject, useProjectIssues, useProjectPermissions } from '../api/quer
 import { CreateIssueModal } from '../components/CreateIssueModal';
 import { IssueTable } from '../components/IssueTable';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
+import { ProjectTests } from '../components/tests/ProjectTests';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ProjectPage() {
@@ -20,6 +21,7 @@ export function ProjectPage() {
   const projectKey = useParams().projectKey!;
   const [params, setParams] = useSearchParams();
   const page = Math.max(0, Number(params.get('page') ?? '1') - 1) || 0;
+  const tab = params.get('tab') === 'tests' ? 'tests' : 'issues';
   const project = useProject(projectKey);
   const permissions = useProjectPermissions(projectKey).data;
   const issues = useProjectIssues(projectKey, page);
@@ -100,7 +102,25 @@ export function ProjectPage() {
         </Text>
       )}
 
-      {issues.isPending ? (
+      <Tabs value={tab} onChange={(v) => setParams(v === 'tests' ? { tab: 'tests' } : {})}>
+        <Tabs.List>
+          <Tabs.Tab value="issues" leftSection={<IconList size={16} />}>
+            {t('project.issuesTab')}
+          </Tabs.Tab>
+          <Tabs.Tab value="tests" leftSection={<IconFlask size={16} />}>
+            {t('tests.tab')}
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
+
+      {tab === 'tests' ? (
+        <ProjectTests
+          projectKey={p.key}
+          projectId={p.id}
+          canManage={!!permissions?.has('MANAGE_TESTS')}
+          archivedProject={p.archived}
+        />
+      ) : issues.isPending ? (
         <PageLoader />
       ) : issues.isError ? (
         <ErrorAlert error={issues.error} />

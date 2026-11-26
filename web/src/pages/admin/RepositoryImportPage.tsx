@@ -113,7 +113,7 @@ export function RepositoryImportPage({ kind }: { kind: RepositorySource }) {
     },
   });
   const allTypes = useIssueTypes().data;
-  const issueTypes = useMemo(() => (allTypes ?? []).filter((type) => type.hierarchyLevel === 0), [allTypes]);
+  const issueTypes = useMemo(() => (allTypes ?? []).filter((type) => type.hierarchyLevel === 0 && type.icon !== 'test'), [allTypes]);
   // A label may also become an epic (e.g. Jira's type:Epic); sub-tasks only come from the hierarchy.
   const labelTypes = useMemo(() => (allTypes ?? []).filter((type) => type.hierarchyLevel >= 0), [allTypes]);
   const priorities = usePriorities().data ?? [];

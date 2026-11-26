@@ -58,6 +58,7 @@ import { TransitionModal } from '../components/TransitionModal';
 import { UserLabel } from '../components/UserLabel';
 import { GroupPicker } from '../components/GroupPicker';
 import { RestrictedBadge, RestrictionField } from '../components/IssueRestriction';
+import { TestRunPanel } from '../components/tests/TestRunPanel';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -237,6 +238,12 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                 </Text>
               )}
             </Section>
+
+            {issue.testRun && (
+              <Section title={t('tests.stepsPanel')}>
+                <TestRunPanel issueKey={issue.key} projectKey={issue.project.key} />
+              </Section>
+            )}
 
             {issue.children.length === 0 && issue.restriction.hiddenChildren > 0 && (
               <Text size="sm" c="dimmed">

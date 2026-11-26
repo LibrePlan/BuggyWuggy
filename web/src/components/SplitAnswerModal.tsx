@@ -40,7 +40,7 @@ export function SplitAnswerModal({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const issue = useIssue(issueKey).data;
-  const types = (useIssueTypes().data ?? []).filter((type) => type.hierarchyLevel === 0);
+  const types = (useIssueTypes().data ?? []).filter((type) => type.hierarchyLevel === 0 && type.icon !== 'test');
   const projects = useProjects('', 0).data?.items ?? [];
   const [summary, setSummary] = useState(() => suggestSummary(comment.body));
   const [description, setDescription] = useState(() => comment.body);

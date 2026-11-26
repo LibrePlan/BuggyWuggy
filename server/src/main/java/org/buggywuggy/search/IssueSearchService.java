@@ -31,7 +31,9 @@ import org.buggywuggy.search.IssueQuery.Sort;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.taskwarrior.Urgency;
 import org.buggywuggy.taskwarrior.UrgencyService;
+import org.buggywuggy.issue.IssueDtos.TestProgress;
 import org.buggywuggy.issue.IssueVisibility;
+import org.buggywuggy.testcase.TestRuns;
 import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -81,8 +83,11 @@ public class IssueSearchService {
     private final NamedParameterJdbcTemplate jdbc;
     private final UrgencyService urgency;
     private final IssueVisibility visibility;
+    private final TestRuns testRuns;
 
-    public IssueSearchService(NamedParameterJdbcTemplate jdbc, UrgencyService urgency, IssueVisibility visibility) {
+    public IssueSearchService(NamedParameterJdbcTemplate jdbc, UrgencyService urgency, IssueVisibility visibility,
+            TestRuns testRuns) {
+        this.testRuns = testRuns;
         this.jdbc = jdbc;
         this.urgency = urgency;
         this.visibility = visibility;
@@ -101,6 +106,7 @@ public class IssueSearchService {
         users(where, "i.assignee_id", "assignees", query.assignees());
         users(where, "i.reporter_id", "reporters", query.reporters());
         groups(where, query.assigneeGroups());
+        tests(where, query.testCaseIds(), query.testOutcomes());
         if (query.resolution() != null) {
             where.add(query.resolution() == IssueQuery.Resolution.UNRESOLVED
                     ? "i.resolution_id is null" : "i.resolution_id is not null");
@@ -138,8 +144,10 @@ public class IssueSearchService {
                     where.params, (rs, n) -> toSummary(rs));
             urgencies = urgency.of(items.stream().map(IssueSummaryResponse::id).toList());
         }
+        Map<Long, TestProgress> tests = testRuns.progress(items.stream().map(IssueSummaryResponse::id).toList());
         List<IssueSummaryResponse> withUrgency = items.stream().map(i -> i.withUrgency(
-                urgencies.get(i.id()) == null ? null : urgencies.get(i.id()).urgency())).toList();
+                urgencies.get(i.id()) == null ? null : urgencies.get(i.id()).urgency())
+                .withTest(tests.get(i.id()))).toList();
         return new PageResponse<>(withUrgency, page, size, total);
     }
 
@@ -288,7 +296,36 @@ public class IssueSearchService {
                 priority, resolution, assignee,
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), null,
                 rs.getObject("ag_id") == null ? null : new GroupRef(rs.getLong("ag_id"), rs.getString("ag_name")),
-                rs.getBoolean("restricted"));
+                rs.getBoolean("restricted"), null);
+    }
+
+    /** Test runs of the test cases and with the outcomes; both are optional. */
+    private static void tests(Conditions where, List<Long> testCaseIds, List<IssueQuery.TestOutcome> outcomes) {
+        boolean byCase = testCaseIds != null && !testCaseIds.isEmpty();
+        boolean byOutcome = outcomes != null && !outcomes.isEmpty();
+        if (!byCase && !byOutcome) {
+            return;
+        }
+        List<String> run = new ArrayList<>();
+        if (byCase) {
+            run.add("tr.test_case_id in (:testCases)");
+            where.params.addValue("testCases", testCaseIds);
+        }
+        if (byOutcome) {
+            List<String> alternatives = new ArrayList<>();
+            if (outcomes.contains(IssueQuery.TestOutcome.INCOMPLETE)) {
+                alternatives.add("tr.outcome is null");
+            }
+            List<String> done = outcomes.stream().filter(o -> o != IssueQuery.TestOutcome.INCOMPLETE)
+                    .map(Enum::name).toList();
+            if (!done.isEmpty()) {
+                alternatives.add("tr.outcome in (:testOutcomes)");
+                where.params.addValue("testOutcomes", done);
+            }
+            run.add("(" + String.join(" or ", alternatives) + ")");
+        }
+        where.add("exists (select 1 from issue_test_run tr where tr.issue_id = i.id and "
+                + String.join(" and ", run) + ")");
     }
 
     /** The WHERE conditions and parameters of one search. */

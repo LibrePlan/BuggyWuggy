@@ -61,7 +61,8 @@ public final class BoardDtos {
     public record BoardIssue(long id, String key, String summary, IssueTypeRef issueType, StatusRef status,
             @ApiNullable PriorityRef priority, @ApiNullable UserRef assignee, @ApiNullable IssueRef parent,
             @ApiNullable IssueRef epic, @ApiNullable Double urgency, long version, long columnId,
-            @ApiNullable org.buggywuggy.user.UserDtos.GroupRef assigneeGroup) {
+            @ApiNullable org.buggywuggy.user.UserDtos.GroupRef assigneeGroup,
+            @ApiNullable org.buggywuggy.issue.IssueDtos.TestProgress test) {
     }
 
     /** What the current user may do on the board. */

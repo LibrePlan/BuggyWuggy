@@ -23,7 +23,7 @@ class DatabaseMigrationTest {
 
     @Test
     void seedsDefaultLookups() {
-        assertThat(count("issue_type")).isEqualTo(6);
+        assertThat(count("issue_type")).isEqualTo(7);
         assertThat(count("priority")).isEqualTo(5);
         assertThat(count("resolution")).isEqualTo(6);
         assertThat(count("status")).isEqualTo(5);
@@ -40,6 +40,26 @@ class DatabaseMigrationTest {
                 where w.name = 'Default'""", Integer.class);
         assertThat(initial).isEqualTo(1);
         assertThat(transitions).isEqualTo(12);
+    }
+
+    @Test
+    void theTestsMigrationAddsItsTypeAndGrantsOnce() throws Exception {
+        String sql = new String(getClass().getResourceAsStream("/db/migration/V103__tests.sql").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        // Everything before the new tables: the issue type, the permission and its grants.
+        String again = sql.substring(0, sql.indexOf("create table test_case"));
+        Integer grants = jdbc.queryForObject(
+                "select count(*) from permission_grant where permission = 'MANAGE_TESTS'", Integer.class);
+        jdbc.execute(again);
+        assertThat(jdbc.queryForObject("select count(*) from issue_type where lower(name) = 'test'", Integer.class))
+                .isEqualTo(1);
+        assertThat(jdbc.queryForObject("select icon from issue_type where lower(name) = 'test'", String.class))
+                .isEqualTo("test");
+        assertThat(jdbc.queryForObject(
+                "select count(*) from permission_grant where permission = 'MANAGE_TESTS'", Integer.class))
+                .isEqualTo(grants).isPositive();
+        assertThat(jdbc.queryForObject("select count(distinct position) = count(*) from issue_type", Boolean.class))
+                .isTrue();
     }
 
     @Test

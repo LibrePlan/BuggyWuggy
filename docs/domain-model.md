@@ -289,7 +289,8 @@ v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every 
     `ASSIGN_ISSUE`, `ASSIGNABLE_USER`, `TRANSITION_ISSUE`, `ADD_COMMENT`,
     `EDIT_ALL_COMMENTS`, `EDIT_OWN_COMMENTS`, `DELETE_ALL_COMMENTS`, `DELETE_OWN_COMMENTS`,
     `CREATE_ATTACHMENT`, `DELETE_ALL_ATTACHMENTS`, `DELETE_OWN_ATTACHMENTS`, `LINK_ISSUE`,
-    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0), `VIEW_RESTRICTED_ISSUES` (2.0)
+    `MANAGE_WATCHERS`, `ADMINISTER_PROJECT`, `MANAGE_BUDGET` (2.0), `VIEW_RESTRICTED_ISSUES` (2.0),
+    `MANAGE_TESTS` (2.0, *Test creator*)
   - `holder_type` ∈ `PROJECT_ROLE`, `GROUP`, `USER`, `REPORTER`, `ASSIGNEE`, `PROJECT_LEAD`, `ANYONE_LOGGED_IN`, `ANONYMOUS`
   - `holder_ref` holds the role/group/user ID where applicable.
 
@@ -318,7 +319,9 @@ groups added to a role when a project is created (seeded: `users` → Users,
 - `change_item(id, change_group_id, field_key, field_kind, old_value, old_text, new_value, new_text)`
   - `field_key`: field identifier. System fields: `summary`, `description`, `issuetype`, `priority`,
     `assignee`, `assigneegroup` (value = group id, text = group name), `restricted` (text
-    `true`/`false`), `viewers` (text: the names, comma-separated), `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
+    `true`/`false`), `viewers` (text: the names, comma-separated), `teststep` (value = result,
+    text e.g. `2 "Log in as admin": failed (note)`), `testrun` (value = outcome, text e.g.
+    `failed (1 of 7 steps failed)`), `reporter`, `duedate`, `labels`, `component`, `version` (affects version),
     `fixversion`, `parent`; from the workflow step: `status`, `resolution`; for issue links:
     `link` (value = the other issue's key, text = the phrase from this issue's side, e.g.
     "blocks BUG-2"; recorded on both issues); `project` and `key` when an issue moved to another
@@ -415,6 +418,21 @@ the history stays complete after the file is gone.
 Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever needed.
 
 ## 10. Other tables
+
+- **Tests** (V103, docs/plan-test-runs.md; package `org.buggywuggy.testcase`). The issue type
+  *Test* has icon `test`, which is how the code recognises it.
+  - `test_case(id, project_id, name, description, auto_resolve, archived, created_by, created_at,
+    updated_at)` — unique `(project_id, lower(name))`; deleted only while no run uses it.
+  - `test_case_step(id, test_case_id, position, action, expected_result)` — unique
+    `(test_case_id, position)`; `action` is required, both Markdown.
+  - `issue_test_run(issue_id, test_case_id, test_case_name, auto_resolve, outcome, completed_at)` —
+    an issue of type Test; `test_case_id` is set to null on delete and on a move to another
+    project, `test_case_name` keeps the name. `outcome` ∈ `PASSED`, `FAILED`, null while not
+    complete (then `completed_at` is null too).
+  - `issue_test_step(id, issue_id, position, action, expected_result, result, note, result_by,
+    result_at)` — a copy of the steps made when the run is created; `result` ∈ `NOT_RUN`,
+    `PASSED`, `FAILED` (enum `TestStepResult`: whether a result is final and whether it fails the
+    run; a new state is one enum value and a wider check constraint).
 
 - `saved_filter(id, owner_id, name, description, query jsonb, shared_with text, created_at, updated_at)` —
   `query` holds the structured filter definition (`IssueQuery`, without empty parts); `shared_with` ∈
