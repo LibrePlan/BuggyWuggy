@@ -68,7 +68,9 @@ cmd_run() {
     git -C "$root" worktree remove --force "$work" 2> /dev/null || rm -rf "$work"
     git -C "$root" worktree prune
     git -C "$root" worktree add --detach --quiet "$work" "$sha"
-    trap 'git -C "$root" worktree remove --force "$work" 2> /dev/null || true' EXIT
+    # Expanded now: $work is local to this function and gone when the EXIT trap runs.
+    # shellcheck disable=SC2064
+    trap "git -C '$root' worktree remove --force '$work' 2> /dev/null || true" EXIT
     # The Node.js that an earlier build downloaded: saves a download, does not change the build.
     [[ -d $root/web/node ]] && cp -a "$root/web/node" "$work/web/"
 
