@@ -163,6 +163,25 @@ class ProcessRoleIntegrationTest extends IssueTestSupport {
         var members = admin.get("/api/v1/projects/PR/process-roles/" + testers + "/members");
         assertThat((List<String>) members.json("$.users[*].username")).containsExactly("tess");
         assertThat((List<?>) members.json("$.groups")).isEmpty();
+        // gone is deactivated: not counted, and not a member who "may not be assigned".
+        assertThat(((Number) members.json("$.notAssignable")).intValue()).isZero();
+    }
+
+    @Test
+    void aRoleWhoseMembersMayNotBeAssignedSaysSo() {
+        long auditors = roleId("Auditors");
+        admin.put("/api/v1/projects/PR/roles/" + auditors + "/users/" + outId, null);
+        var members = admin.get("/api/v1/projects/PR/process-roles/" + auditors + "/members");
+        assertThat((List<?>) members.json("$.users")).isEmpty();
+        assertThat(((Number) members.json("$.notAssignable")).intValue()).isEqualTo(1);
+        assertThat(((Number) admin.get("/api/v1/projects/PR/process-roles/" + budgetManagers + "/members")
+                .json("$.notAssignable")).intValue()).isZero();
+
+        long id = definition("PR", "Audit", roleStep("Audit", auditors));
+        var none = start(id, "");
+        assertThat(none.status()).isEqualTo(400);
+        assertThat((String) none.json("$.code")).isEqualTo("process.role-not-assignable-choice");
+        assertThat((String) none.json("$.detail")).contains("Auditors", "may not be assigned issues");
     }
 
     @Test

@@ -17,8 +17,10 @@ Passwords: `buggywuggy-try` for the seeded users, `admin` / `buggywuggy-admin`.
    - *Test the release*: *Lies Peters*, greyed out, *The only member of the role Testers*;
    - *Approve the release*: *Queue of Support*, greyed out;
    - *Build the packages*: a choice between *Kees Smit* and *Piet Jansen*;
-   - *Approve the costs* and *Review*: a user and a group field, with the orange note that
-     nobody has the role.
+   - *Approve the costs*: a user and a group field, with the orange note that nobody has the
+     role *Budget managers*;
+   - *Review*: the same fields, but the note says the role *Reviewers* has 1 member who may not
+     be assigned issues (jan has only *Users*), and points to the permission scheme.
 4. Create without choosing: the dialog asks to choose. Choose *Piet Jansen* for *Build*, `anna`
    for *Approve the costs* and *Review*; create.
 5. The **Process** panel shows *Testers: Lies Peters*, *Process owners: Queue of

@@ -581,7 +581,9 @@ People with the project permission *Process creator* (by default the project's
   the start* (the person who starts it chooses a user or group). A **project role** (such as
   *Testers*) makes one definition work in every project: when the process starts, the step goes
   to the role's member in that project. A member is a user, or a group as a whole (its queue);
-  only members who may be assigned issues count;
+  only members who may be assigned issues count. When nobody counts, the start dialog says
+  whether the role is empty in the project, or has members who may not be assigned issues (then
+  give the role *Assignable user* in its permission scheme, or choose someone yourself);
 - **Waits for:** the steps that must be done first. A new step waits for the previous one, so
   a simple list stays simple; choose several steps to bring parallel steps together, or none for
   a step that starts right away;

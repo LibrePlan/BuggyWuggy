@@ -4268,6 +4268,8 @@ export interface components {
             role: components["schemas"]["RoleRef"];
             users: components["schemas"]["UserRef"][];
             groups: components["schemas"]["GroupRef"][];
+            /** Format: int32 */
+            notAssignable: number;
         };
         DefinitionSummary: {
             /** Format: int64 */

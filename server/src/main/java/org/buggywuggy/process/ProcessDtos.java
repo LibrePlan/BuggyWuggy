@@ -67,8 +67,11 @@ public final class ProcessDtos {
     /**
      * The members of a role in a project that can get a step (docs/plan-process-roles.md): one
      * gets it without asking; with several, one of them is chosen; with none, anyone is chosen.
+     * {@code notAssignable}: active users and groups in the role that do not count, because they
+     * may not be assigned issues in the project (so the role is not empty, only not usable).
      */
-    public record ProcessRoleMembers(RoleRef role, List<UserRef> users, List<GroupRef> groups) {
+    public record ProcessRoleMembers(RoleRef role, List<UserRef> users, List<GroupRef> groups,
+            int notAssignable) {
     }
 
     /** {@code waitsFor}: the indexes (from 0) of the steps it waits for. */

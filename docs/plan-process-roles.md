@@ -144,10 +144,14 @@ Built as above, with these details:
   (*Assignable user*), and groups in the role with at least one such member. V109 gives
   *Testers*, *Process owners* and *Budget managers* that permission (and *Transition issues*) in
   the default scheme (decision 6); in other schemes a role whose members may not be assigned
-  issues is asked at the start.
+  issues is asked at the start. The members response counts them (`notAssignable`: active
+  users and groups in the role that do not count), so the note and the error
+  (`process.role-not-assignable-choice`) say "has members who may not be assigned issues"
+  instead of "nobody has the role".
 - **Errors:** `process.role-choice-required`, `process.role-empty-choice`,
   `process.role-not-member`, `process.add-role-required`, `process-definition.role-required` /
   `role-invalid`, `process-file.role-unknown`, `project-role.in-process`.
-- **Tests:** `ProcessRoleIntegrationTest` (11, including a tester who finishes a step),
+- **Tests:** `ProcessRoleIntegrationTest` (12, including a tester who finishes a step and a
+  role whose members may not be assigned issues),
   `UpgradeFrom1xTest` up to V109; the shipped
   templates are checked by `ProcessTemplateIntegrationTest` as before.

@@ -53,23 +53,24 @@ public class ProcessRoles {
     public ProcessRoleMembers members(long projectId, long roleId) {
         RoleRef role = role(roleId);
         Map<String, Object> params = Map.of("project", projectId, "role", roleId);
-        List<UserRef> users = jdbc.query("""
+        List<UserRef> allUsers = jdbc.query("""
                 select u.id, u.username, u.display_name from project_role_actor a
                 join user_account u on u.id = a.user_id
                 where a.project_id = :project and a.project_role_id = :role and u.active
                 order by lower(u.display_name), u.id""", params,
-                (rs, n) -> new UserRef(rs.getLong("id"), rs.getString("username"), rs.getString("display_name")))
-                .stream().filter(u -> permissions.userHas(u.id(), projectId, ProjectPermission.ASSIGNABLE_USER))
-                .toList();
-        List<GroupRef> groups = jdbc.query("""
+                (rs, n) -> new UserRef(rs.getLong("id"), rs.getString("username"), rs.getString("display_name")));
+        List<UserRef> users = allUsers.stream()
+                .filter(u -> permissions.userHas(u.id(), projectId, ProjectPermission.ASSIGNABLE_USER)).toList();
+        List<GroupRef> allGroups = jdbc.query("""
                 select g.id, g.name from project_role_actor a join user_group g on g.id = a.group_id
                 where a.project_id = :project and a.project_role_id = :role
                 order by lower(g.name), g.id""", params,
-                (rs, n) -> new GroupRef(rs.getLong("id"), rs.getString("name")))
-                .stream().filter(g -> permissions.groupHasMemberWith(g.id(), projectId,
-                        ProjectPermission.ASSIGNABLE_USER))
+                (rs, n) -> new GroupRef(rs.getLong("id"), rs.getString("name")));
+        List<GroupRef> groups = allGroups.stream()
+                .filter(g -> permissions.groupHasMemberWith(g.id(), projectId, ProjectPermission.ASSIGNABLE_USER))
                 .toList();
-        return new ProcessRoleMembers(role, users, groups);
+        int notAssignable = allUsers.size() - users.size() + allGroups.size() - groups.size();
+        return new ProcessRoleMembers(role, users, groups, notAssignable);
     }
 
     /**
@@ -86,8 +87,9 @@ public class ProcessRoles {
                     : new Planned(members.users().getFirst().id(), null, roleId);
         }
         if ((chosenUser == null) == (chosenGroup == null)) {
-            throw badRequest(count == 0 ? "process.role-empty-choice" : "process.role-choice-required", position,
-                    members.role().name());
+            String code = count > 0 ? "process.role-choice-required"
+                    : members.notAssignable() > 0 ? "process.role-not-assignable-choice" : "process.role-empty-choice";
+            throw badRequest(code, position, members.role().name());
         }
         if (count > 1 && members.users().stream().noneMatch(u -> u.id() == (chosenUser == null ? -1 : chosenUser))
                 && members.groups().stream().noneMatch(g -> g.id() == (chosenGroup == null ? -1 : chosenGroup))) {

@@ -23,7 +23,8 @@ export function roleNeedsChoice(members: ProcessRoleMembers | undefined) {
 
 /**
  * Who does a step given to a project role: the only member, shown and not asked; one of
- * several members; or, when nobody is in the role, anyone who may be assigned issues.
+ * several members; or, when nobody in the role counts, anyone who may be assigned issues. The
+ * note says whether the role is empty or its members may not be assigned issues.
  */
 export function RoleAssignee({
   projectKey,
@@ -79,7 +80,9 @@ export function RoleAssignee({
           />
         </Group>
         <Text size="xs" c="orange">
-          {t('processRoles.empty', { role })}
+          {members.notAssignable > 0
+            ? t('processRoles.notAssignable', { role, count: members.notAssignable })
+            : t('processRoles.empty', { role })}
         </Text>
       </Stack>
     );

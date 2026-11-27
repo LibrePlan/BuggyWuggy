@@ -7,9 +7,10 @@
 #   Testers         lies, only a tester (V109 lets testers be assigned issues and finish them)
 #   Process owners  the group Support (kees)
 #   Budget managers nobody (asked among everyone at the start)
-#   Reviewers       a new role, used by "Release with roles" (cannot be deleted)
+#   Reviewers       a new role, used by "Release with roles" (cannot be deleted), with jan, who
+#                   may not be assigned issues (only Users): the note says so at the start
 #   process         "Release with roles": Test (Testers) → Approve (Process owners) → Build
-#                   (Developers) and Budget (Budget managers) → Review (Reviewers, empty)
+#                   (Developers) and Budget (Budget managers) → Review (Reviewers)
 # OPS: a fresh project (anna administrator, jan developer) to try the shipped templates.
 
 KEES=$(bw_user kees "Kees Smit")
@@ -21,6 +22,7 @@ bw_api PUT "/api/v1/admin/groups/$SUPPORT/members/$KEES" > /dev/null
 OWNERS_ROLE=$(bw_api GET /api/v1/projects/TRY/roles | jq -r '.[] | select(.name == "Process owners") | .id')
 bw_api PUT "/api/v1/projects/TRY/roles/$OWNERS_ROLE/groups/$SUPPORT" > /dev/null
 REVIEWERS=$(bw_api POST /api/v1/admin/project-roles '{"name": "Reviewers", "description": "Reviews before a release."}' | jq -r .id)
+bw_api PUT "/api/v1/projects/TRY/roles/$REVIEWERS/users/$JAN" > /dev/null
 
 bw_project OPS "Operations" "$ANNA"
 bw_role OPS Administrators "$ANNA"

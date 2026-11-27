@@ -1755,7 +1755,9 @@
     "onlyMember": "The only member of the role {{role}} in this project.",
     "chooseMember": "Members of the role {{role}} in this project.",
     "chooseMemberPlaceholder": "Choose a member",
-    "empty": "Nobody in this project has the role {{role}} and may be assigned issues: choose who does this step, or add people to the role in Project settings → People and roles.",
-    "member": "Member"
+    "empty": "Nobody in this project has the role {{role}}: choose who does this step, or add people to the role in Project settings → People and roles.",
+    "member": "Member",
+    "notAssignable_one": "The role {{role}} has 1 member in this project who may not be assigned issues: choose who does this step, or give the role Assignable user in its permission scheme (Administration → Permission schemes).",
+    "notAssignable_other": "The role {{role}} has {{count}} members in this project who may not be assigned issues: choose who does this step, or give the role Assignable user in its permission scheme (Administration → Permission schemes)."
   }
 }

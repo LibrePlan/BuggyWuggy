@@ -13,7 +13,8 @@
 #
 # Every start begins with an empty database (PostgreSQL in Docker on 127.0.0.1:55433) and
 # loads scripts/seed/base.sh plus, on a branch plan/<topic>, scripts/seed/<topic>.sh. It prints
-# the logins and the checklist docs/checklists/<topic>.md of the plan. Server log and data are
+# the logins and the checklist docs/checklists/<topic>.md of the plan (BW_TRY_TOPIC=<topic>
+# chooses a plan on any branch). Server log and data are
 # in target/try/.
 set -euo pipefail
 
@@ -59,6 +60,9 @@ fi
 branch=$(git symbolic-ref --short -q HEAD || echo detached)
 topic=""
 [[ $branch == plan/* ]] && topic=${branch#plan/}
+# BW_TRY_TOPIC=<topic>: the seed and checklist of a plan on another branch (such as after its
+# merge, on main).
+topic=${BW_TRY_TOPIC:-$topic}
 
 # Stop the server first: it may still use the database container.
 [[ -f $BW_TRY_DIR/server.pid ]] && kill "$(cat "$BW_TRY_DIR/server.pid")" 2> /dev/null && sleep 2
