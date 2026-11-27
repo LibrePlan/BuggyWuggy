@@ -16,6 +16,11 @@
 # the logins and the checklist docs/checklists/<topic>.md of the plan (BW_TRY_TOPIC=<topic>
 # chooses a plan on any branch). Server log and data are
 # in target/try/.
+#
+# BW_TRY_DUMP=<file>: start from a copy of another installation instead (a pg_dump -Fc, such as
+# of bw-t): no seed data; the migrations bring it to this build's version, webhooks are switched
+# off, and the extra administrator tryadmin / buggywuggy-admin is added. Its users keep their
+# own passwords. The copy stays in the throwaway database of this script.
 set -euo pipefail
 
 # The repository of this script, wherever it is started from.
@@ -77,15 +82,23 @@ if pids=$(lsof -ti:$DB_PORT -sTCP:LISTEN 2> /dev/null) && [[ -n $pids ]] \
     docker ps --format '  {{.Names}} {{.Ports}}' | grep ":$DB_PORT->" >&2 || true
     exit 1
 fi
+# A dump of a newer PostgreSQL needs a pg_restore at least as new.
+db_image=postgres:16-alpine
+[[ -n ${BW_TRY_DUMP:-} ]] && db_image=postgres:18
 echo "Starting PostgreSQL on 127.0.0.1:$DB_PORT ..."
 docker run -d --rm --name "$DB_CONTAINER" -p 127.0.0.1:$DB_PORT:5432 \
     -e POSTGRES_DB=buggywuggy -e POSTGRES_USER=buggywuggy -e POSTGRES_PASSWORD=buggywuggy \
-    postgres:16-alpine > /dev/null
+    ${BW_TRY_DUMP:+-v "$(readlink -f "$BW_TRY_DUMP"):/dump:ro"} "$db_image" > /dev/null
 for i in $(seq 1 30); do
     docker exec "$DB_CONTAINER" pg_isready -q -h 127.0.0.1 -U buggywuggy -d buggywuggy && break
     [[ $i == 30 ]] && { docker logs "$DB_CONTAINER"; echo "PostgreSQL did not start" >&2; exit 1; }
     sleep 1
 done
+if [[ -n ${BW_TRY_DUMP:-} ]]; then
+    echo "Restoring $BW_TRY_DUMP ..."
+    sleep 2
+    docker exec "$DB_CONTAINER" pg_restore --no-owner --no-privileges -U buggywuggy -d buggywuggy /dump
+fi
 
 echo "Starting BuggyWuggy on $BW_URL ($what) ..."
 (
@@ -107,14 +120,29 @@ for i in $(seq 1 90); do
     sleep 1
 done
 
-echo "Loading seed data ..."
-# shellcheck source=scripts/seed/lib.sh
-. scripts/seed/lib.sh
-bw_setup "$SETUP_TOKEN" admin "$ADMIN_PASSWORD"
-bw_admin_token admin "$ADMIN_PASSWORD"
-BW_LOGINS=("admin / $ADMIN_PASSWORD   system administrator")
-# shellcheck source=scripts/seed/base.sh
-. scripts/seed/base.sh
+if [[ -n ${BW_TRY_DUMP:-} ]]; then
+    # Nothing of the copy may reach the outside world; and an administrator to log in with.
+    docker exec "$DB_CONTAINER" psql -q -U buggywuggy -d buggywuggy -v ON_ERROR_STOP=1 -c "
+        update webhook set active = false;
+        create extension if not exists pgcrypto;
+        insert into user_account (username, display_name, password_hash, created_at)
+            values ('tryadmin', 'Try administrator', '{bcrypt}' || crypt('$ADMIN_PASSWORD', gen_salt('bf', 10)), now());
+        insert into group_membership (user_id, group_id)
+            select u.id, g.id from user_account u, user_group g
+            where u.username = 'tryadmin' and g.name = 'administrators';"
+    BW_LOGINS=("tryadmin / $ADMIN_PASSWORD   system administrator (added to the copy)"
+               "the users of the copy, with their own passwords")
+    topic=""
+else
+    echo "Loading seed data ..."
+    # shellcheck source=scripts/seed/lib.sh
+    . scripts/seed/lib.sh
+    bw_setup "$SETUP_TOKEN" admin "$ADMIN_PASSWORD"
+    bw_admin_token admin "$ADMIN_PASSWORD"
+    BW_LOGINS=("admin / $ADMIN_PASSWORD   system administrator")
+    # shellcheck source=scripts/seed/base.sh
+    . scripts/seed/base.sh
+fi
 if [[ -n $topic && -f scripts/seed/$topic.sh ]]; then
     echo "Loading seed data of plan '$topic' ..."
     # shellcheck disable=SC1090

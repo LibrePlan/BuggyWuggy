@@ -28,12 +28,13 @@ public final class ProjectDtos {
 
     public record ProjectResponse(long id, String key, String name, @ApiNullable String description,
             @ApiNullable UserRef lead,
-            Project.DefaultAssignee defaultAssignee, boolean archived, Instant createdAt, long permissionSchemeId) {
+            Project.DefaultAssignee defaultAssignee, boolean archived, Instant createdAt, long permissionSchemeId,
+            boolean aiExcluded) {
 
         public static ProjectResponse of(Project p) {
             return new ProjectResponse(p.getId(), p.getProjectKey(), p.getName(), p.getDescription(),
                     UserRef.of(p.getLead()), p.getDefaultAssignee(), p.isArchived(), p.getCreatedAt(),
-                    p.getPermissionSchemeId());
+                    p.getPermissionSchemeId(), p.isAiExcluded());
         }
     }
 
@@ -54,7 +55,9 @@ public final class ProjectDtos {
             Project.DefaultAssignee defaultAssignee,
             Boolean archived,
             /** The permission scheme of the project: BuggyWuggy administrators only. */
-            Long permissionSchemeId) {
+            Long permissionSchemeId,
+            /** Never use the project's issues as a source for an AI server. */
+            Boolean aiExcluded) {
     }
 
     /**

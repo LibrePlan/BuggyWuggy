@@ -20,6 +20,8 @@ public final class Authorities {
     public static final String ADMINISTER = "ADMINISTER";
     public static final String CREATE_PROJECT = "CREATE_PROJECT";
     public static final String BROWSE_USERS = "BROWSE_USERS";
+    /** Get suggestions from the AI server, when one is connected. */
+    public static final String USE_AI = "USE_AI";
 
     /**
      * Marks a login that passed the second factor. With two-factor login enabled, a session
@@ -39,5 +41,5 @@ public final class Authorities {
      */
     public static final String API_TOKEN = "API_TOKEN";
 
-    public static final Set<String> GLOBAL_PERMISSIONS = Set.of(ADMINISTER, CREATE_PROJECT, BROWSE_USERS);
+    public static final Set<String> GLOBAL_PERMISSIONS = Set.of(ADMINISTER, CREATE_PROJECT, BROWSE_USERS, USE_AI);
 }

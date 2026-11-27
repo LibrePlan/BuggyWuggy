@@ -491,12 +491,14 @@
       "name": {
         "ADMINISTER": "Administer BuggyWuggy",
         "CREATE_PROJECT": "Create projects",
-        "BROWSE_USERS": "Browse users"
+        "BROWSE_USERS": "Browse users",
+        "USE_AI": "Use AI"
       },
       "help": {
         "ADMINISTER": "Manage users, groups and global permissions; archive, delete and re-key projects; change the settings of every project.",
         "CREATE_PROJECT": "Create new projects. The creator becomes the project lead and administrator.",
-        "BROWSE_USERS": "Find users and groups by name, e.g. to filter issues or to fill project roles."
+        "BROWSE_USERS": "Find users and groups by name, e.g. to filter issues or to fill project roles.",
+        "USE_AI": "Get suggestions from the AI server (Administration → AI server), when one is connected."
       }
     },
     "user": {
@@ -958,6 +960,8 @@
     "keyAdminOnly": "Only BuggyWuggy administrators can change the key.",
     "defaultAssignee": "Default assignee",
     "defaultAssigneeHelp": "Who new issues are assigned to when nobody is chosen.",
+    "aiExcluded": "Never use as a source for AI",
+    "aiExcludedHelp": "The AI server does not use the issues of this project for its suggestions, for example in a training project. Users of the project still get suggestions, from other projects.",
     "assignee": {
       "UNASSIGNED": "Unassigned",
       "PROJECT_LEAD": "Project lead",
@@ -1820,7 +1824,18 @@
       "ai_gpu_none": "The AI server sees no NVIDIA GPU: suggestions are slow.",
       "ai_gpu_lost": "The models seem to run on the CPU although a GPU is there: restart Ollama.",
       "ai_database_unconfigured": "The AI server is not yet connected to BuggyWuggy's database.",
-      "ai_index_empty": "The AI server has not indexed any issues yet."
-    }
+      "ai_index_empty": "The AI server has not indexed any issues yet.",
+      "ai_database_unreachable": "The AI server cannot read BuggyWuggy's database (schema ai_read). Check BW_AI_BUGGYWUGGY_DB, the account and pg_hba.conf.",
+      "ai_database_interface-version": "The AI server does not know this version of the schema ai_read: update the AI server.",
+      "ai_index_loading": "The AI server is loading its index for the first time.",
+      "ai_index_error": "The AI server could not update its index; see the error below."
+    },
+    "dbTitle": "Database account of the AI server",
+    "dbIntro": "The AI server reads BuggyWuggy's database with an account of its own, which can read only the schema ai_read: issues and comments, and functions that apply the permissions of BuggyWuggy. It cannot read passwords, sessions or e-mail addresses, and cannot write. Run these statements once as the database administrator (psql), with a password of your own; leave out the first line for an existing account.",
+    "dbAccount": "Name of the account",
+    "dbAccountInvalid": "Lower-case letters, digits and _, starting with a letter or _.",
+    "dbHelp": "Also allow the account in pg_hba.conf, only from the address of the AI server.",
+    "indexProgress": "Index: {{done}} of {{total}} issues loaded",
+    "indexError": "Error: {{error}}"
   }
 }

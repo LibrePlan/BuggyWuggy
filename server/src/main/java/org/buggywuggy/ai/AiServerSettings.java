@@ -36,8 +36,12 @@ public class AiServerSettings {
     public static final int DEFAULT_TIMEOUT = 10;
     private static final String KEY_CONTEXT = "ai-server.api-key";
 
+    /**
+     * {@code databaseName}, {@code databaseOwner}: for the statements that give the AI server's
+     * database account read access to the schema ai_read (the owner of its views and functions).
+     */
     public record AiServerSettingsResponse(@ApiNullable String url, boolean apiKeySet, int timeoutSeconds,
-            boolean enabled) {
+            boolean enabled, String databaseName, String databaseOwner) {
     }
 
     /** {@code apiKey}: null or blank keeps the stored key. */
@@ -60,8 +64,13 @@ public class AiServerSettings {
     @Transactional(readOnly = true)
     public AiServerSettingsResponse get() {
         Map<String, String> values = values();
+        Map<String, Object> db = jdbc.queryForMap("""
+                select current_database() as name,
+                       (select n.nspowner::regrole::text from pg_namespace n where n.nspname = 'ai_read') as owner""",
+                Map.of());
         return new AiServerSettingsResponse(values.get(URL), values.containsKey(API_KEY), timeout(values),
-                Boolean.parseBoolean(values.getOrDefault(ENABLED, "false")));
+                Boolean.parseBoolean(values.getOrDefault(ENABLED, "false")), (String) db.get("name"),
+                (String) db.get("owner"));
     }
 
     public AiServerSettingsResponse update(UpdateAiServerRequest request) {

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button, Divider, Group, Modal, Paper, Select, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
+import { Button, Checkbox, Divider, Group, Modal, Paper, Select, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useDisclosure } from '@mantine/hooks';
 import { IconArchive, IconArchiveOff, IconTrash } from '@tabler/icons-react';
@@ -26,6 +26,7 @@ interface Values {
   description: string;
   lead: UserRef | null;
   defaultAssignee: DefaultAssignee;
+  aiExcluded: boolean;
 }
 
 const valuesOf = (p: ProjectResponse): Values => ({
@@ -34,6 +35,7 @@ const valuesOf = (p: ProjectResponse): Values => ({
   description: p.description ?? '',
   lead: p.lead,
   defaultAssignee: p.defaultAssignee,
+  aiExcluded: p.aiExcluded,
 });
 
 /** Name, key, description, lead and default assignee; and archiving and deleting. */
@@ -85,6 +87,7 @@ export function ProjectDetailsSettings({ project, globalAdmin }: { project: Proj
     if (v.description.trim() !== (project.description ?? '')) request.description = v.description.trim();
     if (v.lead && v.lead.id !== project.lead?.id) request.leadId = v.lead.id;
     if (v.defaultAssignee !== project.defaultAssignee) request.defaultAssignee = v.defaultAssignee;
+    if (v.aiExcluded !== project.aiExcluded) request.aiExcluded = v.aiExcluded;
     if (Object.keys(request).length) save.mutate(request);
   }
 
@@ -128,6 +131,12 @@ export function ProjectDetailsSettings({ project, globalAdmin }: { project: Proj
             ]}
             value={form.values.defaultAssignee}
             onChange={(v) => v && form.setFieldValue('defaultAssignee', v as DefaultAssignee)}
+          />
+          <Checkbox
+            label={t('settings.aiExcluded')}
+            description={t('settings.aiExcludedHelp')}
+            disabled={archived}
+            {...form.getInputProps('aiExcluded', { type: 'checkbox' })}
           />
           <Group>
             <Button type="submit" disabled={archived || !form.isDirty()} loading={save.isPending}>

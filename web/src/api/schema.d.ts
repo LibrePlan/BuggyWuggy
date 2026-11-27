@@ -3187,6 +3187,8 @@ export interface components {
             /** Format: int32 */
             timeoutSeconds: number;
             enabled: boolean;
+            databaseName: string;
+            databaseOwner: string;
         };
         SetupRequest: {
             setupToken: string;
@@ -3237,6 +3239,7 @@ export interface components {
             createdAt: string;
             /** Format: int64 */
             permissionSchemeId: number;
+            aiExcluded: boolean;
         };
         ProcessFileProblemResponse: {
             /** Format: int32 */
@@ -4173,6 +4176,7 @@ export interface components {
             archived?: boolean;
             /** Format: int64 */
             permissionSchemeId?: number;
+            aiExcluded?: boolean;
         };
         UpdateVersionRequest: {
             name?: string;

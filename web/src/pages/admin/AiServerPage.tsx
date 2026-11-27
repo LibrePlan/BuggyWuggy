@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Code, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
 import { IconAlertTriangle, IconCircleCheck, IconCircleX } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
@@ -101,14 +101,59 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
         </Stack>
       </Paper>
       {result && <TestResultView result={result} />}
+      <DatabaseAccount settings={settings} />
     </Stack>
+  );
+}
+
+const ROLE_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
+
+/** The statements that give the AI server's own database account read access to ai_read, and nothing else. */
+export function grantStatements(account: string, database: string, owner: string) {
+  return [
+    `create role ${account} login password 'choose-a-long-random-password';`,
+    `alter role ${account} set default_transaction_read_only = on;`,
+    `alter role ${account} set statement_timeout = '30s';`,
+    `grant connect on database ${database} to ${account};`,
+    `grant usage on schema ai_read to ${account};`,
+    `grant select on all tables in schema ai_read to ${account};`,
+    `grant execute on all functions in schema ai_read to ${account};`,
+    `alter default privileges for role ${owner} in schema ai_read grant select on tables to ${account};`,
+    `alter default privileges for role ${owner} in schema ai_read grant execute on functions to ${account};`,
+  ].join('\n');
+}
+
+function DatabaseAccount({ settings }: { settings: AiServerSettingsResponse }) {
+  const { t } = useTranslation();
+  const [account, setAccount] = useState('buggywuggy_ai');
+  const valid = ROLE_NAME.test(account);
+  return (
+    <Paper withBorder p="md">
+      <Stack gap="sm">
+        <Title order={4}>{t('aiServer.dbTitle')}</Title>
+        <Text size="sm">{t('aiServer.dbIntro')}</Text>
+        <TextInput
+          label={t('aiServer.dbAccount')}
+          maw={320}
+          value={account}
+          onChange={(e) => setAccount(e.currentTarget.value.trim())}
+          error={valid ? undefined : t('aiServer.dbAccountInvalid')}
+        />
+        {valid && (
+          <Code block>{grantStatements(account, settings.databaseName, settings.databaseOwner)}</Code>
+        )}
+        <Text size="xs" c="dimmed">
+          {t('aiServer.dbHelp')}
+        </Text>
+      </Stack>
+    </Paper>
   );
 }
 
 /** The parts of the AI server's status that are shown; it comes from another program, so all optional. */
 type StatusShape = {
   serverVersion?: string;
-  index?: { issues?: number; state?: string };
+  index?: { issues?: number; state?: string; progress?: { done?: number; total?: number } };
   details?: {
     hardware?: {
       host?: string;
@@ -121,6 +166,7 @@ type StatusShape = {
     ollama?: { reachable?: boolean; version?: string };
     models?: { role?: string; name?: string; available?: boolean; loaded?: boolean; onGpuPercent?: number }[];
     license?: { valid?: boolean; holder?: string; validUntil?: string; reason?: string };
+    database?: { configured?: boolean; connected?: boolean; error?: string };
     tls?: boolean;
     dataLeavesServer?: boolean;
     warnings?: string[];
@@ -191,8 +237,13 @@ function TestResultView({ result }: { result: AiServerTestResult }) {
                 </List.Item>
               ))}
               {status.index && (
-                <List.Item>{t('aiServer.index', { issues: status.index.issues ?? 0, state: status.index.state ?? '?' })}</List.Item>
+                <List.Item>
+                  {status.index.progress
+                    ? t('aiServer.indexProgress', { done: status.index.progress.done ?? 0, total: status.index.progress.total ?? '?' })
+                    : t('aiServer.index', { issues: status.index.issues ?? 0, state: status.index.state ?? '?' })}
+                </List.Item>
               )}
+              {details?.database?.error && <List.Item>{t('aiServer.indexError', { error: details.database.error })}</List.Item>}
               {details?.license && (
                 <List.Item>
                   {details.license.valid

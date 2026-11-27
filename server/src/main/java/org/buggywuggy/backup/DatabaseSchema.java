@@ -22,8 +22,13 @@ import java.util.Set;
  */
 final class DatabaseSchema {
 
-    /** Not in a backup: Flyway's own history (the schema is made by the migrations) and the login sessions. */
-    static final Set<String> EXCLUDED = Set.of("flyway_schema_history", "spring_session", "spring_session_attributes");
+    /**
+     * Not in a backup: Flyway's own history (the schema is made by the migrations), the login
+     * sessions, and what an AI server reads of this installation's own past (its change feed and
+     * one-time tickets; after a restore it rebuilds its index, see RestoreService.afterLoad).
+     */
+    static final Set<String> EXCLUDED = Set.of("flyway_schema_history", "spring_session", "spring_session_attributes",
+            "integration_change", "integration_change_pruned", "ai_ticket");
 
     /** A foreign key, to drop before loading and add again after it. */
     record ForeignKey(String table, String name, String definition) {
