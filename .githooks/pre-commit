@@ -10,9 +10,10 @@
 # - A version changed by hand (scripts/set-version.sh) is committed as it is.
 # - git commit --amend keeps the version of the commit it replaces.
 # - A commit that adds a database migration gets a reminder to raise the minor version.
-# - Only on main, on development branches of a major release (develop/..., e.g. develop/2.0)
-#   and on plan branches (plan/...): there is one plan branch at a time, and it counts on from
-#   the branch it was made from. Issue branches (issue/..., pull requests to the official repository)
+# - Only on main, on development branches of a major release (develop/..., e.g. develop/2.0),
+#   on plan branches (plan/...) and on maintenance branches of an older major release (v1, v2,
+#   ...): there is one plan branch at a time, and it counts on from the branch it was made from;
+#   a maintenance branch counts on from its own last release (see CONTRIBUTING.md). Issue branches (issue/..., pull requests to the official repository)
 #   leave the version alone, otherwise every pull request changes the same version lines and
 #   every second one has a merge conflict.
 # - git commit --no-verify skips this hook.
@@ -34,9 +35,10 @@ minor_of() {
 # The very first commit has nothing to compare with.
 git rev-parse --verify --quiet HEAD > /dev/null || exit 0
 
-# Issue branches (and any branch other than main, develop/... and plan/...) keep the version they have.
+# Issue branches (and any branch other than main, develop/..., plan/... and v<major>) keep the
+# version they have.
 branch=$(git symbolic-ref --short -q HEAD || true)
-[[ $branch == main || $branch == develop/* || $branch == plan/* ]] || exit 0
+[[ $branch == main || $branch == develop/* || $branch == plan/* || $branch =~ ^v[0-9]+$ ]] || exit 0
 
 # git commit --amend: the commit being replaced already got its own version.
 if ps -o args= -p "$PPID" 2> /dev/null | grep -qE -- '(^| )--amend( |$)'; then
