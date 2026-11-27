@@ -1129,10 +1129,10 @@ Every new project gets seven **project roles**. By default the group `users` is 
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
 | Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), seeing and restricting restricted issues (*View restricted issues*), managing test cases (*Test creator*) and process definitions (*Process creator*) |
-| Budget managers | See the project; *Budget manager* |
-| Testers | See the project, create issues, comment, edit their own comments, attach files; *Test creator* |
+| Budget managers | See the project, be assigned issues and transition them (for process steps); *Budget manager* |
+| Testers | See the project, create issues, comment, edit their own comments, attach files, be assigned issues and transition them; *Test creator* |
 | Auditors | See the project; *View restricted issues* |
-| Process owners | See the project, create issues, comment, edit their own comments; *Process creator* |
+| Process owners | See the project, create issues, comment, edit their own comments, be assigned issues and transition them; *Process creator* |
 
 The last four roles start empty in every project: project administrators add people to them
 under *Project settings → People and roles → More roles*. BuggyWuggy administrators change what
@@ -1293,12 +1293,14 @@ database; restore the backup instead.
 Release 2.0 adds time tracking, assignee groups, restricted issues, tests and processes (see the
 [release notes](release-notes-2.0.md)). The upgrade is the same as any other: make a backup,
 replace the jar, start it. A 1.x database first gets the migrations of its own 1.x version, and
-then the six of 2.0 (V100 to V105), which:
+then those of 2.0 (V100 to V109), which:
 
 - give the role *Administrators* the new project permissions *Budget manager*, *View restricted
   issues*, *Test creator* and *Process creator*, in every permission scheme;
 - add the empty roles *Budget managers*, *Testers*, *Auditors* and *Process owners* with their
-  permissions in every scheme (a role with such a name that exists already is kept);
+  permissions in every scheme (a role with such a name that exists already is kept); in the
+  default permission scheme *Budget managers*, *Testers* and *Process owners* may also be
+  assigned issues and transition them, so they can do the process steps given to their role;
 - add the issue types *Test* and *Process* after *Feature*;
 - mark the resolutions *Fixed* and *Done* as *counts as done* (see **Administration →
   Resolutions**);

@@ -8,19 +8,19 @@ steps:
   - key: impact
     summary: Assess the impact
     description: What changes, for whom, the risks, the costs, and how to go back.
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 3d
     after: []
   - key: approve
     summary: Approve the change
-    assignee: chosen-at-start
+    assignee: { role: Process owners }
     hidden: false
     duration: 2d
     after: [impact]
   - key: carry-out
     summary: Carry out the change
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 5d
     after: [approve]

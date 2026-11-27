@@ -7,20 +7,20 @@ autoResolve: true
 steps:
   - key: freeze
     summary: Code freeze and release branch
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 1d
     after: []
   - key: test
     summary: Test the release candidate
     description: The regression tests and the new features, on the test environment.
-    assignee: chosen-at-start
+    assignee: { role: Testers }
     hidden: false
     duration: 3d
     after: [freeze]
   - key: release-notes
     summary: Write the release notes
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 2d
     after: [freeze]
@@ -32,7 +32,7 @@ steps:
     after: [test, release-notes]
   - key: deploy
     summary: Deploy to production
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 1d
     after: [approval]

@@ -7,20 +7,20 @@ autoResolve: true
 steps:
   - key: freeze
     summary: Code freeze en releasebranch
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 1d
     after: []
   - key: test
     summary: Releasekandidaat testen
     description: De regressietests en de nieuwe functies, op de testomgeving.
-    assignee: chosen-at-start
+    assignee: { role: Testers }
     hidden: false
     duration: 3d
     after: [freeze]
   - key: release-notes
     summary: Release notes schrijven
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 2d
     after: [freeze]
@@ -32,7 +32,7 @@ steps:
     after: [test, release-notes]
   - key: deploy
     summary: In productie nemen
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 1d
     after: [approval]

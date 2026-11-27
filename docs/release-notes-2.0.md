@@ -54,6 +54,11 @@ line, or which steps are added, removed and changed; missing people and groups c
 right after installation, and the templates administrators add in **Administration → Process
 templates**. See [Export and import](user-guide.md#export-and-import).
 
+A step can also go to a **project role**, such as *Testers*: when the process starts, the step
+goes to the role's member in that project, or the starter chooses among its members. One
+definition or template thus works in every project. The shipped templates *Release*, *Change
+request* and *Purchase request* use roles. See [Processes](user-guide.md#describing-a-process).
+
 ### Rights management
 
 **Administration → Permission schemes** shows what each role may do as a table of permissions
@@ -81,7 +86,9 @@ second-factor login and webhooks keep working; backups of an older version are u
 - **New webhook events:** `process.step_activated`, `process.escalated` and `process.completed`.
 - **New project permissions:** *Budget manager*, *View restricted issues*, *Test creator* and
   *Process creator*, held by the project's *Administrators*, and by the new, empty roles
-  *Budget managers*, *Auditors*, *Testers* and *Process owners*.
+  *Budget managers*, *Auditors*, *Testers* and *Process owners*. In the default permission
+  scheme *Budget managers*, *Testers* and *Process owners* may also be assigned issues and
+  transition them, for the process steps given to their role.
 - **New setting:** `buggywuggy.processes.deadline-interval` (default 60 seconds).
 - **Faster deletes:** deleting a project with many issues, or an issue with many comments, no
   longer takes time that grows with the square of the number of comments (indexes added).

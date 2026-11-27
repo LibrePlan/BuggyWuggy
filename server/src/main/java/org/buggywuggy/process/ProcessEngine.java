@@ -47,6 +47,7 @@ import org.buggywuggy.process.ProcessDtos.AddStepRequest;
 import org.buggywuggy.process.ProcessDtos.DeadlineRequest;
 import org.buggywuggy.process.ProcessDtos.ProcessStepView;
 import org.buggywuggy.process.ProcessDtos.ProcessView;
+import org.buggywuggy.process.ProcessDtos.RoleRef;
 import org.buggywuggy.process.ProcessDtos.ReassignRequest;
 import org.buggywuggy.process.ProcessDtos.SkipRequest;
 import org.buggywuggy.project.ProjectAccess;
@@ -97,12 +98,14 @@ public class ProcessEngine {
     private final NamedParameterJdbcTemplate jdbc;
     private final EntityManager entities;
     private final Clock clock;
+    private final ProcessRoles roles;
 
     public ProcessEngine(IssueService issueService, IssueWorkflowService workflow, IssueRepository issues,
             UserAccountRepository users, UserGroupRepository groups, ResolutionRepository resolutions,
             IssueHistory history, IssueEvents events, IssueVisibility visibility, TestRuns testRuns,
             ProjectPermissionService permissions, NamedParameterJdbcTemplate jdbc, EntityManager entities,
-            Clock clock) {
+            Clock clock, ProcessRoles roles) {
+        this.roles = roles;
         this.issueService = issueService;
         this.workflow = workflow;
         this.issues = issues;
@@ -131,7 +134,7 @@ public class ProcessEngine {
     }
 
     private record DefinitionStepRow(long id, int position, String summary, String description, AssigneeKind kind,
-            Long userId, Long groupId, boolean hidden, Integer durationHours, Long testCaseId) {
+            Long userId, Long groupId, Long roleId, boolean hidden, Integer durationHours, Long testCaseId) {
     }
 
     // --- start ---------------------------------------------------------------------------
@@ -162,7 +165,7 @@ public class ProcessEngine {
                         rs.getString("summary"), rs.getString("description"),
                         AssigneeKind.valueOf(rs.getString("assignee_kind")),
                         rs.getObject("assignee_user_id", Long.class), rs.getObject("assignee_group_id", Long.class),
-                        rs.getBoolean("hidden"), rs.getObject("duration_hours", Integer.class),
+                        rs.getObject("assignee_role_id", Long.class), rs.getBoolean("hidden"), rs.getObject("duration_hours", Integer.class),
                         rs.getObject("test_case_id", Long.class)));
         Map<Long, List<Long>> dependsOn = new HashMap<>();
         jdbc.query("""
@@ -187,6 +190,7 @@ public class ProcessEngine {
         for (DefinitionStepRow s : steps) {
             Long plannedUser;
             Long plannedGroup;
+            Long plannedRole = null;
             switch (s.kind()) {
                 case USER -> {
                     plannedUser = s.userId();
@@ -199,6 +203,14 @@ public class ProcessEngine {
                 case INITIATOR -> {
                     plannedUser = user.id();
                     plannedGroup = null;
+                }
+                case ROLE -> {
+                    ProcessAssigneeRequest a = byStep.get(s.id());
+                    ProcessRoles.Planned planned = roles.resolve(projectId, s.roleId(),
+                            a == null ? null : a.userId(), a == null ? null : a.groupId(), s.position());
+                    plannedUser = planned.userId();
+                    plannedGroup = planned.groupId();
+                    plannedRole = planned.roleId();
                 }
                 default -> {
                     ProcessAssigneeRequest a = byStep.get(s.id());
@@ -219,12 +231,13 @@ public class ProcessEngine {
             issueOfStep.put(s.id(), stepId);
             jdbc.update("""
                     insert into process_step (issue_id, run_issue_id, definition_step_id, position,
-                        planned_assignee_user_id, planned_assignee_group_id, hidden, duration_hours, test_case_id, state)
-                    values (:issue, :run, :definitionStep, :position, :user, :group, :hidden, :duration, :testCase,
-                            'WAITING')""",
+                        planned_assignee_user_id, planned_assignee_group_id, planned_role_id, hidden, duration_hours,
+                        test_case_id, state)
+                    values (:issue, :run, :definitionStep, :position, :user, :group, :role, :hidden, :duration,
+                            :testCase, 'WAITING')""",
                     new MapSqlParameterSource("issue", stepId).addValue("run", runId).addValue("definitionStep", s.id())
                             .addValue("position", s.position()).addValue("user", plannedUser)
-                            .addValue("group", plannedGroup).addValue("hidden", s.hidden())
+                            .addValue("group", plannedGroup).addValue("role", plannedRole).addValue("hidden", s.hidden())
                             .addValue("duration", s.durationHours()).addValue("testCase", s.testCaseId()));
             if (s.hidden()) {
                 hide(step, user.id(), plannedUser, plannedGroup);
@@ -534,7 +547,8 @@ public class ProcessEngine {
         requireAssignable(m.run().projectId(), request.userId(), request.groupId(), step.position());
         Instant now = clock.instant();
         jdbc.update("""
-                update process_step set planned_assignee_user_id = :user, planned_assignee_group_id = :group
+                update process_step set planned_assignee_user_id = :user, planned_assignee_group_id = :group,
+                    planned_role_id = null
                 where issue_id = :step""", new MapSqlParameterSource("step", step.issueId())
                 .addValue("user", request.userId()).addValue("group", request.groupId()));
         if (step.hidden()) {
@@ -598,6 +612,9 @@ public class ProcessEngine {
         Run run = m.run();
         Long userId;
         Long groupId;
+        Long roleId = null;
+        int position = jdbc.queryForObject("select coalesce(max(position), 0) + 1 from process_step where run_issue_id = :run",
+                Map.of("run", run.issueId()), Integer.class);
         switch (request.assigneeKind()) {
             case USER -> {
                 userId = request.userId();
@@ -611,10 +628,18 @@ public class ProcessEngine {
                 userId = run.initiatorId() != null && run.initiatorActive() ? run.initiatorId() : user.id();
                 groupId = null;
             }
+            case ROLE -> {
+                if (request.roleId() == null) {
+                    throw badRequest("process.add-role-required");
+                }
+                ProcessRoles.Planned planned = roles.resolve(run.projectId(), request.roleId(), request.userId(),
+                        request.groupId(), position);
+                userId = planned.userId();
+                groupId = planned.groupId();
+                roleId = planned.roleId();
+            }
             default -> throw badRequest("process.add-kind");
         }
-        int position = jdbc.queryForObject("select coalesce(max(position), 0) + 1 from process_step where run_issue_id = :run",
-                Map.of("run", run.issueId()), Integer.class);
         if (userId == null && groupId == null) {
             throw badRequest("process.assignee-missing", position, request.summary());
         }
@@ -638,10 +663,11 @@ public class ProcessEngine {
         boolean hidden = Boolean.TRUE.equals(request.hidden());
         jdbc.update("""
                 insert into process_step (issue_id, run_issue_id, position, planned_assignee_user_id,
-                    planned_assignee_group_id, hidden, duration_hours, state)
-                values (:issue, :run, :position, :user, :group, :hidden, :duration, 'WAITING')""",
+                    planned_assignee_group_id, planned_role_id, hidden, duration_hours, state)
+                values (:issue, :run, :position, :user, :group, :role, :hidden, :duration, 'WAITING')""",
                 new MapSqlParameterSource("issue", issue.getId()).addValue("run", run.issueId())
                         .addValue("position", position).addValue("user", userId).addValue("group", groupId)
+                        .addValue("role", roleId)
                         .addValue("hidden", hidden).addValue("duration", request.durationHours()));
         for (long dep : deps) {
             jdbc.update("insert into process_step_dependency (step_issue_id, depends_on_issue_id) values (:s, :d)",
@@ -757,7 +783,7 @@ public class ProcessEngine {
         ProjectAccess project = runAccess.project();
         record Row(long id, int position, String key, String summary, boolean restricted, StepState state,
                 Escalation escalation, StatusRef status, UserRef assignee, GroupRef group, UserRef plannedUser,
-                GroupRef plannedGroup, boolean hidden, boolean testRun, Instant activatedAt, Instant dueAt,
+                GroupRef plannedGroup, RoleRef role, boolean hidden, boolean testRun, Instant activatedAt, Instant dueAt,
                 Instant doneAt, Instant escalatedAt) {
         }
         MapSqlParameterSource params = new MapSqlParameterSource("run", runId);
@@ -767,7 +793,7 @@ public class ProcessEngine {
                        u.id as u_id, u.username as u_username, u.display_name as u_name,
                        g.id as g_id, g.name as g_name,
                        pu.id as pu_id, pu.username as pu_username, pu.display_name as pu_name,
-                       pg.id as pg_id, pg.name as pg_name,
+                       pg.id as pg_id, pg.name as pg_name, pr.name as role_name,
                        exists (select 1 from issue_test_run tr where tr.issue_id = ps.issue_id) as test_run
                 from process_step ps join issue i on i.id = ps.issue_id join project p on p.id = i.project_id
                 join status s on s.id = i.status_id
@@ -775,13 +801,17 @@ public class ProcessEngine {
                 left join user_group g on g.id = i.assignee_group_id
                 left join user_account pu on pu.id = ps.planned_assignee_user_id
                 left join user_group pg on pg.id = ps.planned_assignee_group_id
+                left join project_role pr on pr.id = ps.planned_role_id
                 where ps.run_issue_id = :run order by ps.position""", params, (rs, n) -> new Row(
                 rs.getLong("issue_id"), rs.getInt("position"), rs.getString("key"), rs.getString("summary"),
                 rs.getBoolean("restricted"), StepState.valueOf(rs.getString("state")),
                 escalation(rs.getString("escalation")),
                 new StatusRef(rs.getLong("status_id"), rs.getString("status_name"),
                         Status.Category.valueOf(rs.getString("category"))),
-                user(rs, "u"), group(rs, "g"), user(rs, "pu"), group(rs, "pg"), rs.getBoolean("hidden"),
+                user(rs, "u"), group(rs, "g"), user(rs, "pu"), group(rs, "pg"),
+                rs.getObject("planned_role_id") == null ? null
+                        : new RoleRef(rs.getLong("planned_role_id"), rs.getString("role_name")),
+                rs.getBoolean("hidden"),
                 rs.getBoolean("test_run"), instant(rs, "activated_at"), instant(rs, "due_at"),
                 instant(rs, "done_at"), instant(rs, "escalated_at")));
         Map<Long, List<Long>> dependsOn = new HashMap<>();
@@ -807,9 +837,9 @@ public class ProcessEngine {
             steps.add(accessible
                     ? new ProcessStepView(r.position(), true, r.key(), r.summary(), r.state(), r.escalation(),
                             r.status(), planned ? r.plannedUser() : r.assignee(),
-                            planned ? r.plannedGroup() : r.group(), planned, r.hidden(), r.testRun(),
+                            planned ? r.plannedGroup() : r.group(), r.role(), planned, r.hidden(), r.testRun(),
                             r.activatedAt(), r.dueAt(), r.doneAt(), r.escalatedAt(), depth.get(r.id()), waitsFor)
-                    : new ProcessStepView(r.position(), false, null, null, r.state(), null, null, null, null,
+                    : new ProcessStepView(r.position(), false, null, null, r.state(), null, null, null, null, null,
                             planned, true, false, null, null, null, null, depth.get(r.id()), waitsFor));
         }
         Map<String, Object> run = jdbc.queryForMap("""

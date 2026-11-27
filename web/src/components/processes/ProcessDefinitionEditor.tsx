@@ -26,12 +26,13 @@ import { useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { post, put, seg } from '../../api/client';
-import { keys, useProcessDefinition, useTestCases } from '../../api/queries';
+import { keys, useAllProjectRoles, useProcessDefinition, useTestCases } from '../../api/queries';
 import type {
   AssigneeKind,
   GroupRef,
   ProcessDefinitionRequest,
   ProcessDefinitionResponse,
+  ProjectRoleRef,
   UserRef,
 } from '../../api/types';
 import { GroupPicker } from '../GroupPicker';
@@ -52,6 +53,7 @@ interface Step {
   kind: AssigneeKind;
   user: UserRef | null;
   group: GroupRef | null;
+  role: ProjectRoleRef | null;
   hidden: boolean;
   duration: number | '';
   unit: 'h' | 'd';
@@ -69,6 +71,7 @@ const newStep = (waitsFor: number[] = []): Step => ({
   kind: 'INITIATOR',
   user: null,
   group: null,
+  role: null,
   hidden: false,
   duration: '',
   unit: 'd',
@@ -76,7 +79,7 @@ const newStep = (waitsFor: number[] = []): Step => ({
   waitsFor,
 });
 
-const KINDS: AssigneeKind[] = ['USER', 'GROUP', 'INITIATOR', 'CHOSEN_AT_START'];
+const KINDS: AssigneeKind[] = ['USER', 'GROUP', 'ROLE', 'INITIATOR', 'CHOSEN_AT_START'];
 
 /** The text of who does a step, for the flow. */
 export function whoLabel(
@@ -84,9 +87,11 @@ export function whoLabel(
   kind: AssigneeKind,
   user: UserRef | null | undefined,
   group: GroupRef | null | undefined,
+  role?: { name: string } | null,
 ) {
   if (kind === 'USER') return user?.displayName ?? t('process.kind.USER');
   if (kind === 'GROUP') return group ? t('process.groupQueue', { name: group.name }) : t('process.kind.GROUP');
+  if (kind === 'ROLE') return role ? t('processRoles.roleLabel', { role: role.name }) : t('process.kind.ROLE');
   return t(`process.kind.${kind}`);
 }
 
@@ -114,6 +119,7 @@ export function ProcessDefinitionEditor({
   const queryClient = useQueryClient();
   const existing = useProcessDefinition(projectKey, definitionId);
   const testCases = useTestCases(projectKey, false, editable).data;
+  const roles = useAllProjectRoles(editable).data;
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [autoResolve, setAutoResolve] = useState(false);
@@ -136,6 +142,7 @@ export function ProcessDefinitionEditor({
         kind: s.assigneeKind,
         user: s.user ?? null,
         group: s.group ?? null,
+        role: s.role ? { id: s.role.id, name: s.role.name, description: null } : null,
         hidden: s.hidden,
         duration: s.durationHours == null ? ('' as const) : days ? s.durationHours / 24 : s.durationHours,
         unit: days || s.durationHours == null ? ('d' as const) : ('h' as const),
@@ -192,7 +199,7 @@ export function ProcessDefinitionEditor({
               {s.summary || t('process.untitledStep')}
             </Text>
             <Text size="xs" c="dimmed" truncate>
-              {whoLabel(t, s.kind, s.user, s.group)}
+              {whoLabel(t, s.kind, s.user, s.group, s.role)}
             </Text>
             {s.hidden && <IconEyeOff size={14} aria-label={t('process.hidden')} />}
             {s.testCaseId && <IconFlask size={14} aria-label={t('process.testCase')} />}
@@ -233,7 +240,8 @@ export function ProcessDefinitionEditor({
     return undefined;
   };
   const missing = (s: Step) =>
-    s.summary.trim() === '' || (s.kind === 'USER' && !s.user) || (s.kind === 'GROUP' && !s.group) || !!keyError(s);
+    s.summary.trim() === '' || (s.kind === 'USER' && !s.user) || (s.kind === 'GROUP' && !s.group) || (s.kind === 'ROLE' && !s.role) ||
+    !!keyError(s);
   const noStart = steps.every((s) => s.waitsFor.length > 0);
   const update = (index: number, change: Partial<Step>) =>
     setSteps(steps.map((s, i) => (i === index ? { ...s, ...change } : s)));
@@ -375,6 +383,19 @@ export function ProcessDefinitionEditor({
                         error={tried && !s.group ? t('validation.required') : undefined}
                       />
                     )}
+                    {s.kind === 'ROLE' && (
+                      <Select
+                        label={t('process.role')}
+                        description={t('processRoles.roleHelp')}
+                        required
+                        searchable
+                        data={(roles ?? []).map((r) => ({ value: String(r.id), label: r.name }))}
+                        value={s.role ? String(s.role.id) : null}
+                        onChange={(v) => update(index, { role: (roles ?? []).find((r) => String(r.id) === v) ?? null })}
+                        error={tried && !s.role ? t('validation.required') : undefined}
+                        comboboxProps={{ withinPortal: true }}
+                      />
+                    )}
                   </Group>
                   <MultiSelect
                     label={t('process.waitsFor')}
@@ -468,6 +489,7 @@ export function ProcessDefinitionEditor({
                 assigneeKind: s.kind,
                 userId: s.kind === 'USER' ? s.user?.id : undefined,
                 groupId: s.kind === 'GROUP' ? s.group?.id : undefined,
+                roleId: s.kind === 'ROLE' ? s.role?.id : undefined,
                 hidden: s.hidden,
                 durationHours: s.duration === '' ? undefined : s.duration * (s.unit === 'd' ? 24 : 1),
                 testCaseId: s.testCaseId ? Number(s.testCaseId) : undefined,

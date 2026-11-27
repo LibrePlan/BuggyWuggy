@@ -1502,7 +1502,8 @@
       "USER": "A user",
       "GROUP": "A group",
       "INITIATOR": "Whoever starts the process",
-      "CHOSEN_AT_START": "Chosen at the start"
+      "CHOSEN_AT_START": "Chosen at the start",
+      "ROLE": "A project role"
     },
     "user": "User",
     "group": "Group",
@@ -1585,7 +1586,8 @@
     "stepKey": "Key",
     "stepKeyHelp": "For export and import; made from the summary when empty.",
     "keyInvalid": "Lower case letters and digits joined by \"-\", at most 50 characters.",
-    "keyDuplicate": "Another step has this key."
+    "keyDuplicate": "Another step has this key.",
+    "role": "Role"
   },
   "projectPermission": {
     "name": {
@@ -1687,8 +1689,8 @@
     "chooseFile": "Choose a file…",
     "orPaste": "or paste the YAML below",
     "yaml": "Process file (YAML)",
-    "missingAsChosenAtStart": "Ask for missing users and groups at the start",
-    "missingAsChosenAtStartHelp": "Steps whose user or group does not exist here become \"chosen at start\"; test cases that do not exist are left out.",
+    "missingAsChosenAtStart": "Ask for missing users, groups and roles at the start",
+    "missingAsChosenAtStartHelp": "Steps whose user, group or role does not exist here become \"chosen at start\"; test cases that do not exist are left out.",
     "check": "Check",
     "import": "Import",
     "replace": "Replace",
@@ -1711,7 +1713,7 @@
       "position": "position",
       "autoResolve": "auto-resolve"
     },
-    "chosenAtStart": "Chosen at the start, as the user or group does not exist here: {{keys}}",
+    "chosenAtStart": "Chosen at the start, as the user, group or role does not exist here: {{keys}}",
     "testsLeftOut": "Test case left out, as it does not exist here: {{keys}}",
     "activeRuns": "{{count}} running process(es) keep their own steps.",
     "done": "Process \"{{name}}\" imported"
@@ -1746,5 +1748,14 @@
     "deleteConfirm": "Delete the template \"{{name}}\"? Processes made from it stay.",
     "deleted": "Template \"{{name}}\" deleted",
     "shippedReadOnly": "A template of BuggyWuggy cannot be changed; copy it into an own template to change it."
+  },
+  "processRoles": {
+    "roleLabel": "Role: {{role}}",
+    "roleHelp": "At the start the step goes to the member of this role in the project; with several members, the starter chooses one of them; with none, anyone.",
+    "onlyMember": "The only member of the role {{role}} in this project.",
+    "chooseMember": "Members of the role {{role}} in this project.",
+    "chooseMemberPlaceholder": "Choose a member",
+    "empty": "Nobody in this project has the role {{role}} and may be assigned issues: choose who does this step, or add people to the role in Project settings → People and roles.",
+    "member": "Member"
   }
 }

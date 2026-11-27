@@ -441,8 +441,10 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
   - `process_definition(id, project_id, name, description, auto_resolve, archived, created_by,
     created_at, updated_at)` — unique `(project_id, lower(name))`; deleted only while never started.
   - `process_definition_step(id, definition_id, position, key, summary, description,
-    assignee_kind, assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)` —
-    `assignee_kind` ∈ `USER`, `GROUP`, `INITIATOR`, `CHOSEN_AT_START`. `key` (V107,
+    assignee_kind, assignee_user_id, assignee_group_id, assignee_role_id, hidden, duration_hours,
+    test_case_id)` — `assignee_kind` ∈ `USER`, `GROUP`, `INITIATOR`, `CHOSEN_AT_START`, `ROLE`
+    (V108, docs/plan-process-roles.md; `assignee_role_id` set exactly for `ROLE`, a role in use
+    cannot be deleted). `key` (V107,
     docs/plan-process-templates.md): lower case letters and digits joined by `-`, at most 50,
     unique per definition; how steps refer to each other in an exported file.
   - `process_template(id, name, language, description, content, created_by, created_at,
@@ -455,10 +457,12 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
     completed_at)` — an issue of type Process; `state` ∈ `RUNNING`, `ESCALATED`, `COMPLETED`,
     `STOPPED`. A copy of the definition: editing it changes no run.
   - `process_step(issue_id, run_issue_id, definition_step_id, position, planned_assignee_user_id,
-    planned_assignee_group_id, hidden, duration_hours, test_case_id, state, activated_at, due_at,
+    planned_assignee_group_id, planned_role_id, hidden, duration_hours, test_case_id, state, activated_at, due_at,
     done_at, escalation, escalated_at)` — a sub-task of the run; `state` ∈ `WAITING`, `ACTIVE`,
     `DONE`, `SKIPPED`, `ESCALATED`; `escalation` ∈ `REJECTED`, `TEST_FAILED`, `OVERDUE`. A hidden
     step is a restricted issue with the initiator and its planned user or group as viewers.
+    `planned_role_id` (V108): the role the step was resolved from at the start, only to show it;
+    cleared when the step is reassigned.
   - `process_step_dependency(step_issue_id, depends_on_issue_id)` — the dependencies of the run,
     in these tables rather than as *Blocks* links, which anyone may remove.
 

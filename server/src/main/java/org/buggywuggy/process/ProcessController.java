@@ -34,10 +34,26 @@ public class ProcessController {
 
     private final ProcessDefinitionService definitions;
     private final ProcessEngine engine;
+    private final ProcessRoles roles;
+    private final org.buggywuggy.project.ProjectService projects;
 
-    public ProcessController(ProcessDefinitionService definitions, ProcessEngine engine) {
+    public ProcessController(ProcessDefinitionService definitions, ProcessEngine engine, ProcessRoles roles,
+            org.buggywuggy.project.ProjectService projects) {
+        this.roles = roles;
+        this.projects = projects;
         this.definitions = definitions;
         this.engine = engine;
+    }
+
+    /**
+     * The members of a project role that can get a process step: for the start dialog and
+     * <em>Add step</em> (docs/plan-process-roles.md). Needs <em>Browse project</em>.
+     */
+    @GetMapping("/api/v1/projects/{projectKey}/process-roles/{roleId}/members")
+    public ProcessDtos.ProcessRoleMembers roleMembers(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String projectKey, @PathVariable long roleId) {
+        return roles.members(projects.access(user, projectKey)
+                .require(org.buggywuggy.project.ProjectPermission.BROWSE_PROJECT).projectId(), roleId);
     }
 
     @GetMapping("/api/v1/projects/{projectKey}/process-definitions")

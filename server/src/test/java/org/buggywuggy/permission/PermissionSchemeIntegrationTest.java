@@ -22,7 +22,15 @@ class PermissionSchemeIntegrationTest extends IntegrationTest {
         assertThat((List<String>) roles.json("$[*].name"))
                 .contains("Auditors", "Budget managers", "Process owners", "Testers");
         assertThat((List<String>) roles.json("$[?(@.name == 'Budget managers')].permissions[*]"))
-                .containsExactlyInAnyOrder("BROWSE_PROJECT", "MANAGE_BUDGET");
+                .containsExactlyInAnyOrder("BROWSE_PROJECT", "MANAGE_BUDGET", "ASSIGNABLE_USER", "TRANSITION_ISSUE");
+        // V109: the roles that do steps of the shipped process templates may be assigned issues
+        // and transition them (in the default scheme).
+        for (String role : List.of("Testers", "Process owners")) {
+            assertThat((List<String>) roles.json("$[?(@.name == '" + role + "')].permissions[*]"))
+                    .contains("ASSIGNABLE_USER", "TRANSITION_ISSUE");
+        }
+        assertThat((List<String>) roles.json("$[?(@.name == 'Auditors')].permissions[*]"))
+                .doesNotContain("ASSIGNABLE_USER", "TRANSITION_ISSUE");
         assertThat((List<String>) roles.json("$[?(@.name == 'Auditors')].permissions[*]"))
                 .contains("VIEW_RESTRICTED_ISSUES");
         // New roles start empty.
