@@ -1,6 +1,6 @@
 # Plan: a project role as who does a process step
 
-Status: proposal (2026-11-27). Follows [plan-process-templates.md](plan-process-templates.md),
+Status: decided (2026-11-27), to be built. Follows [plan-process-templates.md](plan-process-templates.md),
 decision 5. Branch: `plan/process-roles`.
 
 ## Why
@@ -36,10 +36,11 @@ there that may be assigned issues (users, and groups whose queue can hold issues
 |---|---|
 | exactly one (a user or a group) | that user or group, without asking |
 | more than one | the start dialog asks, offering only those members |
-| none | the start is refused: *Nobody is in the role Testers in this project*, with a link to *Project settings → People and roles* |
+| none | the start dialog asks, offering everyone who may be assigned issues in the project, with the note *Nobody is in the role Testers in this project* and a link to *Project settings → People and roles* |
 
-So a role step behaves like *chosen at the start* limited to the role, and needs no question when
-the answer is obvious. As today, the result is fixed at the start: someone who joins the role
+So a role step behaves like *chosen at the start* limited to the role, needs no question when the
+answer is obvious, and never blocks a start: an empty role (common in a new project) falls back
+to *chosen at the start* (decision 1, changed with decision 3). As today, the result is fixed at the start: someone who joins the role
 later does not take over a running step; the initiator can still **Reassign** it. The flow of a
 running process shows *Testers: Piet Jansen*.
 
@@ -53,21 +54,27 @@ ones included): otherwise a definition would silently lose who does a step. Runn
 not affected, as their steps were resolved at the start. Renaming a role changes nothing: steps
 refer to it by id; the export writes the new name.
 
-**Shipped templates** switch to roles where the step clearly belongs to one (decision 3), in
-English and Dutch:
+**Shipped templates** switch to roles where a step clearly belongs to one (decision 3), with the
+same roles in English and Dutch (role names are installation data and are not translated):
 
-| template | step | role |
-|---|---|---|
-| Release | test | Testers |
-| Release | approve | Process owners |
-| Release | deploy | Developers |
-| Change request | assess impact, carry out | Developers |
-| Change request | approve | Process owners |
-| Purchase request | budget approval | Budget managers |
-| New employee, Employee leaving | accounts, laptop, revoke | Administrators |
+| template | step | now | becomes |
+|---|---|---|---|
+| Release | Code freeze and release branch | chosen at start | Developers |
+| Release | Test the release candidate | chosen at start | Testers |
+| Release | Write the release notes | chosen at start | Developers |
+| Release | Approve the release | initiator | initiator |
+| Release | Deploy to production | chosen at start | Developers |
+| Release | Announce the release | chosen at start | chosen at start |
+| Change request | Assess the impact | chosen at start | Developers |
+| Change request | Approve the change | chosen at start | Process owners |
+| Change request | Carry out the change | chosen at start | Developers |
+| Change request | Verify the result | initiator | initiator |
+| Purchase request | Approve the budget | chosen at start | Budget managers |
+| Purchase request | Place the order | chosen at start | chosen at start |
+| New employee, Employee leaving | every step | as now | unchanged: IT, HR and facility work fits no standard role |
 
-The steps of the initiator stay *initiator*; steps for a role that is often empty in a fresh
-project stay *chosen-at-start*.
+A role is found by name. When an installation renamed a role (*Developers* → *Ontwikkelaars*),
+using the template refuses it, or with the check box turns it into `chosen-at-start`.
 
 ## Changes
 
@@ -94,38 +101,29 @@ project stay *chosen-at-start*.
 ## Tests
 
 - One member (a user; a group) → assigned without asking; several → the start requires a choice
-  among them and refuses someone outside the role; none → refused with the role's name.
+  among them and refuses someone outside the role; none → the start asks among everyone who may
+  be assigned, and the start options name the empty role.
 - A role member who may not be assigned issues does not count.
 - Joining the role after the start changes no running step.
 - Export/import round trip with `role`; import into a project with other members works without
   questions; an unknown role is refused, or becomes `chosen-at-start` with the check box.
 - Deleting a role used by a definition (also an archived one) is refused; renaming it is shown
   in the next export.
-- Every shipped template still passes the import check in both languages and starts in a
-  project where every role has one member without asking anything.
+- Every shipped template still passes the import check in both languages; it starts in a fresh
+  project (empty roles: asked), and in a project where every role has one member it asks only the
+  remaining *chosen-at-start* steps.
 - Migration: existing steps keep their kind; `UpgradeFrom1xTest` up to V108.
-
-## Decisions to take
-
-1. **Resolving a role:** at the start as above (one member automatic, several asked, none
-   refused)? Alternative: always ask, like *chosen at the start*, only limited to the role.
-   Recommended: as above.
-2. **Members of groups:** when the role contains a group, offer the **group** (its queue), not
-   its individual members. Recommended: the group, as elsewhere.
-3. **Shipped templates:** switch to roles as in the table? Recommended: yes.
-4. **Show the role in a running process** (*Testers: Piet Jansen*), which needs
-   `process_step.planned_role_id`? Recommended: yes, it explains why Piet got the step.
-5. **Add step** to a running process (initiator): also offer a role there? Recommended: no, it
-   picks a person or group directly, as now.
 
 ## Decisions taken (2026-11-27)
 
-1. **Resolving a role:** at the start as proposed: one member automatically, several asked among
-   the members, none refused.
+1. **Resolving a role:** at the start: one member automatically, several asked among the members.
+   An empty role is **asked** among everyone who may be assigned, with a note (changed from
+   *refused* together with decision 3, so templates work in a fresh project).
 2. **Groups in a role:** the group is offered (its queue), not its members.
-3. *Open: shipped templates; see below.*
+3. **Shipped templates:** switched to roles as in the table above (option B); *New employee* and
+   *Employee leaving* stay as they are.
 4. **Show the role in a running process** (*Testers: Piet Jansen*): yes, with
    `process_step.planned_role_id`.
 5. **Add step with a role:** yes, as it stays simple: *Add step* already chooses a kind of
    assignee; with *A project role* the role is resolved at once by the same rule (one member:
-   assigned; several: the dialog asks among them; none: refused).
+   assigned; several: the dialog asks among them; none: the dialog asks among everyone).
