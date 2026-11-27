@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{idOrKey}/budget/apply-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["applyRates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{idOrKey}/board/moves": {
         parameters: {
             query?: never;
@@ -2733,6 +2749,13 @@ export interface components {
             /** @enum {string} */
             defaultAssignee: "PROJECT_DEFAULT" | "UNASSIGNED" | "PROJECT_LEAD" | "COMPONENT_LEAD";
         };
+        ApplyRatesResponse: {
+            /** Format: int64 */
+            minutesApplied: number;
+            cost: number;
+            /** Format: int64 */
+            minutesWithoutRate: number;
+        };
         Lane: {
             /** @enum {string} */
             by: "NONE" | "ASSIGNEE" | "EPIC" | "PRIORITY";
@@ -3676,6 +3699,8 @@ export interface components {
             /** Format: int64 */
             minutes: number;
             cost: number;
+            /** Format: int64 */
+            minutesWithoutRate: number;
             blocked: boolean;
         };
         BoardColumn: {
@@ -5333,6 +5358,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ComponentResponse"];
+                };
+            };
+        };
+    };
+    applyRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApplyRatesResponse"];
                 };
             };
         };
