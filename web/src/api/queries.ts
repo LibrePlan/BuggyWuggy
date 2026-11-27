@@ -11,6 +11,7 @@ import type {
   CostRateResponse,
   IssueTimeResponse,
   TimeTrackingSettingsResponse,
+  AiServerSettingsResponse,
   HelpPage,
   SsoResponse,
   SsoIdentityResponse,
@@ -124,6 +125,7 @@ export const keys = {
   processDefinition: (projectKey: string, id: number) => ['project', projectKey, 'process-definitions', id] as const,
   process: (issueKey: string) => ['issue', issueKey, 'process'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
+  aiServerSettings: ['admin', 'ai'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
   adminUserSso: (id: number) => ['admin', 'user', id, 'sso'] as const,
@@ -817,6 +819,13 @@ export function useTimeTrackingSettings() {
   return useQuery({
     queryKey: keys.timeTrackingSettings,
     queryFn: () => get<TimeTrackingSettingsResponse>('/api/v1/admin/time-tracking'),
+  });
+}
+
+export function useAiServerSettings() {
+  return useQuery({
+    queryKey: keys.aiServerSettings,
+    queryFn: () => get<AiServerSettingsResponse>('/api/v1/admin/ai'),
   });
 }
 
