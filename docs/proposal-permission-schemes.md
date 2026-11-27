@@ -1,6 +1,6 @@
 # Permission scheme editor
 
-Status: proposal (later, not in 2.0) · Last updated: 2026-11-26 · See also: [domain-model.md](domain-model.md) §7.2, [plan-release-2.0.md](plan-release-2.0.md), [proposal-workflow-editor.md](proposal-workflow-editor.md)
+Status: proposal (later, not in 2.0); steps 1 and 2 of [plan-permissions.md](plan-permissions.md) cover its common case · Last updated: 2026-11-27 · See also: [domain-model.md](domain-model.md) §7.2, [plan-release-2.0.md](plan-release-2.0.md), [proposal-workflow-editor.md](proposal-workflow-editor.md)
 
 Administrators decide in the web interface which project roles (and groups, users, the reporter, the assignee or the project lead) hold which project permission, instead of the fixed grants of the default permission scheme.
 

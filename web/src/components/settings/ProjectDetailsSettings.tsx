@@ -182,6 +182,7 @@ function DangerZone({ project, onSaved }: { project: ProjectResponse; onSaved: (
             </div>
             <Button
               variant="default"
+              style={{ flexShrink: 0 }}
               leftSection={project.archived ? <IconArchiveOff size={16} /> : <IconArchive size={16} />}
               loading={archive.isPending}
               onClick={() => archive.mutate(!project.archived)}
@@ -197,7 +198,13 @@ function DangerZone({ project, onSaved }: { project: ProjectResponse; onSaved: (
                 {t('settings.deleteHelp')}
               </Text>
             </div>
-            <Button color="red" variant="light" leftSection={<IconTrash size={16} />} onClick={deleteModal.open}>
+            <Button
+              color="red"
+              variant="light"
+              style={{ flexShrink: 0 }}
+              leftSection={<IconTrash size={16} />}
+              onClick={deleteModal.open}
+            >
               {t('settings.delete')}
             </Button>
           </Group>
