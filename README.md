@@ -29,6 +29,7 @@ Redmine and Trac.
 - TaskWarrior urgency: [docs/taskwarrior.md](docs/taskwarrior.md)
 - Scope and decisions: [docs/scope.md](docs/scope.md)
 - Domain model: [docs/domain-model.md](docs/domain-model.md)
+- Branches, versions and releases: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Requirements
 
@@ -58,7 +59,9 @@ Major and minor versions are set by hand, e.g. a new minor version for a databas
 When a commit adds a database migration without a new minor version, the hook reminds you.
 `git commit --amend` keeps the version; `git commit --no-verify` skips the hook. The hook
 counts on `main`, on `develop/*` (the development branch of a major release, such as
-`develop/2.0`) and on `plan/*`; other branches keep their version.
+`develop/2.0`), on `plan/*` and on maintenance branches such as `v1`; other branches keep their
+version. Branches, releases and patches for an older release: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 1. Database
 
