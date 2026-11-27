@@ -54,6 +54,11 @@ line, or which steps are added, removed and changed; missing people and groups c
 right after installation, and the templates administrators add in **Administration → Process
 templates**. See [Export and import](user-guide.md#export-and-import).
 
+A step can also go to a **project role**, such as *Testers*: when the process starts, the step
+goes to the role's member in that project, or the starter chooses among its members. One
+definition or template thus works in every project. The shipped templates *Release*, *Change
+request* and *Purchase request* use roles. See [Processes](user-guide.md#describing-a-process).
+
 ### Rights management
 
 **Administration → Permission schemes** shows what each role may do as a table of permissions

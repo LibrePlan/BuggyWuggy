@@ -195,9 +195,14 @@ final class ProcessFiles {
             Map.Entry<String, Node> e = n.map().entrySet().iterator().next();
             Node value = e.getValue();
             boolean text = value.scalar() == Scalar.TEXT || value.scalar() == Scalar.NUMBER;
-            if (text && !value.text().isBlank() && ("user".equals(e.getKey()) || "group".equals(e.getKey()))) {
-                return new Assignee("user".equals(e.getKey()) ? AssigneeKind.USER : AssigneeKind.GROUP,
-                        value.text().strip());
+            AssigneeKind kind = switch (e.getKey()) {
+                case "user" -> AssigneeKind.USER;
+                case "group" -> AssigneeKind.GROUP;
+                case "role" -> AssigneeKind.ROLE;
+                default -> null;
+            };
+            if (text && !value.text().isBlank() && kind != null) {
+                return new Assignee(kind, value.text().strip());
             }
         }
         problems.add(FileProblem.of(n.line(), "process-file.assignee-invalid"));
@@ -297,6 +302,7 @@ final class ProcessFiles {
             step.put("assignee", switch (s.assigneeKind()) {
                 case USER -> s.user() == null ? "chosen-at-start" : Map.of("user", s.user().username());
                 case GROUP -> s.group() == null ? "chosen-at-start" : Map.of("group", s.group().name());
+                case ROLE -> s.role() == null ? "chosen-at-start" : Map.of("role", s.role().name());
                 case INITIATOR -> "initiator";
                 case CHOSEN_AT_START -> "chosen-at-start";
             });

@@ -8,19 +8,19 @@ steps:
   - key: impact
     summary: Impact beoordelen
     description: Wat verandert er, voor wie, de risico's, de kosten, en hoe terug te gaan.
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 3d
     after: []
   - key: approve
     summary: Wijziging goedkeuren
-    assignee: chosen-at-start
+    assignee: { role: Process owners }
     hidden: false
     duration: 2d
     after: [impact]
   - key: carry-out
     summary: Wijziging uitvoeren
-    assignee: chosen-at-start
+    assignee: { role: Developers }
     hidden: false
     duration: 5d
     after: [approve]

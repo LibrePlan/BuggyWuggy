@@ -5,7 +5,11 @@
  */
 package org.buggywuggy.process;
 
-/** Who does a step of a process definition: a fixed user, a group queue, whoever starts the process, or a user or group chosen in the start dialog. (docs/plan-processes.md) */
+/**
+ * Who does a step of a process definition: a fixed user, a group queue, whoever starts the
+ * process, a user or group chosen in the start dialog, or a project role, resolved in the
+ * project when the process starts (docs/plan-processes.md, docs/plan-process-roles.md).
+ */
 public enum AssigneeKind {
-    USER, GROUP, INITIATOR, CHOSEN_AT_START
+    USER, GROUP, INITIATOR, CHOSEN_AT_START, ROLE
 }

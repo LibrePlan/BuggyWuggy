@@ -217,12 +217,20 @@ public class PermissionSchemeService {
 
     /**
      * Deletes a role with its members in every project and its grants in every scheme; refused
-     * for the built-in role and when a scheme would be left without a project administrator.
+     * for the built-in role, when a scheme would be left without a project administrator, and
+     * while a process definition gives steps to the role (docs/plan-process-roles.md).
      */
     public void deleteRole(long id) {
         RoleResponse role = role(id);
         if (role.builtIn()) {
             throw conflict("project-role.built-in", role.name());
+        }
+        List<String> definitions = jdbc.queryForList("""
+                select distinct p.key || ': ' || d.name from process_definition_step s
+                join process_definition d on d.id = s.definition_id join project p on p.id = d.project_id
+                where s.assignee_role_id = :id order by 1""", Map.of("id", id), String.class);
+        if (!definitions.isEmpty()) {
+            throw conflict("project-role.in-process", role.name(), String.join(", ", definitions));
         }
         List<Long> schemes = jdbc.queryForList("""
                 select distinct permission_scheme_id from permission_grant

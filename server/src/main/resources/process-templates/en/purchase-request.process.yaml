@@ -13,7 +13,7 @@ steps:
     after: []
   - key: budget
     summary: Approve the budget
-    assignee: chosen-at-start
+    assignee: { role: Budget managers }
     hidden: false
     duration: 3d
     after: [quote]

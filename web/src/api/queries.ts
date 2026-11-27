@@ -31,7 +31,9 @@ import type {
   AccessResponse,
   AdminProjectRole,
   BackupStatus,
+  ProcessRoleMembers,
   ProcessTemplate,
+  ProjectRoleRef,
   GlobalPermissionResponse,
   PermissionScheme,
   PermissionSchemeSummary,
@@ -138,6 +140,9 @@ export const keys = {
   adminRoles: ['admin', 'project-roles'] as const,
   backupStatus: ['admin', 'backup'] as const,
   processTemplates: ['process-templates'] as const,
+  projectRolesAll: ['project-roles'] as const,
+  processRoleMembers: (projectKey: string, roleId: number) =>
+    ['project', projectKey, 'process-roles', roleId] as const,
   accessCheck: (key: string, userId: number) => ['project', key, 'access', userId] as const,
   languages: ['languages'] as const,
   adminLanguages: ['admin', 'languages'] as const,
@@ -514,6 +519,29 @@ export function usePermissionScheme(id: number) {
     queryKey: keys.permissionScheme(id),
     queryFn: () => get<PermissionScheme>(`/api/v1/admin/permission-schemes/${id}`),
   });
+}
+
+/** All project roles (names and descriptions), e.g. to give a process step to a role. */
+export function useAllProjectRoles(enabled = true) {
+  return useQuery({
+    queryKey: keys.projectRolesAll,
+    queryFn: () => get<ProjectRoleRef[]>('/api/v1/project-roles'),
+    staleTime: LOOKUP_STALE,
+    enabled,
+  });
+}
+
+/** The members of a role in a project that can get a process step (docs/plan-process-roles.md). */
+export function processRoleMembersQuery(projectKey: string, roleId: number) {
+  return {
+    queryKey: keys.processRoleMembers(projectKey, roleId),
+    queryFn: () =>
+      get<ProcessRoleMembers>(`/api/v1/projects/${seg(projectKey)}/process-roles/${roleId}/members`),
+  };
+}
+
+export function useProcessRoleMembers(projectKey: string, roleId: number | null) {
+  return useQuery({ ...processRoleMembersQuery(projectKey, roleId ?? 0), enabled: roleId != null });
 }
 
 export function useProcessTemplates(enabled = true) {

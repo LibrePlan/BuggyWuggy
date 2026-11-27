@@ -577,8 +577,11 @@ People with the project permission *Process creator* (by default the project's
 
 - **Summary** and **Description** (Markdown): they become the step's sub-task;
 - **Who does it:** *a user*, *a group* (the step waits in the group's
-  [queue](#assigning-to-a-group)), *whoever starts the process*, or *chosen at the start* (the
-  person who starts it chooses a user or group);
+  [queue](#assigning-to-a-group)), *a project role*, *whoever starts the process*, or *chosen at
+  the start* (the person who starts it chooses a user or group). A **project role** (such as
+  *Testers*) makes one definition work in every project: when the process starts, the step goes
+  to the role's member in that project. A member is a user, or a group as a whole (its queue);
+  only members who may be assigned issues count;
 - **Waits for:** the steps that must be done first. A new step waits for the previous one, so
   a simple list stays simple; choose several steps to bring parallel steps together, or none for
   a step that starts right away;
@@ -600,8 +603,15 @@ been started cannot be deleted; **archive** it instead.
 ### Starting a process
 
 **Create issue**, type **Process**, and choose the **Process**. When steps are *chosen at the
-start*, the dialog asks who does each of them. When the project has no processes, the type
-*Process* is greyed out. You are the process's **initiator**.
+start*, the dialog asks who does each of them. For a step given to a **project role** the
+dialog shows the role's only member, or lets you choose one of its members when there are
+several; when nobody in the project has the role, you choose anyone, with a note to fill the role
+in *Project settings → People and roles*. When the project has no processes, the type *Process*
+is greyed out. You are the process's **initiator**.
+
+Who does a step is settled at the start: someone who joins a role later does not take over a
+running step. The flow shows the role, as in *Testers: Piet Jansen*, until the step is
+reassigned.
 
 Steps that wait for nothing start right away; the others are **waiting**. A waiting step has
 nobody assigned yet (the panel shows who is *planned*), is left out of issue lists, *My issues*,
@@ -637,7 +647,8 @@ below the flow (for others they are greyed out with a **?**):
 - **Skip** a step, with a reason: the steps that wait for it go on as if it were done, and its
   issue is closed;
 - **Change deadline**, or remove it; a later deadline ends an overdue escalation;
-- **Add step**, waiting for steps of the process;
+- **Add step**, waiting for steps of the process, for a user, a group, a project role (resolved
+  right away, as at the start) or the initiator;
 - **Stop process**: open steps and the process issue are closed with *Won't Fix*.
 
 When the initiator is deactivated, the project administrators take over these actions and the
@@ -673,8 +684,9 @@ problem with its line in the file, or what the import would do: steps added, rem
 (with the fields that change) and how many running processes there are; those keep their own
 steps. **Import** (or **Replace**) only becomes available after a successful check.
 
-A file from another installation often names people, groups or test cases that do not exist
-here, and then the import is refused. Tick **Ask for missing users and groups at the start** to
+A file from another installation often names people, groups, roles or test cases that do not
+exist here, and then the import is refused. Tick **Ask for missing users, groups and roles at the
+start** to
 turn those steps into *chosen at the start* instead; a missing test case is then left out of its
 step. The check lists which steps this affects.
 
@@ -716,7 +728,7 @@ steps:
 | `steps` | 1 to 100 steps, in the order of the editor. |
 | `key` | Optional; made from the summary when left out. |
 | `summary`, `description` | Required and optional, Markdown. |
-| `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `initiator` or `chosen-at-start`. |
+| `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` or `chosen-at-start`. |
 | `after` | The keys of the steps it waits for; `[]` or left out: it starts right away. |
 | `duration` | Optional: `<n>h` or `<n>d`; a day is 24 hours of calendar time. |
 | `test` | Optional: the name of a test case of the project. |
@@ -732,8 +744,12 @@ files larger than 1 MB, more than one document, YAML anchors and aliases, and ta
 BuggyWuggy (*New employee*, *Employee leaving*, *Release*, *Change request*, *Purchase request*)
 in the language of your profile, and the templates your administrators added. Choosing one opens
 the import dialog with the template, so you can check it and change it before importing. The
-examples only use *whoever starts the process* and *chosen at the start*, so they work in every
-project right away. After the import the definition stands on its own: changing the template
+examples give steps to *whoever starts the process*, to a project role (*Release* and *Change
+request*: *Developers*, *Testers*, *Process owners*; *Purchase request*: *Budget managers*) or
+leave them *chosen at the start*, so they work in every project right away: a role that nobody
+has yet is asked at the start. *New employee* and *Employee leaving* ask at the start, as that
+work fits no standard role. Roles are found by name: when your installation renamed one, the
+check reports it. After the import the definition stands on its own: changing the template
 later does not change it.
 
 Administrators manage the library in **Administration → Process templates**; see the
@@ -1007,7 +1023,8 @@ BuggyWuggy administrators manage the schemes and roles:
 - **Administration → Project roles** lists the roles, which exist in every project: create,
   rename, describe and delete them. Deleting a role removes its members in every project and its
   permissions in every scheme. *Administrators* cannot be renamed or deleted, because new
-  projects give it to their lead.
+  projects give it to their lead. A role that process definitions give steps to cannot be
+  deleted; the message names those definitions.
 - Each scheme and role shows who changed it last, and when.
 
 ## Sending feedback to the developers

@@ -145,17 +145,26 @@ public class ProcessTemplateService {
             AssigneeKind kind = s.assignee().kind();
             Long userId = null;
             Long groupId = null;
-            if (kind == AssigneeKind.USER || kind == AssigneeKind.GROUP) {
-                Long found = kind == AssigneeKind.USER ? userId(s.assignee().name()) : groupId(s.assignee().name());
+            Long roleId = null;
+            if (kind == AssigneeKind.USER || kind == AssigneeKind.GROUP || kind == AssigneeKind.ROLE) {
+                Long found = switch (kind) {
+                    case USER -> userId(s.assignee().name());
+                    case GROUP -> groupId(s.assignee().name());
+                    default -> roleId(s.assignee().name());
+                };
                 if (found != null) {
                     userId = kind == AssigneeKind.USER ? found : null;
                     groupId = kind == AssigneeKind.GROUP ? found : null;
+                    roleId = kind == AssigneeKind.ROLE ? found : null;
                 } else if (missingAsChosenAtStart) {
                     kind = AssigneeKind.CHOSEN_AT_START;
                     chosenAtStart.add(s.key());
                 } else {
-                    problems.add(FileProblem.of(s.line(), kind == AssigneeKind.USER ? "process-file.user-unknown"
-                            : "process-file.group-unknown", s.assignee().name()));
+                    problems.add(FileProblem.of(s.line(), switch (kind) {
+                        case USER -> "process-file.user-unknown";
+                        case GROUP -> "process-file.group-unknown";
+                        default -> "process-file.role-unknown";
+                    }, s.assignee().name()));
                 }
             }
             Long testCaseId = null;
@@ -170,7 +179,7 @@ public class ProcessTemplateService {
                 }
             }
             List<Integer> waitsFor = s.after().stream().map(position::get).filter(Objects::nonNull).toList();
-            steps.add(new DefinitionStepRequest(s.key(), s.summary(), s.description(), kind, userId, groupId,
+            steps.add(new DefinitionStepRequest(s.key(), s.summary(), s.description(), kind, userId, groupId, roleId,
                     s.hidden(), s.durationHours(), testCaseId, waitsFor));
         }
         DefinitionRequest request = new DefinitionRequest(name == null ? "" : name.strip(), file.description(),
@@ -217,9 +226,11 @@ public class ProcessTemplateService {
             }
             Long oldUser = old.user() == null ? null : old.user().id();
             Long oldGroup = old.group() == null ? null : old.group().id();
+            Long oldRole = old.role() == null ? null : old.role().id();
             if (old.assigneeKind() != s.assigneeKind()
                     || (s.assigneeKind() == AssigneeKind.USER && !Objects.equals(oldUser, s.userId()))
-                    || (s.assigneeKind() == AssigneeKind.GROUP && !Objects.equals(oldGroup, s.groupId()))) {
+                    || (s.assigneeKind() == AssigneeKind.GROUP && !Objects.equals(oldGroup, s.groupId()))
+                    || (s.assigneeKind() == AssigneeKind.ROLE && !Objects.equals(oldRole, s.roleId()))) {
                 fields.add("assignee");
             }
             if (old.hidden() != Boolean.TRUE.equals(s.hidden())) {
@@ -267,6 +278,11 @@ public class ProcessTemplateService {
 
     private Long groupId(String name) {
         return jdbc.query("select id from user_group where lower(name) = lower(:name)",
+                new MapSqlParameterSource("name", name), rs -> rs.next() ? rs.getLong(1) : null);
+    }
+
+    private Long roleId(String name) {
+        return jdbc.query("select id from project_role where lower(name) = lower(:name)",
                 new MapSqlParameterSource("name", name), rs -> rs.next() ? rs.getLong(1) : null);
     }
 

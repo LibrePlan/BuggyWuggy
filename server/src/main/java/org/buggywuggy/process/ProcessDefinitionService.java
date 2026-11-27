@@ -26,6 +26,7 @@ import org.buggywuggy.process.ProcessDtos.DefinitionResponse;
 import org.buggywuggy.process.ProcessDtos.DefinitionStep;
 import org.buggywuggy.process.ProcessDtos.DefinitionStepRequest;
 import org.buggywuggy.process.ProcessDtos.DefinitionSummary;
+import org.buggywuggy.process.ProcessDtos.RoleRef;
 import org.buggywuggy.process.ProcessDtos.TestCaseRef;
 import org.buggywuggy.project.ProjectAccess;
 import org.buggywuggy.project.ProjectPermission;
@@ -156,17 +157,19 @@ public class ProcessDefinitionService {
                 });
         List<Long> order = new ArrayList<>();
         List<DefinitionStep> raw = jdbc.query("""
-                select s.*, u.username, u.display_name, g.name as group_name, tc.name as test_case_name
+                select s.*, u.username, u.display_name, g.name as group_name, r.name as role_name,
+                       tc.name as test_case_name
                 from process_definition_step s
                 left join user_account u on u.id = s.assignee_user_id
                 left join user_group g on g.id = s.assignee_group_id
+                left join project_role r on r.id = s.assignee_role_id
                 left join test_case tc on tc.id = s.test_case_id
                 where s.definition_id = :id order by s.position""", params, (rs, n) -> {
             order.add(rs.getLong("id"));
             return step(rs, List.of());
         });
         List<DefinitionStep> steps = raw.stream().map(s -> new DefinitionStep(s.id(), s.key(), s.summary(), s.description(),
-                s.assigneeKind(), s.user(), s.group(), s.hidden(), s.durationHours(), s.testCase(),
+                s.assigneeKind(), s.user(), s.group(), s.role(), s.hidden(), s.durationHours(), s.testCase(),
                 dependsOn.getOrDefault(s.id(), List.of()).stream().map(order::indexOf).filter(i -> i >= 0).sorted()
                         .toList())).toList();
         return jdbc.query("""
@@ -188,11 +191,13 @@ public class ProcessDefinitionService {
     private static DefinitionStep step(ResultSet rs, List<Integer> waitsFor) throws SQLException {
         Long userId = rs.getObject("assignee_user_id", Long.class);
         Long groupId = rs.getObject("assignee_group_id", Long.class);
+        Long roleId = rs.getObject("assignee_role_id", Long.class);
         Long testCaseId = rs.getObject("test_case_id", Long.class);
         return new DefinitionStep(rs.getLong("id"), rs.getString("key"), rs.getString("summary"), rs.getString("description"),
                 AssigneeKind.valueOf(rs.getString("assignee_kind")),
                 userId == null ? null : new UserRef(userId, rs.getString("username"), rs.getString("display_name")),
                 groupId == null ? null : new GroupRef(groupId, rs.getString("group_name")),
+                roleId == null ? null : new RoleRef(roleId, rs.getString("role_name")),
                 rs.getBoolean("hidden"), rs.getObject("duration_hours", Integer.class),
                 testCaseId == null ? null : new TestCaseRef(testCaseId, rs.getString("test_case_name")), waitsFor);
     }
@@ -242,6 +247,16 @@ public class ProcessDefinitionService {
                     }
                     if (!permissions.groupHasMemberWith(step.groupId(), projectId, ProjectPermission.ASSIGNABLE_USER)) {
                         throw badRequest("process-definition.group-not-assignable", i + 1);
+                    }
+                }
+                case ROLE -> {
+                    if (step.roleId() == null) {
+                        throw badRequest("process-definition.role-required", i + 1);
+                    }
+                    if (!Boolean.TRUE.equals(jdbc.queryForObject(
+                            "select exists (select 1 from project_role where id = :id)",
+                            Map.of("id", step.roleId()), Boolean.class))) {
+                        throw badRequest("process-definition.role-invalid", i + 1);
                     }
                 }
                 default -> {
@@ -311,9 +326,10 @@ public class ProcessDefinitionService {
             DefinitionStepRequest s = steps.get(i);
             ids.add(jdbc.queryForObject("""
                     insert into process_definition_step (definition_id, position, key, summary, description,
-                        assignee_kind, assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)
-                    values (:definition, :position, :key, :summary, :description, :kind, :user, :group, :hidden,
-                            :duration, :testCase)
+                        assignee_kind, assignee_user_id, assignee_group_id, assignee_role_id, hidden,
+                        duration_hours, test_case_id)
+                    values (:definition, :position, :key, :summary, :description, :kind, :user, :group, :role,
+                            :hidden, :duration, :testCase)
                     returning id""", new MapSqlParameterSource("definition", definitionId)
                     .addValue("position", i + 1)
                     .addValue("key", keys.get(i))
@@ -322,6 +338,7 @@ public class ProcessDefinitionService {
                     .addValue("kind", s.assigneeKind().name())
                     .addValue("user", s.assigneeKind() == AssigneeKind.USER ? s.userId() : null)
                     .addValue("group", s.assigneeKind() == AssigneeKind.GROUP ? s.groupId() : null)
+                    .addValue("role", s.assigneeKind() == AssigneeKind.ROLE ? s.roleId() : null)
                     .addValue("hidden", Boolean.TRUE.equals(s.hidden()))
                     .addValue("duration", s.durationHours())
                     .addValue("testCase", s.testCaseId()), Long.class));

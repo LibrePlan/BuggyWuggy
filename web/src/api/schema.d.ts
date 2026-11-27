@@ -1716,6 +1716,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectKey}/process-roles/{roleId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["roleMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectKey}/process-definitions/{id}/export": {
         parameters: {
             query?: never;
@@ -2793,11 +2809,13 @@ export interface components {
             summary: string;
             description?: string;
             /** @enum {string} */
-            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START";
+            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START" | "ROLE";
             /** Format: int64 */
             userId?: number;
             /** Format: int64 */
             groupId?: number;
+            /** Format: int64 */
+            roleId?: number;
             hidden?: boolean;
             /** Format: int32 */
             durationHours?: number;
@@ -2830,9 +2848,10 @@ export interface components {
             summary: string;
             description: string | null;
             /** @enum {string} */
-            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START";
+            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START" | "ROLE";
             user: components["schemas"]["UserRef"] | null;
             group: components["schemas"]["GroupRef"] | null;
+            role: components["schemas"]["RoleRef"] | null;
             hidden: boolean;
             /** Format: int32 */
             durationHours: number | null;
@@ -2840,6 +2859,11 @@ export interface components {
             waitsFor: number[];
         };
         GroupRef: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        RoleRef: {
             /** Format: int64 */
             id: number;
             name: string;
@@ -3471,6 +3495,7 @@ export interface components {
             status: components["schemas"]["StatusRef"] | null;
             assignee: components["schemas"]["UserRef"] | null;
             group: components["schemas"]["GroupRef"] | null;
+            role: components["schemas"]["RoleRef"] | null;
             planned: boolean;
             hidden: boolean;
             testRun: boolean;
@@ -3505,11 +3530,13 @@ export interface components {
             summary: string;
             description?: string;
             /** @enum {string} */
-            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START";
+            assigneeKind: "USER" | "GROUP" | "INITIATOR" | "CHOSEN_AT_START" | "ROLE";
             /** Format: int64 */
             userId?: number;
             /** Format: int64 */
             groupId?: number;
+            /** Format: int64 */
+            roleId?: number;
             hidden?: boolean;
             /** Format: int32 */
             durationHours?: number;
@@ -4236,6 +4263,11 @@ export interface components {
             lastOutcome: "PASSED" | "FAILED" | null;
             /** Format: date-time */
             lastRunAt: string | null;
+        };
+        ProcessRoleMembers: {
+            role: components["schemas"]["RoleRef"];
+            users: components["schemas"]["UserRef"][];
+            groups: components["schemas"]["GroupRef"][];
         };
         DefinitionSummary: {
             /** Format: int64 */
@@ -8536,6 +8568,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResolutionResponse"][];
+                };
+            };
+        };
+    };
+    roleMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectKey: string;
+                roleId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProcessRoleMembers"];
                 };
             };
         };

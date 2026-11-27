@@ -4,12 +4,13 @@
 
 import { Alert, Button, Group, Modal, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { post } from '../api/client';
 import {
   keys,
+  processRoleMembersQuery,
   useIssueTypes,
   useMyself,
   usePriorities,
@@ -33,6 +34,7 @@ import {
 import { MarkdownEditor } from './MarkdownEditor';
 import { GroupPicker } from './GroupPicker';
 import { UserPicker } from './UserPicker';
+import { RoleAssignee, roleNeedsChoice } from './processes/RoleAssignee';
 
 interface Props {
   projectKey: string;
@@ -160,7 +162,17 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
     projectKey,
     isProcess && form.values.processDefinitionId ? Number(form.values.processDefinitionId) : null,
   ).data;
-  const chosenSteps = (definition?.steps ?? []).filter((s) => s.assigneeKind === 'CHOSEN_AT_START');
+  const roleSteps = (definition?.steps ?? []).filter((s) => s.assigneeKind === 'ROLE' && s.role);
+  const roleIds = [...new Set(roleSteps.map((s) => s.role!.id))];
+  const roleMembers = useQueries({ queries: roleIds.map((id) => processRoleMembersQuery(projectKey, id)) });
+  const membersOf = (roleId: number) => roleMembers[roleIds.indexOf(roleId)]?.data;
+  // Chosen at the start, and role steps whose role has several members or none.
+  const chosenSteps = (definition?.steps ?? []).filter(
+    (s) => s.assigneeKind === 'CHOSEN_AT_START' || (s.role && roleNeedsChoice(membersOf(s.role.id))),
+  );
+  const askedSteps = (definition?.steps ?? []).filter(
+    (s) => s.assigneeKind === 'CHOSEN_AT_START' || s.assigneeKind === 'ROLE',
+  );
 
   function submit(v: Values) {
     if (isProcess && chosenSteps.some((s) => !v.processAssignees[s.id]?.user && !v.processAssignees[s.id]?.group)) {
@@ -250,7 +262,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
               }}
             />
           )}
-          {isProcess && chosenSteps.length > 0 && (
+          {isProcess && askedSteps.length > 0 && (
             <Paper withBorder p="sm">
               <Stack gap="xs">
                 <Text size="sm" fw={600}>
@@ -261,10 +273,22 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
                     {form.errors.processAssignees}
                   </Text>
                 )}
-                {chosenSteps.map((s) => {
+                {askedSteps.map((s) => {
                   const current = form.values.processAssignees[s.id] ?? { user: null, group: null };
                   const set = (next: { user: UserRef | null; group: GroupRef | null }) =>
                     form.setFieldValue('processAssignees', { ...form.values.processAssignees, [s.id]: next });
+                  if (s.role) {
+                    return (
+                      <RoleAssignee
+                        key={s.id}
+                        projectKey={projectKey}
+                        label={s.summary}
+                        members={membersOf(s.role.id)}
+                        value={current}
+                        onChange={set}
+                      />
+                    );
+                  }
                   return (
                     <Group key={s.id} grow align="flex-end">
                       <UserPicker

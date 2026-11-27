@@ -127,3 +127,22 @@ using the template refuses it, or with the check box turns it into `chosen-at-st
 5. **Add step with a role:** yes, as it stays simple: *Add step* already chooses a kind of
    assignee; with *A project role* the role is resolved at once by the same rule (one member:
    assigned; several: the dialog asks among them; none: the dialog asks among everyone).
+
+## As built (2026-11-27)
+
+Built as above, with these details:
+
+- **Start options:** `GET /api/v1/projects/{key}/process-roles/{roleId}/members` (needs *Browse
+  project*) gives the members that count; the start dialog and *Add step* ask it per role. The
+  definition response gives each step its `role` (`{id, name}`); the process view gives each
+  step the `role` it was resolved from (`process_step.planned_role_id`), cleared on reassign.
+- **Who counts as a member:** active users in the role who may be assigned issues
+  (*Assignable user*), and groups in the role with at least one such member. In the default
+  permission scheme only *Developers* and *Administrators* may be assigned issues, so someone who
+  is only a *Tester*, *Budget manager* or *Process owner* does not count, and such a role is
+  asked at the start (see the note to the user, 2026-11-27).
+- **Errors:** `process.role-choice-required`, `process.role-empty-choice`,
+  `process.role-not-member`, `process.add-role-required`, `process-definition.role-required` /
+  `role-invalid`, `process-file.role-unknown`, `project-role.in-process`.
+- **Tests:** `ProcessRoleIntegrationTest` (10), `UpgradeFrom1xTest` up to V108; the shipped
+  templates are checked by `ProcessTemplateIntegrationTest` as before.

@@ -1,0 +1,52 @@
+# Checklist: a project role as who does a process step
+
+Manual test of [plan-process-roles.md](../plan-process-roles.md), on the try server of
+`plan/process-roles` (`scripts/try-branch.sh`, seed `scripts/seed/process-roles.sh`).
+Passwords: `buggywuggy-try` for the seeded users, `admin` / `buggywuggy-admin`.
+
+## The edit page
+
+1. As `anna`, **TRY → Processes**, ⋯ of *Release with roles* → **Edit**. Every step shows
+   *Who does it: A project role* with its role; the flow shows *Role: Testers* and so on.
+2. Change a step to *A project role* without choosing a role: Save refuses it (*Required*).
+   Cancel.
+
+## Starting
+
+3. **Create issue**, type *Process*, *Release with roles*. Under *Who does these steps?*:
+   - *Test the release*: *Kees Smit*, greyed out, *The only member of the role Testers* (lies
+     is a tester too, but may not be assigned issues);
+   - *Approve the release*: *Queue of Support*, greyed out;
+   - *Build the packages*: a choice between *Kees Smit* and *Piet Jansen*;
+   - *Approve the costs* and *Review*: a user and a group field, with the orange note that
+     nobody has the role.
+4. Create without choosing: the dialog asks to choose. Choose *Piet Jansen* for *Build*, `anna`
+   for *Approve the costs* and *Review*; create.
+5. The **Process** panel shows *Planned: Testers: Kees Smit*, *Process owners: Queue of
+   Support*, *Developers: Piet Jansen*, *Budget managers: Anna de Vries*.
+
+## A running process
+
+6. As `admin`, add `jan` to *Testers* in TRY (Project settings → People and roles). The running
+   process still has *Kees Smit* for the test step.
+7. As `anna`, ⋯ of *Build the packages* → **Reassign** to *Kees Smit*: the role is no longer
+   shown for that step.
+8. **Add step** → *Who does it: A project role*, *Developers*: choose a member; Add. With
+   *Testers* (now kees and jan): choose one; with *Budget managers*: anyone.
+
+## Files and templates
+
+9. ⋯ → **Export as YAML**: `assignee:` with `role: Testers` and so on.
+10. **OPS → Processes → Import…** with that file: valid, no questions; the definition uses the
+    same roles. Change `role: Reviewers` into `role: Auditeurs`: *There is no project role
+    "Auditeurs"*; with **Ask for missing users, groups and roles at the start** it becomes
+    *chosen at the start*.
+11. **OPS → From template… → Release** (English profile): `role: Developers`, `Testers`; import.
+    Start it: every role step asks among everyone (OPS has no testers), with the note.
+12. Profile language Dutch: *Release* in Dutch uses the same role names.
+
+## Deleting a role
+
+13. As `admin`, **Administration → Project roles → Reviewers → Delete**: refused, *The role
+    Reviewers does steps of process definitions (TRY: Release with roles)*. Rename it to *Peer
+    reviewers*: the next export says `role: Peer reviewers`.

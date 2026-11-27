@@ -38,7 +38,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { post, seg } from '../../api/client';
-import { keys, useProcess } from '../../api/queries';
+import { keys, useAllProjectRoles, useProcess, useProcessRoleMembers } from '../../api/queries';
 import type { AssigneeKind, GroupRef, ProcessAddStepRequest, ProcessStepView, ProcessView, UserRef } from '../../api/types';
 import { formatDateTime } from '../../lib/format';
 import { GroupPicker } from '../GroupPicker';
@@ -46,6 +46,7 @@ import { HelpHint } from '../HelpHint';
 import { ErrorAlert, PageLoader } from '../QueryState';
 import { UserPicker } from '../UserPicker';
 import { ProcessFlow } from './ProcessFlow';
+import { RoleAssignee, roleNeedsChoice } from './RoleAssignee';
 
 /** The colour of a step's state in the flow. */
 export const STEP_COLORS: Record<string, string> = {
@@ -183,6 +184,7 @@ export function ProcessPanel({ issueKey, highlight }: { issueKey: string; highli
                   )}
                   <Text size="xs" c="dimmed">
                     {s.planned ? `${t('process.planned')}: ` : ''}
+                    {s.role ? `${s.role.name}: ` : ''}
                     {s.assignee?.displayName ??
                       (s.group ? t('process.groupQueue', { name: s.group.name }) : t('issue.unassigned'))}
                   </Text>
@@ -487,10 +489,17 @@ function AddStepDialog({
   const [kind, setKind] = useState<AssigneeKind>('INITIATOR');
   const [user, setUser] = useState<UserRef | null>(null);
   const [group, setGroup] = useState<GroupRef | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const roles = useAllProjectRoles().data;
+  const members = useProcessRoleMembers(projectKey, role ? Number(role) : null).data;
   const [waitsFor, setWaitsFor] = useState<string[]>(last?.key ? [last.key] : []);
   const [hidden, setHidden] = useState(false);
   const [days, setDays] = useState<number | ''>('');
-  const ready = summary.trim() !== '' && (kind !== 'USER' || user) && (kind !== 'GROUP' || group);
+  const ready =
+    summary.trim() !== '' &&
+    (kind !== 'USER' || user) &&
+    (kind !== 'GROUP' || group) &&
+    (kind !== 'ROLE' || (members && (!roleNeedsChoice(members) || user || group)));
   return (
     <Modal opened onClose={onClose} title={t('process.addStepTitle')} size="lg">
       <Stack>
@@ -499,12 +508,17 @@ function AddStepDialog({
         <Select
           label={t('process.who')}
           allowDeselect={false}
-          data={(['USER', 'GROUP', 'INITIATOR'] as AssigneeKind[]).map((k) => ({
+          data={(['USER', 'GROUP', 'ROLE', 'INITIATOR'] as AssigneeKind[]).map((k) => ({
             value: k,
             label: t(`process.kind.${k}`),
           }))}
           value={kind}
-          onChange={(k) => k && setKind(k as AssigneeKind)}
+          onChange={(k) => {
+            if (!k) return;
+            setKind(k as AssigneeKind);
+            setUser(null);
+            setGroup(null);
+          }}
         />
         {kind === 'USER' && (
           <UserPicker label={t('process.user')} required projectKey={projectKey} allowUnassigned={false}
@@ -512,6 +526,35 @@ function AddStepDialog({
         )}
         {kind === 'GROUP' && (
           <GroupPicker label={t('process.group')} required projectKey={projectKey} value={group} onChange={setGroup} />
+        )}
+        {kind === 'ROLE' && (
+          <>
+            <Select
+              label={t('process.role')}
+              required
+              searchable
+              data={(roles ?? []).map((r) => ({ value: String(r.id), label: r.name }))}
+              value={role}
+              onChange={(v) => {
+                setRole(v);
+                setUser(null);
+                setGroup(null);
+              }}
+              comboboxProps={{ withinPortal: true }}
+            />
+            {role && (
+              <RoleAssignee
+                projectKey={projectKey}
+                label={t('processRoles.member')}
+                members={members}
+                value={{ user, group }}
+                onChange={(v) => {
+                  setUser(v.user);
+                  setGroup(v.group);
+                }}
+              />
+            )}
+          </>
         )}
         <MultiSelect
           label={t('process.waitsFor')}
@@ -534,8 +577,9 @@ function AddStepDialog({
               onSave({
                 summary: summary.trim(),
                 assigneeKind: kind,
-                userId: kind === 'USER' ? user?.id : undefined,
-                groupId: kind === 'GROUP' ? group?.id : undefined,
+                userId: kind === 'USER' || kind === 'ROLE' ? (user?.id ?? undefined) : undefined,
+                groupId: kind === 'GROUP' || kind === 'ROLE' ? (group?.id ?? undefined) : undefined,
+                roleId: kind === 'ROLE' && role ? Number(role) : undefined,
                 hidden,
                 durationHours: days === '' ? undefined : days * 24,
                 waitsFor,
