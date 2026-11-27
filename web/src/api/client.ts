@@ -6,7 +6,9 @@ import { ApiError, toApiError } from '../lib/apiError';
 import { readCookie } from '../lib/cookies';
 
 const CSRF_COOKIE = 'XSRF-TOKEN';
-const CSRF_HEADER = 'X-XSRF-TOKEN';
+export const CSRF_HEADER = 'X-XSRF-TOKEN';
+/** Sent on window when the server answers that a backup is being restored (MaintenanceOverlay). */
+export const MAINTENANCE_EVENT = 'buggywuggy-maintenance';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 export type Query = Record<string, string | number | boolean | undefined | null>;
@@ -39,7 +41,11 @@ export async function api<T>(method: Method, path: string, options: { body?: unk
   const body: unknown = (response.headers.get('Content-Type') ?? '').includes('json')
     ? await response.json().catch(() => undefined)
     : undefined;
-  if (!response.ok) throw toApiError(response.status, body);
+  if (!response.ok) {
+    const error = toApiError(response.status, body);
+    if (error.status === 503 && error.code === 'maintenance.restoring') window.dispatchEvent(new Event(MAINTENANCE_EVENT));
+    throw error;
+  }
   return body as T;
 }
 
@@ -56,7 +62,7 @@ export function upload<T>(path: string, files: File[]): Promise<T> {
   return api<T>('POST', path, { body: form });
 }
 
-async function csrfToken(): Promise<string> {
+export async function csrfToken(): Promise<string> {
   const existing = readCookie(document.cookie, CSRF_COOKIE);
   if (existing) return existing;
   // Loading the token makes the server set the cookie.

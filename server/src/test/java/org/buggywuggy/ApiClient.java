@@ -105,6 +105,39 @@ public class ApiClient {
         return send(withCsrf(builder));
     }
 
+    /** Sends bytes as the request body, e.g. a backup zip. */
+    public Response postBytes(String path, String contentType, byte[] body) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(uri(path))
+                .POST(BodyPublishers.ofByteArray(body))
+                .header("Content-Type", contentType);
+        return send(withCsrf(builder));
+    }
+
+    /** Sends a file as the request body without reading it into memory (large backups). */
+    public Response postFile(String path, String contentType, java.nio.file.Path file) {
+        try {
+            HttpRequest.Builder builder = HttpRequest.newBuilder(uri(path))
+                    .POST(BodyPublishers.ofFile(file))
+                    .header("Content-Type", contentType);
+            return send(withCsrf(builder));
+        } catch (java.io.FileNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Streams a response to a file; returns the status. */
+    public int downloadTo(String path, java.nio.file.Path file) {
+        try {
+            return http.send(HttpRequest.newBuilder(uri(path)).GET().build(),
+                    HttpResponse.BodyHandlers.ofFile(file)).statusCode();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
     public Download download(String path) {
         try {
             var response = http.send(HttpRequest.newBuilder(uri(path)).GET().build(),

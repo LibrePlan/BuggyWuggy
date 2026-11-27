@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.buggywuggy</groupId>
         <artifactId>buggywuggy-parent</artifactId>
-        <version>2.0.18</version>
+        <version>2.0.20</version>
     </parent>
 
     <artifactId>buggywuggy-server</artifactId>
@@ -125,7 +125,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
+            <!-- Compile scope: backup and restore use its COPY API (docs/plan-backup-restore.md). -->
         </dependency>
 
         <dependency>

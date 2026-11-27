@@ -52,6 +52,19 @@ public class SecretKeyFile {
         return file;
     }
 
+    /**
+     * SHA-256 of the key, in hex: tells whether a backup was made with the same key without
+     * revealing it (docs/plan-backup-restore.md). Creates the key when there is none yet.
+     */
+    public String fingerprint() {
+        try {
+            return java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(key().getEncoded()));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Nonce followed by ciphertext and tag. {@code context} must be the same when decrypting. */
     public byte[] encrypt(byte[] plain, String context) {
         byte[] nonce = new byte[NONCE_BYTES];

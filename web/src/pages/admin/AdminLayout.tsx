@@ -10,12 +10,13 @@ import { useDonation, useMyself } from '../../api/queries';
 import { NotFoundPage } from '../NotFoundPage';
 import { ImportStatusLine } from './ImportPage';
 
-const SECTIONS = ['users', 'groups', 'permissions', 'permission-schemes', 'roles', 'board', 'resolutions', 'time-tracking', 'email', 'import', 'webhooks', 'donation'] as const;
+const SECTIONS = ['users', 'groups', 'permissions', 'permission-schemes', 'roles', 'board', 'resolutions', 'time-tracking', 'email', 'import', 'webhooks', 'backup', 'donation'] as const;
 
 const TAB_LABELS: Partial<Record<(typeof SECTIONS)[number], string>> = {
   permissions: 'admin.permissions.title',
   'permission-schemes': 'admin.schemes.title',
   roles: 'admin.roles.title',
+  backup: 'admin.backup.title',
   'time-tracking': 'admin.timeTracking',
 };
 
