@@ -48,6 +48,8 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 | **Assignee** | The person who works on the issue. |
 | **Reporter** | The person who reported the issue (normally whoever created it). |
 | **Watcher** | Someone who follows an issue. |
+| **Project role** | A role such as *Developers* or *Budget managers*. The roles are the same in every project, but who has a role is set per project. |
+| **Permission scheme** | Says per permission which roles (or groups, users…) hold it. A scheme belongs to a **project**, not to a person: every project uses one scheme, and several projects can share it. |
 | **Labels, components, versions** | Optional ways to group issues. Labels are free words; components (parts of the product) and versions are defined per project by its administrators. |
 
 ## Logging in and out
@@ -875,8 +877,26 @@ A project or issue you have no access to looks exactly like one that does not ex
 
 ### Permission schemes
 
-The table above describes the default settings. What each role may do is set in a
-**permission scheme**, and every project uses one. BuggyWuggy administrators manage them:
+The table above describes the default settings. What you may do in a project is decided in
+three steps:
+
+1. **The project uses a permission scheme.** Every project has exactly one; new projects get the
+   default scheme. A BuggyWuggy administrator chooses it.
+2. **The scheme gives each permission to holders**, usually roles: *Budget manager* goes to the
+   role *Budget managers*. The scheme is the same for every project that uses it.
+3. **The project puts people in roles.** A project administrator adds people or groups to the
+   roles of their project under *Project settings → People and roles*.
+
+So a scheme is linked to projects, never to a person or group directly: someone who is a
+budget manager in one project is not one in another, unless they have that role there too. A
+scheme can give a permission straight to a group or a user, but that then holds in **every**
+project with that scheme; roles are the usual way.
+
+The **global permissions** are separate: *Administer BuggyWuggy*, *Create projects* and *Browse
+users* go to groups under **Administration → Global permissions**, and hold for all of
+BuggyWuggy, not per project.
+
+BuggyWuggy administrators manage the schemes and roles:
 
 - **Administration → Permission schemes** lists the schemes and the projects that use them.
   Open one to see a table of all project permissions against the roles; tick a box to give a
@@ -920,6 +940,4 @@ These features are planned but not available in the current version:
 
 - Scrum boards with sprints and a backlog, dashboards and reports
 - A text query language like Jira's JQL
-- Changing which role holds which permission (permission schemes), for example a budget manager
-  who is not a project administrator
 - The web interface in other languages than English (e-mails are available in English and Dutch)

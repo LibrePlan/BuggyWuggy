@@ -1114,7 +1114,9 @@ Every new project gets seven **project roles**. By default the group `users` is 
 The last four roles start empty in every project: project administrators add people to them
 under *Project settings → People and roles → More roles*. BuggyWuggy administrators change what
 the roles may do under **Administration → Permission schemes**, and add, rename and delete roles
-under **Administration → Project roles** (see the User Guide, *Permission schemes*). Projects
+under **Administration → Project roles** (see the User Guide, *Permission schemes*). A
+permission scheme belongs to projects, not to people: the scheme says which role holds which
+permission, and each project says who has which role. Projects
 can use different schemes: copy a scheme, change the copy, and choose it in the settings of the
 projects that need it. A scheme always keeps a holder of *Administer project*.
 
