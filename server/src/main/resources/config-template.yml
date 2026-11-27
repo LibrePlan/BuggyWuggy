@@ -72,6 +72,8 @@
 #    login-throttle:
 ##     Failed logins for one username from one address before logins are refused...
 #      max-failures: 5
+##     Failed logins from one address for any usernames before that address is refused...
+#      max-failures-per-address: 50
 ##     ...for this long
 #      window: 15m
 #    two-factor:

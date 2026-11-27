@@ -257,6 +257,16 @@ public class ProcessEngine {
         addViewer(step.getId(), userId, groupId);
     }
 
+    private void removeViewer(long issueId, Long userId, Long groupId, Long initiatorId) {
+        if (userId != null && !userId.equals(initiatorId)) {
+            jdbc.update("delete from issue_viewer where issue_id = :issue and user_id = :user",
+                    Map.of("issue", issueId, "user", userId));
+        } else if (groupId != null) {
+            jdbc.update("delete from issue_viewer where issue_id = :issue and group_id = :group",
+                    Map.of("issue", issueId, "group", groupId));
+        }
+    }
+
     private void addViewer(long issueId, Long userId, Long groupId) {
         if (userId == null && groupId == null) {
             return;
@@ -528,6 +538,9 @@ public class ProcessEngine {
                 where issue_id = :step""", new MapSqlParameterSource("step", step.issueId())
                 .addValue("user", request.userId()).addValue("group", request.groupId()));
         if (step.hidden()) {
+            // Only the initiator and whoever does the step see a hidden step: the previous one
+            // no longer does (the initiator stays a viewer, also when the step was theirs).
+            removeViewer(step.issueId(), step.plannedUserId(), step.plannedGroupId(), m.run().initiatorId());
             addViewer(step.issueId(), request.userId(), request.groupId());
         }
         String to = request.userId() != null ? users.findById(request.userId()).orElseThrow().getDisplayName()

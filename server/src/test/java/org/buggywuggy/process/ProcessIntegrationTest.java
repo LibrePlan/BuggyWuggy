@@ -534,6 +534,14 @@ class ProcessIntegrationTest extends IssueTestSupport {
                 .isEqualTo("Background check");
         // The run lists the hidden sub-task without content.
         assertThat(eve.get("/api/v1/issues/" + run).<Integer>json("$.restriction.hiddenChildren")).isEqualTo(1);
+
+        // Reassigned: the new person sees it, the previous one no longer; the initiator still does.
+        var reassigned = ini.post("/api/v1/issues/" + run + "/process/steps/" + hidden + "/reassign",
+                "{\"userId\": %d}".formatted(finId));
+        assertThat(reassigned.status()).as(reassigned.toString()).isEqualTo(200);
+        assertThat(fin.get("/api/v1/issues/" + hidden).status()).isEqualTo(200);
+        assertThat(dev.get("/api/v1/issues/" + hidden).status()).isEqualTo(404);
+        assertThat(ini.get("/api/v1/issues/" + hidden).status()).isEqualTo(200);
     }
 
     @Test

@@ -160,7 +160,10 @@ given as an environment variable. One that is useful behind a reverse proxy:
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Trust the `X-Forwarded-*` headers of your reverse proxy, so the application knows the original scheme (HTTPS) and host. Only set this when BuggyWuggy can **only** be reached through the proxy. |
 
 Login protection is built in: after 5 failed login attempts for the same username from the
-same address, further attempts are refused for 15 minutes.
+same address, further attempts are refused for 15 minutes, and so are all logins from an
+address with 50 failed attempts for any usernames (settings `buggywuggy.security.login-throttle.*`).
+Behind a reverse proxy this depends on the proxy passing the real address of the client; see
+[HTTPS with a reverse proxy](#https-with-a-reverse-proxy).
 
 ### Configuration file
 
@@ -504,7 +507,15 @@ SERVER_FORWARD_HEADERS_STRATEGY=framework
 ```
 
 Only set `SERVER_FORWARD_HEADERS_STRATEGY=framework` when BuggyWuggy can **only** be reached
-through the proxy: it makes BuggyWuggy trust the `X-Forwarded-*` headers.
+through the proxy: it makes BuggyWuggy trust the `X-Forwarded-*` headers, and `Forwarded`.
+
+**The proxy must set these headers itself.** BuggyWuggy takes the client's address from the
+first value of `X-Forwarded-For`, and uses it to limit failed logins. A proxy that only adds to
+a header the client sent (nginx `$proxy_add_x_forwarded_for`, Apache's default) lets a client
+choose its own address, and so try passwords without limit. Both templates therefore replace
+`X-Forwarded-For` and remove `Forwarded`, `X-Forwarded-Prefix` and `X-Forwarded-Ssl` sent by
+clients. If you wrote your own proxy configuration, or used the templates of BuggyWuggy 2.0.14
+or older, check that it does the same.
 
 BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
 it under a sub-path such as `https://example.org/bugs/` is not supported yet.
