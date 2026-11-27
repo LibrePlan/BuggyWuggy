@@ -16,8 +16,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A project role as who does a process step (docs/plan-process-roles.md, "Tests"). In PR:
- * Developers are dev, eve and tess; Testers is tess alone (and out, who may not be assigned
- * issues); Process owners is the group Owners (dev); Budget managers is empty.
+ * Developers are dev and eve; Testers is tess, who is only a tester (V109 lets testers be
+ * assigned issues), and gone, who is deactivated; Process owners is the group Owners (own, only
+ * through that group); out only has the role Users and may not be assigned issues; Budget
+ * managers is empty.
  */
 class ProcessRoleIntegrationTest extends IssueTestSupport {
 
@@ -40,18 +42,23 @@ class ProcessRoleIntegrationTest extends IssueTestSupport {
         eveId = createUser(admin, "eve", "eve-password-1234");
         tessId = createUser(admin, "tess", "tess-password-1234");
         outId = createUser(admin, "out", "out-password-1234");
+        long ownId = createUser(admin, "own", "own-password-1234");
+        long goneId = createUser(admin, "gone", "gone-password-1234");
         developers = roleId("Developers");
         testers = roleId("Testers");
         processOwners = roleId("Process owners");
         budgetManagers = roleId("Budget managers");
-        for (long user : new long[] {devId, eveId, tessId}) {
+        for (long user : new long[] {devId, eveId}) {
             admin.put("/api/v1/projects/PR/roles/" + developers + "/users/" + user, null);
         }
         admin.put("/api/v1/projects/PR/roles/" + testers + "/users/" + tessId, null);
-        admin.put("/api/v1/projects/PR/roles/" + testers + "/users/" + outId, null);
+        admin.put("/api/v1/projects/PR/roles/" + testers + "/users/" + goneId, null);
+        admin.patch("/api/v1/admin/users/" + goneId, """
+                {"active": false}""");
+        admin.put("/api/v1/projects/PR/roles/" + roleId("Users") + "/users/" + outId, null);
         owners = ((Number) admin.post("/api/v1/admin/groups", """
                 {"name": "Owners"}""").json("$.id")).longValue();
-        admin.put("/api/v1/admin/groups/" + owners + "/members/" + devId, null);
+        admin.put("/api/v1/admin/groups/" + owners + "/members/" + ownId, null);
         admin.put("/api/v1/projects/PR/roles/" + processOwners + "/groups/" + owners, null);
     }
 
@@ -125,7 +132,7 @@ class ProcessRoleIntegrationTest extends IssueTestSupport {
         assertThat((String) outsider.json("$.code")).isEqualTo("process.role-not-member");
 
         var members = admin.get("/api/v1/projects/PR/process-roles/" + developers + "/members");
-        assertThat((List<String>) members.json("$.users[*].username")).containsExactlyInAnyOrder("dev", "eve", "tess");
+        assertThat((List<String>) members.json("$.users[*].username")).containsExactlyInAnyOrder("dev", "eve");
 
         var ok = start(id, chosen(step, "\"userId\": " + eveId));
         assertThat(ok.status()).as(ok.toString()).isEqualTo(201);
@@ -156,6 +163,22 @@ class ProcessRoleIntegrationTest extends IssueTestSupport {
         var members = admin.get("/api/v1/projects/PR/process-roles/" + testers + "/members");
         assertThat((List<String>) members.json("$.users[*].username")).containsExactly("tess");
         assertThat((List<?>) members.json("$.groups")).isEmpty();
+    }
+
+    @Test
+    void aTesterCanFinishTheStep() {
+        long id = definition("PR", "Release", roleStep("Test", testers));
+        String run = start(id, "").json("$.key");
+        String stepKey = (String) step(run, 0).get("key");
+        ApiClient tess = loginAs("tess", "tess-password-1234");
+        List<Map<String, Object>> transitions = tess.get("/api/v1/issues/" + stepKey + "/transitions").json("$");
+        Map<String, Object> resolve = transitions.stream()
+                .filter(t -> Boolean.TRUE.equals(t.get("setsResolution"))).findFirst().orElseThrow();
+        long done = jdbc.queryForObject("select id from resolution where name = 'Done'", Long.class);
+        var resolved = tess.post("/api/v1/issues/" + stepKey + "/transitions",
+                "{\"transitionId\": %s, \"resolutionId\": %d}".formatted(resolve.get("id"), done));
+        assertThat(resolved.status()).as(resolved.toString()).isEqualTo(200);
+        assertThat(step(run, 0).get("state")).isEqualTo("DONE");
     }
 
     @Test

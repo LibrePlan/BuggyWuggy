@@ -4,8 +4,7 @@
 #
 # Seed data for plan/process-roles (docs/plan-process-roles.md), on top of base.sh. In TRY:
 #   Developers      piet and kees (several members: asked at the start)
-#   Testers         kees (also a developer, so he may be assigned issues) and lies (only a tester:
-#                   may not be assigned issues, so she does not count)
+#   Testers         lies, only a tester (V109 lets testers be assigned issues and finish them)
 #   Process owners  the group Support (kees)
 #   Budget managers nobody (asked among everyone at the start)
 #   Reviewers       a new role, used by "Release with roles" (cannot be deleted)
@@ -16,7 +15,6 @@
 KEES=$(bw_user kees "Kees Smit")
 LIES=$(bw_user lies "Lies Peters")
 bw_role TRY Developers "$KEES"
-bw_role TRY Testers "$KEES"
 bw_role TRY Testers "$LIES"
 SUPPORT=$(bw_api POST /api/v1/admin/groups '{"name": "Support"}' | jq -r .id)
 bw_api PUT "/api/v1/admin/groups/$SUPPORT/members/$KEES" > /dev/null
@@ -48,7 +46,7 @@ bw_as "$ANNA_TOKEN" bw_api POST /api/v1/projects/TRY/process-definitions "$(jq -
     ]}')" > /dev/null
 
 BW_LOGINS+=(
-    "kees / $BW_TRY_PASSWORD   developer and tester in TRY, member of Support (Process owners)"
-    "lies / $BW_TRY_PASSWORD   only tester in TRY: may not be assigned issues"
+    "kees / $BW_TRY_PASSWORD   developer in TRY, member of Support (Process owners)"
+    "lies / $BW_TRY_PASSWORD   only tester in TRY: gets and finishes the test step"
     "TRY: process 'Release with roles'; OPS: fresh project for the shipped templates"
 )

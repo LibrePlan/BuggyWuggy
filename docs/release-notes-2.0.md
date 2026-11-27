@@ -86,7 +86,9 @@ second-factor login and webhooks keep working; backups of an older version are u
 - **New webhook events:** `process.step_activated`, `process.escalated` and `process.completed`.
 - **New project permissions:** *Budget manager*, *View restricted issues*, *Test creator* and
   *Process creator*, held by the project's *Administrators*, and by the new, empty roles
-  *Budget managers*, *Auditors*, *Testers* and *Process owners*.
+  *Budget managers*, *Auditors*, *Testers* and *Process owners*. In the default permission
+  scheme *Budget managers*, *Testers* and *Process owners* may also be assigned issues and
+  transition them, for the process steps given to their role.
 - **New setting:** `buggywuggy.processes.deadline-interval` (default 60 seconds).
 - **Faster deletes:** deleting a project with many issues, or an issue with many comments, no
   longer takes time that grows with the square of the number of comments (indexes added).

@@ -127,6 +127,10 @@ using the template refuses it, or with the check box turns it into `chosen-at-st
 5. **Add step with a role:** yes, as it stays simple: *Add step* already chooses a kind of
    assignee; with *A project role* the role is resolved at once by the same rule (one member:
    assigned; several: the dialog asks among them; none: the dialog asks among everyone).
+6. **Rights of the roles in the templates** (2.0, V109): in the default permission scheme
+   *Testers*, *Process owners* and *Budget managers* may be assigned issues and transition them,
+   so a step given to such a role goes to its members, who can finish it. Other schemes are left
+   as they are. (Only *Assignable user* would give them the step without letting them finish it.)
 
 ## As built (2026-11-27)
 
@@ -137,12 +141,13 @@ Built as above, with these details:
   definition response gives each step its `role` (`{id, name}`); the process view gives each
   step the `role` it was resolved from (`process_step.planned_role_id`), cleared on reassign.
 - **Who counts as a member:** active users in the role who may be assigned issues
-  (*Assignable user*), and groups in the role with at least one such member. In the default
-  permission scheme only *Developers* and *Administrators* may be assigned issues, so someone who
-  is only a *Tester*, *Budget manager* or *Process owner* does not count, and such a role is
-  asked at the start (see the note to the user, 2026-11-27).
+  (*Assignable user*), and groups in the role with at least one such member. V109 gives
+  *Testers*, *Process owners* and *Budget managers* that permission (and *Transition issues*) in
+  the default scheme (decision 6); in other schemes a role whose members may not be assigned
+  issues is asked at the start.
 - **Errors:** `process.role-choice-required`, `process.role-empty-choice`,
   `process.role-not-member`, `process.add-role-required`, `process-definition.role-required` /
   `role-invalid`, `process-file.role-unknown`, `project-role.in-process`.
-- **Tests:** `ProcessRoleIntegrationTest` (10), `UpgradeFrom1xTest` up to V108; the shipped
+- **Tests:** `ProcessRoleIntegrationTest` (11, including a tester who finishes a step),
+  `UpgradeFrom1xTest` up to V109; the shipped
   templates are checked by `ProcessTemplateIntegrationTest` as before.
