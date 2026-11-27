@@ -16,6 +16,9 @@ import { AdminLayout } from './pages/admin/AdminLayout';
 import { AdminUserPage } from './pages/admin/AdminUserPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { GlobalPermissionsPage } from './pages/admin/GlobalPermissionsPage';
+import { PermissionSchemePage } from './pages/admin/PermissionSchemePage';
+import { PermissionSchemesPage } from './pages/admin/PermissionSchemesPage';
+import { ProjectRolesPage } from './pages/admin/ProjectRolesPage';
 import { ImportJobPage } from './pages/admin/ImportJobPage';
 import { ImportPage } from './pages/admin/ImportPage';
 import { LicensePage } from './pages/admin/LicensePage';
@@ -66,6 +69,9 @@ export const router = createBrowserRouter([
               { path: 'groups', element: <AdminGroupsPage /> },
               { path: 'groups/:groupId', element: <AdminGroupPage /> },
               { path: 'permissions', element: <GlobalPermissionsPage /> },
+              { path: 'permission-schemes', element: <PermissionSchemesPage /> },
+              { path: 'permission-schemes/:schemeId', element: <PermissionSchemePage /> },
+              { path: 'roles', element: <ProjectRolesPage /> },
               { path: 'board', element: <AdminBoardPage /> },
               { path: 'resolutions', element: <ResolutionsPage /> },
               { path: 'time-tracking', element: <TimeTrackingPage /> },

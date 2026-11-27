@@ -27,7 +27,7 @@ class DatabaseMigrationTest {
         assertThat(count("priority")).isEqualTo(5);
         assertThat(count("resolution")).isEqualTo(6);
         assertThat(count("status")).isEqualTo(5);
-        assertThat(count("project_role")).isEqualTo(3);
+        assertThat(count("project_role")).isEqualTo(7);
     }
 
     @Test

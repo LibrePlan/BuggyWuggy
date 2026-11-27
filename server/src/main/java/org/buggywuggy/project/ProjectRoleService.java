@@ -17,6 +17,7 @@ import org.buggywuggy.user.UserDtos.UserRef;
 import org.buggywuggy.user.UserGroup;
 import org.buggywuggy.user.UserGroupRepository;
 import org.buggywuggy.user.UserService;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,9 +31,11 @@ public class ProjectRoleService {
     private final ProjectRoleActorRepository actors;
     private final UserService users;
     private final UserGroupRepository groups;
+    private final NamedParameterJdbcTemplate jdbc;
 
     public ProjectRoleService(ProjectService projects, ProjectRoleRepository roles, ProjectRoleActorRepository actors,
-            UserService users, UserGroupRepository groups) {
+            UserService users, UserGroupRepository groups, NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.projects = projects;
         this.roles = roles;
         this.actors = actors;
@@ -49,6 +52,15 @@ public class ProjectRoleService {
     public List<ProjectRoleMembersResponse> members(BuggyWuggyPrincipal user, String projectIdOrKey) {
         ProjectAccess access = projects.access(user, projectIdOrKey);
         List<ProjectRoleActor> all = actors.findByProject(access.projectId());
+        // What each role may do under the project's scheme, in the order of the enum.
+        java.util.Map<Long, java.util.Set<ProjectPermission>> granted = new java.util.HashMap<>();
+        jdbc.query("""
+                select holder_ref, permission from permission_grant
+                where permission_scheme_id = :scheme and holder_type = 'PROJECT_ROLE'""",
+                java.util.Map.of("scheme", access.project().getPermissionSchemeId()), rs -> {
+                    granted.computeIfAbsent(rs.getLong(1), k -> java.util.EnumSet.noneOf(ProjectPermission.class))
+                            .add(ProjectPermission.valueOf(rs.getString(2)));
+                });
         return roles.findAllOrdered().stream().map(role -> {
             List<ProjectRoleActor> ofRole = all.stream().filter(a -> a.getProjectRoleId() == role.getId()).toList();
             List<UserRef> roleUsers = ofRole.stream().filter(a -> a.getUser() != null)
@@ -58,7 +70,7 @@ public class ProjectRoleService {
                     .map(a -> new GroupRef(a.getGroup().getId(), a.getGroup().getName()))
                     .sorted(Comparator.comparing(GroupRef::name, String.CASE_INSENSITIVE_ORDER)).toList();
             return new ProjectRoleMembersResponse(role.getId(), role.getName(), role.getDescription(),
-                    roleUsers, roleGroups);
+                    roleUsers, roleGroups, List.copyOf(granted.getOrDefault(role.getId(), java.util.Set.of())));
         }).toList();
     }
 

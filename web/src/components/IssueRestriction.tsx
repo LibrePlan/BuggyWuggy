@@ -8,6 +8,7 @@ import { IconLock, IconUsers } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAskRoles } from '../lib/askRoles';
 import { put, seg } from '../api/client';
 import { keys, useRestriction } from '../api/queries';
 import type { GroupRef, IssueResponse, RestrictionRequest, RestrictionResponse, UserRef } from '../api/types';
@@ -31,6 +32,7 @@ export function RestrictedBadge({ size = 'sm' }: { size?: 'xs' | 'sm' }) {
 export function RestrictionField({ issue }: { issue: IssueResponse }) {
   const { t } = useTranslation();
   const { restricted, canRestrict } = issue.restriction;
+  const askRoles = useAskRoles(issue.project.key, 'VIEW_RESTRICTED_ISSUES');
   const viewers = useRestriction(issue.key, restricted).data;
   const [editing, setEditing] = useState(false);
   const names = viewers ? [...viewers.users.map((u) => u.displayName), ...viewers.groups.map((g) => g.name)] : [];
@@ -43,7 +45,7 @@ export function RestrictionField({ issue }: { issue: IssueResponse }) {
           <Button size="compact-xs" variant="subtle" disabled={!canRestrict} onClick={() => setEditing(true)}>
             {t('restriction.change')}
           </Button>
-          {!canRestrict && <HelpHint anchor="restricted-issues" label={t('restriction.cannotChange')} />}
+          {!canRestrict && <HelpHint anchor="restricted-issues" label={t('restriction.cannotChange') + askRoles} />}
         </Group>
       </Group>
       {restricted && (

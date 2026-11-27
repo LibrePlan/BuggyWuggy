@@ -79,6 +79,7 @@ public class Project {
     public DefaultAssignee getDefaultAssignee() { return DefaultAssignee.valueOf(defaultAssignee); }
     public void setDefaultAssignee(DefaultAssignee value) { this.defaultAssignee = value.name(); }
     public long getPermissionSchemeId() { return permissionSchemeId; }
+    public void setPermissionSchemeId(long permissionSchemeId) { this.permissionSchemeId = permissionSchemeId; }
     public long getWorkflowSchemeId() { return workflowSchemeId; }
     public boolean isArchived() { return archived; }
     public void setArchived(boolean archived) { this.archived = archived; }

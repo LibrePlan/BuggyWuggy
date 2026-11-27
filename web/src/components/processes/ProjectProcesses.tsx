@@ -8,6 +8,7 @@ import { IconArchive, IconArchiveOff, IconCopy, IconDots, IconEdit, IconPlus, Ic
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAskRoles } from '../../lib/askRoles';
 import { del, post, seg } from '../../api/client';
 import { keys, useProcessDefinitions } from '../../api/queries';
 import type { ProcessDefinitionSummary } from '../../api/types';
@@ -36,6 +37,7 @@ export function ProjectProcesses({
   const definitions = useProcessDefinitions(projectKey, showArchived);
   const [editing, setEditing] = useState<Editing | null>(null);
   const manage = canManage && !archivedProject;
+  const askRoles = useAskRoles(projectKey, 'MANAGE_PROCESSES');
 
   const action = useMutation({
     mutationFn: ({ d, what }: { d: ProcessDefinitionSummary; what: 'archive' | 'unarchive' | 'delete' }) => {
@@ -66,7 +68,7 @@ export function ProjectProcesses({
           >
             {t('process.new')}
           </Button>
-          {!manage && <HelpHint anchor="processes" label={t('process.cannotManage')} />}
+          {!manage && <HelpHint anchor="processes" label={t('process.cannotManage') + askRoles} />}
         </Group>
       </Group>
 
@@ -172,7 +174,7 @@ export function ProjectProcesses({
       )}
       {!manage && definitions.data && definitions.data.length > 0 && (
         <Text size="xs" c="dimmed">
-          {t('process.cannotManage')}
+          {t('process.cannotManage') + askRoles}
         </Text>
       )}
 

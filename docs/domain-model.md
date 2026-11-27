@@ -280,10 +280,10 @@ done statuses. Transitions to the current status are never offered.
 v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every project.
 
 ### 7.2 Roles and permissions
-- `project_role(id, name, description)` — seeded: Administrators, Developers, Users.
+- `project_role(id, name, description, updated_at, updated_by)` — seeded: Administrators, Developers, Users; V105 adds Budget managers, Testers, Auditors, Process owners.
 - `project_role_actor(id, project_id, project_role_id, user_id nullable, group_id nullable)` —
   exactly one of `user_id` / `group_id` is set.
-- `permission_scheme(id, name, description, is_default)` — exactly one default, used for new projects.
+- `permission_scheme(id, name, description, is_default, updated_at, updated_by)` — exactly one default, used for new projects.
 - `permission_grant(id, permission_scheme_id, permission, holder_type, holder_ref)`
   - `permission` ∈ `BROWSE_PROJECT`, `CREATE_ISSUE`, `EDIT_ISSUE`, `DELETE_ISSUE`,
     `ASSIGN_ISSUE`, `ASSIGNABLE_USER`, `TRANSITION_ISSUE`, `ADD_COMMENT`,
@@ -293,11 +293,12 @@ v1 seeds one workflow ("Default"), one workflow scheme, and assigns it to every 
     `MANAGE_TESTS` (2.0, *Test creator*), `MANAGE_PROCESSES` (2.0, *Process creator*)
   - `holder_type` ∈ `PROJECT_ROLE`, `GROUP`, `USER`, `REPORTER`, `ASSIGNEE`, `PROJECT_LEAD`, `ANYONE_LOGGED_IN`, `ANONYMOUS`
   - `holder_ref` holds the role/group/user ID where applicable.
+  - `REPORTER`, `ASSIGNEE` and `ANONYMOUS` are not evaluated (2.0); the scheme editor does not offer them.
 
 Global permissions (system admin, create projects, browse users) live on `user_account.system_admin`
 plus `global_permission_grant(permission, group_id)`.
 
-v1 seeds one default permission scheme; the UI only edits role membership per project. Editing schemes in the UI is proposed in [proposal-permission-schemes.md](proposal-permission-schemes.md).
+v1 seeds one default permission scheme. Since 2.0, BuggyWuggy administrators edit schemes and roles in the UI, and choose a scheme per project ([plan-permissions.md](plan-permissions.md)); project administrators edit role membership per project.
 
 **Evaluation rules**
 - Permissions are evaluated per request from the database, so role and group changes take effect immediately.

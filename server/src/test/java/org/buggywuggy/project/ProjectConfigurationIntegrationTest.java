@@ -138,7 +138,8 @@ class ProjectConfigurationIntegrationTest extends IntegrationTest {
                 .json("$[?(@.name == 'Developers')].users[*]")).isEmpty();
 
         assertThat((List<String>) admin.get("/api/v1/project-roles").json("$[*].name"))
-                .containsExactly("Administrators", "Developers", "Users");
+                .containsExactly("Administrators", "Auditors", "Budget managers", "Developers", "Process owners",
+                        "Testers", "Users");
     }
 
     private long createVersion(ApiClient client, String name) {

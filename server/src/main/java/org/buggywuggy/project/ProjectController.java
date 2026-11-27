@@ -103,6 +103,7 @@ public class ProjectController {
     @GetMapping("/{idOrKey}/my-permissions")
     public MyProjectPermissionsResponse myPermissions(@AuthenticationPrincipal BuggyWuggyPrincipal user,
             @PathVariable String idOrKey) {
-        return new MyProjectPermissionsResponse(projectService.myPermissions(user, idOrKey));
+        return new MyProjectPermissionsResponse(projectService.myPermissions(user, idOrKey),
+                projectService.rolesFor(user, idOrKey));
     }
 }

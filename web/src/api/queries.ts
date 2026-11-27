@@ -28,7 +28,11 @@ import type {
   FilterResponse,
   ImportJob,
   FailedMail,
+  AccessResponse,
+  AdminProjectRole,
   GlobalPermissionResponse,
+  PermissionScheme,
+  PermissionSchemeSummary,
   LanguageResponse,
   MailStatus,
   TemplateResponse,
@@ -127,6 +131,10 @@ export const keys = {
   adminGroup: (id: number) => ['admin', 'group', id] as const,
   groupMembers: (id: number, page: number) => ['admin', 'group', id, 'members', page] as const,
   globalPermissions: ['admin', 'global-permissions'] as const,
+  permissionSchemes: ['admin', 'permission-schemes'] as const,
+  permissionScheme: (id: number) => ['admin', 'permission-schemes', id] as const,
+  adminRoles: ['admin', 'project-roles'] as const,
+  accessCheck: (key: string, userId: number) => ['project', key, 'access', userId] as const,
   languages: ['languages'] as const,
   adminLanguages: ['admin', 'languages'] as const,
   mailStatus: ['admin', 'mail', 'status'] as const,
@@ -186,8 +194,11 @@ export function useProjectPermissions(key: string | undefined) {
   return useQuery({
     queryKey: keys.projectPermissions(key ?? ''),
     queryFn: async () => {
-      const r = await get<{ permissions: ProjectPermission[] }>(`/api/v1/projects/${seg(key!)}/my-permissions`);
-      return new Set(r.permissions);
+      const r = await get<{ permissions: ProjectPermission[]; rolesFor: Record<string, string[]> }>(
+        `/api/v1/projects/${seg(key!)}/my-permissions`,
+      );
+      // A set of permissions, with per permission the roles that give it (for "ask to be added to …").
+      return Object.assign(new Set(r.permissions), { rolesFor: r.rolesFor ?? {} });
     },
     enabled: !!key,
   });
@@ -483,6 +494,34 @@ export function useGroupMembers(id: number, page: number) {
     queryKey: keys.groupMembers(id, page),
     queryFn: () => get<UserPage>(`/api/v1/admin/groups/${id}/members`, { page, size: 50 }),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function usePermissionSchemes(enabled = true) {
+  return useQuery({
+    queryKey: keys.permissionSchemes,
+    queryFn: () => get<PermissionSchemeSummary[]>('/api/v1/admin/permission-schemes'),
+    enabled,
+  });
+}
+
+export function usePermissionScheme(id: number) {
+  return useQuery({
+    queryKey: keys.permissionScheme(id),
+    queryFn: () => get<PermissionScheme>(`/api/v1/admin/permission-schemes/${id}`),
+  });
+}
+
+export function useAdminRoles() {
+  return useQuery({ queryKey: keys.adminRoles, queryFn: () => get<AdminProjectRole[]>('/api/v1/admin/project-roles') });
+}
+
+/** Why a person has, or lacks, each permission in a project (project administrators). */
+export function useAccessCheck(key: string, userId: number | undefined) {
+  return useQuery({
+    queryKey: keys.accessCheck(key, userId ?? 0),
+    queryFn: () => get<AccessResponse>(`/api/v1/projects/${seg(key)}/access/${userId}`),
+    enabled: userId !== undefined,
   });
 }
 

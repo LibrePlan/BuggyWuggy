@@ -47,7 +47,8 @@
 
 ## Users, security and permissions
 
-- **Users and groups**, with project roles (Users, Developers, Administrators) and global permissions.
+- **Users and groups**, with project roles (Users, Developers, Administrators, Budget managers, Testers, Auditors, Process owners, and your own) and global permissions.
+- **Permission schemes** edited in the web interface: a matrix of permissions against roles, groups and users; a scheme per project; *Check a person* explains why someone can or cannot do something.
 - **Per-project access control:** projects you cannot access look exactly like projects that don't exist.
 - **Two-factor login (TOTP)** with a setup wizard, recovery codes and an admin reset.
 - **Single sign-on with OpenID Connect** (e.g. Keycloak), with optional automatic account creation and group mapping. Password login can be restricted or switched off.

@@ -11,6 +11,7 @@ import static org.buggywuggy.common.ApiException.forbidden;
 import static org.buggywuggy.common.ApiException.notFound;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -152,6 +153,22 @@ public class ProjectService {
         return access(user, idOrKey).permissions();
     }
 
+    /** Per permission, the roles that hold it in the project's permission scheme, by name. */
+    @Transactional(readOnly = true)
+    public Map<ProjectPermission, List<String>> rolesFor(BuggyWuggyPrincipal user, String idOrKey) {
+        ProjectAccess access = access(user, idOrKey);
+        Map<ProjectPermission, List<String>> result = new java.util.EnumMap<>(ProjectPermission.class);
+        jdbc.query("""
+                select g.permission, r.name from permission_grant g
+                join project_role r on g.holder_type = 'PROJECT_ROLE' and r.id = g.holder_ref
+                where g.permission_scheme_id = :scheme order by lower(r.name)""",
+                Map.of("scheme", access.project().getPermissionSchemeId()), rs -> {
+                    result.computeIfAbsent(ProjectPermission.valueOf(rs.getString(1)), k -> new ArrayList<>())
+                            .add(rs.getString(2));
+                });
+        return result;
+    }
+
     /** Active users who may be assigned issues in the project, optionally filtered by name or e-mail. */
     @Transactional(readOnly = true)
     public List<UserRef> assignableUsers(BuggyWuggyPrincipal user, String idOrKey, String query, int limit) {
@@ -257,6 +274,17 @@ public class ProjectService {
         if (request.defaultAssignee() != null) {
             project.setDefaultAssignee(request.defaultAssignee());
         }
+        if (request.permissionSchemeId() != null && request.permissionSchemeId() != project.getPermissionSchemeId()) {
+            if (!globalAdmin) {
+                throw forbidden("project.global-admin-required");
+            }
+            Boolean exists = jdbc.queryForObject("select exists (select 1 from permission_scheme where id = :id)",
+                    Map.of("id", request.permissionSchemeId()), Boolean.class);
+            if (!Boolean.TRUE.equals(exists)) {
+                throw notFound("permission-scheme.not-found", request.permissionSchemeId());
+            }
+            project.setPermissionSchemeId(request.permissionSchemeId());
+        }
         if (archiveRequested) {
             project.setArchived(request.archived());
         }
@@ -324,7 +352,7 @@ public class ProjectService {
 
     private static boolean changesConfiguration(UpdateProjectRequest r) {
         return r.key() != null || r.name() != null || r.description() != null || r.leadId() != null
-                || r.defaultAssignee() != null;
+                || r.defaultAssignee() != null || r.permissionSchemeId() != null;
     }
 
     private static String blankToNull(String value) {

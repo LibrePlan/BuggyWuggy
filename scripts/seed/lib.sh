@@ -88,7 +88,7 @@ bw_project() {
         '{key: $k, name: $n} + (if $l == "" then {} else {leadId: ($l | tonumber)} end)')" > /dev/null
 }
 
-# bw_role KEY "Role name" USER_ID: adds a user to a project role (Administrators, Developers, Users).
+# bw_role KEY "Role name" USER_ID: adds a user to a project role (e.g. Developers, Budget managers).
 bw_role() {
     local role
     role=$(bw_api GET "/api/v1/projects/$1/roles" | jq -r --arg r "$2" '.[] | select(.name == $r) | .id')

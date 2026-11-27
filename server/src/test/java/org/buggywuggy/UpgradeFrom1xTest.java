@@ -66,7 +66,7 @@ class UpgradeFrom1xTest {
         assertThat(result.success).isTrue();
         assertThat(result.initialSchemaVersion).isEqualTo(LAST_1X);
         assertThat(result.migrations).extracting(m -> m.version)
-                .containsExactly("100", "101", "102", "103", "104");
+                .containsExactly("100", "101", "102", "103", "104", "105");
 
         assertDataKept(old);
         assertNewDataFilledIn(old);
@@ -86,6 +86,8 @@ class UpgradeFrom1xTest {
                 values ('anna', 'Anna de Vries', 'anna@example.org', 'x', true, now()),
                        ('piet', 'Piet Jansen', 'piet@example.org', 'x', false, now())""");
         db.update("insert into user_group (name) values ('support')");
+        // An own role with the name of a role of 2.0: it is kept, and gets the grants.
+        db.update("insert into project_role (name, description) values ('testers', 'Our own testers')");
         // A second permission scheme, as an administrator could have made in the database: the
         // new permissions must be granted in every scheme.
         db.update("insert into permission_scheme (name, description, is_default) values ('Strict', 'Own', false)");
@@ -165,6 +167,23 @@ class UpgradeFrom1xTest {
                     where g.permission = ? and g.holder_type = 'PROJECT_ROLE' and r.name = 'Administrators'
                     order by ps.name""", String.class, permission))
                     .as(permission).hasSize(count(db, "permission_scheme")).contains("Strict");
+        }
+        // The roles of V105, with their permissions in every scheme; the own role "testers" is kept.
+        assertThat(db.queryForList("select name from project_role order by lower(name)", String.class))
+                .containsExactly("Administrators", "Auditors", "Budget managers", "Developers", "Process owners",
+                        "testers", "Users");
+        assertThat(db.queryForObject("select description from project_role where name = 'testers'", String.class))
+                .isEqualTo("Our own testers");
+        for (String[] grant : List.of(new String[] {"Budget managers", "MANAGE_BUDGET"},
+                new String[] {"testers", "MANAGE_TESTS"}, new String[] {"Auditors", "VIEW_RESTRICTED_ISSUES"},
+                new String[] {"Process owners", "MANAGE_PROCESSES"})) {
+            assertThat(db.queryForList("""
+                    select ps.name from permission_grant g
+                    join permission_scheme ps on ps.id = g.permission_scheme_id
+                    join project_role r on r.id = g.holder_ref
+                    where g.permission = ? and g.holder_type = 'PROJECT_ROLE' and r.name = ?""",
+                    String.class, grant[1], grant[0]))
+                    .as(grant[0]).hasSize(count(db, "permission_scheme")).contains("Strict");
         }
         // Test right after Feature, Process right after Test, positions still unique.
         assertThat(db.queryForList("select icon from issue_type order by position", String.class))

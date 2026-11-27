@@ -1,6 +1,6 @@
 # Rights management: roles that say what they may do
 
-Status: plan · Last updated: 2026-11-27 · See also: [proposal-permission-schemes.md](proposal-permission-schemes.md), [domain-model.md](domain-model.md) §7.2, [plan-release-2.0.md](plan-release-2.0.md)
+Status: built (branch `plan/permissions`) · Last updated: 2026-11-27 · See also: [proposal-permission-schemes.md](proposal-permission-schemes.md), [domain-model.md](domain-model.md) §7.2, [plan-release-2.0.md](plan-release-2.0.md)
 
 Administrators make roles such as *Budget managers* or *Testers* and decide what each role may do; project administrators then put people in those roles, as they do now. Everyone can see what a role allows and why a person may or may not do something.
 
@@ -22,7 +22,7 @@ Each step is useful on its own and can be released separately.
   - A table of all project permissions (rows) against the roles (columns), with a checkbox per cell. The permissions are grouped (*Project*, *Issues*, *Comments*, *Attachments*, *Time and budget*, *Tests*, *Processes*, *Administration*) and each has its name and a one-line explanation, as on the global *Permissions* tab.
   - **New role**, **Rename**, **Delete** (only when no project uses it, or after a confirmation that names the projects and people who lose it).
   - Changes take effect at once, for every project (there is one scheme).
-- **Templates for a new role:** *Budget managers* (see the project, Budget manager), *Testers* (see the project, create issues, Test creator), *Auditors* (see the project, View restricted issues). Offered as a choice in **New role**, editable afterwards; not created by the migration.
+- **Templates for a new role:** *Budget managers* (see the project, Budget manager), *Testers* (see the project, create issues, Test creator), *Auditors* (see the project, View restricted issues). (Decided: created by the migration, see *As built*.)
 - **No lock-out:** a change that leaves no role with *Administer project* is refused. BuggyWuggy administrators keep Administration whatever happens.
 
 With this step the question above is answered as: *Administration → Roles → New role → Budget managers*, then in the project *People and roles → Budget managers → Add user*.
@@ -40,11 +40,11 @@ What [proposal-permission-schemes.md](proposal-permission-schemes.md) describes 
 
 ## Rules
 
-- **Roles stay the way to give permissions.** People are added to roles per project (as now); what a role may do is set once, for all projects. No direct grants to users in step 1 and 2.
+- **Roles stay the usual way to give permissions.** People are added to roles per project (as now); what a role may do is set in the project's scheme. A scheme can also give a permission directly to a group, a user, the project lead or anyone logged in.
 - **Global administration stays separate:** a BuggyWuggy administrator does not get *Budget manager* or *View restricted issues* by being one; they need a role in the project like anyone else (as now).
 - **Who changes what:** what roles may do is changed by BuggyWuggy administrators only (it applies to every project). Who is in a role is changed by project administrators (as now).
 - **History:** every change of a role or a grant is recorded with who and when, and shown on the Roles tab (*Last changed by … on …*).
-- **Existing installations** keep exactly the permissions they have: the migration adds nothing but the history columns.
+- **Existing installations** keep exactly the permissions they have: the migration adds the history columns and four empty roles (see *As built*).
 
 ## REST API
 
@@ -68,9 +68,38 @@ What [proposal-permission-schemes.md](proposal-permission-schemes.md) describes 
 - *Check a person* names the role and the group a permission comes from, and the role that would give a missing one.
 - An upgraded database keeps every grant it had (UpgradeFrom1xTest compares the schema; a new assertion compares the grants).
 
-## Decisions to take
+## Decisions taken
 
-1. **Step 1 on the one existing scheme** (recommended) or the full scheme editor of the proposal straight away.
-2. **What roles may do: BuggyWuggy administrators only** (recommended), or also project administrators for their own project (that needs a scheme per project, step 3).
-3. **Role templates** offered in *New role* (recommended), or created by the migration in every installation.
-4. **Steps 1 and 2 together in one plan branch** (`plan/permissions`), or step 1 first as a small release.
+1. **The full scheme editor straight away** (step 3 is built together with steps 1 and 2): several schemes, a scheme per project, copy, rename, delete, and holders other than roles.
+2. **Only BuggyWuggy administrators** change schemes and roles, and choose the scheme of a project.
+3. **The roles are created by the migration** in every installation, with their grants in every scheme.
+4. **Steps 1, 2 and 3 in one branch**, `plan/permissions`.
+
+## As built
+
+- **Migration V105** adds `updated_at` and `updated_by` to `permission_scheme` and `project_role` (who changed it last, shown in Administration), and four roles with their grants in every existing scheme. They start empty, so no one's permissions change on upgrade:
+
+  | Role | May do |
+  |---|---|
+  | *Budget managers* | Browse project, Budget manager |
+  | *Testers* | Browse project, Create issues, Add comments, Edit own comments, Add attachments, Test creator |
+  | *Auditors* | Browse project, View restricted issues |
+  | *Process owners* | Browse project, Create issues, Add comments, Edit own comments, Process creator |
+
+  A role with the same name that already exists is left alone (and gets the grants).
+- **Administration → Permission schemes** (new tab; the tab *Permissions* is now called *Global permissions*): the schemes with the projects that use them; **New scheme**, **Copy**, **Delete** (not the default scheme, not a scheme that projects use). One scheme opens as a **matrix**: the permissions (rows, with their explanation) against the holders (columns): every role, *Project lead*, *Anyone logged in*, and the groups and users that have a grant in the scheme; **Show column** adds a group or a user. A tick gives the permission at once. **Rename** and **Make default** (new projects get the default scheme).
+- **Administration → Project roles** (new tab): the roles with how many members in how many projects; **New role**, **Edit**, **Delete** (removes its members in every project and its grants in every scheme). *Administrators* cannot be renamed or deleted: new projects give it to their lead.
+- **No lock-out:** removing a grant or a role that would leave a scheme without any holder of *Administer project* is refused (409 `permission-scheme.lock-out`). BuggyWuggy administrators can always administer every project.
+- **Holders** *Reporter*, *Assignee* and *Anonymous* exist in the data model but are not evaluated by `ProjectPermissionService`; the editor does not offer them, and shows existing ones only to be removed.
+- **Project settings → People and roles:** each card says what the role may do; roles nobody has in the project are folded under **More roles**; **Check a person** lists every permission of a user in the project with its source (*role Developers, as member of group support*) or the roles that would give it. BuggyWuggy administrators choose the project's **permission scheme** here.
+- **The disabled buttons with a ?** for tests, processes and restricted issues name the roles that give the permission in the project (*Ask a project administrator to add you to one of these roles: Administrators, Testers.*), from `rolesFor` of `GET /api/v1/projects/{key}/my-permissions`.
+- **REST API** (`/api/v1/admin/**` for BuggyWuggy administrators):
+  - `GET/POST /api/v1/admin/permission-schemes`, `GET/PATCH/DELETE /api/v1/admin/permission-schemes/{id}` (PATCH: `name`, `description`, `makeDefault`; POST: `copyOfId` to copy);
+  - `POST /api/v1/admin/permission-schemes/{id}/grants` (`permission`, `holderType`, `holderId`), `DELETE …/grants/{grantId}`;
+  - `GET/POST /api/v1/admin/project-roles`, `PUT/DELETE /api/v1/admin/project-roles/{id}`;
+  - `PATCH /api/v1/projects/{key}` with `permissionSchemeId` (BuggyWuggy administrators);
+  - `GET /api/v1/projects/{key}/access/{userId}` (project administrators);
+  - `GET /api/v1/projects/{key}/roles` gains `permissions` per role.
+- The REST API changed from the proposal above: grants are added and removed one at a time (a cell of the matrix) instead of `PUT …/permissions` per role, and there is no separate change log: the history is *last changed by … on …* per scheme and role.
+- Tests: `PermissionSchemeIntegrationTest`; `IntegrationTest` restores schemes, roles and grants before each test.
+- Seed `scripts/seed/permissions.sh`, checklist [checklists/permissions.md](checklists/permissions.md).
