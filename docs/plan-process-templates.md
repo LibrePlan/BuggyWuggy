@@ -1,8 +1,10 @@
 # Process templates: export and import as YAML
 
-Status: plan, decisions open · Last updated: 2026-11-27 · See also: [plan-processes.md](plan-processes.md), [user-guide.md](user-guide.md) (*Processes*)
+Status: plan, decisions taken · Last updated: 2026-11-27 · See also: [plan-processes.md](plan-processes.md), [user-guide.md](user-guide.md) (*Processes*)
 
 A process definition can be **exported** as a YAML file and **imported** again: into the same definition with changes (edited by hand, kept in git, reviewed by colleagues), as a new definition in another project, or on another installation. The file describes the shape of the process only. It holds no record ids, dates or other data that only means something in one database, so it can be read, edited and compared by people.
+
+The same file format feeds a **library of process templates** for the whole installation. BuggyWuggy ships a set of example processes in English and Dutch, available right after the first installation, in the language of the user; administrators add templates of their own. A project starts a new definition from a template with one click.
 
 ## What exists today
 
@@ -50,7 +52,7 @@ steps:
 |---|---|---|
 | `format`, `version` | always `buggywuggy-process` and `1`; an import refuses anything else | — |
 | `name`, `description`, `autoResolve` | as on the edit page; `name` is used for a new definition only (below) | — |
-| `steps[].key` | a short name of the step, **only meaningful inside the file**: lower case letters, digits and `-`, unique in the file. Optional: without one, the key is made from the summary (`create-the-accounts`) | the step id |
+| `steps[].key` | a short name of the step: lower case letters, digits and `-`, at most 50 characters, unique in the definition. Stored with the step (decision 2) and shown on the edit page; it is not an id: two definitions, or two installations, may use the same keys. Optional in a file: without one, the key is made from the summary (`create-the-accounts`) | the step id |
 | `steps[].after` | the keys of the steps this step waits for | `waitsFor` (positions) |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `initiator` or `chosen-at-start` | `userId`, `groupId` |
 | `test` | the name of a test case of the project | `testCaseId` |
@@ -65,7 +67,7 @@ Not in the file: ids, `created_by`, dates, `archived`, the project, and anything
 
 - **Process definitions → (a definition) → Export** downloads `<name>.process.yaml`.
 - `GET /api/v1/projects/{key}/process-definitions/{id}/export` (`application/yaml`); needs *Browse project* and *Manage processes*, as reading the definition for editing does now.
-- Every step gets its `key`: the summary turned into a key, with `-2`, `-3` for duplicates. A key once in a file is kept when that file is imported and exported again only as far as the summary stays the same; the database stores no keys (decision 2).
+- Every step is written with its stored `key`, so export → edit → import → export keeps the keys, also when a summary changes.
 - Every field is written, defaults included, so a diff between two exports shows every change.
 
 ## Import
@@ -80,7 +82,7 @@ As with a backup restore: the file is checked and the effect shown first; nothin
    - keys unique and well-formed, every key in `after` exists, no step waits for itself, no cycle;
    - every user, group and test case exists; a user or group may be assigned issues in this project (the same check as the edit page);
    - for a new definition: the name is free in the project.
-4. **The changes**, compared with the target definition: steps added, removed and changed (field by field), matched by key; for that comparison the current steps get their keys as an export would. A step whose summary changed shows as removed and added; that is only how it is shown, the result is the same. Also shown: how many processes run on this definition (they are not changed).
+4. **The changes**, compared with the target definition: steps added, removed and changed (field by field), matched by their stored key, so a step whose summary changed shows as changed. Also shown: how many processes run on this definition (they are not changed).
 5. **Confirm.** `POST …/process-definitions/import` (new) or `PUT …/process-definitions/{id}/import` (replace) with the same YAML: the checks run again, then the existing create or update runs, in one transaction. The definition's history (who changed it, when) records the import.
 
 **References that do not exist**, typical when a file comes from another installation: by default the import is refused, with the list. A check box **Ask for missing users and groups at the start** turns those steps into `chosen-at-start` instead, and lists them; a missing test case is then left out of its step (decision 3).
@@ -93,11 +95,43 @@ As with a backup restore: the file is checked and the effect shown first; nothin
 
 ## Later: assign to a project role
 
-A file with `user: piet` only works in projects where piet works. A new assignee kind **`role`** (`assignee: { role: Developers }`) would make one file work in every project: the step goes to the members of that project role in the project the process runs in. This changes the process engine (when the step is assigned) and needs a migration (`assignee_role_id`), so it is a plan of its own, after this one. Options for how a role step is assigned (decision 5):
+A file with `user: piet` only works in projects where piet works. A new assignee kind **`role`** (`assignee: { role: Developers }`) would make one file work in every project: the step goes to the members of that project role in the project the process runs in. This changes the process engine (when the step is assigned) and needs a migration (`assignee_role_id`), so it is a plan of its own, after this one (decision 5). Options for how a role step is assigned, to decide in that plan:
 - like `chosen-at-start`, but the start dialog only offers the members of the role;
 - automatically: one user in the role → that user; one group → that group; otherwise asked at the start.
 
-Also later, using the same file format: a library of templates for the whole installation (*Administration → Process templates*), and templates shipped with BuggyWuggy (*New employee*, *Release*, *Change request*).
+With that plan the shipped templates can use roles instead of `chosen-at-start`.
+
+## The library of process templates
+
+**Shipped templates.** Files in the jar, `server/src/main/resources/process-templates/<language>/<key>.process.yaml`, as the mail templates are in `mail-templates/<language>/`. They are read from the jar every time and never copied into the database, so:
+- they are there right after the first installation, before anyone has set anything up;
+- a new version of BuggyWuggy brings new and improved examples to existing installations as well;
+- they cannot be changed in place; a copy can (below).
+
+Each template exists in English and Dutch with the same file name (`new-employee.process.yaml` in `en/` and `nl/`). The library shows a shipped template in the **language of the user** (profile, otherwise the default language of the installation, otherwise English); a template that is missing in that language is shown in English.
+
+Shipped templates use only `initiator` and `chosen-at-start` as assignee: a new installation has no users, groups or test cases they could name. The first set (decision 7):
+
+| key | English | Dutch | steps (summary) |
+|---|---|---|---|
+| `new-employee` | New employee | Nieuwe medewerker | accounts, workplace and laptop in parallel; introduction; access check (hidden, by the initiator) |
+| `employee-leaving` | Employee leaving | Medewerker uit dienst | hand over work; collect equipment and revoke accounts in parallel; final check |
+| `release` | Release | Release | freeze; test and release notes in parallel; approval; deploy; announce |
+| `change-request` | Change request | Wijzigingsverzoek | assess impact; approve; carry out; verify; close |
+| `purchase-request` | Purchase request | Inkoopaanvraag | quote; budget approval; order; receive and check |
+
+**Own templates.** Stored in the database, installation-wide:
+- `process_template`: `id`, `name`, `language` (FK `language`, the language the template is written in), `description`, `content` (the YAML, checked like an import before it is stored), `created_by`, `created_at`, `updated_by`, `updated_at`; unique `(lower(name), language)`.
+- **Administration → Process templates** (*Administer BuggyWuggy*): the list of shipped and own templates, with filters for language; **New** (paste or upload YAML), **Edit** (the YAML in an editor with the same check and line numbers as the import), **Delete**, **Copy** (of a shipped template, into an own template that can be changed), **Hide** (a shipped template the installation does not want to offer; stored in `application_setting` `process-templates.hidden`).
+- On the page of a definition: **Save as template** (*Manage processes* in that project and *Administer BuggyWuggy*): the export, stored as own template in the language of the user.
+- An own template may name users, groups and test cases; using it in a project resolves them as an import does, with the same check box for missing ones.
+
+**Using a template.** On the list of definitions, **New definition** offers **Empty** or **From template**: the library in the user's language, each template with its description and steps; choosing one opens the import dialog with that YAML and *New definition* as target. After the import the definition stands on its own: changing the template later does not change it.
+
+**REST API of the library**
+- `GET /api/v1/process-templates?language=` → shipped (not hidden) and own templates: `{id, source: SHIPPED|OWN, key or id, name, language, description, steps}`; needs a login and *Manage processes* in at least one project, or *Administer BuggyWuggy*.
+- `GET /api/v1/process-templates/{source}/{id}/content` → the YAML.
+- `POST/PUT/DELETE /api/v1/admin/process-templates[/{id}]`, `POST /api/v1/admin/process-templates/shipped/{key}/hide` and `/show`.
 
 ## REST API
 
@@ -116,12 +150,14 @@ The YAML goes in a JSON field, so the web can send a pasted text and an uploaded
 
 ## Implementation steps
 
-1. `jackson-dataformat-yaml` (Jackson 3, managed by Spring Boot) in `server/pom.xml`; a `ProcessYaml` that reads with the limits above into records (`ProcessFile`, `ProcessFileStep`, `Assignee`) and writes them.
-2. `ProcessTemplateService`: export (definition → file, keys from summaries), check (file → `DefinitionRequest` with ids and positions, plus problems with lines), changes (compare by key), import (check, then the existing `create` or `update`).
-3. Controller endpoints; `scripts/ci/check-api-types.sh`.
-4. Web: the buttons and the import dialog; texts in `en.json`.
-5. Documentation: user guide (*Processes → Export and import*, with the file format), release notes.
-6. Seed `scripts/seed/process-templates.sh` (two projects, a definition with dependencies, a hidden step and a test case; a group and users that exist in only one project); checklist `docs/checklists/process-templates.md`.
+1. Migration: `process_definition_step.key` (made from the summaries for existing steps, `-2` for duplicates; then not null, unique per definition) and `process_template`. The edit page shows and edits the key (filled in from the summary while typing, until changed by hand); `DefinitionStepRequest` gets `key`, and `waitsFor` stays as it is.
+2. `jackson-dataformat-yaml` (Jackson 3, managed by Spring Boot) in `server/pom.xml`; a `ProcessYaml` that reads with the limits above into records (`ProcessFile`, `ProcessFileStep`, `Assignee`) and writes them.
+3. `ProcessTemplateService`: export (definition → file, keys from summaries), check (file → `DefinitionRequest` with ids and positions, plus problems with lines), changes (compare by key), import (check, then the existing `create` or `update`).
+4. The library: `ProcessTemplateLibrary` (shipped files from the classpath, own templates from the database, hidden ones), the shipped YAML files in `en/` and `nl/`.
+5. Controller endpoints; `scripts/ci/check-api-types.sh`.
+6. Web: export, import dialog, *New definition → From template*, *Save as template*, *Administration → Process templates*; texts in `en.json`.
+7. Documentation: user guide (*Processes → Export and import*, *Process templates*, with the file format), installation guide (*Administration → Process templates*), domain model, release notes.
+8. Seed `scripts/seed/process-templates.sh` (two projects, a definition with dependencies, a hidden step and a test case; a group and users that exist in only one project; an own template; one shipped template hidden); checklist `docs/checklists/process-templates.md`.
 
 ## Tests
 
@@ -134,12 +170,19 @@ The YAML goes in a JSON field, so the web can send a pasted text and an uploaded
 - Running processes keep their steps after a replacing import.
 - YAML with a tag (`!!java…`), with aliases, deeper than the limit or larger than 1 MB is refused without trying to build it.
 - 403 without *Manage processes*; 409 in an archived project.
+- Stored keys: a changed summary shows as a changed step, not removed + added; the migration makes unique keys for existing steps with equal summaries.
+- Every shipped template passes the import check in every language, `en/` and `nl/` have the same files, and each pair has the same keys, assignees and dependencies (only the texts differ).
+- The library shows shipped templates in the user's language, in English when missing there, and not when hidden; own templates with their language.
+- From template → new definition in a project of a fresh installation (no users or groups): works without the check box.
+- Own templates: a YAML with a problem is not stored; only administrators change the library; *Save as template* stores the export.
 
-## Decisions to take
+## Decisions taken (2026-11-27)
 
-1. **Format:** YAML as above (readable, comments possible in a file kept elsewhere), or JSON (no extra library, fewer surprises in parsing)? *Proposal: YAML; the export writes plain YAML that is also easy to read back.*
-2. **Store step keys in the database?** Without: keys come from the summary on every export, so renaming a step shows as removed + added in the comparison, and the key in an edited file may differ from the next export. With (`process_definition_step.key`, unique per definition, also editable on the edit page): stable keys and a better comparison, at the cost of a migration and one more field on the edit page. *Proposal: store them; a migration of one column, with keys made from the summaries for existing steps.*
-3. **Missing users, groups and test cases:** always refuse, or offer the check box that turns them into `chosen-at-start`? *Proposal: refuse by default, with the check box.*
-4. **Durations:** `h` and `d` with a day of 24 hours, or hours only as now? *Proposal: `h` and `d`, written by the export as `d` when it is a whole number of days.*
-5. **Project role as assignee:** part of this plan, or a plan of its own after it (and which way of assigning)? *Proposal: a plan of its own.*
-6. **Plan branch:** `plan/process-templates`.
+1. **Format:** YAML as above.
+2. **Step keys are stored** (`process_definition_step.key`, unique per definition, shown and editable on the edit page); a migration makes keys for existing steps from their summaries.
+3. **Missing users, groups and test cases:** refused by default; a check box turns those steps into `chosen-at-start` and leaves missing test cases out.
+4. **Durations:** `h` and `d`, a day of 24 hours; the export writes `d` for a whole number of days.
+5. **Project role as assignee:** a plan of its own, after this one.
+6. **Library:** templates for the whole installation; shipped examples in English and Dutch, read from the jar and shown in the user's language, so they are there right after the first installation and new versions bring new examples; administrators add, copy and hide templates.
+7. **The first shipped templates:** *New employee*, *Employee leaving*, *Release*, *Change request*, *Purchase request* (above), to be reviewed when written.
+8. **Plan branch:** `plan/process-templates`.
