@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.buggywuggy.user.UserDtos.GroupRef;
 import org.buggywuggy.user.UserDtos.UserRef;
@@ -27,11 +28,12 @@ public final class ProjectDtos {
 
     public record ProjectResponse(long id, String key, String name, @ApiNullable String description,
             @ApiNullable UserRef lead,
-            Project.DefaultAssignee defaultAssignee, boolean archived, Instant createdAt) {
+            Project.DefaultAssignee defaultAssignee, boolean archived, Instant createdAt, long permissionSchemeId) {
 
         public static ProjectResponse of(Project p) {
             return new ProjectResponse(p.getId(), p.getProjectKey(), p.getName(), p.getDescription(),
-                    UserRef.of(p.getLead()), p.getDefaultAssignee(), p.isArchived(), p.getCreatedAt());
+                    UserRef.of(p.getLead()), p.getDefaultAssignee(), p.isArchived(), p.getCreatedAt(),
+                    p.getPermissionSchemeId());
         }
     }
 
@@ -50,10 +52,17 @@ public final class ProjectDtos {
             @Size(max = 10_000) String description,
             Long leadId,
             Project.DefaultAssignee defaultAssignee,
-            Boolean archived) {
+            Boolean archived,
+            /** The permission scheme of the project: BuggyWuggy administrators only. */
+            Long permissionSchemeId) {
     }
 
-    public record MyProjectPermissionsResponse(Set<ProjectPermission> permissions) {
+    /**
+     * The user's permissions, and per permission the roles that give it in this project: for the
+     * texts of disabled buttons (ask a project administrator to add you to one of these roles).
+     */
+    public record MyProjectPermissionsResponse(Set<ProjectPermission> permissions,
+            Map<ProjectPermission, List<String>> rolesFor) {
     }
 
     // --- components ------------------------------------------------------------------
@@ -129,7 +138,8 @@ public final class ProjectDtos {
         }
     }
 
+    /** A role in a project: its members, and what it may do under the project's permission scheme. */
     public record ProjectRoleMembersResponse(long id, String name, @ApiNullable String description, List<UserRef> users,
-            List<GroupRef> groups) {
+            List<GroupRef> groups, List<ProjectPermission> permissions) {
     }
 }

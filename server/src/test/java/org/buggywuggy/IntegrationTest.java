@@ -2,6 +2,8 @@ package org.buggywuggy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -46,6 +48,37 @@ public abstract class IntegrationTest {
                              ('CREATE_PROJECT', 'administrators'),
                              ('BROWSE_USERS', 'users')) as p (permission, group_name)
                 join user_group g on g.name = p.group_name""");
+        resetPermissionSchemes();
+    }
+
+    /** The roles of the migrations, and the grants of the default scheme as the first test found them. */
+    private static final List<String> SEEDED_ROLES = List.of("Administrators", "Developers", "Users",
+            "Budget managers", "Testers", "Auditors", "Process owners");
+    private static List<Map<String, Object>> seededGrants;
+
+    /** Undoes what a test did to permission schemes and project roles (docs/plan-permissions.md). */
+    private void resetPermissionSchemes() {
+        String grantsOfDefault = """
+                select g.permission, g.holder_type, r.name as role_name from permission_grant g
+                join permission_scheme s on s.id = g.permission_scheme_id
+                left join project_role r on g.holder_type = 'PROJECT_ROLE' and r.id = g.holder_ref
+                where s.name = 'Default Permission Scheme'""";
+        if (seededGrants == null) {
+            seededGrants = jdbc.queryForList(grantsOfDefault);
+        }
+        jdbc.update("delete from permission_scheme where name <> 'Default Permission Scheme'");
+        jdbc.update("update permission_scheme set is_default = true, updated_at = null, updated_by = null");
+        jdbc.update("delete from project_role where name <> all (?)",
+                (Object) SEEDED_ROLES.toArray(String[]::new));
+        if (!jdbc.queryForList(grantsOfDefault).equals(seededGrants)) {
+            jdbc.update("delete from permission_grant");
+            for (Map<String, Object> g : seededGrants) {
+                jdbc.update("""
+                        insert into permission_grant (permission_scheme_id, permission, holder_type, holder_ref)
+                        select s.id, ?, ?, (select id from project_role where name = ?)
+                        from permission_scheme s""", g.get("permission"), g.get("holder_type"), g.get("role_name"));
+            }
+        }
     }
 
     protected ApiClient client() {

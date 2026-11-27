@@ -8,6 +8,7 @@ import { IconCopy, IconDots, IconEdit, IconPlus, IconArchive, IconArchiveOff, Ic
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAskRoles } from '../../lib/askRoles';
 import { Link } from 'react-router';
 import { del, post, seg } from '../../api/client';
 import { keys, useTestCases } from '../../api/queries';
@@ -41,6 +42,7 @@ export function ProjectTests({
   const testCases = useTestCases(projectKey, showArchived);
   const [editing, setEditing] = useState<Editing | null>(null);
   const manage = canManage && !archivedProject;
+  const askRoles = useAskRoles(projectKey, 'MANAGE_TESTS');
 
   const action = useMutation({
     mutationFn: ({ tc, what }: { tc: TestCaseSummary; what: 'archive' | 'unarchive' | 'delete' }) => {
@@ -71,7 +73,7 @@ export function ProjectTests({
           >
             {t('tests.new')}
           </Button>
-          {!manage && <HelpHint anchor="tests" label={t('tests.cannotManage')} />}
+          {!manage && <HelpHint anchor="tests" label={t('tests.cannotManage') + askRoles} />}
         </Group>
       </Group>
 
@@ -198,7 +200,7 @@ export function ProjectTests({
       )}
       {!manage && testCases.data && testCases.data.length > 0 && (
         <Text size="xs" c="dimmed">
-          {t('tests.cannotManage')}
+          {t('tests.cannotManage') + askRoles}
         </Text>
       )}
 

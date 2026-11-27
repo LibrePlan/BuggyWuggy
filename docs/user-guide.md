@@ -48,6 +48,8 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 | **Assignee** | The person who works on the issue. |
 | **Reporter** | The person who reported the issue (normally whoever created it). |
 | **Watcher** | Someone who follows an issue. |
+| **Project role** | A role such as *Developers* or *Budget managers*. The roles are the same in every project, but who has a role is set per project. |
+| **Permission scheme** | Says per permission which roles (or groups, users…) hold it. A scheme belongs to a **project**, not to a person: every project uses one scheme, and several projects can share it. |
 | **Labels, components, versions** | Optional ways to group issues. Labels are free words; components (parts of the product) and versions are defined per project by its administrators. |
 
 ## Logging in and out
@@ -820,8 +822,21 @@ used wherever versions are offered. With the **⋯** menu you can edit a version
 released, archive it, or delete it (which removes it from all issues).
 
 **People and roles**: who has which role in this project. Add groups (for example `users`)
-or individual people to *Users*, *Developers* or *Administrators*. What each role may do is
-described under [Permissions](#permissions-why-cant-i). Changes apply immediately.
+or individual people to a role, such as *Users*, *Developers*, *Administrators* or
+*Budget managers*. Each card says what the role may do in this project. Roles that nobody has in
+the project yet are folded away under **More roles**. Changes apply immediately.
+
+To make someone budget manager without giving them the rest of the settings: open
+**More roles**, and on the card *Budget managers* choose them under *Add user…*. *Testers*,
+*Auditors* and *Process owners* work the same way for test cases, restricted issues and
+processes.
+
+**Check a person**, at the bottom of the tab, answers *why can't she…?*: choose a person, and
+see every permission they have in the project and where it comes from (*role Developers, as
+member of group support*), or which roles would give a permission they lack.
+
+BuggyWuggy administrators also choose the project's **permission scheme** here; see
+[Permission schemes](#permission-schemes).
 
 **Board**: the columns of the project's [board](#the-board). A project starts with the
 default board of the BuggyWuggy administrator. Give each column a name and the statuses it
@@ -842,22 +857,64 @@ the default settings:
 | See a project and its issues, create issues, comment, attach files, delete your own attachments | Everyone in the project's *Users* role (by default all users) |
 | Edit, assign, transition and link issues; be assigned issues; manage watchers | *Developers* and *Administrators* of the project |
 | Take an issue from a group's queue | Members of that group who may be assigned issues in the project |
-| See every restricted issue; restrict issues and choose their viewers | *Administrators* of the project (permission *View restricted issues*) |
-| Create, change, archive and delete test cases | *Administrators* of the project (permission *Test creator*) |
+| See every restricted issue; restrict issues and choose their viewers | *Administrators* and *Auditors* of the project (permission *View restricted issues*) |
+| Create, change, archive and delete test cases | *Administrators* and *Testers* of the project (permission *Test creator*) |
 | Run a test | Everyone who may create issues in the project |
 | Record test results | The run's assignee and reporter, and those who may edit issues |
-| Create, change, archive and delete process definitions | *Administrators* of the project (permission *Process creator*) |
+| Create, change, archive and delete process definitions | *Administrators* and *Process owners* of the project (permission *Process creator*) |
 | Start a process | Everyone who may create issues in the project |
 | Reopen, reassign, skip or add steps, change deadlines, stop a process | Its initiator (the project administrators when the initiator is deactivated) |
 | Delete issues; move issues to another project (where you may create issues); edit or delete other people's comments and attachments; change the project settings | *Administrators* of the project |
-| See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* of the project (permission *Budget manager*) |
-| Create projects; archive, delete or re-key projects; manage users and groups | BuggyWuggy administrators |
+| See and set budgets, cost rates and *Required time*; correct the time of any comment | *Administrators* and *Budget managers* of the project (permission *Budget manager*) |
+| Create projects; archive, delete or re-key projects; manage users, groups, project roles and permission schemes | BuggyWuggy administrators |
 
-If you need to do more in a project, ask your BuggyWuggy administrator to add you to the
-project's *Developers* role.
+If you need to do more in a project, ask a project administrator to add you to the role that
+gives it; the **?** next to a greyed-out button names those roles. A project administrator can
+see exactly what you may do with **Check a person** under *Project settings → People and roles*.
 
 A project or issue you have no access to looks exactly like one that does not exist
 (*Not found*). This is deliberate: it does not reveal what exists.
+
+### Permission schemes
+
+The table above describes the default settings. What you may do in a project is decided in
+three steps:
+
+1. **The project uses a permission scheme.** Every project has exactly one; new projects get the
+   default scheme. A BuggyWuggy administrator chooses it.
+2. **The scheme gives each permission to holders**, usually roles: *Budget manager* goes to the
+   role *Budget managers*. The scheme is the same for every project that uses it.
+3. **The project puts people in roles.** A project administrator adds people or groups to the
+   roles of their project under *Project settings → People and roles*.
+
+So a scheme is linked to projects, never to a person or group directly: someone who is a
+budget manager in one project is not one in another, unless they have that role there too. A
+scheme can give a permission straight to a group or a user, but that then holds in **every**
+project with that scheme; roles are the usual way.
+
+The **global permissions** are separate: *Administer BuggyWuggy*, *Create projects* and *Browse
+users* go to groups under **Administration → Global permissions**, and hold for all of
+BuggyWuggy, not per project.
+
+BuggyWuggy administrators manage the schemes and roles:
+
+- **Administration → Permission schemes** lists the schemes and the projects that use them.
+  Open one to see a table of all project permissions against the roles; tick a box to give a
+  permission, untick it to take it away. The change applies at once to every project that uses
+  the scheme. Besides roles, a permission can go to the *project lead*, to *anyone logged in*,
+  or (with **Show column**) to a group or a single user.
+- **New scheme** starts empty; **Copy** starts from an existing one, for projects that need
+  other rules. Choose a project's scheme under its *Project settings → People and roles*.
+  **Make default** gives new projects that scheme. A scheme cannot be deleted while it is the
+  default or projects use it.
+- At least one holder of *Administer project* must remain in every scheme; BuggyWuggy refuses
+  a change that would lock everyone out. BuggyWuggy administrators can always change the
+  settings of every project.
+- **Administration → Project roles** lists the roles, which exist in every project: create,
+  rename, describe and delete them. Deleting a role removes its members in every project and its
+  permissions in every scheme. *Administrators* cannot be renamed or deleted, because new
+  projects give it to their lead.
+- Each scheme and role shows who changed it last, and when.
 
 ## Sending feedback to the developers
 
@@ -883,6 +940,4 @@ These features are planned but not available in the current version:
 
 - Scrum boards with sprints and a backlog, dashboards and reports
 - A text query language like Jira's JQL
-- Changing which role holds which permission (permission schemes), for example a budget manager
-  who is not a project administrator
 - The web interface in other languages than English (e-mails are available in English and Dutch)

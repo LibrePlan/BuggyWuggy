@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/project-roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateRole"];
+        post?: never;
+        delete: operations["deleteRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/mail/templates/{key}/{language}": {
         parameters: {
             query?: never;
@@ -964,6 +980,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/project-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["roles"];
+        put?: never;
+        post: operations["createRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/permission-schemes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
+        put?: never;
+        post: operations["create_7"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/permission-schemes/{id}/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/mail/test": {
         parameters: {
             query?: never;
@@ -1069,7 +1133,7 @@ export interface paths {
         };
         get: operations["all"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1179,9 +1243,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1316,6 +1380,22 @@ export interface paths {
         patch: operations["update_9"];
         trace?: never;
     };
+    "/api/v1/admin/permission-schemes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_7"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_6"];
+        options?: never;
+        head?: never;
+        patch: operations["update_10"];
+        trace?: never;
+    };
     "/api/v1/admin/languages/{code}": {
         parameters: {
             query?: never;
@@ -1326,10 +1406,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
-        patch: operations["update_10"];
+        patch: operations["update_11"];
         trace?: never;
     };
     "/api/v1/admin/groups/{id}": {
@@ -1339,13 +1419,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_7"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
-        patch: operations["update_11"];
+        patch: operations["update_12"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -1588,6 +1668,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{idOrKey}/access/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/keys": {
         parameters: {
             query?: never;
@@ -1707,7 +1803,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_8"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2219,7 +2315,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2270,7 +2366,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_8"];
+        delete: operations["delete_9"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2319,6 +2415,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["unlinkSso"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/permission-schemes/{id}/grants/{grantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeGrant"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2645,6 +2757,24 @@ export interface components {
             selectable: boolean;
             successful: boolean;
         };
+        RoleRequest: {
+            name: string;
+            description?: string;
+        };
+        RoleResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description: string | null;
+            builtIn: boolean;
+            /** Format: int32 */
+            projects: number;
+            /** Format: int32 */
+            members: number;
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: components["schemas"]["UserRef"] | null;
+        };
         TemplateRequest: {
             subject: string;
             body: string;
@@ -2722,6 +2852,8 @@ export interface components {
             archived: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int64 */
+            permissionSchemeId: number;
         };
         CreateVersionRequest: {
             name: string;
@@ -3287,6 +3419,43 @@ export interface components {
             password?: string;
             systemAdmin?: boolean;
         };
+        CreateSchemeRequest: {
+            name: string;
+            description?: string;
+            /** Format: int64 */
+            copyOfId?: number;
+        };
+        Grant: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            permission: "BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS" | "MANAGE_PROCESSES";
+            /** @enum {string} */
+            holderType: "PROJECT_ROLE" | "GROUP" | "USER" | "PROJECT_LEAD" | "ANYONE_LOGGED_IN" | "REPORTER" | "ASSIGNEE" | "ANONYMOUS";
+            /** Format: int64 */
+            holderId: number | null;
+            holderName: string | null;
+        };
+        SchemeResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description: string | null;
+            isDefault: boolean;
+            projects: components["schemas"]["ProjectRef"][];
+            grants: components["schemas"]["Grant"][];
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: components["schemas"]["UserRef"] | null;
+        };
+        GrantRequest: {
+            /** @enum {string} */
+            permission: "BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS" | "MANAGE_PROCESSES";
+            /** @enum {string} */
+            holderType: "PROJECT_ROLE" | "GROUP" | "USER" | "PROJECT_LEAD" | "ANYONE_LOGGED_IN" | "REPORTER" | "ASSIGNEE" | "ANONYMOUS";
+            /** Format: int64 */
+            holderId?: number;
+        };
         PreviewResponse: {
             subject: string;
             html: string;
@@ -3519,6 +3688,8 @@ export interface components {
             /** @enum {string} */
             defaultAssignee?: "UNASSIGNED" | "PROJECT_LEAD";
             archived?: boolean;
+            /** Format: int64 */
+            permissionSchemeId?: number;
         };
         UpdateVersionRequest: {
             name?: string;
@@ -3599,6 +3770,11 @@ export interface components {
             systemAdmin?: boolean;
             locale?: string;
             timeZone?: string;
+        };
+        UpdateSchemeRequest: {
+            name?: string;
+            description?: string;
+            makeDefault?: boolean;
         };
         UpdateLanguageRequest: {
             name?: string;
@@ -3689,9 +3865,13 @@ export interface components {
             description: string | null;
             users: components["schemas"]["UserRef"][];
             groups: components["schemas"]["GroupRef"][];
+            permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS" | "MANAGE_PROCESSES")[];
         };
         MyProjectPermissionsResponse: {
             permissions: ("BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS" | "MANAGE_PROCESSES")[];
+            rolesFor: {
+                [key: string]: string[];
+            };
         };
         CostRateResponse: {
             user: components["schemas"]["UserRef"];
@@ -3747,6 +3927,25 @@ export interface components {
             truncated: boolean;
             unmappedStatuses: components["schemas"]["StatusRef"][];
             permissions: components["schemas"]["BoardPermissions"];
+        };
+        AccessResponse: {
+            user: components["schemas"]["UserRef"];
+            active: boolean;
+            schemeName: string;
+            permissions: components["schemas"]["PermissionAccess"][];
+        };
+        AccessSource: {
+            /** @enum {string} */
+            kind: "ROLE" | "GROUP" | "USER" | "PROJECT_LEAD" | "ANYONE_LOGGED_IN" | "GLOBAL_ADMINISTRATOR";
+            role: string | null;
+            group: string | null;
+        };
+        PermissionAccess: {
+            /** @enum {string} */
+            permission: "BROWSE_PROJECT" | "CREATE_ISSUE" | "EDIT_ISSUE" | "DELETE_ISSUE" | "ASSIGN_ISSUE" | "ASSIGNABLE_USER" | "TRANSITION_ISSUE" | "ADD_COMMENT" | "EDIT_ALL_COMMENTS" | "EDIT_OWN_COMMENTS" | "DELETE_ALL_COMMENTS" | "DELETE_OWN_COMMENTS" | "CREATE_ATTACHMENT" | "DELETE_ALL_ATTACHMENTS" | "DELETE_OWN_ATTACHMENTS" | "LINK_ISSUE" | "MANAGE_WATCHERS" | "ADMINISTER_PROJECT" | "MANAGE_BUDGET" | "VIEW_RESTRICTED_ISSUES" | "MANAGE_TESTS" | "MANAGE_PROCESSES";
+            granted: boolean;
+            sources: components["schemas"]["AccessSource"][];
+            rolesThatGive: string[];
         };
         ProjectRoleResponse: {
             /** Format: int64 */
@@ -3923,6 +4122,17 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             lastLoginAt: string | null;
+        };
+        SchemeSummary: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description: string | null;
+            isDefault: boolean;
+            projects: components["schemas"]["ProjectRef"][];
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: components["schemas"]["UserRef"] | null;
         };
         TemplateLanguageState: {
             language: string;
@@ -4797,6 +5007,52 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ResolutionResponse"][];
                 };
+            };
+        };
+    };
+    updateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleResponse"];
+                };
+            };
+        };
+    };
+    deleteRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6307,6 +6563,120 @@ export interface operations {
             };
         };
     };
+    roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleResponse"][];
+                };
+            };
+        };
+    };
+    createRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleResponse"];
+                };
+            };
+        };
+    };
+    list_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeSummary"][];
+                };
+            };
+        };
+    };
+    create_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchemeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeResponse"];
+                };
+            };
+        };
+    };
+    addGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeResponse"];
+                };
+            };
+        };
+    };
     sendTest: {
         parameters: {
             query?: never;
@@ -6485,7 +6855,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -6659,7 +7029,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 query?: string;
@@ -6683,7 +7053,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -7147,7 +7517,75 @@ export interface operations {
             };
         };
     };
+    get_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeResponse"];
+                };
+            };
+        };
+    };
     delete_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchemeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeResponse"];
+                };
+            };
+        };
+    };
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -7167,7 +7605,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -7193,7 +7631,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -7215,7 +7653,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -7235,7 +7673,7 @@ export interface operations {
             };
         };
     };
-    update_11: {
+    update_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -7590,6 +8028,29 @@ export interface operations {
             };
         };
     };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccessResponse"];
+                };
+            };
+        };
+    };
     keys: {
         parameters: {
             query?: never;
@@ -7735,7 +8196,7 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8424,7 +8885,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8485,7 +8946,7 @@ export interface operations {
             };
         };
     };
-    delete_8: {
+    delete_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8565,6 +9026,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    removeGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                grantId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SchemeResponse"];
+                };
             };
         };
     };

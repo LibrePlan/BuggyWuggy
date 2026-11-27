@@ -1098,7 +1098,7 @@ Settings (configuration file or environment):
 | `administrators` | Administer BuggyWuggy, create projects |
 | `users` | Browse users (needed to pick users in search filters) |
 
-Every new project gets three **project roles**. By default the group `users` is in the role
+Every new project gets seven **project roles**. By default the group `users` is in the role
 *Users* and the group `administrators` is in the role *Administrators*:
 
 | Project role | What its members can do |
@@ -1106,17 +1106,29 @@ Every new project gets three **project roles**. By default the group `users` is 
 | Users | See the project, create issues, comment, edit and delete their own comments |
 | Developers | Everything Users can do, plus edit, assign and transition issues, be assigned issues, link issues and manage watchers |
 | Administrators | Everything, including deleting issues, editing and deleting anyone's comments, configuring the project, managing its budget and cost rates (*Budget manager*), seeing and restricting restricted issues (*View restricted issues*), managing test cases (*Test creator*) and process definitions (*Process creator*) |
+| Budget managers | See the project; *Budget manager* |
+| Testers | See the project, create issues, comment, edit their own comments, attach files; *Test creator* |
+| Auditors | See the project; *View restricted issues* |
+| Process owners | See the project, create issues, comment, edit their own comments; *Process creator* |
+
+The last four roles start empty in every project: project administrators add people to them
+under *Project settings → People and roles → More roles*. BuggyWuggy administrators change what
+the roles may do under **Administration → Permission schemes**, and add, rename and delete roles
+under **Administration → Project roles** (see the User Guide, *Permission schemes*). A
+permission scheme belongs to projects, not to people: the scheme says which role holds which
+permission, and each project says who has which role. Projects
+can use different schemes: copy a scheme, change the copy, and choose it in the settings of the
+projects that need it. A scheme always keeps a holder of *Administer project*.
 
 The project permission *Budget manager* (`MANAGE_BUDGET`) decides who sees and sets the budget,
 the cost rates and *Required time* of a project. It is not part of global administration:
-a BuggyWuggy administrator who is not in such a role of the project does not see costs. The
-web interface cannot change permission schemes yet: to give someone this permission, add them to
-the role *Administrators* of the project.
+a BuggyWuggy administrator who is not in such a role of the project does not see costs. To
+give someone only this permission, add them to the role *Budget managers* of the project.
 
 The project permission *View restricted issues* (`VIEW_RESTRICTED_ISSUES`) lets someone see every
 restricted issue of the project and restrict issues; see the User Guide, *Restricted issues*.
-Like *Budget manager*, it is not part of global administration, and you give it by adding
-someone to the role *Administrators* of the project.
+Like *Budget manager*, it is not part of global administration; give it by adding someone to
+the role *Auditors* (or *Administrators*) of the project.
 
 The project permission *Test creator* (`MANAGE_TESTS`) lets someone create, change, archive and
 delete the test cases of the project; see the User Guide, *Tests*. Running a test only needs
@@ -1204,10 +1216,12 @@ database; restore the backup instead.
 Release 2.0 adds time tracking, assignee groups, restricted issues, tests and processes (see the
 [release notes](release-notes-2.0.md)). The upgrade is the same as any other: make a backup,
 replace the jar, start it. A 1.x database first gets the migrations of its own 1.x version, and
-then the five of 2.0 (V100 to V104), which:
+then the six of 2.0 (V100 to V105), which:
 
 - give the role *Administrators* the new project permissions *Budget manager*, *View restricted
   issues*, *Test creator* and *Process creator*, in every permission scheme;
+- add the empty roles *Budget managers*, *Testers*, *Auditors* and *Process owners* with their
+  permissions in every scheme (a role with such a name that exists already is kept);
 - add the issue types *Test* and *Process* after *Feature*;
 - mark the resolutions *Fixed* and *Done* as *counts as done* (see **Administration →
   Resolutions**);

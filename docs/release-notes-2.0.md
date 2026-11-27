@@ -44,6 +44,16 @@ failed test or a passed deadline escalates to the person who started it, who can
 reassign, skip, add steps or stop. The flow is shown as a tree. See
 [Processes](user-guide.md#processes).
 
+### Rights management
+
+**Administration → Permission schemes** shows what each role may do as a table of permissions
+against roles, with a tick box per cell. Schemes can be copied and chosen per project, and a
+permission can also go to a group, a user, the project lead or anyone logged in.
+**Administration → Project roles** adds, renames and deletes roles. In *Project settings →
+People and roles* each role says what it may do, and **Check a person** shows why someone can
+or cannot do something. Greyed-out buttons name the roles that would allow it. See
+[Permission schemes](user-guide.md#permission-schemes).
+
 ### Smaller changes
 
 - **Administration → Time tracking:** the currency and the length of a working day (for `4d`).
@@ -52,7 +62,8 @@ reassign, skip, add steps or stop. The flow is shown as a tree. See
   changeable on **Administration → E-mail**.
 - **New webhook events:** `process.step_activated`, `process.escalated` and `process.completed`.
 - **New project permissions:** *Budget manager*, *View restricted issues*, *Test creator* and
-  *Process creator*, held by the project's *Administrators*.
+  *Process creator*, held by the project's *Administrators*, and by the new, empty roles
+  *Budget managers*, *Auditors*, *Testers* and *Process owners*.
 - **New setting:** `buggywuggy.processes.deadline-interval` (default 60 seconds).
 
 ## Changed
@@ -60,8 +71,6 @@ reassign, skip, add steps or stop. The flow is shown as a tree. See
 - Issue lists, the board, *My issues* and group queues leave out process steps that wait for
   other steps. In the search, **More → Process step state** finds them.
 - The issue types *Test* and *Process* come after *Feature* in every list of types.
-- The project permissions of 2.0 can only be given through the role *Administrators* of a
-  project. A permission scheme editor is planned.
 
 ## Upgrading
 
