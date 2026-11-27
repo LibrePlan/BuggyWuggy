@@ -8,6 +8,7 @@ package org.buggywuggy.timetracking;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
+import org.buggywuggy.timetracking.BudgetService.ApplyRatesResponse;
 import org.buggywuggy.timetracking.BudgetService.BudgetResponse;
 import org.buggywuggy.timetracking.BudgetService.CostRateResponse;
 import org.buggywuggy.timetracking.BudgetService.IssueTimeResponse;
@@ -18,6 +19,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -62,6 +64,12 @@ public class BudgetController {
     public void removeRate(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey,
             @PathVariable long userId) {
         budgets.removeRate(user, idOrKey, userId);
+    }
+
+    @PostMapping("/api/v1/projects/{idOrKey}/budget/apply-rates")
+    public ApplyRatesResponse applyRates(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String idOrKey) {
+        return budgets.applyRates(user, idOrKey);
     }
 
     @GetMapping("/api/v1/issues/{idOrKey}/time")

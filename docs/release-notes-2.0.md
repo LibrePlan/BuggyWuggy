@@ -1,0 +1,69 @@
+# BuggyWuggy 2.0
+
+Release 2.0 is about work that is shared: time and money spent on it, queues of a team, issues
+that only some people may see, tests, and processes in which several people work one after the
+other. For the upgrade from 1.x, see the Installation Guide,
+[From 1.x to 2.0](installation.md#from-1x-to-20).
+
+## New
+
+### Time tracking and budgets
+
+Record the time you spent with a comment (*1h 30m*). The issue shows the total, also of its
+sub-tasks. A project can have a budget in hours and money, cost rates per person, and *Required
+time*: then every comment needs a time. Budgets and rates are only visible to *Budget managers*.
+See [Time tracking](user-guide.md#time-tracking).
+
+### Assigning to a group
+
+An issue can wait in the queue of a group, such as *Support*, until a member takes it; it can
+also be released back to the queue. Members see *Waiting in my groups* on *My issues* and get
+the mails of the issue while it waits. The board has a lane per queue. See
+[Assigning to a group](user-guide.md#assigning-to-a-group).
+
+### Restricted issues
+
+An issue can be visible only to its assignee, its group, chosen people and groups, and holders of
+*View restricted issues*. For everyone else it does not exist: not in search, counts, the board,
+links, mails or webhooks. See [Restricted issues](user-guide.md#restricted-issues).
+
+### Tests
+
+Test creators write test cases with steps per project, and copy them to other projects. A run is
+an issue of type *Test* with its own copy of the steps, each passed, failed or not run. A run
+that passes can resolve itself. Lists and the board show the progress; search filters on test
+case and outcome. See [Tests](user-guide.md#tests).
+
+### Processes
+
+Process creators describe a process once: steps for a user, a group, the person who starts it or
+someone chosen at the start, each waiting for other steps, with optional deadlines, test cases
+and hidden steps. Starting it creates an issue of type *Process* with a sub-task per step. A step
+becomes someone's turn, with a mail, when the steps it waits for are done. A rejected step, a
+failed test or a passed deadline escalates to the person who started it, who can reopen,
+reassign, skip, add steps or stop. The flow is shown as a tree. See
+[Processes](user-guide.md#processes).
+
+### Smaller changes
+
+- **Administration → Time tracking:** the currency and the length of a working day (for `4d`).
+- **Administration → Resolutions:** choose which resolutions count as done for a process step.
+- **New mails:** *Your turn*, *Process escalated* and *Process completed*, in English and Dutch,
+  changeable on **Administration → E-mail**.
+- **New webhook events:** `process.step_activated`, `process.escalated` and `process.completed`.
+- **New project permissions:** *Budget manager*, *View restricted issues*, *Test creator* and
+  *Process creator*, held by the project's *Administrators*.
+- **New setting:** `buggywuggy.processes.deadline-interval` (default 60 seconds).
+
+## Changed
+
+- Issue lists, the board, *My issues* and group queues leave out process steps that wait for
+  other steps. In the search, **More → Process step state** finds them.
+- The issue types *Test* and *Process* come after *Feature* in every list of types.
+- The project permissions of 2.0 can only be given through the role *Administrators* of a
+  project. A permission scheme editor is planned.
+
+## Upgrading
+
+Make a backup, replace the jar and start it. The database is upgraded automatically; existing
+issues stay as they were. Details: [From 1.x to 2.0](installation.md#from-1x-to-20).

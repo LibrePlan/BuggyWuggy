@@ -134,6 +134,7 @@ export type CommentTimeInfo = Schemas['CommentTimeInfo'];
 export type BudgetResponse = Schemas['BudgetResponse'];
 export type UpdateBudgetRequest = Schemas['UpdateBudgetRequest'];
 export type CostRateResponse = Schemas['CostRateResponse'];
+export type ApplyRatesResponse = Schemas['ApplyRatesResponse'];
 export type IssueTimeResponse = Schemas['IssueTimeResponse'];
 export type ProcessDefinitionSummary = Schemas['DefinitionSummary'];
 export type ProcessDefinitionResponse = Schemas['DefinitionResponse'];

@@ -365,7 +365,9 @@ in mails, through the API or in webhooks.
   Giving it without project administration is not possible in the web interface yet.
 - **Rates are frozen at booking**: a time keeps the rate of the moment it was entered, so a new
   rate applies only to time booked from then on. Time booked without a rate has no cost and is
-  shown as *hours without a cost rate*.
+  shown as *hours without a cost rate*. Once those people have a rate, **Apply current rates
+  where needed** (next to that line in the *Overview*) gives that time their current rate and
+  its cost, after a confirmation. Time that already had a rate keeps it.
 - **Time and budget** in the right column of an issue: the time and cost of the issue (with its
   sub-tasks, if it has them) and the budget of the project: used and remaining, with a bar that
   turns orange from 90 % and red over budget.

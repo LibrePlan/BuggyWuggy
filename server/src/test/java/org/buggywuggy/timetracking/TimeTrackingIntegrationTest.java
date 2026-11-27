@@ -131,6 +131,40 @@ class TimeTrackingIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void currentRatesCanBeAppliedToTimeBookedWithoutARate() {
+        ApiClient admin = setUp();
+        String key = createIssue(admin, "TT", "Task", "Clean the windows");
+        ApiClient ottoClient = loginAs("otto", "otto-password-12");
+        comment(ottoClient, key, "Front", 90);
+        comment(admin, key, "Back", 30);
+        rate(admin, otto, "40");
+        long withRate = id(comment(ottoClient, key, "Sides", 60));
+        rate(admin, otto, "50");
+
+        var rates = admin.get("/api/v1/projects/TT/cost-rates");
+        assertThat(rates.<List<Integer>>json("$[?(@.user.username == 'otto')].minutesWithoutRate"))
+                .containsExactly(90);
+        assertThat(ottoClient.post("/api/v1/projects/TT/budget/apply-rates", "").status()).isEqualTo(403);
+
+        // Otto's 90 minutes get his current rate of 50; the admin has no rate, so stays without.
+        var applied = admin.post("/api/v1/projects/TT/budget/apply-rates", "");
+        assertThat(applied.status()).as(applied.toString()).isEqualTo(200);
+        assertThat(applied.<Integer>json("$.minutesApplied")).isEqualTo(90);
+        assertThat(amount(applied, "$.cost")).isEqualByComparingTo("75");
+        assertThat(applied.<Integer>json("$.minutesWithoutRate")).isEqualTo(30);
+        // The entry that had a rate keeps the rate of its moment.
+        assertThat(jdbc.queryForObject("select cost from time_entry where comment_id = ?", BigDecimal.class,
+                withRate)).isEqualByComparingTo("40");
+        var budget = admin.get("/api/v1/projects/TT/budget");
+        assertThat(amount(budget, "$.used")).isEqualByComparingTo("115");
+        assertThat(budget.<Integer>json("$.minutesWithoutRate")).isEqualTo(30);
+
+        // Again: nothing left to apply.
+        assertThat(admin.post("/api/v1/projects/TT/budget/apply-rates", "").<Integer>json("$.minutesApplied"))
+                .isZero();
+    }
+
+    @Test
     void moneyIsOnlyForBudgetManagersAndTimeFollowsTheEditRights() {
         ApiClient admin = setUp();
         String key = createIssue(admin, "TT", "Task", "Fix the roof");

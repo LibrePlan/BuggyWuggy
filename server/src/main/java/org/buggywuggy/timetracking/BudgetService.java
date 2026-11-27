@@ -53,8 +53,13 @@ public class BudgetService {
     public record UpdateBudgetRequest(@ApiNullable BigDecimal amount, @NotNull Boolean timeRequired) {
     }
 
+    /** {@code minutesWithoutRate}: booked while the user had no rate, so without cost. */
     public record CostRateResponse(UserRef user, @ApiNullable BigDecimal hourlyRate, long minutes, BigDecimal cost,
-            boolean blocked) {
+            long minutesWithoutRate, boolean blocked) {
+    }
+
+    /** What {@code applyRates} did: time that got a rate and its cost, and time still without one. */
+    public record ApplyRatesResponse(long minutesApplied, BigDecimal cost, long minutesWithoutRate) {
     }
 
     public record SetCostRateRequest(@NotNull BigDecimal hourlyRate) {
@@ -161,7 +166,8 @@ public class BudgetService {
         for (UserRef person : users(new ArrayList<>(people))) {
             Totals totals = booked.getOrDefault(person.id(), new Totals(0, BigDecimal.ZERO, 0));
             BigDecimal rate = rates.get(person.id());
-            result.add(new CostRateResponse(person, rate, totals.minutes(), totals.cost(), required && rate == null));
+            result.add(new CostRateResponse(person, rate, totals.minutes(), totals.cost(),
+                    totals.minutesWithoutRate(), required && rate == null));
         }
         result.sort(java.util.Comparator.comparing((CostRateResponse r) -> r.hourlyRate() != null)
                 .thenComparing(r -> r.user().displayName().toLowerCase(java.util.Locale.ROOT)));
@@ -191,6 +197,29 @@ public class BudgetService {
         ProjectAccess access = writable(user, projectIdOrKey);
         jdbc.update("delete from project_cost_rate where project_id = :p and user_id = :u",
                 Map.of("p", access.projectId(), "u", userId));
+    }
+
+    /**
+     * Gives every time entry of the project that was booked without a cost rate the current rate
+     * of its author, with its cost. Entries that have a rate keep it (it was frozen at booking),
+     * and entries of people who still have no rate stay without.
+     */
+    @Transactional
+    public ApplyRatesResponse applyRates(BuggyWuggyPrincipal user, String projectIdOrKey) {
+        ProjectAccess access = writable(user, projectIdOrKey);
+        Map<String, Object> params = Map.of("p", access.projectId(), "now", Timestamp.from(clock.instant()));
+        ApplyRatesResponse applied = jdbc.queryForObject("""
+                with updated as (
+                    update time_entry t set hourly_rate = r.hourly_rate,
+                        cost = round(t.minutes * r.hourly_rate / 60, 2), updated_at = :now
+                    from project_cost_rate r
+                    where t.project_id = :p and t.hourly_rate is null
+                      and r.project_id = t.project_id and r.user_id = t.user_id
+                    returning t.minutes, t.cost)
+                select coalesce(sum(minutes), 0), coalesce(sum(cost), 0) from updated""",
+                params, (rs, n) -> new ApplyRatesResponse(rs.getLong(1), rs.getBigDecimal(2), 0));
+        long left = totals("project_id = :p", Map.of("p", access.projectId())).minutesWithoutRate();
+        return new ApplyRatesResponse(applied.minutesApplied(), applied.cost(), left);
     }
 
     // --- time of an issue --------------------------------------------------------------

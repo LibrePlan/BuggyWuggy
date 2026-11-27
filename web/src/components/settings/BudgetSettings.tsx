@@ -7,11 +7,12 @@ import { IconAlertTriangle, IconCheck, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { del, put, seg } from '../../api/client';
+import { del, post, put, seg } from '../../api/client';
 import { keys, useBudget, useCostRates } from '../../api/queries';
-import type { BudgetResponse, CostRateResponse, UpdateBudgetRequest } from '../../api/types';
+import type { ApplyRatesResponse, BudgetResponse, CostRateResponse, UpdateBudgetRequest } from '../../api/types';
 import { notifyError, notifySaved } from '../../lib/notify';
 import { formatTimeSpent } from '../../lib/timeSpent';
+import { HelpHint } from '../HelpHint';
 import { ErrorAlert, PageLoader } from '../QueryState';
 import { BudgetSummary, useMoney } from '../TimeBudgetPanel';
 
@@ -33,7 +34,7 @@ export function BudgetSettings({ projectKey, readOnly }: { projectKey: string; r
         <Title order={5} mb="xs">
           {t('budget.overview')}
         </Title>
-        <Stack gap={4} maw={360}>
+        <Stack gap={4} maw={560}>
           <Group justify="space-between">
             <Text size="sm" c="dimmed">
               {t('budget.hoursBooked')}
@@ -42,14 +43,79 @@ export function BudgetSettings({ projectKey, readOnly }: { projectKey: string; r
           </Group>
           <BudgetSummary budget={budget.data} />
           {budget.data.minutesWithoutRate > 0 && (
-            <Text size="sm" c="orange">
-              {t('budget.withoutRate', { time: formatTimeSpent(budget.data.minutesWithoutRate) })}
-            </Text>
+            <Group justify="space-between" gap="xs" wrap="nowrap">
+              <Text size="sm" c="orange">
+                {t('budget.withoutRate', { time: formatTimeSpent(budget.data.minutesWithoutRate) })}
+              </Text>
+              <ApplyRates
+                projectKey={projectKey}
+                rates={rates.data}
+                currency={budget.data.currency}
+                readOnly={readOnly}
+              />
+            </Group>
           )}
         </Stack>
       </Paper>
       <CostRates projectKey={projectKey} rates={rates.data} currency={budget.data.currency} readOnly={readOnly} />
     </Stack>
+  );
+}
+
+/**
+ * Gives time booked without a cost rate the current rate of its author, after a confirmation
+ * that says whose time gets which cost. Disabled while none of them has a rate yet.
+ */
+function ApplyRates({
+  projectKey,
+  rates,
+  currency,
+  readOnly,
+}: {
+  projectKey: string;
+  rates: CostRateResponse[];
+  currency: string;
+  readOnly: boolean;
+}) {
+  const { t } = useTranslation();
+  const money = useMoney(currency);
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateBudget(projectKey);
+  const waiting = rates.filter((r) => r.minutesWithoutRate > 0);
+  const ready = waiting.filter((r) => r.hourlyRate != null);
+  const still = waiting.filter((r) => r.hourlyRate == null);
+  const apply = useMutation({
+    mutationFn: () => post<ApplyRatesResponse>(`/api/v1/projects/${seg(projectKey)}/budget/apply-rates`),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: keys.costRates(projectKey) });
+      invalidate();
+      notifySaved(t('budget.applyRatesDone', { time: formatTimeSpent(result.minutesApplied), cost: money(result.cost) }));
+    },
+    onError: notifyError,
+  });
+  const minutes = (list: CostRateResponse[]) => list.reduce((sum, r) => sum + r.minutesWithoutRate, 0);
+  const names = (list: CostRateResponse[]) => list.map((r) => r.user.displayName).join(', ');
+  const confirm = () => {
+    const cost = ready.reduce((sum, r) => sum + (r.minutesWithoutRate * (r.hourlyRate ?? 0)) / 60, 0);
+    let text = t('budget.applyRatesConfirm', { time: formatTimeSpent(minutes(ready)), names: names(ready), cost: money(cost) });
+    if (still.length > 0) {
+      text += `\n\n${t('budget.applyRatesStill', { time: formatTimeSpent(minutes(still)), names: names(still) })}`;
+    }
+    if (window.confirm(text)) apply.mutate();
+  };
+  const disabled = readOnly || ready.length === 0;
+  return (
+    <Group gap={4} wrap="nowrap">
+      <Button size="xs" variant="light" disabled={disabled} loading={apply.isPending} onClick={confirm}>
+        {t('budget.applyRates')}
+      </Button>
+      {disabled && (
+        <HelpHint
+          anchor="budgets-and-cost-rates"
+          label={readOnly ? t('budget.applyRatesReadOnly') : t('budget.applyRatesNoRates')}
+        />
+      )}
+    </Group>
   );
 }
 

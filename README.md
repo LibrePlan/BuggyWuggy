@@ -22,12 +22,14 @@ Redmine and Trac.
 ## Documentation
 
 - Features: [docs/features.md](docs/features.md)
+- What is new in 2.0: [docs/release-notes-2.0.md](docs/release-notes-2.0.md)
 - Installation guide: [docs/installation.md](docs/installation.md)
 - User guide: [docs/user-guide.md](docs/user-guide.md)
 - Single sign-on (OpenID Connect): [docs/single-sign-on.md](docs/single-sign-on.md)
 - TaskWarrior urgency: [docs/taskwarrior.md](docs/taskwarrior.md)
 - Scope and decisions: [docs/scope.md](docs/scope.md)
 - Domain model: [docs/domain-model.md](docs/domain-model.md)
+- Branches, versions and releases: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Requirements
 
@@ -57,7 +59,9 @@ Major and minor versions are set by hand, e.g. a new minor version for a databas
 When a commit adds a database migration without a new minor version, the hook reminds you.
 `git commit --amend` keeps the version; `git commit --no-verify` skips the hook. The hook
 counts on `main`, on `develop/*` (the development branch of a major release, such as
-`develop/2.0`) and on `plan/*`; other branches keep their version.
+`develop/2.0`), on `plan/*` and on maintenance branches such as `v1`; other branches keep their
+version. Branches, releases and patches for an older release: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 1. Database
 

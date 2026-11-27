@@ -35,11 +35,11 @@ develop/2.0 ──●─────────●───●─────�
 - **`develop/2.0`** is made once from `main` and gets version `2.0.0` (`scripts/set-version.sh 2.0.0`). It is pushed to Forgejo only, not to GitHub, until 2.0 is released.
 - **Plan branches** are made from `develop/2.0` and merged back into it. One plan branch at a time.
 - **`main`** stays the 1.x line: fixes and small features go there as now, and are released as 1.4.x. After every 1.x release, `main` is merged into `develop/2.0`, so the branches do not drift apart.
-- **Release of 2.0:** `develop/2.0` is merged into `main`, the version is set to the release (e.g. `2.0.0` again, or the current `2.0.x`), and tagged as now. `v1` then continues as the 1.x maintenance branch.
+- **Release of 2.0:** `v1` is moved to the last 1.x commit of `main` and continues as the 1.x maintenance branch; its commits count on with the version hook. `main` is then fast-forwarded to `develop/2.0` (`main` is an ancestor of it, because `main` is merged into `develop/2.0` after every 1.x release), so all 2.0 commits appear on `main` with their own versions. The release is tagged with the version the hook counted (2.0.13 or later), not a version set by hand. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### Version numbers
 
-- The pre-commit hook bumps the patch version on `main`, on `develop/*` and on `plan/*` (now: `main` and `plan/*`). A plan branch counts on from `develop/2.0`.
+- The pre-commit hook bumps the patch version on `main`, on `develop/*`, on `plan/*` and on maintenance branches such as `v1`. A plan branch counts on from `develop/2.0`.
 - A merge of `main` into `develop/2.0` keeps the 2.0 version: the version lines conflict, and the 2.0 side wins (`scripts/set-version.sh` to the next 2.0.x).
 
 ### Database migrations

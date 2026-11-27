@@ -214,6 +214,12 @@
 ##     urgency.user.project.<key>.coefficient, by project key, e.g. {SHOP: 5.0, OPS: 2.0}
 #      projects: {}
 #
+## --- Processes --------------------------------------------------------------------------
+##  How often BuggyWuggy looks for process steps whose deadline passed (docs/user-guide.md,
+##  "Processes"). With several instances on one database, each step still escalates once.
+#  processes:
+#    deadline-interval: 60s
+#
 ## --- Logging ----------------------------------------------------------------------------
 #logging:
 #  file:
