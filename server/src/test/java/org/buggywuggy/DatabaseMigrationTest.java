@@ -114,6 +114,23 @@ class DatabaseMigrationTest {
         assertThat(found).isEqualTo(issueId);
     }
 
+    /**
+     * Issues and comments are deleted in bulk (a project, an issue with its comments). A foreign
+     * key to them without an index makes every deleted row scan the referring table (V106).
+     */
+    @Test
+    void everyForeignKeyToIssuesAndCommentsHasAnIndex() {
+        assertThat(jdbc.queryForList("""
+                select c.conrelid::regclass::text || '.' || a.attname
+                from pg_constraint c
+                join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+                where c.contype = 'f' and c.connamespace = current_schema()::regnamespace
+                  and c.confrelid in ('issue'::regclass, 'comment'::regclass)
+                  and not exists (select 1 from pg_index i
+                                  where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])""", String.class))
+                .isEmpty();
+    }
+
     @Test
     void rejectsInvalidProjectKey() {
         long userId = createUser("keytester");

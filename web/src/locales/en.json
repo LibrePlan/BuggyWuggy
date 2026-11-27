@@ -904,6 +904,43 @@
       "delete": "Delete",
       "deleteConfirm": "Delete the role {{name}}? Its members in every project and its permissions in every scheme are removed.",
       "permissionsHelp": "What a role may do is set in the permission schemes."
+    },
+    "backup": {
+      "title": "Backup",
+      "intro": "A backup holds all data of BuggyWuggy: the database and the attachment files. Use it to move BuggyWuggy to another server, to make a test copy, or to go back after a mistake. For regular backups, use pg_dump and a copy of the data directory (see the installation guide).",
+      "backupTitle": "Backup data",
+      "backupText": "Downloads a zip file with the database and all attachments, made while BuggyWuggy keeps running. It holds every password hash, e-mail address and restricted issue: keep it as safe as the server itself.",
+      "backupSecrets": "The keys in the data directory's secrets folder are not in the backup. On this server, a restore keeps everyone's second-factor login and the webhook secrets; on another server they are reset, unless you copy that folder too.",
+      "backup": "Backup data",
+      "restoreTitle": "Restore data",
+      "restoreText": "Replaces all data and attachments of this BuggyWuggy with those of a backup. The zip is checked first; nothing changes until you confirm.",
+      "restore": "Restore data…",
+      "uploading": "Uploading: {{percent}}%",
+      "checking": "Checking the backup…",
+      "notRestorable": "This file cannot be restored",
+      "contents": "Contents of the backup",
+      "made": "Made",
+      "madeText": "{{date}} by {{name}}, BuggyWuggy {{version}}",
+      "older": "older version: is upgraded",
+      "holds": "Holds",
+      "holdsText": "projects: {{projects}}, issues: {{issues}}, users: {{users}}",
+      "attachments": "Attachments",
+      "attachmentsText": "files: {{count}}, {{size}}",
+      "missing": "({{count}} files were missing when the backup was made)",
+      "twoFactor": "Second factor",
+      "twoFactorKept": "Kept: the backup was made with this server's key.",
+      "twoFactorReset": "Reset: the backup has another key. {{count}} users set up their second factor again at their next login.",
+      "webhooks": "Webhooks",
+      "webhooksKept": "Kept: the backup was made with this server's key.",
+      "webhooksReset": "Reset: the backup has another key. {{count}} webhooks are switched off; give each a new secret and switch it on.",
+      "warning": "Restoring deletes all current data and attachments of BuggyWuggy, and logs everyone out, you too. While it runs, BuggyWuggy cannot be used.",
+      "confirmLabel": "Type {{word}} to confirm",
+      "password": "Your password",
+      "code": "Code of your second factor",
+      "recentLogin": "You log in with single sign-on: the restore needs a login of at most {{minutes}} minutes ago. Log out and in again if needed.",
+      "restoreNow": "Restore now",
+      "another": "Choose another file",
+      "lastRestore": "Last restore: {{date}} by {{name}}, from a backup of {{backupDate}} (BuggyWuggy {{version}})."
     }
   },
   "settings": {
@@ -1615,5 +1652,24 @@
       "ANYONE_LOGGED_IN": "being logged in",
       "GLOBAL_ADMINISTRATOR": "being a BuggyWuggy administrator"
     }
+  },
+  "maintenance": {
+    "title": "Restoring a backup",
+    "wait": "BuggyWuggy is replacing all data with that of a backup. This page continues by itself when it is done.",
+    "phase": {
+      "STAGING": "Preparing the database",
+      "LOADING": "Loading table {{item}} ({{current}} of {{total}})",
+      "MIGRATING": "Upgrading the data to this version",
+      "ATTACHMENTS": "Unpacking attachments ({{current}} of {{total}})",
+      "SWAPPING": "Replacing the data",
+      "DONE": "Done",
+      "FAILED": "Failed"
+    },
+    "done": "The backup has been restored",
+    "doneText": "Everyone has been logged out. Log in with an account of the backup.",
+    "failed": "The restore failed",
+    "failedText": "Nothing has changed: BuggyWuggy has the data it had before.",
+    "login": "Log in",
+    "continue": "Continue"
   }
 }

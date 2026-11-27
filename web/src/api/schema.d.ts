@@ -980,6 +980,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/restore/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/project-roles": {
         parameters: {
             query?: never;
@@ -1165,7 +1197,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1748,6 +1780,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["maintenance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/languages": {
         parameters: {
             query?: never;
@@ -2132,6 +2180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/restore/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_10"];
+        put?: never;
+        post?: never;
+        delete: operations["discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/mail/templates": {
         parameters: {
             query?: never;
@@ -2324,6 +2388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["backup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backup/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/myself/tokens/{id}": {
         parameters: {
             query?: never;
@@ -2446,7 +2542,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["discard"];
+        delete: operations["discard_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3419,6 +3515,51 @@ export interface components {
             password?: string;
             systemAdmin?: boolean;
         };
+        Problem: {
+            code: string;
+            message: string;
+        };
+        RestoreCheckResponse: {
+            id: string;
+            restorable: boolean;
+            problems: components["schemas"]["Problem"][];
+            summary: components["schemas"]["Summary"] | null;
+        };
+        Summary: {
+            applicationVersion: string;
+            commit: string | null;
+            demo: boolean;
+            databaseVersion: string;
+            olderVersion: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string;
+            /** Format: int64 */
+            projects: number;
+            /** Format: int64 */
+            issues: number;
+            /** Format: int64 */
+            users: number;
+            /** Format: int64 */
+            attachments: number;
+            /** Format: int64 */
+            attachmentBytes: number;
+            /** Format: int32 */
+            missingAttachments: number;
+            /** @enum {string} */
+            twoFactor: "KEPT" | "RESET";
+            /** Format: int64 */
+            twoFactorUsers: number;
+            /** @enum {string} */
+            webhooks: "KEPT" | "RESET";
+            /** Format: int64 */
+            webhookCount: number;
+        };
+        StartRestoreRequest: {
+            confirmation?: string;
+            password?: string;
+            code?: string;
+        };
         CreateSchemeRequest: {
             name: string;
             description?: string;
@@ -3962,6 +4103,19 @@ export interface components {
             color: string | null;
             isDefault: boolean;
         };
+        MaintenanceResponse: {
+            restoring: boolean;
+            /** @enum {string|null} */
+            phase: "STAGING" | "LOADING" | "MIGRATING" | "ATTACHMENTS" | "SWAPPING" | "DONE" | "FAILED" | null;
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            total: number;
+            item: string | null;
+            /** Format: date-time */
+            finishedAt: string | null;
+            error: string | null;
+        };
         Term: {
             name: string;
             /** Format: double */
@@ -4248,6 +4402,13 @@ export interface components {
         GlobalPermissionResponse: {
             permission: string;
             groups: components["schemas"]["GroupRef"][];
+        };
+        BackupStatusResponse: {
+            lastRestore: string | null;
+            passwordRequired: boolean;
+            codeRequired: boolean;
+            /** Format: int32 */
+            recentLoginMinutes: number;
         };
     };
     responses: never;
@@ -6563,6 +6724,50 @@ export interface operations {
             };
         };
     };
+    upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestoreCheckResponse"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRestoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     roles: {
         parameters: {
             query?: never;
@@ -6905,7 +7110,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -8131,6 +8336,26 @@ export interface operations {
             };
         };
     };
+    maintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MaintenanceResponse"];
+                };
+            };
+        };
+    };
     enabled: {
         parameters: {
             query?: never;
@@ -8649,6 +8874,48 @@ export interface operations {
             };
         };
     };
+    get_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestoreCheckResponse"];
+                };
+            };
+        };
+    };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     templates: {
         parameters: {
             query?: never;
@@ -8905,6 +9172,44 @@ export interface operations {
             };
         };
     };
+    backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    status_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BackupStatusResponse"];
+                };
+            };
+        };
+    };
     deleteMyToken: {
         parameters: {
             query?: never;
@@ -9052,7 +9357,7 @@ export interface operations {
             };
         };
     };
-    discard: {
+    discard_1: {
         parameters: {
             query?: never;
             header?: never;

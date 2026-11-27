@@ -1,0 +1,679 @@
+/*
+ * BuggyWuggy — open source, self-hosted issue tracker
+ * Copyright (C) 2026 The BuggyWuggy contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+package org.buggywuggy.backup;
+
+import static org.buggywuggy.common.ApiException.badRequest;
+import static org.buggywuggy.common.ApiException.conflict;
+import static org.buggywuggy.common.ApiException.notFound;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Enumeration;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import javax.sql.DataSource;
+import org.buggywuggy.backup.BackupDtos.Problem;
+import org.buggywuggy.backup.BackupDtos.RestoreCheckResponse;
+import org.buggywuggy.backup.BackupDtos.SecretOutcome;
+import org.buggywuggy.backup.BackupDtos.StartRestoreRequest;
+import org.buggywuggy.backup.BackupDtos.Summary;
+import org.buggywuggy.backup.Maintenance.Phase;
+import org.buggywuggy.demo.DemoMode;
+import org.buggywuggy.security.BuggyWuggyPrincipal;
+import org.buggywuggy.security.twofactor.TwoFactorService;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationVersion;
+import org.postgresql.PGConnection;
+import org.postgresql.copy.CopyManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Restores a backup zip (docs/plan-backup-restore.md). An upload is checked completely before
+ * anything changes. The restore loads the backup into a separate schema made by the migrations
+ * of the backup's version, migrates it to this version, unpacks the attachments next to the
+ * current ones, and only then replaces all data in one transaction and swaps the attachment
+ * directories. Until that transaction commits, the current data is untouched.
+ */
+@Service
+public class RestoreService {
+
+    private static final Logger log = LoggerFactory.getLogger(RestoreService.class);
+
+    /** The schema the backup is loaded into before it replaces the data. */
+    static final String STAGING = "bw_restore";
+    /** Users who log in with single sign-on only confirm a restore within this time after logging in. */
+    private static final Duration RECENT_LOGIN = Duration.ofMinutes(15);
+    private static final String CONFIRMATION = "RESTORE";
+
+    /** An uploaded and checked zip. */
+    private record Upload(String id, Path file, BackupManifest manifest, List<Problem> problems) {
+    }
+
+    private final DataSource dataSource;
+    private final JdbcConnectionDetails connection;
+    private final BackupService backups;
+    private final Maintenance maintenance;
+    private final DemoMode demo;
+    private final PasswordEncoder passwords;
+    private final TwoFactorService twoFactor;
+    private final MessageSource messages;
+    private final JsonMapper json;
+    private final Clock clock;
+    private final Path dataDir;
+    private final Path uploads;
+    private final Map<String, Upload> checked = new ConcurrentHashMap<>();
+
+    public RestoreService(DataSource dataSource, JdbcConnectionDetails connection, BackupService backups,
+            Maintenance maintenance, DemoMode demo, PasswordEncoder passwords, TwoFactorService twoFactor,
+            MessageSource messages, JsonMapper json, Clock clock, @Value("${buggywuggy.data-dir}") Path dataDir) {
+        this.dataSource = dataSource;
+        this.connection = connection;
+        this.backups = backups;
+        this.maintenance = maintenance;
+        this.demo = demo;
+        this.passwords = passwords;
+        this.twoFactor = twoFactor;
+        this.messages = messages;
+        this.json = json;
+        this.clock = clock;
+        this.dataDir = dataDir.toAbsolutePath().normalize();
+        this.uploads = this.dataDir.resolve("restore");
+    }
+
+    // --- upload and check ------------------------------------------------------------
+
+    /** Stores an uploaded zip (replacing an earlier upload) and checks it; changes nothing else. */
+    public RestoreCheckResponse upload(InputStream body) {
+        if (maintenance.restoring()) {
+            throw conflict("backup.restore-running");
+        }
+        discardAll();
+        String id = UUID.randomUUID().toString();
+        Path file = uploads.resolve(id + ".zip");
+        try {
+            Files.createDirectories(uploads);
+            try (OutputStream out = Files.newOutputStream(file)) {
+                body.transferTo(out);
+            }
+        } catch (IOException e) {
+            deleteQuietly(file);
+            log.warn("Restore: storing the upload failed", e);
+            throw badRequest("backup.upload-failed", e.getMessage());
+        }
+        Upload upload = check(id, file);
+        checked.put(id, upload);
+        return response(upload);
+    }
+
+    public RestoreCheckResponse get(String id) {
+        return response(find(id));
+    }
+
+    public void discard(String id) {
+        Upload upload = find(id);
+        checked.remove(id);
+        deleteQuietly(upload.file());
+    }
+
+    private Upload check(String id, Path file) {
+        List<Problem> problems = new ArrayList<>();
+        BackupManifest manifest = null;
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            ZipEntry manifestEntry = zip.getEntry(BackupManifest.MANIFEST);
+            if (manifestEntry == null) {
+                problems.add(problem("backup.no-manifest"));
+                return new Upload(id, file, null, problems);
+            }
+            try (InputStream in = zip.getInputStream(manifestEntry)) {
+                manifest = json.readValue(in.readNBytes(10 * 1024 * 1024), BackupManifest.class);
+            } catch (RuntimeException e) {
+                problems.add(problem("backup.unknown-format"));
+                return new Upload(id, file, null, problems);
+            }
+            if (!BackupManifest.FORMAT.equals(manifest.format())
+                    || manifest.formatVersion() != BackupManifest.FORMAT_VERSION
+                    || manifest.tables() == null || manifest.attachments() == null
+                    || manifest.databaseVersion() == null) {
+                problems.add(problem("backup.unknown-format"));
+                return new Upload(id, file, null, problems);
+            }
+            checkVersions(manifest, problems);
+            checkEntries(zip, manifest, problems);
+            checkSpace(manifest, file, problems);
+        } catch (IOException e) {
+            problems.add(problem("backup.not-a-zip"));
+        }
+        return new Upload(id, file, manifest, problems);
+    }
+
+    private void checkVersions(BackupManifest manifest, List<Problem> problems) {
+        String current = currentDatabaseVersion();
+        if (MigrationVersion.fromVersion(manifest.databaseVersion())
+                .isNewerThan(MigrationVersion.fromVersion(current).getVersion())) {
+            problems.add(problem("backup.newer-version", manifest.applicationVersion(), backups.applicationVersion()));
+        }
+        if (manifest.demo() != demo.enabled()) {
+            problems.add(problem(manifest.demo() ? "backup.demo-backup" : "backup.demo-installation"));
+        }
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement();
+                ResultSet rs = s.executeQuery("select has_database_privilege(current_database(), 'CREATE')")) {
+            if (rs.next() && !rs.getBoolean(1)) {
+                problems.add(problem("backup.no-create-privilege"));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Every entry of the manifest exists with its checksum; no other entries. */
+    private void checkEntries(ZipFile zip, BackupManifest manifest, List<Problem> problems) throws IOException {
+        Set<String> expected = new HashSet<>();
+        expected.add(BackupManifest.MANIFEST);
+        for (BackupManifest.Table t : manifest.tables()) {
+            if (t.name() == null || !t.name().matches("[a-z_][a-z0-9_]*") || t.columns() == null || t.columns().isEmpty()
+                    || t.columns().stream().anyMatch(col -> col == null || !col.matches("[a-z_][a-z0-9_]*"))) {
+                problems.add(problem("backup.unknown-format"));
+                return;
+            }
+            expected.add(t.entry());
+        }
+        for (BackupManifest.Attachment a : manifest.attachments()) {
+            if (a.key() == null || !a.key().matches("[0-9a-f]{32}")) {
+                problems.add(problem("backup.unknown-format"));
+                return;
+            }
+            expected.add(a.entry());
+        }
+        Enumeration<? extends ZipEntry> entries = zip.entries();
+        while (entries.hasMoreElements()) {
+            String name = entries.nextElement().getName();
+            if (!expected.contains(name)) {
+                problems.add(problem("backup.unexpected-entry", name));
+                return;
+            }
+        }
+        for (BackupManifest.Table t : manifest.tables()) {
+            if (!verify(zip, t.entry(), t.bytes(), t.sha256(), t.rows(), problems)) {
+                return;
+            }
+        }
+        for (BackupManifest.Attachment a : manifest.attachments()) {
+            if (!verify(zip, a.entry(), a.bytes(), a.sha256(), -1, problems)) {
+                return;
+            }
+        }
+    }
+
+    /** Reads an entry, never more than its size in the manifest; rows: newlines of a COPY file, -1 to skip. */
+    private boolean verify(ZipFile zip, String name, long bytes, String sha256, long rows, List<Problem> problems)
+            throws IOException {
+        ZipEntry entry = zip.getEntry(name);
+        if (entry == null) {
+            problems.add(problem("backup.missing-entry", name));
+            return false;
+        }
+        BackupService.Digesting digest = new BackupService.Digesting(OutputStream.nullOutputStream());
+        long lines = 0;
+        try (InputStream in = zip.getInputStream(entry)) {
+            byte[] buffer = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buffer)) > 0) {
+                digest.write(buffer, 0, n);
+                if (digest.bytes > bytes) {
+                    break;
+                }
+                for (int i = 0; i < n; i++) {
+                    if (buffer[i] == '\n') {
+                        lines++;
+                    }
+                }
+            }
+        }
+        if (digest.bytes != bytes || !digest.sha256().equals(sha256) || (rows >= 0 && lines != rows)) {
+            problems.add(problem("backup.checksum", name));
+            return false;
+        }
+        return true;
+    }
+
+    private void checkSpace(BackupManifest manifest, Path file, List<Problem> problems) throws IOException {
+        long attachments = manifest.attachments().stream().mapToLong(BackupManifest.Attachment::bytes).sum();
+        long free = Files.getFileStore(dataDir).getUsableSpace();
+        // The attachments are unpacked next to the current ones before the swap.
+        if (free < attachments + 100L * 1024 * 1024) {
+            problems.add(problem("backup.disk-space", attachments / (1024 * 1024) + 100, free / (1024 * 1024)));
+        }
+    }
+
+    private RestoreCheckResponse response(Upload u) {
+        BackupManifest m = u.manifest();
+        Summary summary = null;
+        if (m != null) {
+            Map<String, String> current = backups.secretKeyFingerprints();
+            Map<String, String> theirs = m.secretKeys() == null ? Map.of() : m.secretKeys();
+            boolean sameTwoFactorKey = current.get("two-factor").equals(theirs.get("two-factor"));
+            boolean sameWebhookKey = current.get("webhook").equals(theirs.get("webhook"));
+            summary = new Summary(m.applicationVersion(), m.commit(), m.demo(), m.databaseVersion(),
+                    MigrationVersion.fromVersion(m.databaseVersion())
+                            .compareTo(MigrationVersion.fromVersion(currentDatabaseVersion())) < 0,
+                    m.createdAt(), m.createdBy(), m.rowsOf("project"), m.rowsOf("issue"), m.rowsOf("user_account"),
+                    m.attachments().size(), m.attachments().stream().mapToLong(BackupManifest.Attachment::bytes).sum(),
+                    m.missingAttachments() == null ? 0 : m.missingAttachments().size(),
+                    sameTwoFactorKey ? SecretOutcome.KEPT : SecretOutcome.RESET, m.rowsOf("user_two_factor"),
+                    sameWebhookKey ? SecretOutcome.KEPT : SecretOutcome.RESET, m.rowsOf("webhook"));
+        }
+        return new RestoreCheckResponse(u.id(), u.problems().isEmpty(), u.problems(), summary);
+    }
+
+    // --- start -----------------------------------------------------------------------
+
+    /**
+     * Starts the restore of a checked upload after the confirmation: "RESTORE", the password (or
+     * a recent login with single sign-on) and the second factor when the user has one.
+     */
+    public void start(BuggyWuggyPrincipal user, String id, StartRestoreRequest request) {
+        Upload upload = find(id);
+        if (!upload.problems().isEmpty()) {
+            throw conflict("backup.not-restorable");
+        }
+        if (!CONFIRMATION.equals(request.confirmation())) {
+            throw badRequest("backup.confirmation", CONFIRMATION);
+        }
+        confirmIdentity(user, request);
+        Integer imports = queryInt("select count(*) from import_job where status = 'RUNNING'");
+        if (imports != null && imports > 0) {
+            throw conflict("backup.import-running");
+        }
+        if (!maintenance.begin()) {
+            throw conflict("backup.restore-running");
+        }
+        checked.remove(id);
+        log.info("Restore started by {} from a backup of {} made on {} by {}", user.getUsername(),
+                upload.manifest().applicationVersion(), upload.manifest().createdAt(), upload.manifest().createdBy());
+        Thread.ofPlatform().name("restore").start(() -> run(upload, user.getUsername()));
+    }
+
+    private void confirmIdentity(BuggyWuggyPrincipal user, StartRestoreRequest request) {
+        record Account(String passwordHash, Instant lastLogin) {
+        }
+        Account account;
+        try (Connection c = dataSource.getConnection();
+                PreparedStatement s = c.prepareStatement(
+                        "select password_hash, last_login_at from user_account where id = ?")) {
+            s.setLong(1, user.id());
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                Timestamp last = rs.getTimestamp(2);
+                account = new Account(rs.getString(1), last == null ? null : last.toInstant());
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+        if (account.passwordHash() != null) {
+            if (request.password() == null || !passwords.matches(request.password(), account.passwordHash())) {
+                throw badRequest("backup.password");
+            }
+        } else if (account.lastLogin() == null || account.lastLogin().isBefore(clock.instant().minus(RECENT_LOGIN))) {
+            throw badRequest("backup.login-again", RECENT_LOGIN.toMinutes());
+        }
+        if (twoFactor.isEnrolled(user.id())
+                && (request.code() == null || twoFactor.verify(user.id(), request.code())
+                        == TwoFactorService.Verification.FAILED)) {
+            throw badRequest("backup.two-factor-code");
+        }
+    }
+
+    // --- the restore -----------------------------------------------------------------
+
+    private void run(Upload upload, String username) {
+        BackupManifest manifest = upload.manifest();
+        Path newAttachments = dataDir.resolve("attachments.new");
+        DriverManagerDataSource staging = stagingDataSource();
+        try (ZipFile zip = new ZipFile(upload.file().toFile())) {
+            maintenance.progress(Phase.STAGING, 0, 0, null);
+            execute("drop schema if exists " + STAGING + " cascade");
+            execute("create schema " + STAGING);
+            flyway(staging).target(manifest.databaseVersion()).load().migrate();
+
+            load(staging, zip, manifest);
+
+            maintenance.progress(Phase.MIGRATING, 0, 0, null);
+            flyway(staging).load().migrate();
+
+            unpackAttachments(zip, manifest, newAttachments);
+
+            maintenance.progress(Phase.SWAPPING, 0, 0, null);
+            swap(manifest, username);
+            swapAttachments(newAttachments);
+
+            execute("drop schema " + STAGING + " cascade");
+            deleteQuietly(upload.file());
+            maintenance.done(clock.instant());
+            log.info("Restore done: the data of the backup made on {} by {} replaced all data",
+                    manifest.createdAt(), manifest.createdBy());
+        } catch (Exception e) {
+            log.error("Restore failed; the data is unchanged", e);
+            try {
+                execute("drop schema if exists " + STAGING + " cascade");
+            } catch (RuntimeException cleanup) {
+                log.warn("Restore: cannot drop the schema {}", STAGING, cleanup);
+            }
+            deleteTree(newAttachments);
+            deleteQuietly(upload.file());
+            maintenance.failed(clock.instant(), e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        }
+    }
+
+    /** The backup into the staging schema, which the migrations made at the backup's version. */
+    private void load(DataSource staging, ZipFile zip, BackupManifest manifest) throws SQLException, IOException {
+        try (Connection c = staging.getConnection()) {
+            c.setAutoCommit(false);
+            try (Statement s = c.createStatement()) {
+                s.execute("set search_path to " + STAGING + ", public");
+            }
+            List<DatabaseSchema.ForeignKey> keys = DatabaseSchema.foreignKeys(c, STAGING);
+            DatabaseSchema.dropForeignKeys(c, STAGING, keys);
+            Map<String, List<String>> tables = DatabaseSchema.dataTables(c, STAGING);
+            try (Statement s = c.createStatement()) {
+                s.execute("truncate table " + String.join(", ",
+                        tables.keySet().stream().map(t -> STAGING + "." + DatabaseSchema.q(t)).toList()));
+            }
+            CopyManager copy = c.unwrap(PGConnection.class).getCopyAPI();
+            int n = 0;
+            for (BackupManifest.Table t : manifest.tables()) {
+                maintenance.progress(Phase.LOADING, ++n, manifest.tables().size(), t.name());
+                if (!tables.containsKey(t.name())) {
+                    throw new IllegalStateException("The backup has a table " + t.name()
+                            + " that database version " + manifest.databaseVersion() + " does not have");
+                }
+                try (InputStream in = zip.getInputStream(zip.getEntry(t.entry()))) {
+                    long rows = copy.copyIn("copy " + STAGING + "." + DatabaseSchema.q(t.name()) + " ("
+                            + DatabaseSchema.columnList(t.columns()) + ") from stdin", in);
+                    if (rows != t.rows()) {
+                        throw new IllegalStateException("Table " + t.name() + ": " + rows + " rows loaded, "
+                                + t.rows() + " in the backup");
+                    }
+                }
+            }
+            DatabaseSchema.addForeignKeys(c, STAGING, keys);
+            c.commit();
+        }
+    }
+
+    private void unpackAttachments(ZipFile zip, BackupManifest manifest, Path target) throws IOException {
+        deleteTree(target);
+        Files.createDirectories(target);
+        int n = 0;
+        for (BackupManifest.Attachment a : manifest.attachments()) {
+            if (++n % 50 == 1 || n == manifest.attachments().size()) {
+                maintenance.progress(Phase.ATTACHMENTS, n, manifest.attachments().size(), null);
+            }
+            Path file = target.resolve(a.key().substring(0, 2)).resolve(a.key());
+            Files.createDirectories(file.getParent());
+            BackupService.Digesting digest;
+            try (InputStream in = zip.getInputStream(zip.getEntry(a.entry()));
+                    OutputStream out = Files.newOutputStream(file)) {
+                digest = new BackupService.Digesting(out);
+                in.transferTo(digest);
+            }
+            if (digest.bytes != a.bytes() || !digest.sha256().equals(a.sha256())) {
+                throw new IOException("Attachment " + a.key() + " differs from the backup's checksum");
+            }
+        }
+    }
+
+    /** Replaces all data with that of the staging schema, in one transaction. */
+    private void swap(BackupManifest manifest, String username) throws SQLException {
+        try (Connection c = dataSource.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                String schema;
+                try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("select current_schema()")) {
+                    rs.next();
+                    schema = rs.getString(1);
+                }
+                try (Statement s = c.createStatement()) {
+                    s.execute("set local lock_timeout = '60s'");
+                }
+                Map<String, List<String>> tables = DatabaseSchema.tables(c, schema);
+                tables.remove("flyway_schema_history");
+                Map<String, List<String>> staged = DatabaseSchema.dataTables(c, STAGING);
+                Map<String, String> identities = DatabaseSchema.identityColumns(c, schema);
+                List<DatabaseSchema.ForeignKey> keys = DatabaseSchema.foreignKeys(c, schema);
+                DatabaseSchema.dropForeignKeys(c, schema, keys);
+                try (Statement s = c.createStatement()) {
+                    // The login sessions too: everyone logs in again, with the accounts of the backup.
+                    s.execute("truncate table " + String.join(", ",
+                            tables.keySet().stream().map(t -> DatabaseSchema.q(schema) + "." + DatabaseSchema.q(t))
+                                    .toList()));
+                    for (Map.Entry<String, List<String>> t : staged.entrySet()) {
+                        List<String> columns = tables.get(t.getKey());
+                        if (columns == null) {
+                            throw new IllegalStateException("Table " + t.getKey() + " is not in this database");
+                        }
+                        String list = DatabaseSchema.columnList(columns);
+                        s.execute("insert into " + DatabaseSchema.q(schema) + "." + DatabaseSchema.q(t.getKey())
+                                + " (" + list + ")" + (identities.containsKey(t.getKey()) ? " overriding system value" : "")
+                                + " select " + list + " from " + STAGING + "." + DatabaseSchema.q(t.getKey()));
+                    }
+                    for (Map.Entry<String, String> id : identities.entrySet()) {
+                        String table = DatabaseSchema.q(schema) + "." + DatabaseSchema.q(id.getKey());
+                        s.execute("select setval(pg_get_serial_sequence('" + table.replace("'", "''") + "', '"
+                                + id.getValue() + "'), coalesce((select max(" + DatabaseSchema.q(id.getValue())
+                                + ") from " + table + "), 0) + 1, false)");
+                    }
+                }
+                DatabaseSchema.addForeignKeys(c, schema, keys);
+                afterLoad(c, manifest, username);
+                c.commit();
+            } catch (SQLException | RuntimeException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * Nothing waiting in the backup is sent now; secrets of another key are reset; the restore
+     * is remembered.
+     */
+    private void afterLoad(Connection c, BackupManifest manifest, String username) throws SQLException {
+        Map<String, String> current = backups.secretKeyFingerprints();
+        Map<String, String> theirs = manifest.secretKeys() == null ? Map.of() : manifest.secretKeys();
+        Timestamp now = Timestamp.from(clock.instant());
+        try (PreparedStatement mail = c.prepareStatement("""
+                update mail_message set status = 'FAILED', last_error = 'Not sent: a backup was restored'
+                where status = 'PENDING'""");
+                PreparedStatement outbox = c.prepareStatement("""
+                update outbox_event set processed_at = ?, last_error = 'Not processed: a backup was restored'
+                where processed_at is null""");
+                PreparedStatement webhooks = c.prepareStatement("""
+                update webhook_delivery set status = 'FAILED', last_error = 'Not sent: a backup was restored'
+                where status = 'PENDING'""")) {
+            mail.executeUpdate();
+            outbox.setTimestamp(1, now);
+            outbox.executeUpdate();
+            webhooks.executeUpdate();
+        }
+        try (Statement s = c.createStatement()) {
+            if (!current.get("two-factor").equals(theirs.get("two-factor"))) {
+                // The secrets were encrypted with another key: set up again at the next login.
+                s.execute("delete from user_recovery_code");
+                s.execute("delete from user_two_factor");
+                log.warn("Restore: the backup has another two-factor key; second-factor login was reset");
+            }
+            if (!current.get("webhook").equals(theirs.get("webhook"))) {
+                s.execute("update webhook set active = false, secret_encrypted = ''::bytea");
+                log.warn("Restore: the backup has another webhook key; webhooks were switched off without secret");
+            }
+        }
+        try (PreparedStatement s = c.prepareStatement("""
+                insert into application_setting (key, value) values ('backup.last-restore', cast(? as jsonb))
+                on conflict (key) do update set value = excluded.value""")) {
+            s.setString(1, json.writeValueAsString(Map.of(
+                    "restoredAt", clock.instant().toString(), "restoredBy", username,
+                    "backupCreatedAt", String.valueOf(manifest.createdAt()),
+                    "backupCreatedBy", String.valueOf(manifest.createdBy()),
+                    "backupVersion", String.valueOf(manifest.applicationVersion()))));
+            s.executeUpdate();
+        }
+    }
+
+    private void swapAttachments(Path newAttachments) throws IOException {
+        Path current = dataDir.resolve("attachments");
+        Path old = dataDir.resolve("attachments.old");
+        deleteTree(old);
+        if (Files.exists(current)) {
+            Files.move(current, old, StandardCopyOption.ATOMIC_MOVE);
+        }
+        Files.move(newAttachments, current, StandardCopyOption.ATOMIC_MOVE);
+        deleteTree(old);
+    }
+
+    public BackupDtos.BackupStatusResponse status(BuggyWuggyPrincipal user) {
+        boolean password;
+        try (Connection c = dataSource.getConnection();
+                PreparedStatement s = c.prepareStatement("select password_hash is not null from user_account where id = ?")) {
+            s.setLong(1, user.id());
+            try (ResultSet rs = s.executeQuery()) {
+                password = rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+        return new BackupDtos.BackupStatusResponse(lastRestore(), password, twoFactor.isEnrolled(user.id()),
+                (int) RECENT_LOGIN.toMinutes());
+    }
+
+    /** When the last restore was, from {@code application_setting}; null when never. */
+    public String lastRestore() {
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement();
+                ResultSet rs = s.executeQuery(
+                        "select value::text from application_setting where key = 'backup.last-restore'")) {
+            return rs.next() ? rs.getString(1) : null;
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // --- helpers ---------------------------------------------------------------------
+
+    private org.flywaydb.core.api.configuration.FluentConfiguration flyway(DataSource staging) {
+        return Flyway.configure().dataSource(staging).schemas(STAGING).defaultSchema(STAGING)
+                .locations("classpath:db/migration");
+    }
+
+    /** Own connections for the staging schema, so a changed search path never reaches the pool. */
+    private DriverManagerDataSource stagingDataSource() {
+        DriverManagerDataSource ds = new DriverManagerDataSource(connection.getJdbcUrl(), connection.getUsername(),
+                connection.getPassword());
+        java.util.Properties properties = new java.util.Properties();
+        properties.setProperty("options", "-c search_path=" + STAGING + ",public");
+        ds.setConnectionProperties(properties);
+        return ds;
+    }
+
+    private String currentDatabaseVersion() {
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement();
+                ResultSet rs = s.executeQuery("select current_schema()")) {
+            rs.next();
+            return DatabaseSchema.flywayVersion(c, rs.getString(1));
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void execute(String sql) {
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
+            s.execute(sql);
+        } catch (SQLException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private Integer queryInt(String sql) {
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement();
+                ResultSet rs = s.executeQuery(sql)) {
+            return rs.next() ? rs.getInt(1) : null;
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private Upload find(String id) {
+        Upload upload = checked.get(id);
+        if (upload == null) {
+            throw notFound("backup.upload-not-found");
+        }
+        return upload;
+    }
+
+    private Problem problem(String code, Object... args) {
+        return new Problem(code, messages.getMessage(code, args, code, LocaleContextHolder.getLocale()));
+    }
+
+    private void discardAll() {
+        checked.clear();
+        if (Files.isDirectory(uploads)) {
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(uploads)) {
+                files.forEach(RestoreService::deleteQuietly);
+            } catch (IOException e) {
+                log.warn("Restore: cannot clean {}", uploads, e);
+            }
+        }
+    }
+
+    private static void deleteQuietly(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            log.warn("Cannot delete {}", file, e);
+        }
+    }
+
+    private static void deleteTree(Path dir) {
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> paths = Files.walk(dir)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(RestoreService::deleteQuietly);
+        } catch (IOException e) {
+            log.warn("Cannot delete {}", dir, e);
+        }
+    }
+}

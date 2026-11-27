@@ -1,6 +1,6 @@
 # Backup and restore from the web interface
 
-Status: plan, decisions taken · Last updated: 2026-11-27 · See also: [installation.md](installation.md) (*Backups*), [plan-release-2.0.md](plan-release-2.0.md)
+Status: built (branch `plan/backup-restore`) · Last updated: 2026-11-27 · See also: [installation.md](installation.md) (*Backup and restore → From the web interface*), [plan-release-2.0.md](plan-release-2.0.md)
 
 An administrator makes a complete backup of a BuggyWuggy installation with one button, **Backup data**: a zip file with the database and the attachment files, downloaded by the browser. **Restore data** takes such a zip file, checks it, empties the database and the attachment store, and loads the backup. Useful to move an installation to another server, to make a test copy of production, or to go back after a mistake, without `pg_dump`, shell access or knowledge of PostgreSQL.
 
@@ -23,7 +23,7 @@ An administrator makes a complete backup of a BuggyWuggy installation with one b
 
   | Entry | Content |
   |---|---|
-  | `manifest.json` | what the backup is (below); first entry of the zip, so it can be read without unpacking the rest |
+  | `manifest.json` | what the backup is (below); the **last** entry, as the checksums are only known once the rest is written (a restore reads it first; a zip with random access needs no unpacking for that) |
   | `database/<table>.copy` | every table except the sessions, in PostgreSQL's `COPY … TO STDOUT` text format |
   | `attachments/<xx>/<uuid>` | every attachment file the database refers to |
 
@@ -74,7 +74,7 @@ The keys in `<data dir>/secrets/` are not in the backup: a backup that holds bot
 | Key | Hash identical (same installation, or keys copied) | Hash different or key missing |
 |---|---|---|
 | `two-factor` | everyone keeps their second-factor configuration and recovery codes | second-factor login is reset for every user: `user_two_factor` and `user_recovery_code` are emptied; users who had it set it up again at their next login (the setting that requires it stays) |
-| `webhook` | the webhook secrets keep working | the secrets of all webhooks are emptied; an administrator enters new ones under **Administration → Webhooks** |
+| `webhook` | the webhook secrets keep working | all webhooks are switched off and their secret emptied; an administrator gives each a new secret (*New secret*) under **Administration → Webhooks** and switches it on |
 
 **A restore on the same server never disturbs second-factor login or webhooks:** its key files are the ones the backup was made with, so both hashes are identical and nothing is reset. Users have the second-factor configuration of the moment of the backup (someone who set it up later sets it up again; someone who switched it off later has it again), and webhooks the secrets of that moment, which still decrypt.
 
@@ -96,8 +96,9 @@ The check result says beforehand which of the two happens (*Second-factor login:
 - `GET /api/v1/admin/backup`: the zip, streamed (`Content-Disposition: attachment`). Administrators (`/api/v1/admin/**`).
 - `POST /api/v1/admin/restore` (multipart, the zip): stores and checks it; answers the manifest and the checks with an id. Nothing is changed.
 - `POST /api/v1/admin/restore/{id}/start` with `{"confirmation": "RESTORE", "password": "…", "code": "…"}`: starts the restore; `202`.
-- `GET /api/v1/admin/restore/{id}`: the progress; `DELETE /api/v1/admin/restore/{id}`: throws a checked, not started upload away.
-- `GET /api/v1/maintenance` (no login needed): whether a restore is running, for the page that waits.
+- `GET /api/v1/admin/restore/{id}`: the check result again; `DELETE /api/v1/admin/restore/{id}`: throws a checked, not started upload away.
+- `GET /api/v1/maintenance` (no login needed): whether a restore is running and how far it is, for the page that waits.
+- `GET /api/v1/admin/backup/status`: the last restore, and what the current user must enter to confirm one.
 
 ## Implementation steps
 
@@ -124,3 +125,19 @@ The check result says beforehand which of the two happens (*Second-factor login:
 3. **Database format:** BuggyWuggy's own export, `COPY` per table; no `pg_dump` on the server.
 4. **The download:** streamed straight to the browser; nothing is kept on the server.
 5. **Plan branch:** `plan/backup-restore`.
+
+## As built
+
+- **Package `org.buggywuggy.backup`:** `BackupService` (the zip), `RestoreService` (upload, check, start, the restore in a thread of its own), `Maintenance` (the state, the 503 filter and a decorator that makes every scheduled job skip its run during a restore), `DatabaseSchema` (tables, generated columns left out, foreign keys, identity columns, from the catalog), `BackupController`.
+- **The manifest is the last entry** of the zip, not the first: the checksums of the tables and files are only known once they are written. A zip that broke off while downloading therefore has no manifest and is refused.
+- **Per table the column list** is in the manifest; generated columns (the search vectors) are left out and computed again.
+- **The restore**: `bw_restore` is made by Flyway at the backup's version, with own connections (search path `bw_restore, public`, so `pg_trgm` in `public` is found); foreign keys are dropped, the tables emptied (the migrations' seed rows) and loaded with `COPY … FROM STDIN`, the row counts compared, the foreign keys added again (which checks the backup), then Flyway migrates `bw_restore` to the current version. The attachments are unpacked into `attachments.new` with their checksums checked. One transaction then drops the foreign keys of the real schema, truncates every table (the sessions too), inserts every table from `bw_restore` (`overriding system value` for identity columns), sets every identity sequence after the highest id, adds the foreign keys again, cancels waiting mails, notifications and webhook calls, resets second-factor login and webhooks when the keys differ, and records the restore in `application_setting` (`backup.last-restore`). After the commit `attachments.new` replaces `attachments`, and `bw_restore` is dropped.
+- **Confirmation:** `RESTORE`, the password, and the second-factor code when the user has one. Users without a password (single sign-on only) must have logged in at most 15 minutes ago.
+- **The upload** is the request body (`application/zip`), not multipart, so the 200 MB limit of attachments does not apply; it is stored in `<data dir>/restore/` (one upload at a time) and deleted after the restore. The reverse proxy templates allow any size and an hour for `/api/v1/admin/restore` only.
+- **A restore is refused** while an import is running.
+- **Web:** *Administration → Backup* (both buttons, the check result with what happens to second-factor login and webhooks, the confirmation); `MaintenanceOverlay` covers every page with the progress once the API answers 503, and shows *Log in* when the restore is done, or the error when it failed.
+- **Tests** (`BackupRestoreIntegrationTest`): backup and restore with an attachment, a second-factor user and sequences; other keys reset second-factor login and webhooks; a changed byte, an extra entry (`../../evil.sh`), a newer version, a demo backup, no manifest and no zip are refused before anything changes; a restore that fails while loading leaves the data as it was; a backup of a V104 database is migrated (V105 adds its roles); only administrators; 503 during a restore while `/api/v1/maintenance` and `/api/v1/version` answer.
+- **Performance test** (`BackupRestorePerformanceTest`, only with `-Pperformance`): 50,000 issues, 200,000 comments and 1 GB of attachments in 256 random files, downloaded to a file and restored from it through the API. A sampler forces a garbage collection every second, so only heap that is kept counts; at most 256 MB is allowed. Measured on a 12-core development machine (2026-11-27): backup 21.7 s (zip 1,026 MB, 8 MB heap kept), upload and check 2.7 s, restore 28.1 s (no heap kept).
+- **Found by that test, V106:** `comment.reply_to_comment_id`, `comment.split_issue_id`, `attachment.comment_id` and `inbound_mail.comment_id` had no index, so every deleted comment or issue scanned those tables for the foreign key: deleting 100,000 of 200,000 comments took more than ten minutes. V106 adds partial indexes; `DatabaseMigrationTest` checks that every foreign key to `issue` and `comment` has an index.
+- Seed `scripts/seed/backup-restore.sh`, checklist [checklists/backup-restore.md](checklists/backup-restore.md).
+

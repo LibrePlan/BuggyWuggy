@@ -484,7 +484,7 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
   cleaned with a jsoup safelist, and a plain-text part is derived from it.
 - `user_preference(user_id, key, value)` — `mail.notifications` (default `true`) and
   `mail.own-changes` (default `false`).
-- `application_setting(key, value jsonb)` — base URL, mail settings, installation defaults.
+- `application_setting(key, value jsonb)` — base URL, mail settings, installation defaults; `backup.last-restore`: when and by whom the last backup was restored, and of which backup (docs/plan-backup-restore.md).
 - `license_request(challenge pk, created_at, created_by, country_code, users, currency,
   yearly_total, company_name, contact_name, contact_email, contact_phone)` — quotation requests,
   mailed to sales@buggywuggy.org; `license(id, challenge unique fk, valid_until, activated_at,

@@ -58,7 +58,7 @@
 
 - **Self-hosted:** a single executable JAR with PostgreSQL as the only dependency.
 - **Guided first-time setup**, and a configuration file template generated on first start.
-- **Web-based administration** for users, groups, permissions, default board, e-mail and imports. Projects can be archived, restored and deleted.
+- **Web-based administration** for users, groups, permissions, default board, e-mail and imports, and a **backup and restore** of all data with one button each. Projects can be archived, restored and deleted.
 - **Complete REST API** with interactive OpenAPI documentation. The web interface uses the same API.
 - **Personal API tokens** for scripts and other programs: read-only or not, with an optional last
   day, stored only as a hash, and removable by the user and by administrators.

@@ -538,6 +538,8 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
   `administrators` and `users` cannot be renamed or deleted.
 - **Global permissions**: which groups may administer BuggyWuggy, create projects and browse
   users.
+- **Permission schemes** and **Project roles**: what each role may do in the projects; see
+  *Permission schemes* in the [User Guide](user-guide.md#permission-schemes).
 - **Board**: the default board: the columns, swimlanes and number of days resolved issues stay,
   for every project that has no columns of its own. A new installation has *To Do*,
   *In Progress* and *Done*, one per status category. Project administrators can give their
@@ -554,6 +556,8 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 - **Import**: copy the issues of another issue tracker into BuggyWuggy; see
   [Importing from other trackers](#importing-from-other-trackers).
 - **Webhooks**: post what happens to issues to another program; see [Webhooks](#webhooks).
+- **Backup**: download a complete backup, or restore one; see
+  [From the web interface](#from-the-web-interface).
 - **Donation**: support the project; see [Donation](#donation).
 
 ### Mail templates
@@ -1196,6 +1200,60 @@ Restore the files to the data directory before starting BuggyWuggy, owned by the
 `buggywuggy` user. Files that are in the copy but no longer in the database do no harm.
 
 Test your restore procedure regularly.
+
+### From the web interface
+
+**Administration → Backup** makes and restores a complete backup without shell access: to move
+BuggyWuggy to another server, to make a test copy of production, or to go back after a mistake.
+For scheduled backups, keep using `pg_dump` and a copy of the data directory as above.
+
+**Backup data** downloads `buggywuggy-<host>-<date>.zip` while BuggyWuggy keeps running. It holds:
+
+- `database/<table>.copy`: every table, read in one consistent snapshot, in PostgreSQL's `COPY`
+  format; BuggyWuggy needs no `pg_dump` for it. Login sessions are left out.
+- `attachments/`: every attached file of that snapshot.
+- `manifest.json`, written last: the version of BuggyWuggy and of the database, whether it is a
+  demo installation, who made the backup and when, a SHA-256 checksum of every other file, and a
+  SHA-256 hash of each key in `secrets/` (not the keys themselves). A download that broke off has
+  no manifest and cannot be restored.
+
+The zip holds every password hash, e-mail address and restricted issue: keep it as safe as the
+server.
+
+**Restore data** asks for such a zip and checks all of it before anything changes: the format,
+every checksum, that the backup is not of a newer BuggyWuggy (a backup of an older version is
+upgraded by the normal migrations), that a demo backup goes to a demo installation and a normal
+one to a normal installation, and that there is enough disk space. The page then says what the
+backup holds and what happens to second-factor login and webhooks:
+
+- **The same `secrets/` keys** (always when you restore on the server that made the backup):
+  everyone keeps their second-factor login, and webhooks keep their secrets. Both are as they
+  were at the moment of the backup.
+- **Other keys** (another server): second-factor login is reset (users set it up again at their
+  next login) and webhooks are switched off without a secret. To avoid this, copy the `secrets`
+  directory of the old server to the new one, with BuggyWuggy stopped, before restoring.
+
+To confirm, type `RESTORE` and your password (and the code of your second factor if you have
+one; administrators who log in with single sign-on only must have logged in at most 15 minutes
+ago). During the restore every page shows its progress and the API answers 503; background jobs
+pause. BuggyWuggy loads the backup into a separate schema `bw_restore` first, upgrades it there,
+unpacks the attachments next to the current ones, and then replaces all data in one transaction.
+If anything fails, the data stays as it was. Mails, notifications and webhook calls that were
+still waiting in the backup are not sent. Afterwards everyone is logged out, and logs in with the
+accounts of the backup.
+
+Requirements:
+
+- the database user may create a schema in the database (it is the owner, as in
+  [Preparing the database](#preparing-the-database)); the check says so when it may not;
+- free disk space in the data directory for the uploaded zip and the attachments, which are
+  unpacked next to the current ones;
+- a reverse proxy that lets the upload of the zip through: the templates in
+  [docs/reverse-proxy](reverse-proxy/) allow any size and an hour for `/api/v1/admin/restore`
+  only. Update your own proxy configuration the same way.
+
+Only administrators (*Administer BuggyWuggy*) can make or restore a backup. The last restore is
+shown on the page and written to the server log.
 
 ## Upgrading
 

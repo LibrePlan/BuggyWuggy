@@ -15,6 +15,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { keys } from './api/queries';
 import { router } from './App';
+import { MaintenanceOverlay } from './components/MaintenanceOverlay';
 import { ApiError } from './lib/apiError';
 
 const theme = createTheme({
@@ -47,6 +48,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="auto">
       <Notifications position="top-right" />
+      <MaintenanceOverlay />
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

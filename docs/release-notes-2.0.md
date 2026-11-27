@@ -54,6 +54,14 @@ People and roles* each role says what it may do, and **Check a person** shows wh
 or cannot do something. Greyed-out buttons name the roles that would allow it. See
 [Permission schemes](user-guide.md#permission-schemes).
 
+### Backup and restore
+
+**Administration → Backup** downloads a complete backup (database and attachments) as one zip,
+made while BuggyWuggy keeps running, and restores such a zip: it is checked completely first,
+and replaces all data in one step only when everything is in order. On the same server
+second-factor login and webhooks keep working; backups of an older version are upgraded. See
+[From the web interface](installation.md#from-the-web-interface).
+
 ### Smaller changes
 
 - **Administration → Time tracking:** the currency and the length of a working day (for `4d`).
@@ -65,6 +73,10 @@ or cannot do something. Greyed-out buttons name the roles that would allow it. S
   *Process creator*, held by the project's *Administrators*, and by the new, empty roles
   *Budget managers*, *Auditors*, *Testers* and *Process owners*.
 - **New setting:** `buggywuggy.processes.deadline-interval` (default 60 seconds).
+- **Faster deletes:** deleting a project with many issues, or an issue with many comments, no
+  longer takes time that grows with the square of the number of comments (indexes added).
+- **Reverse proxy templates:** `/api/v1/admin/restore` accepts uploads of any size and gets an
+  hour; update your own proxy the same way to restore backups larger than 200 MB.
 
 ## Changed
 
