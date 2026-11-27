@@ -31,6 +31,7 @@ import type {
   AccessResponse,
   AdminProjectRole,
   BackupStatus,
+  ProcessTemplate,
   GlobalPermissionResponse,
   PermissionScheme,
   PermissionSchemeSummary,
@@ -136,6 +137,7 @@ export const keys = {
   permissionScheme: (id: number) => ['admin', 'permission-schemes', id] as const,
   adminRoles: ['admin', 'project-roles'] as const,
   backupStatus: ['admin', 'backup'] as const,
+  processTemplates: ['process-templates'] as const,
   accessCheck: (key: string, userId: number) => ['project', key, 'access', userId] as const,
   languages: ['languages'] as const,
   adminLanguages: ['admin', 'languages'] as const,
@@ -511,6 +513,14 @@ export function usePermissionScheme(id: number) {
   return useQuery({
     queryKey: keys.permissionScheme(id),
     queryFn: () => get<PermissionScheme>(`/api/v1/admin/permission-schemes/${id}`),
+  });
+}
+
+export function useProcessTemplates(enabled = true) {
+  return useQuery({
+    queryKey: keys.processTemplates,
+    queryFn: () => get<ProcessTemplate[]>('/api/v1/process-templates'),
+    enabled,
   });
 }
 

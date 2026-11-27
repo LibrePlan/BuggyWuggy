@@ -440,9 +440,15 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
   done for a step (true for *Fixed* and *Done*) or as a rejection.
   - `process_definition(id, project_id, name, description, auto_resolve, archived, created_by,
     created_at, updated_at)` — unique `(project_id, lower(name))`; deleted only while never started.
-  - `process_definition_step(id, definition_id, position, summary, description, assignee_kind,
-    assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)` — `assignee_kind` ∈
-    `USER`, `GROUP`, `INITIATOR`, `CHOSEN_AT_START`.
+  - `process_definition_step(id, definition_id, position, key, summary, description,
+    assignee_kind, assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)` —
+    `assignee_kind` ∈ `USER`, `GROUP`, `INITIATOR`, `CHOSEN_AT_START`. `key` (V107,
+    docs/plan-process-templates.md): lower case letters and digits joined by `-`, at most 50,
+    unique per definition; how steps refer to each other in an exported file.
+  - `process_template(id, name, language, description, content, created_by, created_at,
+    updated_by, updated_at)` (V107) — an own template of the library: `content` is the YAML of a
+    process file, checked before it is stored; unique `(lower(name), language)`. The shipped
+    templates are files in the jar (`process-templates/<language>/<id>.process.yaml`), never rows.
   - `process_definition_dependency(step_id, depends_on_step_id)` — which steps a step waits for;
     no loops (checked when saving).
   - `process_run(issue_id, definition_id, definition_name, initiator_id, auto_resolve, state,
@@ -484,7 +490,7 @@ Indexes are maintained transactionally by PostgreSQL; no re-indexing is ever nee
   cleaned with a jsoup safelist, and a plain-text part is derived from it.
 - `user_preference(user_id, key, value)` — `mail.notifications` (default `true`) and
   `mail.own-changes` (default `false`).
-- `application_setting(key, value jsonb)` — base URL, mail settings, installation defaults; `backup.last-restore`: when and by whom the last backup was restored, and of which backup (docs/plan-backup-restore.md).
+- `application_setting(key, value jsonb)` — base URL, mail settings, installation defaults; `backup.last-restore`: when and by whom the last backup was restored, and of which backup (docs/plan-backup-restore.md); `process-templates.hidden`: the ids of shipped process templates the installation does not offer (a JSON array).
 - `license_request(challenge pk, created_at, created_by, country_code, users, currency,
   yearly_total, company_name, contact_name, contact_email, contact_phone)` — quotation requests,
   mailed to sales@buggywuggy.org; `license(id, challenge unique fk, valid_until, activated_at,

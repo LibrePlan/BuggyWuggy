@@ -39,10 +39,14 @@ import { Markdown } from '../Markdown';
 import { MarkdownEditor } from '../MarkdownEditor';
 import { PageLoader } from '../QueryState';
 import { UserPicker } from '../UserPicker';
+import { stepKeyFromSummary, validStepKey } from '../../lib/stepKeys';
 import { ProcessFlow } from './ProcessFlow';
 
 interface Step {
+  /** Identity in this editor only. */
   key: number;
+  /** The step key (docs/plan-process-templates.md); empty: made from the summary by the server. */
+  stepKey: string;
   summary: string;
   description: string;
   kind: AssigneeKind;
@@ -59,6 +63,7 @@ interface Step {
 let nextKey = 1;
 const newStep = (waitsFor: number[] = []): Step => ({
   key: nextKey++,
+  stepKey: '',
   summary: '',
   description: '',
   kind: 'INITIATOR',
@@ -125,6 +130,7 @@ export function ProcessDefinitionEditor({
       const days = s.durationHours != null && s.durationHours % 24 === 0;
       return {
         ...newStep(),
+        stepKey: s.key,
         summary: s.summary,
         description: s.description ?? '',
         kind: s.assigneeKind,
@@ -219,8 +225,15 @@ export function ProcessDefinitionEditor({
     );
   }
 
+  const keyError = (s: Step) => {
+    const k = s.stepKey.trim();
+    if (k === '') return undefined;
+    if (!validStepKey(k)) return t('process.keyInvalid');
+    if (steps.some((o) => o.key !== s.key && o.stepKey.trim() === k)) return t('process.keyDuplicate');
+    return undefined;
+  };
   const missing = (s: Step) =>
-    s.summary.trim() === '' || (s.kind === 'USER' && !s.user) || (s.kind === 'GROUP' && !s.group);
+    s.summary.trim() === '' || (s.kind === 'USER' && !s.user) || (s.kind === 'GROUP' && !s.group) || !!keyError(s);
   const noStart = steps.every((s) => s.waitsFor.length > 0);
   const update = (index: number, change: Partial<Step>) =>
     setSteps(steps.map((s, i) => (i === index ? { ...s, ...change } : s)));
@@ -305,14 +318,27 @@ export function ProcessDefinitionEditor({
                   </Group>
                 </Group>
                 <Stack gap="xs">
-                  <TextInput
-                    label={t('process.stepSummary')}
-                    required
-                    maxLength={255}
-                    value={s.summary}
-                    onChange={(e) => update(index, { summary: e.currentTarget.value })}
-                    error={tried && s.summary.trim() === '' ? t('validation.required') : undefined}
-                  />
+                  <Group grow align="flex-start" preventGrowOverflow={false}>
+                    <TextInput
+                      label={t('process.stepSummary')}
+                      required
+                      maxLength={255}
+                      value={s.summary}
+                      onChange={(e) => update(index, { summary: e.currentTarget.value })}
+                      error={tried && s.summary.trim() === '' ? t('validation.required') : undefined}
+                      style={{ flexGrow: 3 }}
+                    />
+                    <TextInput
+                      label={t('process.stepKey')}
+                      description={t('process.stepKeyHelp')}
+                      maxLength={50}
+                      placeholder={stepKeyFromSummary(s.summary)}
+                      value={s.stepKey}
+                      onChange={(e) => update(index, { stepKey: e.currentTarget.value.toLowerCase() })}
+                      error={keyError(s)}
+                      styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
+                    />
+                  </Group>
                   <MarkdownEditor
                     label={t('process.stepDescription')}
                     value={s.description}
@@ -436,6 +462,7 @@ export function ProcessDefinitionEditor({
               description: description.trim() || undefined,
               autoResolve,
               steps: steps.map((s) => ({
+                key: s.stepKey.trim() || undefined,
                 summary: s.summary.trim(),
                 description: s.description.trim() || undefined,
                 assigneeKind: s.kind,

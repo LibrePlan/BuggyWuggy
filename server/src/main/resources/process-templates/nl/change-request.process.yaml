@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Wijzigingsverzoek
+description: |
+  Een wijziging van een systeem of werkwijze: beoordeeld en goedgekeurd voordat ze wordt uitgevoerd.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Impact beoordelen
+    description: Wat verandert er, voor wie, de risico's, de kosten, en hoe terug te gaan.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Wijziging goedkeuren
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Wijziging uitvoeren
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Resultaat controleren
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

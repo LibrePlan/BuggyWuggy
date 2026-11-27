@@ -186,3 +186,31 @@ The YAML goes in a JSON field, so the web can send a pasted text and an uploaded
 6. **Library:** templates for the whole installation; shipped examples in English and Dutch, read from the jar and shown in the user's language, so they are there right after the first installation and new versions bring new examples; administrators add, copy and hide templates.
 7. **The first shipped templates:** *New employee*, *Employee leaving*, *Release*, *Change request*, *Purchase request* (above), to be reviewed when written.
 8. **Plan branch:** `plan/process-templates`.
+
+## As built (2026-11-27)
+
+Built as above, with these differences:
+
+- **Web UI.** A definition opens in a dialog, not on a page of its own, so **Export as YAML**,
+  **Import over this…** and **Save as template** are in the **⋯** menu of each definition;
+  **From template…** and **Import…** are buttons next to **New process**. The step key is a
+  field next to the summary; empty, the server makes it from the summary (shown as placeholder).
+- **The export** always writes `format`, `version`, `name`, `autoResolve` and per step `key`,
+  `summary`, `assignee`, `hidden` and `after`; `description`, `duration` and `test` only when
+  set, to keep files short. An export → import still shows no changes.
+- **Replacing import** keeps the target's name; the file's name is only used for a new
+  definition. It records no history entry of its own: the definition's `updated_at` changes, as
+  with an edit.
+- **Library endpoints:** `GET /api/v1/process-templates` (admins also see hidden shipped ones,
+  with `hidden: true`), `GET /api/v1/process-templates/shipped/{id}?language=` and
+  `GET /api/v1/process-templates/own/{id}` for the YAML, and
+  `POST /api/v1/admin/process-templates/from-definition` for *Save as template*. The DTOs are
+  called `Process…` (`ProcessImportCheckResponse`, `ProcessTemplateResponse`, …), as the mail
+  templates already have a `TemplateResponse`.
+- **`process_template.language`** has no foreign key to `language`: a template stays when a mail
+  language is deleted; the language is checked with a pattern.
+- **Migration V107** drops accented letters when it makes keys of existing steps (SQL has no
+  `unaccent` without an extension); new keys made by the server and the web transliterate them
+  (`Één` → `een`).
+- **Tests:** `ProcessTemplateIntegrationTest`, `StepKeyMigrationTest` (a database at V106 with
+  equal summaries, migrated), `UpgradeFrom1xTest` (now up to V107), web `stepKeys.test.ts`.

@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Release
+description: |
+  Van code freeze tot aankondiging van een nieuwe versie. Zet het versienummer in de samenvatting.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Code freeze en releasebranch
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Releasekandidaat testen
+    description: De regressietests en de nieuwe functies, op de testomgeving.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Release notes schrijven
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Release goedkeuren
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: In productie nemen
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Release aankondigen
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

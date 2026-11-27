@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Employee leaving
+description: |
+  Everything that must be arranged when a colleague leaves.
+  Start it with the name and last working day of the employee in the summary.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Hand over the work
+    description: Open tasks, documents and contacts go to a colleague.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Collect laptop, phone and badge
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Revoke the accounts
+    description: On the last working day, not before. Forward the mail where needed.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Final check
+    description: Everything returned, every account revoked, the farewell arranged.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

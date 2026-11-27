@@ -32,9 +32,11 @@ public final class ProcessDtos {
     /**
      * A step of a definition. {@code waitsFor}: the indexes (from 0) of the steps in the same
      * request it waits for; empty for a step that starts right away. {@code userId} for kind
-     * {@code USER}, {@code groupId} for {@code GROUP}; ignored for the other kinds.
+     * {@code USER}, {@code groupId} for {@code GROUP}; ignored for the other kinds. {@code key}:
+     * unique in the definition ({@link StepKeys}); made from the summary when left out.
      */
     public record DefinitionStepRequest(
+            @Size(max = StepKeys.MAX_LENGTH) String key,
             @NotBlank @Size(max = 255) String summary,
             @Size(max = 100_000) String description,
             @NotNull AssigneeKind assigneeKind,
@@ -57,7 +59,7 @@ public final class ProcessDtos {
     }
 
     /** {@code waitsFor}: the indexes (from 0) of the steps it waits for. */
-    public record DefinitionStep(long id, String summary, @ApiNullable String description,
+    public record DefinitionStep(long id, String key, String summary, @ApiNullable String description,
             AssigneeKind assigneeKind, @ApiNullable UserRef user, @ApiNullable GroupRef group, boolean hidden,
             @ApiNullable Integer durationHours, @ApiNullable TestCaseRef testCase, List<Integer> waitsFor) {
     }

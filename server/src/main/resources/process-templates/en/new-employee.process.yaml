@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: New employee
+description: |
+  Everything that must be arranged before and in the first week of a new colleague.
+  Start it with the name and first working day of the new employee in the summary.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Create the accounts
+    description: E-mail, network login and access to the systems the new colleague needs.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Arrange a workplace
+    description: Desk, chair, access badge and keys.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Prepare the laptop and phone
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Introduction on the first day
+    description: Welcome, a tour, the team, and the plan for the first weeks.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Check that everything works
+    description: Log in with the new account and open every system on the list.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

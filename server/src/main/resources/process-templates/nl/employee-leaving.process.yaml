@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Medewerker uit dienst
+description: |
+  Alles wat geregeld moet zijn als een collega vertrekt.
+  Zet bij het starten de naam en de laatste werkdag van de medewerker in de samenvatting.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Werk overdragen
+    description: Openstaande taken, documenten en contacten gaan naar een collega.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Laptop, telefoon en pas innemen
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Accounts intrekken
+    description: Op de laatste werkdag, niet eerder. Stuur de mail zo nodig door.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Eindcontrole
+    description: Alles ingeleverd, elk account ingetrokken, het afscheid geregeld.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]
