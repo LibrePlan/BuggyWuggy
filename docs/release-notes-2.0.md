@@ -44,6 +44,16 @@ failed test or a passed deadline escalates to the person who started it, who can
 reassign, skip, add steps or stop. The flow is shown as a tree. See
 [Processes](user-guide.md#processes).
 
+### Process export, import and templates
+
+A process definition can be exported as a YAML file and imported again, into the same
+definition, another project or another installation. The file has no record ids: steps have a
+key, people and groups are named. An import is checked first and shows every problem with its
+line, or which steps are added, removed and changed; missing people and groups can be turned into
+*chosen at the start*. **From template…** offers a library of examples in English and Dutch,
+right after installation, and the templates administrators add in **Administration → Process
+templates**. See [Export and import](user-guide.md#export-and-import).
+
 ### Rights management
 
 **Administration → Permission schemes** shows what each role may do as a table of permissions

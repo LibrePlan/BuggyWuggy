@@ -4,17 +4,31 @@
 
 import { ActionIcon, Anchor, Badge, Button, Group, Menu, Stack, Switch, Table, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArchive, IconArchiveOff, IconCopy, IconDots, IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconBooks,
+  IconCopy,
+  IconDots,
+  IconDownload,
+  IconEdit,
+  IconFileImport,
+  IconPlus,
+  IconTemplate,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAskRoles } from '../../lib/askRoles';
 import { del, post, seg } from '../../api/client';
-import { keys, useProcessDefinitions } from '../../api/queries';
+import { keys, useMyself, useProcessDefinitions } from '../../api/queries';
 import type { ProcessDefinitionSummary } from '../../api/types';
 import { HelpHint } from '../HelpHint';
 import { ErrorAlert, PageLoader } from '../QueryState';
 import { ProcessDefinitionEditor } from './ProcessDefinitionEditor';
+import { ProcessImportDialog } from './ProcessImportDialog';
+import { ProcessTemplatePicker } from './ProcessTemplatePicker';
 
 type Editing = { id: number | null; copy?: boolean; editable: boolean };
 
@@ -31,8 +45,12 @@ export function ProjectProcesses({
   canManage: boolean;
   archivedProject: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const me = useMyself().data;
+  const admin = !!me && (me.systemAdmin || me.globalPermissions.includes('ADMINISTER'));
+  const [importing, setImporting] = useState<{ id: number; name: string } | 'new' | null>(null);
+  const [picking, setPicking] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const definitions = useProcessDefinitions(projectKey, showArchived);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -47,6 +65,20 @@ export function ProjectProcesses({
     onSuccess: (_, { d, what }) => {
       void queryClient.invalidateQueries({ queryKey: keys.processDefinitions(projectKey) });
       notifications.show({ color: 'green', message: t(`process.done.${what}`, { name: d.name }) });
+    },
+    onError: (e) => notifications.show({ color: 'red', title: t('error.title'), message: e.message }),
+  });
+
+  const saveAsTemplate = useMutation({
+    mutationFn: (d: ProcessDefinitionSummary) =>
+      post('/api/v1/admin/process-templates/from-definition', {
+        projectKey,
+        definitionId: d.id,
+        language: i18n.language.split('-')[0],
+      }),
+    onSuccess: (_, d) => {
+      void queryClient.invalidateQueries({ queryKey: keys.processTemplates });
+      notifications.show({ color: 'green', message: t('processTemplates.saved', { name: d.name }) });
     },
     onError: (e) => notifications.show({ color: 'red', title: t('error.title'), message: e.message }),
   });
@@ -67,6 +99,22 @@ export function ProjectProcesses({
             onClick={() => setEditing({ id: null, editable: true })}
           >
             {t('process.new')}
+          </Button>
+          <Button
+            variant="default"
+            leftSection={<IconTemplate size={16} />}
+            disabled={!manage}
+            onClick={() => setPicking(true)}
+          >
+            {t('processTemplates.fromTemplate')}
+          </Button>
+          <Button
+            variant="default"
+            leftSection={<IconFileImport size={16} />}
+            disabled={!manage}
+            onClick={() => setImporting('new')}
+          >
+            {t('processImport.importButton')}
           </Button>
           {!manage && <HelpHint anchor="processes" label={t('process.cannotManage') + askRoles} />}
         </Group>
@@ -141,6 +189,34 @@ export function ProjectProcesses({
                         {t('process.copy')}
                       </Menu.Item>
                       <Menu.Item
+                        leftSection={<IconDownload size={14} />}
+                        disabled={!canManage}
+                        component="a"
+                        href={`/api/v1/projects/${seg(projectKey)}/process-definitions/${d.id}/export`}
+                        download
+                      >
+                        {t('processImport.export')}
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconFileImport size={14} />}
+                        disabled={!manage}
+                        onClick={() => setImporting({ id: d.id, name: d.name })}
+                      >
+                        {t('processImport.importOver')}
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconBooks size={14} />}
+                        disabled={!canManage || !admin}
+                        onClick={() => saveAsTemplate.mutate(d)}
+                      >
+                        {t('processTemplates.saveAsTemplate')}
+                        {canManage && !admin && (
+                          <Text size="xs" c="dimmed">
+                            {t('processTemplates.saveAsTemplateAdmins')}
+                          </Text>
+                        )}
+                      </Menu.Item>
+                      <Menu.Item
                         leftSection={d.archived ? <IconArchiveOff size={14} /> : <IconArchive size={14} />}
                         disabled={!manage}
                         onClick={() => action.mutate({ d, what: d.archived ? 'unarchive' : 'archive' })}
@@ -177,6 +253,15 @@ export function ProjectProcesses({
           {t('process.cannotManage') + askRoles}
         </Text>
       )}
+
+      {importing && (
+        <ProcessImportDialog
+          projectKey={projectKey}
+          target={importing === 'new' ? undefined : importing}
+          onClose={() => setImporting(null)}
+        />
+      )}
+      {picking && <ProcessTemplatePicker projectKey={projectKey} onClose={() => setPicking(false)} />}
 
       {editing && (
         <ProcessDefinitionEditor

@@ -523,7 +523,7 @@ it under a sub-path such as `https://example.org/bugs/` is not supported yet.
 ## Administration
 
 Users with the global permission *Administer BuggyWuggy* (by default the group
-`administrators`) see **Administration** in the top bar. It has nine pages:
+`administrators`) see **Administration** in the top bar. It has these pages:
 
 - **Users**: find, create and edit users. On a user's page you can change the name and
   e-mail, deactivate the account, set a new password and change group memberships. Only
@@ -556,6 +556,8 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 - **Import**: copy the issues of another issue tracker into BuggyWuggy; see
   [Importing from other trackers](#importing-from-other-trackers).
 - **Webhooks**: post what happens to issues to another program; see [Webhooks](#webhooks).
+- **Process templates**: the library offered under *From template…* in every project; see
+  [Process templates](#process-templates).
 - **Backup**: download a complete backup, or restore one; see
   [From the web interface](#from-the-web-interface).
 - **Donation**: support the project; see [Donation](#donation).
@@ -587,6 +589,23 @@ explanation, in your own language (choose it in your profile); click one to inse
 Several changes by one person to one issue within about a minute are sent as one mail. Its
 template is chosen by the most important change: a new issue, then a comment, a status
 change, an assignment, and otherwise *issue updated*.
+
+### Process templates
+
+**Administration → Process templates** manages the library that people with *Process creator*
+see under **Processes → From template…** (see *Export and import* in the
+[User Guide](user-guide.md#export-and-import) for the file format).
+
+- **Templates of BuggyWuggy** come in English and Dutch and are read from the program itself, so
+  they are there right after the first installation and a new version brings its new examples.
+  Users see them in the language of their profile, otherwise the default language, otherwise
+  English. They cannot be changed or deleted: **Hide** stops offering one (**Show again** brings
+  it back), and **Copy as own template** makes a copy that can be changed.
+- **Own templates** are written in one language, chosen when saving, and are offered to everyone.
+  **New template** opens a YAML editor; the file is checked as an import is and refused, with
+  the line of the first problem, when it is not valid. **Save as template** in the **⋯** menu of
+  a process definition stores that definition, in your language. An own template may name users,
+  groups and test cases; using it in a project resolves them as an import does.
 
 Project settings (details, components, versions and people in roles) are on each project's
 **Project settings** page; see the [User Guide](user-guide.md#project-settings). Archiving,

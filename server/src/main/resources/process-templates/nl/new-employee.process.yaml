@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: Nieuwe medewerker
+description: |
+  Alles wat geregeld moet zijn vóór en in de eerste week van een nieuwe collega.
+  Zet bij het starten de naam en de eerste werkdag van de nieuwe medewerker in de samenvatting.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Accounts aanmaken
+    description: E-mail, netwerklogin en toegang tot de systemen die de nieuwe collega nodig heeft.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Werkplek regelen
+    description: Bureau, stoel, toegangspas en sleutels.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Laptop en telefoon klaarzetten
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Introductie op de eerste dag
+    description: Welkom, een rondleiding, het team en het plan voor de eerste weken.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Controleren dat alles werkt
+    description: Log in met het nieuwe account en open elk systeem op de lijst.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

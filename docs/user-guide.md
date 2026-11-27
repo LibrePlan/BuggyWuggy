@@ -645,6 +645,100 @@ escalation mails. When every step is done or skipped, the process is **completed
 initiator gets the mail *Process completed*. The steps and the process cannot be moved to another
 project, change their type, or leave the process.
 
+### Export and import
+
+A process definition can be written to a file and read back, to change it in a text editor, keep
+it in version control, or use it in another project or installation. The file is YAML and holds
+no record ids: steps refer to each other by their **key**, people and groups by username and
+group name, test cases by name.
+
+Every step has a **key**, shown next to its summary in the editor: lower case letters, digits
+and `-`, at most 50 characters, unique within the definition. Leave it empty and BuggyWuggy makes
+one from the summary (*Prepare the laptop* becomes `prepare-the-laptop`; a second one
+`prepare-the-laptop-2`). The key stays when the summary changes, so an import knows that a step
+was changed rather than replaced.
+
+In the **⋯** menu of a definition:
+
+- **Export as YAML** downloads `<name>.process.yaml` (people with *Process creator* in the
+  project, also in an archived project);
+- **Import over this…** replaces the steps, description and auto-resolve of this definition with
+  a file; its name stays;
+- **Save as template** adds the definition to the [library](#process-templates) (administrators
+  only).
+
+**Import…** next to **New process** makes a new definition from a file. In the import dialog,
+choose a file or paste the YAML and click **Check**. Nothing changes yet: the dialog lists every
+problem with its line in the file, or what the import would do: steps added, removed and changed
+(with the fields that change) and how many running processes there are; those keep their own
+steps. **Import** (or **Replace**) only becomes available after a successful check.
+
+A file from another installation often names people, groups or test cases that do not exist
+here, and then the import is refused. Tick **Ask for missing users and groups at the start** to
+turn those steps into *chosen at the start* instead; a missing test case is then left out of its
+step. The check lists which steps this affects.
+
+The file:
+
+```yaml
+format: buggywuggy-process
+version: 1
+name: New employee
+description: |
+  Everything that must be arranged before the first working day.
+autoResolve: true
+steps:
+  - key: account
+    summary: Create the accounts
+    assignee: { group: Support }
+    duration: 8h
+  - key: laptop
+    summary: Prepare the laptop
+    assignee: { user: piet }
+    duration: 2d
+  - key: intro
+    summary: Introduction meeting
+    assignee: chosen-at-start
+    after: [account, laptop]
+  - key: check
+    summary: Check the access
+    description: Log in with the new account and open every system on the list.
+    assignee: initiator
+    test: Login of a new employee
+    hidden: true
+    after: [intro]
+```
+
+| Field | |
+|---|---|
+| `format`, `version` | Always `buggywuggy-process` and `1`. |
+| `name`, `description`, `autoResolve` | As in the editor. `name` is only used for a new definition and must be free in the project. |
+| `steps` | 1 to 100 steps, in the order of the editor. |
+| `key` | Optional; made from the summary when left out. |
+| `summary`, `description` | Required and optional, Markdown. |
+| `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `initiator` or `chosen-at-start`. |
+| `after` | The keys of the steps it waits for; `[]` or left out: it starts right away. |
+| `duration` | Optional: `<n>h` or `<n>d`; a day is 24 hours of calendar time. |
+| `test` | Optional: the name of a test case of the project. |
+| `hidden` | `true` for a hidden step; default `false`. |
+
+An unknown field (a typo such as `afer`) is a problem, not ignored. For safety BuggyWuggy refuses
+files larger than 1 MB, more than one document, YAML anchors and aliases, and tags such as
+`!!java…`.
+
+### Process templates
+
+**From template…** next to **New process** opens the **library**: examples that come with
+BuggyWuggy (*New employee*, *Employee leaving*, *Release*, *Change request*, *Purchase request*)
+in the language of your profile, and the templates your administrators added. Choosing one opens
+the import dialog with the template, so you can check it and change it before importing. The
+examples only use *whoever starts the process* and *chosen at the start*, so they work in every
+project right away. After the import the definition stands on its own: changing the template
+later does not change it.
+
+Administrators manage the library in **Administration → Process templates**; see the
+[Installation Guide](installation.md#process-templates).
+
 ## Searching for issues
 
 Open **Issues** in the top bar. The page shows a list of issues and, above it, the search

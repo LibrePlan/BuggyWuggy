@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Release
+description: |
+  From code freeze to announcement of a new version. Put the version number in the summary.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Code freeze and release branch
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Test the release candidate
+    description: The regression tests and the new features, on the test environment.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Write the release notes
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Approve the release
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Deploy to production
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Announce the release
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

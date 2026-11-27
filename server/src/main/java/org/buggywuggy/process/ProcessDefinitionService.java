@@ -165,7 +165,7 @@ public class ProcessDefinitionService {
             order.add(rs.getLong("id"));
             return step(rs, List.of());
         });
-        List<DefinitionStep> steps = raw.stream().map(s -> new DefinitionStep(s.id(), s.summary(), s.description(),
+        List<DefinitionStep> steps = raw.stream().map(s -> new DefinitionStep(s.id(), s.key(), s.summary(), s.description(),
                 s.assigneeKind(), s.user(), s.group(), s.hidden(), s.durationHours(), s.testCase(),
                 dependsOn.getOrDefault(s.id(), List.of()).stream().map(order::indexOf).filter(i -> i >= 0).sorted()
                         .toList())).toList();
@@ -189,7 +189,7 @@ public class ProcessDefinitionService {
         Long userId = rs.getObject("assignee_user_id", Long.class);
         Long groupId = rs.getObject("assignee_group_id", Long.class);
         Long testCaseId = rs.getObject("test_case_id", Long.class);
-        return new DefinitionStep(rs.getLong("id"), rs.getString("summary"), rs.getString("description"),
+        return new DefinitionStep(rs.getLong("id"), rs.getString("key"), rs.getString("summary"), rs.getString("description"),
                 AssigneeKind.valueOf(rs.getString("assignee_kind")),
                 userId == null ? null : new UserRef(userId, rs.getString("username"), rs.getString("display_name")),
                 groupId == null ? null : new GroupRef(groupId, rs.getString("group_name")),
@@ -199,16 +199,27 @@ public class ProcessDefinitionService {
 
     /**
      * The checks before saving: at least one step, one that waits for nothing, no loops, valid
-     * references to other steps, assignable users and groups, and usable test cases.
+     * references to other steps, assignable users and groups, and usable test cases. Changes
+     * nothing, so a refusal does not roll back the caller (the import check reports it as a problem).
      */
+    @Transactional(readOnly = true, noRollbackFor = org.buggywuggy.common.ApiException.class)
     void validate(long projectId, List<DefinitionStepRequest> steps) {
         if (steps.isEmpty()) {
             throw badRequest("process-definition.no-steps");
         }
         int count = steps.size();
         List<List<Integer>> waits = new ArrayList<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
         for (int i = 0; i < count; i++) {
             DefinitionStepRequest step = steps.get(i);
+            if (step.key() != null && !step.key().isBlank()) {
+                if (!StepKeys.valid(step.key().strip())) {
+                    throw badRequest("process-definition.key-invalid", i + 1, step.key().strip());
+                }
+                if (!keys.add(step.key().strip())) {
+                    throw badRequest("process-definition.key-duplicate", i + 1, step.key().strip());
+                }
+            }
             List<Integer> deps = step.waitsFor() == null ? List.of() : step.waitsFor().stream().distinct().toList();
             for (int dep : deps) {
                 if (dep < 0 || dep >= count || dep == i) {
@@ -294,16 +305,18 @@ public class ProcessDefinitionService {
     }
 
     private void insertSteps(long definitionId, List<DefinitionStepRequest> steps) {
+        List<String> keys = keys(steps);
         List<Long> ids = new ArrayList<>();
         for (int i = 0; i < steps.size(); i++) {
             DefinitionStepRequest s = steps.get(i);
             ids.add(jdbc.queryForObject("""
-                    insert into process_definition_step (definition_id, position, summary, description, assignee_kind,
-                        assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)
-                    values (:definition, :position, :summary, :description, :kind, :user, :group, :hidden,
+                    insert into process_definition_step (definition_id, position, key, summary, description,
+                        assignee_kind, assignee_user_id, assignee_group_id, hidden, duration_hours, test_case_id)
+                    values (:definition, :position, :key, :summary, :description, :kind, :user, :group, :hidden,
                             :duration, :testCase)
                     returning id""", new MapSqlParameterSource("definition", definitionId)
                     .addValue("position", i + 1)
+                    .addValue("key", keys.get(i))
                     .addValue("summary", s.summary().strip())
                     .addValue("description", blankToNull(s.description()))
                     .addValue("kind", s.assigneeKind().name())
@@ -323,7 +336,31 @@ public class ProcessDefinitionService {
         }
     }
 
-    private ProjectAccess manageable(BuggyWuggyPrincipal user, String projectKey) {
+    /**
+     * The key of every step: the given ones first (validated: valid and unique), then keys made
+     * from the summaries of the others, with "-2" etc. when taken.
+     */
+    static List<String> keys(List<DefinitionStepRequest> steps) {
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        for (DefinitionStepRequest s : steps) {
+            if (s.key() != null && !s.key().isBlank()) {
+                taken.add(s.key().strip());
+            }
+        }
+        List<String> keys = new ArrayList<>();
+        for (DefinitionStepRequest s : steps) {
+            if (s.key() != null && !s.key().isBlank()) {
+                keys.add(s.key().strip());
+            } else {
+                String key = StepKeys.free(StepKeys.fromSummary(s.summary()), taken);
+                taken.add(key);
+                keys.add(key);
+            }
+        }
+        return keys;
+    }
+
+    ProjectAccess manageable(BuggyWuggyPrincipal user, String projectKey) {
         ProjectAccess access = projects.access(user, projectKey).require(ProjectPermission.BROWSE_PROJECT);
         if (!access.has(ProjectPermission.MANAGE_PROCESSES)) {
             throw forbidden("process-definition.permission");
