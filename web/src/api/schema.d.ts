@@ -388,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["aiServerSettings"];
+        put: operations["updateAiServerSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setup/admin": {
         parameters: {
             query?: never;
@@ -1406,6 +1422,22 @@ export interface paths {
         get: operations["list_8"];
         put?: never;
         post: operations["create_10"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testAiServer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3142,6 +3174,20 @@ export interface components {
             keywords: components["schemas"]["KeywordInfo"][];
             help: components["schemas"]["KeywordHelp"];
         };
+        UpdateAiServerRequest: {
+            url?: string | null;
+            apiKey?: string | null;
+            /** Format: int32 */
+            timeoutSeconds: number;
+            enabled: boolean;
+        };
+        AiServerSettingsResponse: {
+            url: string | null;
+            apiKeySet: boolean;
+            /** Format: int32 */
+            timeoutSeconds: number;
+            enabled: boolean;
+        };
         SetupRequest: {
             setupToken: string;
             username: string;
@@ -4098,6 +4144,23 @@ export interface components {
             /** Format: int32 */
             memberCount: number;
             builtIn: boolean;
+        };
+        AiServerTestRequest: {
+            url?: string;
+            apiKey?: string | null;
+            /** Format: int32 */
+            timeoutSeconds?: number | null;
+        };
+        AiServerTestResult: {
+            /** @enum {string} */
+            state: "CONNECTED" | "NOT_READY" | "FAILED";
+            code: string | null;
+            detail: string | null;
+            /** Format: int64 */
+            responseTimeMs: number;
+            status: {
+                [key: string]: unknown;
+            } | null;
         };
         UpdateProjectRequest: {
             key?: string;
@@ -5778,6 +5841,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BoardConfigResponse"];
+                };
+            };
+        };
+    };
+    aiServerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiServerSettingsResponse"];
+                };
+            };
+        };
+    };
+    updateAiServerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAiServerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiServerSettingsResponse"];
                 };
             };
         };
@@ -7782,6 +7889,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GroupResponse"];
+                };
+            };
+        };
+    };
+    testAiServer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiServerTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiServerTestResult"];
                 };
             };
         };

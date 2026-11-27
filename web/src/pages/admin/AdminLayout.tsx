@@ -10,7 +10,7 @@ import { useDonation, useMyself } from '../../api/queries';
 import { NotFoundPage } from '../NotFoundPage';
 import { ImportStatusLine } from './ImportPage';
 
-const SECTIONS = ['users', 'groups', 'permissions', 'permission-schemes', 'roles', 'board', 'resolutions', 'time-tracking', 'email', 'import', 'webhooks', 'process-templates', 'backup', 'donation'] as const;
+const SECTIONS = ['users', 'groups', 'permissions', 'permission-schemes', 'roles', 'board', 'resolutions', 'time-tracking', 'email', 'import', 'webhooks', 'process-templates', 'ai-server', 'backup', 'donation'] as const;
 
 const TAB_LABELS: Partial<Record<(typeof SECTIONS)[number], string>> = {
   permissions: 'admin.permissions.title',
@@ -19,6 +19,7 @@ const TAB_LABELS: Partial<Record<(typeof SECTIONS)[number], string>> = {
   backup: 'admin.backup.title',
   'process-templates': 'processTemplates.title',
   'time-tracking': 'admin.timeTracking',
+  'ai-server': 'aiServer.tab',
 };
 
 /** Frame of the administration pages; only for users with the ADMINISTER permission. */
