@@ -122,7 +122,7 @@ public class AiSuggestionService {
         if (!user.hasAuthority(Authorities.USE_AI)) {
             throw forbidden("ai.forbidden");
         }
-        Connection connection = settings.active().orElseThrow(() -> forbidden("ai.disabled"));
+        Connection connection = active();
         IssueAccess access = issues.access(user, issueKey);
         access.project().require(ProjectPermission.ADD_COMMENT);
         throttle(user.id());
@@ -144,11 +144,8 @@ public class AiSuggestionService {
         return emitter;
     }
 
-    // HTTP/1.1 everywhere: for http:// the JDK client otherwise asks for an upgrade to HTTP/2
-    // (h2c), which uvicorn does not do, and a POST with that upgrade fails there.
     private void relay(BuggyWuggyPrincipal user, Connection connection, HttpRequest request, SseEmitter emitter) {
-        HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(connection.timeoutSeconds()))
-                .followRedirects(HttpClient.Redirect.NEVER).build();
+        HttpClient http = AiServerClient.http(connection, new AiTls.Handshake());
         try (http) {
             HttpResponse<Stream<String>> response = http.send(request, HttpResponse.BodyHandlers.ofLines());
             try (Stream<String> lines = response.body()) {
@@ -250,7 +247,7 @@ public class AiSuggestionService {
                 || (request.remark() != null && request.remark().length() > 1000)) {
             throw ApiException.badRequest("ai.feedback-invalid");
         }
-        Connection connection = settings.active().orElseThrow(() -> forbidden("ai.disabled"));
+        Connection connection = active();
         String ticket = tickets.create(user.id(), AiTickets.Purpose.FEEDBACK, answerId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("ticket", ticket);
@@ -262,8 +259,7 @@ public class AiSuggestionService {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
                 .build();
-        try (HttpClient c = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NEVER)
-                .connectTimeout(Duration.ofSeconds(connection.timeoutSeconds())).build()) {
+        try (HttpClient c = AiServerClient.http(connection, new AiTls.Handshake())) {
             int status = c.send(http, HttpResponse.BodyHandlers.discarding()).statusCode();
             if (status != 204) {
                 throw new ApiException(HttpStatus.BAD_GATEWAY, "ai.feedback-failed", status);
@@ -274,6 +270,15 @@ public class AiSuggestionService {
             Thread.currentThread().interrupt();
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai.unavailable");
         }
+    }
+
+    /** The stored connection; only over HTTPS (an http:// URL from before is refused). */
+    private Connection active() {
+        Connection connection = settings.active().orElseThrow(() -> forbidden("ai.disabled"));
+        if (!connection.https()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai.not-https");
+        }
+        return connection;
     }
 
     private static java.net.URI endpoint(Connection connection, String path) {

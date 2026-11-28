@@ -8,6 +8,7 @@ package org.buggywuggy.ai;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpsServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -22,7 +23,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Administration → AI server: settings and the connection test, against a fake AI server. */
+/** Administration → AI server: settings and the connection test, against a fake AI server over HTTPS. */
 class AiServerIntegrationTest extends IntegrationTest {
 
     private static final String KEY = "bwai_test-api-key";
@@ -32,7 +33,9 @@ class AiServerIntegrationTest extends IntegrationTest {
              "details": {"hardware": {"host": "morvan", "gpus": [{"name": "NVIDIA GeForce RTX 3060",
              "memoryTotalMb": 12288, "memoryUsedMb": 2150, "driver": "590.48.01", "cuda": "13.1"}]}}}""";
 
-    private HttpServer fake;
+    private static final String PEM = TestCertificates.of(TestCertificates.LOCAL).pem();
+
+    private HttpsServer fake;
     private final AtomicInteger code = new AtomicInteger(200);
     private final AtomicReference<String> body = new AtomicReference<>(NOT_READY);
     private final AtomicInteger delayMillis = new AtomicInteger();
@@ -41,8 +44,15 @@ class AiServerIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void start() throws IOException {
-        fake = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        fake.createContext("/", exchange -> {
+        fake = TestCertificates.server(TestCertificates.LOCAL);
+        serve(fake);
+        fake.start();
+        jdbc.update("delete from application_setting where key like 'ai-server.%'");
+        admin = setupAndLoginAdmin();
+    }
+
+    private void serve(HttpServer server) {
+        server.createContext("/", exchange -> {
             authorizations.add(exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath() + " "
                     + exchange.getRequestHeaders().getFirst("Authorization"));
             try {
@@ -56,8 +66,6 @@ class AiServerIntegrationTest extends IntegrationTest {
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
-        fake.start();
-        admin = setupAndLoginAdmin();
     }
 
     @AfterEach
@@ -66,13 +74,21 @@ class AiServerIntegrationTest extends IntegrationTest {
     }
 
     private String url() {
-        return "http://127.0.0.1:" + fake.getAddress().getPort();
+        return "https://127.0.0.1:" + fake.getAddress().getPort();
+    }
+
+    private static String quoted(String text) {
+        return text == null ? "null" : "\"" + text.replace("\n", "\\n") + "\"";
     }
 
     private ApiClient.Response test(String url, String apiKey, int timeout) {
+        return test(url, apiKey, timeout, PEM);
+    }
+
+    private ApiClient.Response test(String url, String apiKey, int timeout, String certificate) {
         return admin.post("/api/v1/admin/ai/test", """
-                {"url": "%s", "apiKey": %s, "timeoutSeconds": %d}"""
-                .formatted(url, apiKey == null ? "null" : "\"" + apiKey + "\"", timeout));
+                {"url": "%s", "apiKey": %s, "timeoutSeconds": %d, "certificate": %s}"""
+                .formatted(url, quoted(apiKey), timeout, quoted(certificate)));
     }
 
     @Test
@@ -82,10 +98,12 @@ class AiServerIntegrationTest extends IntegrationTest {
         assertThat((Boolean) empty.json("$.enabled")).isFalse();
 
         var saved = admin.put("/api/v1/admin/ai", """
-                {"url": "%s/", "apiKey": "%s", "timeoutSeconds": 5, "enabled": true}""".formatted(url(), KEY));
+                {"url": "%s/", "apiKey": "%s", "timeoutSeconds": 5, "enabled": true, "certificate": %s}"""
+                .formatted(url(), KEY, quoted(PEM)));
         assertThat(saved.status()).as(saved.toString()).isEqualTo(200);
         assertThat((String) saved.json("$.url")).isEqualTo(url() + "/");
         assertThat((Boolean) saved.json("$.apiKeySet")).isTrue();
+        assertThat((String) saved.json("$.certificate")).isEqualTo(PEM);
         assertThat(saved.toString()).doesNotContain(KEY);
         // Stored encrypted.
         assertThat(jdbc.queryForObject("select value #>> '{}' from application_setting where key = 'ai-server.api-key'",
@@ -93,7 +111,8 @@ class AiServerIntegrationTest extends IntegrationTest {
 
         // Saving without a key keeps the stored one.
         admin.put("/api/v1/admin/ai", """
-                {"url": "%s", "apiKey": null, "timeoutSeconds": 7, "enabled": true}""".formatted(url()));
+                {"url": "%s", "apiKey": null, "timeoutSeconds": 7, "enabled": true, "certificate": %s}"""
+                .formatted(url(), quoted(PEM)));
         assertThat((Boolean) admin.get("/api/v1/admin/ai").json("$.apiKeySet")).isTrue();
         assertThat(test(url(), null, 5).json("$.state").toString()).isEqualTo("NOT_READY");
         assertThat(authorizations).last().isEqualTo("GET /ai/v1/status Bearer " + KEY);
@@ -105,13 +124,20 @@ class AiServerIntegrationTest extends IntegrationTest {
                 {"url": "", "apiKey": null, "timeoutSeconds": 5, "enabled": true}""");
         assertThat(incomplete.status()).isEqualTo(400);
         assertThat((String) incomplete.json("$.code")).isEqualTo("ai-server.incomplete");
-        for (String bad : List.of("ftp://host", "http://user:pw@host", "not a url", "http://host?x=1")) {
+        for (String bad : List.of("ftp://host", "https://user:pw@host", "not a url", "https://host?x=1")) {
             var response = admin.put("/api/v1/admin/ai", """
                     {"url": "%s", "apiKey": "k", "timeoutSeconds": 5, "enabled": false}""".formatted(bad));
             assertThat((String) response.json("$.code")).as(bad).isEqualTo("ai-server.url-invalid");
         }
+        var plain = admin.put("/api/v1/admin/ai", """
+                {"url": "http://host:8090", "apiKey": "k", "timeoutSeconds": 5, "enabled": false}""");
+        assertThat((String) plain.json("$.code")).isEqualTo("ai-server.url-https");
+        assertThat((String) test("http://127.0.0.1:8090", KEY, 5).json("$.code")).isEqualTo("ai-server.url-https");
+        var notPem = admin.put("/api/v1/admin/ai", """
+                {"url": "https://host", "apiKey": "k", "timeoutSeconds": 5, "enabled": false, "certificate": "hello"}""");
+        assertThat((String) notPem.json("$.code")).isEqualTo("ai-server.certificate-invalid");
         var timeout = admin.put("/api/v1/admin/ai", """
-                {"url": "http://host", "apiKey": "k", "timeoutSeconds": 0, "enabled": false}""");
+                {"url": "https://host", "apiKey": "k", "timeoutSeconds": 0, "enabled": false}""");
         assertThat((String) timeout.json("$.code")).isEqualTo("ai-server.timeout-range");
         var noKey = test(url(), null, 5);
         assertThat((String) noKey.json("$.code")).isEqualTo("ai-server.api-key-required");
@@ -141,6 +167,80 @@ class AiServerIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theConnectionIsEncryptedAndSaysHowItIsTrusted() {
+        var result = test(url(), KEY, 5);
+        assertThat((String) result.json("$.state")).as(result.toString()).isEqualTo("NOT_READY");
+        assertThat((String) result.json("$.tls.protocol")).startsWith("TLSv1.");
+        assertThat((String) result.json("$.tls.trustedBy")).isEqualTo("CERTIFICATE");
+        assertThat((Boolean) result.json("$.tls.certificate.selfSigned")).isTrue();
+        assertThat((String) result.json("$.tls.certificate.sha256"))
+                .isEqualTo(AiTls.sha256(TestCertificates.of(TestCertificates.LOCAL).certificate()));
+    }
+
+    @Test
+    void anUntrustedCertificateIsShownSoItCanBeTrusted() {
+        var result = test(url(), KEY, 5, null);
+        assertThat((String) result.json("$.state")).isEqualTo("FAILED");
+        assertThat((String) result.json("$.code")).isEqualTo("ai-server.test.cert-untrusted");
+        assertThat((Object) result.json("$.tls.trustedBy")).isNull();
+        assertThat((String) result.json("$.tls.certificate.pem")).isEqualTo(PEM);
+        assertThat((java.util.List<?>) result.json("$.tls.certificate.names")).asList().contains("ai-server", "127.0.0.1");
+        assertThat(authorizations).as("the API key is not sent to an untrusted server").isEmpty();
+        // Trusting it: pasting exactly that certificate.
+        assertThat((String) test(url(), KEY, 5, result.json("$.tls.certificate.pem")).json("$.tls.trustedBy"))
+                .isEqualTo("CERTIFICATE");
+    }
+
+    @Test
+    void aPastedCertificateNeedsNoMatchingNameButMustBeValid() throws IOException {
+        for (var kind : List.of(TestCertificates.OTHER_NAME, TestCertificates.EXPIRED)) {
+            HttpsServer other = TestCertificates.server(kind);
+            serve(other);
+            other.start();
+            try {
+                String otherUrl = "https://127.0.0.1:" + other.getAddress().getPort();
+                var result = test(otherUrl, KEY, 5, TestCertificates.of(kind).pem());
+                if (kind == TestCertificates.OTHER_NAME) {
+                    assertThat((String) result.json("$.tls.trustedBy")).as(result.toString()).isEqualTo("CERTIFICATE");
+                } else {
+                    assertThat((String) result.json("$.code")).as(result.toString()).isEqualTo("ai-server.test.cert-expired");
+                }
+                // Another server's certificate pasted: not trusted (an expired one is called expired anyway).
+                assertThat((String) test(otherUrl, KEY, 5, PEM).json("$.code")).isEqualTo(
+                        kind == TestCertificates.EXPIRED ? "ai-server.test.cert-expired" : "ai-server.test.cert-untrusted");
+            } finally {
+                other.stop(0);
+            }
+        }
+    }
+
+    @Test
+    void aServerWithoutTlsIsRecognised() throws IOException {
+        HttpServer plain = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        serve(plain);
+        plain.start();
+        try {
+            var result = test("https://127.0.0.1:" + plain.getAddress().getPort(), KEY, 5);
+            assertThat((String) result.json("$.code")).as(result.toString()).isEqualTo("ai-server.test.not-tls");
+        } finally {
+            plain.stop(0);
+        }
+    }
+
+    @Test
+    void aStoredHttpUrlTurnsTheAiOffWithAReason() {
+        admin.put("/api/v1/admin/ai", """
+                {"url": "%s", "apiKey": "%s", "timeoutSeconds": 5, "enabled": true, "certificate": %s}"""
+                .formatted(url(), KEY, quoted(PEM)));
+        // As stored before HTTPS was required.
+        jdbc.update("update application_setting set value = to_jsonb('http://127.0.0.1:8090'::text) where key = 'ai-server.url'");
+        var status = admin.get("/api/v1/ai/status");
+        assertThat((Boolean) status.json("$.enabled")).isTrue();
+        assertThat((Boolean) status.json("$.available")).isFalse();
+        assertThat((String) status.json("$.reason")).isEqualTo("ai-server.test.not-https");
+    }
+
+    @Test
     void failuresSayWhy() throws IOException {
         code.set(401);
         body.set("{\"code\": \"ai.unauthorized\"}");
@@ -164,8 +264,8 @@ class AiServerIntegrationTest extends IntegrationTest {
         try (ServerSocket socket = new ServerSocket(0)) {
             closed = socket.getLocalPort();
         }
-        assertThat((String) test("http://127.0.0.1:" + closed, KEY, 5).json("$.code")).isEqualTo("ai-server.test.refused");
-        assertThat((String) test("http://no-such-host.invalid:8090", KEY, 5).json("$.code"))
+        assertThat((String) test("https://127.0.0.1:" + closed, KEY, 5).json("$.code")).isEqualTo("ai-server.test.refused");
+        assertThat((String) test("https://no-such-host.invalid:8090", KEY, 5).json("$.code"))
                 .isEqualTo("ai-server.test.unknown-host");
 
         code.set(200);

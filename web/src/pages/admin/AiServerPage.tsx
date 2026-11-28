@@ -2,8 +2,8 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Code, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCircleCheck, IconCircleX } from '@tabler/icons-react';
+import { Alert, Button, Code, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { IconAlertTriangle, IconCircleCheck, IconCircleX, IconLock, IconLockOpen } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { post, put } from '../../api/client';
 import { keys, useAiServerSettings } from '../../api/queries';
 import type { AiServerSettingsResponse, AiServerTestResult } from '../../api/types';
+import { HelpHint } from '../../components/HelpHint';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { notifyError, notifySaved } from '../../lib/notify';
 
@@ -29,7 +30,10 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
   const [apiKey, setApiKey] = useState('');
   const [timeout, setTimeoutSeconds] = useState<number | string>(settings.timeoutSeconds);
   const [enabled, setEnabled] = useState(settings.enabled);
+  const [certificate, setCertificate] = useState(settings.certificate ?? '');
   const [result, setResult] = useState<AiServerTestResult | null>(null);
+  // Only https:// (encrypted); an http:// address cannot be saved or tested.
+  const plainHttp = /^\s*http:\/\//i.test(url);
 
   const save = useMutation({
     mutationFn: () =>
@@ -38,6 +42,7 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
         apiKey: apiKey || null,
         timeoutSeconds: Number(timeout),
         enabled,
+        certificate: certificate.trim() || null,
       }),
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.aiServerSettings, saved);
@@ -46,8 +51,13 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
     onError: notifyError,
   });
   const test = useMutation({
-    mutationFn: () =>
-      post<AiServerTestResult>('/api/v1/admin/ai/test', { url, apiKey: apiKey || null, timeoutSeconds: Number(timeout) }),
+    mutationFn: (pem?: string) =>
+      post<AiServerTestResult>('/api/v1/admin/ai/test', {
+        url,
+        apiKey: apiKey || null,
+        timeoutSeconds: Number(timeout),
+        certificate: (pem ?? certificate).trim() || null,
+      }),
     onMutate: () => setResult(null),
     onSuccess: setResult,
     onError: notifyError,
@@ -63,9 +73,10 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
           <TextInput
             label={t('aiServer.url')}
             description={t('aiServer.urlHelp')}
-            placeholder="https://ai.example.lan:8090"
+            placeholder="https://ai-server.example.lan:8090"
             value={url}
             onChange={(e) => setUrl(e.currentTarget.value)}
+            error={plainHttp ? t('aiServer.urlHttps') : undefined}
           />
           <PasswordInput
             label={t('aiServer.apiKey')}
@@ -75,6 +86,17 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
             value={apiKey}
             onChange={(e) => setApiKey(e.currentTarget.value)}
           />
+          <Textarea
+            label={t('aiServer.certificate')}
+            description={t('aiServer.certificateHelp')}
+            placeholder={'-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----'}
+            autosize
+            minRows={2}
+            maxRows={8}
+            styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 12 } }}
+            value={certificate}
+            onChange={(e) => setCertificate(e.currentTarget.value)}
+          />
           <NumberInput label={t('aiServer.timeout')} min={1} max={120} allowDecimal={false} w={200} value={timeout} onChange={setTimeoutSeconds} />
           <Switch
             label={t('aiServer.enabled')}
@@ -83,24 +105,33 @@ function AiServerForm({ settings }: { settings: AiServerSettingsResponse }) {
             onChange={(e) => setEnabled(e.currentTarget.checked)}
           />
           <Group>
-            <Button loading={save.isPending} disabled={timeout === ''} onClick={() => save.mutate()}>
+            <Button loading={save.isPending} disabled={timeout === '' || plainHttp} onClick={() => save.mutate()}>
               {t('common.save')}
             </Button>
             <Button
               variant="light"
               loading={test.isPending}
-              disabled={!url.trim() || timeout === '' || (!apiKey && !settings.apiKeySet)}
-              onClick={() => test.mutate()}
+              disabled={!url.trim() || timeout === '' || (!apiKey && !settings.apiKeySet) || plainHttp}
+              onClick={() => test.mutate(undefined)}
             >
               {t('aiServer.test')}
             </Button>
+            {plainHttp && <HelpHint label={t('aiServer.httpsOnly')} />}
           </Group>
           <Text size="xs" c="dimmed">
             {t('aiServer.testHelp')}
           </Text>
         </Stack>
       </Paper>
-      {result && <TestResultView result={result} />}
+      {result && (
+        <TestResultView
+          result={result}
+          onTrust={(pem) => {
+            setCertificate(pem);
+            test.mutate(pem);
+          }}
+        />
+      )}
       <DatabaseAccount settings={settings} />
     </Stack>
   );
@@ -167,7 +198,6 @@ type StatusShape = {
     models?: { role?: string; name?: string; available?: boolean; loaded?: boolean; onGpuPercent?: number }[];
     license?: { valid?: boolean; holder?: string; validUntil?: string; reason?: string; users?: number; usersInUse?: number };
     database?: { configured?: boolean; connected?: boolean; error?: string };
-    tls?: boolean;
     dataLeavesServer?: boolean;
     warnings?: string[];
   };
@@ -180,7 +210,67 @@ export function reasonText(t: TFunction, code: string, detail?: string | null) {
 
 const gb = (mb?: number) => (mb === undefined ? '?' : (mb / 1024).toFixed(1).replace(/\.0$/, ''));
 
-function TestResultView({ result }: { result: AiServerTestResult }) {
+const DAY = 24 * 60 * 60 * 1000;
+
+/** How BuggyWuggy itself found the connection: encrypted, with which certificate, trusted how. */
+function TlsView({ result, onTrust }: { result: AiServerTestResult; onTrust: (pem: string) => void }) {
+  const { t } = useTranslation();
+  const tls = result.tls;
+  const cert = tls?.certificate;
+  if (!tls || !cert) return null;
+  const until = cert.notAfter.slice(0, 10);
+  const daysLeft = Math.floor((Date.parse(cert.notAfter) - Date.now()) / DAY);
+  const names = cert.names.length ? cert.names.join(', ') : cert.subject;
+  const certLine = t(cert.selfSigned ? 'aiServer.tlsCertSelfSigned' : 'aiServer.tlsCert', { names, until });
+  if (tls.trustedBy) {
+    return (
+      <Stack gap={2}>
+        <Group gap={6} wrap="nowrap">
+          <IconLock size={16} color="var(--mantine-color-green-7)" />
+          <Text size="sm" fw={500}>
+            {t('aiServer.tlsEncrypted', { protocol: (tls.protocol ?? 'TLS').replace('TLSv', 'TLS ') })} ·{' '}
+            {t(`aiServer.tlsTrusted_${tls.trustedBy}`)}
+          </Text>
+        </Group>
+        <Text size="xs" c="dimmed" pl={22}>
+          {certLine} · SHA-256 {cert.sha256.slice(0, 23)}…
+        </Text>
+        {daysLeft < 30 && (
+          <Text size="sm" c="orange" pl={22}>
+            {t('aiServer.tlsExpiresSoon', { days: Math.max(daysLeft, 0) })}
+          </Text>
+        )}
+      </Stack>
+    );
+  }
+  // Not trusted: show the certificate, so the administrator can check it and trust it.
+  return (
+    <Paper withBorder p="sm" bg="var(--mantine-color-body)">
+      <Stack gap={6}>
+        <Group gap={6} wrap="nowrap">
+          <IconLockOpen size={16} color="var(--mantine-color-red-7)" />
+          <Text size="sm" fw={500}>
+            {t('aiServer.tlsUntrustedTitle')}
+          </Text>
+        </Group>
+        <Text size="sm">{certLine}</Text>
+        <Text size="xs" ff="monospace" style={{ wordBreak: 'break-all' }}>
+          SHA-256 {cert.sha256}
+        </Text>
+        <Text size="xs" c="dimmed">
+          {t('aiServer.tlsCompare')}
+        </Text>
+        <Group>
+          <Button size="xs" leftSection={<IconLock size={14} />} onClick={() => onTrust(cert.pem)}>
+            {t('aiServer.tlsTrust')}
+          </Button>
+        </Group>
+      </Stack>
+    </Paper>
+  );
+}
+
+function TestResultView({ result, onTrust }: { result: AiServerTestResult; onTrust: (pem: string) => void }) {
   const { t } = useTranslation();
   const color = result.state === 'CONNECTED' ? 'green' : result.state === 'NOT_READY' ? 'orange' : 'red';
   const icon =
@@ -193,6 +283,7 @@ function TestResultView({ result }: { result: AiServerTestResult }) {
     <Alert color={color} icon={icon} title={title} variant="light" maw={820}>
       <Stack gap={6}>
         {result.code && <Text size="sm">{reasonText(t, result.code, result.detail)}</Text>}
+        <TlsView result={result} onTrust={onTrust} />
         {status && (
           <>
             {hw && (
@@ -257,11 +348,7 @@ function TestResultView({ result }: { result: AiServerTestResult }) {
                 </List.Item>
               )}
               <List.Item>
-                {t('aiServer.version', {
-                  version: status.serverVersion ?? '?',
-                  ms: result.responseTimeMs,
-                  tls: t(details?.tls ? 'aiServer.tlsOn' : 'aiServer.tlsOff'),
-                })}
+                {t('aiServer.version', { version: status.serverVersion ?? '?', ms: result.responseTimeMs })}
               </List.Item>
               {details && <List.Item>{t(details.dataLeavesServer ? 'aiServer.dataLeaves' : 'aiServer.dataStays')}</List.Item>}
             </List>

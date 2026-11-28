@@ -43,7 +43,7 @@ class AiSuggestionIntegrationTest extends IssueTestSupport {
 
     @BeforeEach
     void start() throws IOException {
-        fake = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        fake = TestCertificates.server(TestCertificates.LOCAL);
         fake.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -100,8 +100,9 @@ class AiSuggestionIntegrationTest extends IssueTestSupport {
 
     private void connect(boolean enabled) {
         var saved = admin.put("/api/v1/admin/ai", """
-                {"url": "http://127.0.0.1:%d", "apiKey": "%s", "timeoutSeconds": 5, "enabled": %s}"""
-                .formatted(fake.getAddress().getPort(), KEY, enabled));
+                {"url": "https://127.0.0.1:%d", "apiKey": "%s", "timeoutSeconds": 5, "enabled": %s, "certificate": "%s"}"""
+                .formatted(fake.getAddress().getPort(), KEY, enabled,
+                        TestCertificates.of(TestCertificates.LOCAL).pem().replace("\n", "\\n")));
         assertThat(saved.status()).as(saved.toString()).isEqualTo(200);
     }
 

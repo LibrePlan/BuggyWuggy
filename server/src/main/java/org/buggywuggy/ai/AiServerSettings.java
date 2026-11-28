@@ -21,9 +21,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The connection with an optional AI server, in {@code application_setting}: its URL, the API
- * key it issued (encrypted, never returned), the timeout and whether it is used. Without a URL,
- * or not enabled, BuggyWuggy behaves as without an AI server.
+ * The connection with an optional AI server, in {@code application_setting}: its URL (https://
+ * only), the API key it issued (encrypted, never returned), the certificate to trust (such as the
+ * AI server's self-signed one; see {@link AiTls}), the timeout and whether it is used. Without a
+ * URL, or not enabled, BuggyWuggy behaves as without an AI server.
  */
 @Service
 @Transactional
@@ -33,6 +34,7 @@ public class AiServerSettings {
     static final String API_KEY = "ai-server.api-key";
     static final String TIMEOUT = "ai-server.timeout-seconds";
     static final String ENABLED = "ai-server.enabled";
+    static final String CERTIFICATE = "ai-server.certificate";
     public static final int DEFAULT_TIMEOUT = 10;
     private static final String KEY_CONTEXT = "ai-server.api-key";
 
@@ -41,16 +43,20 @@ public class AiServerSettings {
      * database account read access to the schema ai_read (the owner of its views and functions).
      */
     public record AiServerSettingsResponse(@ApiNullable String url, boolean apiKeySet, int timeoutSeconds,
-            boolean enabled, String databaseName, String databaseOwner) {
+            boolean enabled, @ApiNullable String certificate, String databaseName, String databaseOwner) {
     }
 
-    /** {@code apiKey}: null or blank keeps the stored key. */
+    /** {@code apiKey}: null or blank keeps the stored key. {@code certificate}: PEM; null or blank: none. */
     public record UpdateAiServerRequest(@ApiNullable String url, @ApiNullable String apiKey,
-            @NotNull Integer timeoutSeconds, @NotNull Boolean enabled) {
+            @NotNull Integer timeoutSeconds, @NotNull Boolean enabled, @ApiNullable String certificate) {
     }
 
-    /** What the connection test uses: the stored values, or the ones on the form. */
-    public record Connection(URI url, String apiKey, int timeoutSeconds) {
+    /** What a connection uses: the stored values, or the ones on the form. {@code certificate}: PEM or null. */
+    public record Connection(URI url, String apiKey, int timeoutSeconds, String certificate) {
+
+        public boolean https() {
+            return "https".equalsIgnoreCase(url.getScheme());
+        }
     }
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -69,15 +75,16 @@ public class AiServerSettings {
                        (select n.nspowner::regrole::text from pg_namespace n where n.nspname = 'ai_read') as owner""",
                 Map.of());
         return new AiServerSettingsResponse(values.get(URL), values.containsKey(API_KEY), timeout(values),
-                Boolean.parseBoolean(values.getOrDefault(ENABLED, "false")), (String) db.get("name"),
+                Boolean.parseBoolean(values.getOrDefault(ENABLED, "false")), values.get(CERTIFICATE), (String) db.get("name"),
                 (String) db.get("owner"));
     }
 
     public AiServerSettingsResponse update(UpdateAiServerRequest request) {
         String url = request.url() == null ? "" : request.url().strip();
         if (!url.isEmpty()) {
-            parseUrl(url);
+            parseUrl(url, true);
         }
+        String certificate = certificate(request.certificate());
         checkTimeout(request.timeoutSeconds());
         boolean keySet = request.apiKey() != null && !request.apiKey().isBlank();
         if (request.enabled() && (url.isEmpty() || !(keySet || values().containsKey(API_KEY)))) {
@@ -92,6 +99,11 @@ public class AiServerSettings {
             byte[] sealed = key.encrypt(request.apiKey().strip().getBytes(StandardCharsets.UTF_8), KEY_CONTEXT);
             save(API_KEY, quote(Base64.getEncoder().encodeToString(sealed)));
         }
+        if (certificate == null) {
+            delete(CERTIFICATE);
+        } else {
+            save(CERTIFICATE, quote(certificate));
+        }
         save(TIMEOUT, Integer.toString(request.timeoutSeconds()));
         save(ENABLED, Boolean.toString(request.enabled()));
         return get();
@@ -102,7 +114,7 @@ public class AiServerSettings {
      * none is given, the stored one.
      */
     @Transactional(readOnly = true)
-    public Connection forTest(String url, String apiKey, Integer timeoutSeconds) {
+    public Connection forTest(String url, String apiKey, Integer timeoutSeconds, String certificate) {
         if (url == null || url.isBlank()) {
             throw badRequest("ai-server.url-invalid", "");
         }
@@ -112,7 +124,7 @@ public class AiServerSettings {
         if (usedKey == null) {
             throw badRequest("ai-server.api-key-required");
         }
-        return new Connection(parseUrl(url.strip()), usedKey, timeout);
+        return new Connection(parseUrl(url.strip(), true), usedKey, timeout, certificate(certificate));
     }
 
     /** The stored connection, when the AI server is enabled and complete; else empty. */
@@ -123,7 +135,10 @@ public class AiServerSettings {
                 || !values.containsKey(API_KEY)) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(new Connection(parseUrl(values.get(URL)), storedApiKey(), timeout(values)));
+        // An http:// URL from before HTTPS was required is still returned: the status then says why
+        // the AI cannot be used (ai-server.test.not-https), instead of the button disappearing.
+        return java.util.Optional.of(new Connection(parseUrl(values.get(URL), false), storedApiKey(), timeout(values),
+                values.get(CERTIFICATE)));
     }
 
     private String storedApiKey() {
@@ -132,8 +147,11 @@ public class AiServerSettings {
                 : new String(key.decrypt(Base64.getDecoder().decode(stored), KEY_CONTEXT), StandardCharsets.UTF_8);
     }
 
-    /** An absolute http(s) URL without user info, query or fragment. */
-    static URI parseUrl(String url) {
+    /**
+     * An absolute https URL without user info, query or fragment; with {@code requireHttps} false
+     * also http (only to read a URL stored before HTTPS was required).
+     */
+    static URI parseUrl(String url, boolean requireHttps) {
         try {
             URI uri = new URI(url.endsWith("/") ? url.substring(0, url.length() - 1) : url);
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
@@ -141,10 +159,22 @@ public class AiServerSettings {
                     || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
                 throw badRequest("ai-server.url-invalid", url);
             }
+            if (requireHttps && !scheme.equals("https")) {
+                throw badRequest("ai-server.url-https", url);
+            }
             return uri;
         } catch (URISyntaxException e) {
             throw badRequest("ai-server.url-invalid", url);
         }
+    }
+
+    /** The PEM text, checked and without surrounding blanks; null when there is none. */
+    private static String certificate(String pem) {
+        if (pem == null || pem.isBlank()) {
+            return null;
+        }
+        AiTls.parse(pem);
+        return pem.strip() + "\n";
     }
 
     private static void checkTimeout(int seconds) {
@@ -159,7 +189,7 @@ public class AiServerSettings {
 
     private Map<String, String> values() {
         return jdbc.query("select key, value #>> '{}' as value from application_setting where key in (:keys)",
-                Map.of("keys", List.of(URL, API_KEY, TIMEOUT, ENABLED)), rs -> {
+                Map.of("keys", List.of(URL, API_KEY, TIMEOUT, ENABLED, CERTIFICATE)), rs -> {
                     Map<String, String> map = new HashMap<>();
                     while (rs.next()) {
                         map.put(rs.getString("key"), rs.getString("value"));
@@ -168,8 +198,26 @@ public class AiServerSettings {
                 });
     }
 
+    /** A JSON string; also line breaks and other control characters (a PEM certificate has them). */
     private static String quote(String text) {
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        StringBuilder out = new StringBuilder("\"");
+        for (char c : text.toCharArray()) {
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        out.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+                }
+            }
+        }
+        return out.append('"').toString();
     }
 
     private void save(String settingKey, String json) {

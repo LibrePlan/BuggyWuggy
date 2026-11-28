@@ -3228,6 +3228,7 @@ export interface components {
             /** Format: int32 */
             timeoutSeconds: number;
             enabled: boolean;
+            certificate?: string | null;
         };
         AiServerSettingsResponse: {
             url: string | null;
@@ -3235,6 +3236,7 @@ export interface components {
             /** Format: int32 */
             timeoutSeconds: number;
             enabled: boolean;
+            certificate: string | null;
             databaseName: string;
             databaseOwner: string;
         };
@@ -4212,6 +4214,7 @@ export interface components {
             apiKey?: string | null;
             /** Format: int32 */
             timeoutSeconds?: number | null;
+            certificate?: string | null;
         };
         AiServerTestResult: {
             /** @enum {string} */
@@ -4223,6 +4226,24 @@ export interface components {
             status: {
                 [key: string]: unknown;
             } | null;
+            tls: components["schemas"]["TlsResult"] | null;
+        };
+        CertificateInfo: {
+            subject: string;
+            names: string[];
+            /** Format: date-time */
+            notBefore: string;
+            /** Format: date-time */
+            notAfter: string;
+            selfSigned: boolean;
+            sha256: string;
+            pem: string;
+        };
+        TlsResult: {
+            protocol: string | null;
+            /** @enum {string|null} */
+            trustedBy: "CERTIFICATE" | "CA" | "SYSTEM" | null;
+            certificate: components["schemas"]["CertificateInfo"] | null;
         };
         UpdateProjectRequest: {
             key?: string;

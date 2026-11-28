@@ -22,8 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/admin/ai")
 public class AiServerController {
 
-    /** The values on the form, saved or not; {@code apiKey} null or blank: the stored one. */
-    public record AiServerTestRequest(String url, @ApiNullable String apiKey, @ApiNullable Integer timeoutSeconds) {
+    /**
+     * The values on the form, saved or not; {@code apiKey} null or blank: the stored one;
+     * {@code certificate}: PEM to trust, null or blank: none.
+     */
+    public record AiServerTestRequest(String url, @ApiNullable String apiKey, @ApiNullable Integer timeoutSeconds,
+            @ApiNullable String certificate) {
     }
 
     private final AiServerSettings settings;
@@ -46,6 +50,6 @@ public class AiServerController {
 
     @PostMapping("/test")
     public AiServerTestResult testAiServer(@RequestBody AiServerTestRequest request) {
-        return client.test(settings.forTest(request.url(), request.apiKey(), request.timeoutSeconds()));
+        return client.test(settings.forTest(request.url(), request.apiKey(), request.timeoutSeconds(), request.certificate()));
     }
 }
