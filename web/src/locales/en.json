@@ -1768,7 +1768,7 @@
     "tab": "AI server",
     "intro": "Connect an AI server that suggests replies from the issue history. BuggyWuggy talks to it; the browser never does.",
     "url": "URL of the AI server",
-    "urlHelp": "As this BuggyWuggy server reaches it, such as https://morvan.lan:8090.",
+    "urlHelp": "As this BuggyWuggy server reaches it, such as https://ai-server.example.lan:8090.",
     "apiKey": "API key",
     "apiKeyHelp": "The key the AI server made (bw-ai-server new-api-key).",
     "apiKeyStored": "A key is stored. Leave this empty to keep it.",
