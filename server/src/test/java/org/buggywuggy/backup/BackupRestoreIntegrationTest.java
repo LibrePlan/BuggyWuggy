@@ -103,6 +103,11 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
                 "{\"confirmation\": \"RESTORE\", \"password\": \"" + ADMIN_PASSWORD + "\"}");
         assertThat(started.status()).as(started.toString()).isEqualTo(202);
         assertThat(awaitRestore(admin)).isEqualTo("DONE");
+        // An AI server rebuilds its index: the change feed holds only the reset, and the
+        // database has a new identity.
+        assertThat(jdbc.queryForList("select kind from ai_read.changes_after(0, 0, 10)", String.class))
+                .containsExactly("RESET");
+        assertThat(jdbc.queryForObject("select ai_read.instance_id()", String.class)).hasSize(36);
 
         // Everyone was logged out; the data is that of the backup.
         assertThat(admin.get("/api/v1/projects").status()).isEqualTo(401);

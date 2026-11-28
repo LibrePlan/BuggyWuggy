@@ -531,6 +531,14 @@ public class RestoreService {
             webhooks.executeUpdate();
         }
         try (Statement s = c.createStatement()) {
+            // Other data, other ids: an AI server must rebuild its index, not follow the changes
+            // the load wrote.
+            s.execute("delete from integration_change");
+            s.execute("insert into integration_change (kind) values ('RESET')");
+            s.execute("delete from ai_instance");
+            s.execute("insert into ai_instance default values");
+        }
+        try (Statement s = c.createStatement()) {
             if (!current.get("two-factor").equals(theirs.get("two-factor"))) {
                 // The secrets were encrypted with another key: set up again at the next login.
                 s.execute("delete from user_recovery_code");

@@ -31,7 +31,8 @@ public class GlobalPermissionService {
 
     /** In the order they are shown. */
     static final List<String> PERMISSIONS =
-            List.of(Authorities.ADMINISTER, Authorities.CREATE_PROJECT, Authorities.BROWSE_USERS);
+            List.of(Authorities.ADMINISTER, Authorities.CREATE_PROJECT, Authorities.BROWSE_USERS,
+                    Authorities.USE_AI);
 
     public record GlobalPermissionResponse(String permission, List<GroupRef> groups) {
     }

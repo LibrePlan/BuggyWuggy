@@ -104,7 +104,7 @@ class GroupAdministrationIntegrationTest extends IntegrationTest {
 
         var list = admin.get("/api/v1/admin/global-permissions");
         assertThat((List<String>) list.json("$[*].permission"))
-                .containsExactly("ADMINISTER", "CREATE_PROJECT", "BROWSE_USERS");
+                .containsExactly("ADMINISTER", "CREATE_PROJECT", "BROWSE_USERS", "USE_AI");
         assertThat((List<String>) list.json("$[1].groups[*].name")).containsExactly("administrators");
 
         ApiClient olaf = loginAs("olaf", "olaf-password-12");

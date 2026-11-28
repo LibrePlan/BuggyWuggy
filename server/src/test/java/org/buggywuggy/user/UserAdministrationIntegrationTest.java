@@ -21,7 +21,7 @@ class UserAdministrationIntegrationTest extends IntegrationTest {
         ApiClient alice = loginAs("alice", "alice-password-1");
         var me = alice.get("/api/v1/myself");
         assertThat((Boolean) me.json("$.systemAdmin")).isFalse();
-        assertThat((List<String>) me.json("$.globalPermissions")).containsExactly("BROWSE_USERS");
+        assertThat((List<String>) me.json("$.globalPermissions")).containsExactly("BROWSE_USERS", "USE_AI");
     }
 
     @Test

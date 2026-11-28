@@ -42,6 +42,7 @@ import type { CommentResponse, CommentTimeInfo } from '../api/types';
 import { ApiError } from '../lib/apiError';
 import { formatDateTime } from '../lib/format';
 import { formatTimeSpent } from '../lib/timeSpent';
+import { AiDraftButton, type AiSuggestion, AiSuggestionLine } from './AiDraft';
 import { HelpHint } from './HelpHint';
 import { Markdown } from './Markdown';
 import { MarkdownEditor } from './MarkdownEditor';
@@ -77,6 +78,9 @@ export function IssueComments({
   const sender = useMailSender(issueKey).data;
   const [external, setExternal] = useState(false);
   const toSender = !!sender?.address && external;
+  // A suggestion of the AI server in the box: its sources and so on, until the box is emptied.
+  const [suggestion, setSuggestion] = useState<AiSuggestion | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
 
   const add = useMutation({
     mutationFn: (body: string) =>
@@ -89,6 +93,7 @@ export function IssueComments({
       setDraft('');
       setTimeDraft('');
       setExternal(false);
+      setSuggestion(null);
       invalidate();
     },
     onError: (e) => notifications.show({ color: 'red', title: t('error.title'), message: e.message }),
@@ -156,6 +161,15 @@ export function IssueComments({
               </Text>
             </Alert>
           )}
+          {!toSender && !blocked && (
+            <AiDraftButton
+              issueKey={issueKey}
+              draft={draft}
+              onText={setDraft}
+              onSuggestion={setSuggestion}
+              onBusy={setSuggesting}
+            />
+          )}
           <MarkdownEditor
             placeholder={t('comment.placeholder')}
             aria-label={t('comment.add')}
@@ -163,15 +177,19 @@ export function IssueComments({
             resizable
             maxLength={MAX_LENGTH}
             value={draft}
-            onChange={setDraft}
+            onChange={(v) => {
+              setDraft(v);
+              if (!v.trim()) setSuggestion(null);
+            }}
             attachments={attachments}
             previewSize="sm"
-            disabled={blocked}
+            disabled={blocked || suggesting}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && canSubmit && !(toSender && !sender.canSend))
                 add.mutate(draft);
             }}
           />
+          {suggestion && draft.trim() && !toSender && <AiSuggestionLine suggestion={suggestion} />}
           <TimeSpentInput
             value={timeDraft}
             onChange={setTimeDraft}

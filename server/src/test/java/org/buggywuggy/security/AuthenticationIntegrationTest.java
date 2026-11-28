@@ -18,7 +18,7 @@ class AuthenticationIntegrationTest extends IntegrationTest {
         assertThat((String) me.json("$.username")).isEqualTo(ADMIN);
         assertThat((Boolean) me.json("$.systemAdmin")).isTrue();
         assertThat((List<String>) me.json("$.globalPermissions"))
-                .containsExactly("ADMINISTER", "BROWSE_USERS", "CREATE_PROJECT");
+                .containsExactly("ADMINISTER", "BROWSE_USERS", "CREATE_PROJECT", "USE_AI");
         assertThat(admin.cookie("BUGGYWUGGY_SESSION")).isPresent();
     }
 

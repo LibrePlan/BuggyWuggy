@@ -274,6 +274,9 @@ public class ProjectService {
         if (request.defaultAssignee() != null) {
             project.setDefaultAssignee(request.defaultAssignee());
         }
+        if (request.aiExcluded() != null) {
+            project.setAiExcluded(request.aiExcluded());
+        }
         if (request.permissionSchemeId() != null && request.permissionSchemeId() != project.getPermissionSchemeId()) {
             if (!globalAdmin) {
                 throw forbidden("project.global-admin-required");
@@ -352,7 +355,7 @@ public class ProjectService {
 
     private static boolean changesConfiguration(UpdateProjectRequest r) {
         return r.key() != null || r.name() != null || r.description() != null || r.leadId() != null
-                || r.defaultAssignee() != null || r.permissionSchemeId() != null;
+                || r.defaultAssignee() != null || r.permissionSchemeId() != null || r.aiExcluded() != null;
     }
 
     private static String blankToNull(String value) {

@@ -47,6 +47,8 @@ public class Project {
     private long permissionSchemeId;
     private long workflowSchemeId;
     private boolean archived;
+    /** Never a source for an AI server (for training projects and the like). */
+    private boolean aiExcluded;
     private Instant createdAt;
 
     @Version
@@ -83,5 +85,7 @@ public class Project {
     public long getWorkflowSchemeId() { return workflowSchemeId; }
     public boolean isArchived() { return archived; }
     public void setArchived(boolean archived) { this.archived = archived; }
+    public boolean isAiExcluded() { return aiExcluded; }
+    public void setAiExcluded(boolean aiExcluded) { this.aiExcluded = aiExcluded; }
     public Instant getCreatedAt() { return createdAt; }
 }
