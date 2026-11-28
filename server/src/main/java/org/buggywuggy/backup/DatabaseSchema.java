@@ -28,7 +28,7 @@ final class DatabaseSchema {
      * one-time tickets; after a restore it rebuilds its index, see RestoreService.afterLoad).
      */
     static final Set<String> EXCLUDED = Set.of("flyway_schema_history", "spring_session", "spring_session_attributes",
-            "integration_change", "integration_change_pruned", "ai_ticket");
+            "integration_change", "integration_change_pruned", "ai_ticket", "ai_instance");
 
     /** A foreign key, to drop before loading and add again after it. */
     record ForeignKey(String table, String name, String definition) {

@@ -1828,7 +1828,13 @@
       "ai_database_unreachable": "The AI server cannot read BuggyWuggy's database (schema ai_read). Check BW_AI_BUGGYWUGGY_DB, the account and pg_hba.conf.",
       "ai_database_interface-version": "The AI server does not know this version of the schema ai_read: update the AI server.",
       "ai_index_loading": "The AI server is loading its index for the first time.",
-      "ai_index_error": "The AI server could not update its index; see the error below."
+      "ai_index_error": "The AI server could not update its index; see the error below.",
+      "ai_sources_forbidden": "The suggestion was stopped: it was based on an issue you may not see.",
+      "ai_unavailable": "The AI server cannot be reached or did not answer.",
+      "ai_busy": "The AI server is busy. Try again in a moment.",
+      "ai_ticket_invalid": "The AI server did not accept the request (ticket). Try again.",
+      "ai_user_forbidden": "You may not use the AI.",
+      "ai_issue_not-found": "The AI server cannot find this issue."
     },
     "dbTitle": "Database account of the AI server",
     "dbIntro": "The AI server reads BuggyWuggy's database with an account of its own, which can read only the schema ai_read: issues and comments, and functions that apply the permissions of BuggyWuggy. It cannot read passwords, sessions or e-mail addresses, and cannot write. Run these statements once as the database administrator (psql), with a password of your own; leave out the first line for an existing account.",
@@ -1837,5 +1843,23 @@
     "dbHelp": "Also allow the account in pg_hba.conf, only from the address of the AI server.",
     "indexProgress": "Index: {{done}} of {{total}} issues loaded",
     "indexError": "Error: {{error}}"
+  },
+  "ai": {
+    "button": "AI",
+    "writing": "Writing a suggestion…",
+    "queued": "Waiting for the AI server ({{position}} in line)…",
+    "onlyEmpty": "The AI fills only an empty comment box. Empty the box to get a suggestion.",
+    "notReady": "The AI cannot be used now: {{reason}}",
+    "failed": "No suggestion",
+    "basedOn": "Suggestion based on",
+    "noSources": "Suggestion without similar earlier issues",
+    "good": "Good suggestion",
+    "bad": "Poor suggestion",
+    "confidence": {
+      "HIGH": "high confidence",
+      "MEDIUM": "medium confidence",
+      "LOW": "low confidence",
+      "NONE": "no sources"
+    }
   }
 }

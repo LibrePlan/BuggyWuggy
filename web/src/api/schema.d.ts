@@ -884,6 +884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/ai/draft-comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["draftComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/search": {
         parameters: {
             query?: never;
@@ -974,6 +990,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/answers/{answerId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["aiFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2356,6 +2388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["aiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/webhooks/{id}/deliveries": {
         parameters: {
             query?: never;
@@ -3667,6 +3715,13 @@ export interface components {
             previewable: boolean;
             canDelete: boolean;
         };
+        DraftCommentRequest: {
+            language?: string | null;
+        };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout: number;
+        };
         IssueQuery: {
             text?: string;
             projectIds?: number[];
@@ -3806,6 +3861,10 @@ export interface components {
             /** @enum {string} */
             step: "DONE" | "TWO_FACTOR" | "TWO_FACTOR_ENROLLMENT";
             user: components["schemas"]["MyselfResponse"] | null;
+        };
+        AiFeedbackRequest: {
+            rating?: string;
+            remark?: string | null;
         };
         WebhookSecretResponse: {
             webhook: components["schemas"]["WebhookResponse"];
@@ -4616,6 +4675,11 @@ export interface components {
             maxFileSize: number;
             /** Format: int64 */
             maxRequestSize: number;
+        };
+        AiStatusResponse: {
+            enabled: boolean;
+            available: boolean;
+            reason: string | null;
         };
         PageResponseUserResponse: {
             items: components["schemas"]["UserResponse"][];
@@ -6885,6 +6949,32 @@ export interface operations {
             };
         };
     };
+    draftComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DraftCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
     search: {
         parameters: {
             query?: {
@@ -7089,6 +7179,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["LoginResponse"];
                 };
+            };
+        };
+    };
+    aiFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                answerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9537,6 +9651,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AttachmentSettingsResponse"];
+                };
+            };
+        };
+    };
+    aiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiStatusResponse"];
                 };
             };
         };

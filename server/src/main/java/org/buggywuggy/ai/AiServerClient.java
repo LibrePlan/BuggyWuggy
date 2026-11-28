@@ -56,7 +56,7 @@ public class AiServerClient {
     }
 
     public AiServerTestResult test(Connection connection) {
-        HttpClient http = HttpClient.newBuilder()
+        HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(connection.timeoutSeconds()))
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();

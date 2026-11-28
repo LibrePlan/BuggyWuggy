@@ -147,6 +147,7 @@ export type DeliveryResponse = Schemas['DeliveryResponse'];
 export type TimeTrackingSettingsResponse = Schemas['TimeTrackingSettingsResponse'];
 export type AiServerSettingsResponse = Schemas['AiServerSettingsResponse'];
 export type AiServerTestResult = Schemas['AiServerTestResult'];
+export type AiStatusResponse = Schemas['AiStatusResponse'];
 export type CommentTimeInfo = Schemas['CommentTimeInfo'];
 export type BudgetResponse = Schemas['BudgetResponse'];
 export type UpdateBudgetRequest = Schemas['UpdateBudgetRequest'];

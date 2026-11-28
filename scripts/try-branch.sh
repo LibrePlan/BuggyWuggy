@@ -129,7 +129,7 @@ if [[ -n ${BW_TRY_DUMP:-} ]]; then
             values ('tryadmin', 'Try administrator', '{bcrypt}' || crypt('$ADMIN_PASSWORD', gen_salt('bf', 10)), now());
         insert into group_membership (user_id, group_id)
             select u.id, g.id from user_account u, user_group g
-            where u.username = 'tryadmin' and g.name = 'administrators';"
+            where u.username = 'tryadmin' and g.name in ('administrators', 'users');"
     BW_LOGINS=("tryadmin / $ADMIN_PASSWORD   system administrator (added to the copy)"
                "the users of the copy, with their own passwords")
     topic=""

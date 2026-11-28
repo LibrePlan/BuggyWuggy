@@ -535,6 +535,8 @@ public class RestoreService {
             // the load wrote.
             s.execute("delete from integration_change");
             s.execute("insert into integration_change (kind) values ('RESET')");
+            s.execute("delete from ai_instance");
+            s.execute("insert into ai_instance default values");
         }
         try (Statement s = c.createStatement()) {
             if (!current.get("two-factor").equals(theirs.get("two-factor"))) {

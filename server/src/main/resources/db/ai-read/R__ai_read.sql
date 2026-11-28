@@ -69,6 +69,12 @@ from ai_ticket t where t.expires_at > now();
 create function ai_read.interface_version() returns int
     language sql immutable as $$ select 1 $$;
 
+-- The identity of this database (V201): another one means another index.
+create function ai_read.instance_id() returns text
+    language sql stable security definer set search_path = ${flyway:defaultSchema}, pg_temp as $$
+    select instance::text from ai_instance
+$$;
+
 -- active: may log in (not inactive, not a placeholder). use_ai, administer: global permissions,
 -- which BuggyWuggy grants to groups; a system administrator has all of them
 -- (BuggyWuggyUserDetailsService.authoritiesOf).

@@ -12,6 +12,7 @@ import type {
   IssueTimeResponse,
   TimeTrackingSettingsResponse,
   AiServerSettingsResponse,
+  AiStatusResponse,
   HelpPage,
   SsoResponse,
   SsoIdentityResponse,
@@ -126,6 +127,7 @@ export const keys = {
   process: (issueKey: string) => ['issue', issueKey, 'process'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
   aiServerSettings: ['admin', 'ai'] as const,
+  aiStatus: ['ai', 'status'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
   adminUserSso: (id: number) => ['admin', 'user', id, 'sso'] as const,
@@ -819,6 +821,15 @@ export function useTimeTrackingSettings() {
   return useQuery({
     queryKey: keys.timeTrackingSettings,
     queryFn: () => get<TimeTrackingSettingsResponse>('/api/v1/admin/time-tracking'),
+  });
+}
+
+/** Whether there is an AI button, and whether it can be used now (cached by the server for 30 s). */
+export function useAiStatus() {
+  return useQuery({
+    queryKey: keys.aiStatus,
+    queryFn: () => get<AiStatusResponse>('/api/v1/ai/status'),
+    staleTime: 30_000,
   });
 }
 

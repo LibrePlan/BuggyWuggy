@@ -115,6 +115,17 @@ public class AiServerSettings {
         return new Connection(parseUrl(url.strip()), usedKey, timeout);
     }
 
+    /** The stored connection, when the AI server is enabled and complete; else empty. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Connection> active() {
+        Map<String, String> values = values();
+        if (!Boolean.parseBoolean(values.getOrDefault(ENABLED, "false")) || values.get(URL) == null
+                || !values.containsKey(API_KEY)) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(new Connection(parseUrl(values.get(URL)), storedApiKey(), timeout(values)));
+    }
+
     private String storedApiKey() {
         String stored = values().get(API_KEY);
         return stored == null ? null

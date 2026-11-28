@@ -206,6 +206,7 @@ class AiReadIntegrationTest extends IssueTestSupport {
         assertThat(jdbc.queryForObject("select ai_read.changes_pruned_until()", Long.class)).isEqualTo(oldest);
         jdbc.update("delete from integration_change_pruned");
         assertThat(jdbc.queryForObject("select ai_read.interface_version()", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select ai_read.instance_id()", String.class)).hasSize(36);
     }
 
     /** The statements of Administration → AI server give an account ai_read, and no table of BuggyWuggy. */
