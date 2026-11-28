@@ -165,7 +165,7 @@ type StatusShape = {
     };
     ollama?: { reachable?: boolean; version?: string };
     models?: { role?: string; name?: string; available?: boolean; loaded?: boolean; onGpuPercent?: number }[];
-    license?: { valid?: boolean; holder?: string; validUntil?: string; reason?: string };
+    license?: { valid?: boolean; holder?: string; validUntil?: string; reason?: string; users?: number; usersInUse?: number };
     database?: { configured?: boolean; connected?: boolean; error?: string };
     tls?: boolean;
     dataLeavesServer?: boolean;
@@ -249,6 +249,11 @@ function TestResultView({ result }: { result: AiServerTestResult }) {
                   {details.license.valid
                     ? t('aiServer.license', { holder: details.license.holder ?? '?', until: details.license.validUntil ?? '?' })
                     : t('aiServer.licenseInvalid', { reason: reasonText(t, details.license.reason ?? 'ai.license.invalid') })}
+                </List.Item>
+              )}
+              {details?.license?.users != null && (
+                <List.Item>
+                  {t('aiServer.licenseUsers', { inUse: details.license.usersInUse ?? '?', users: details.license.users })}
                 </List.Item>
               )}
               <List.Item>

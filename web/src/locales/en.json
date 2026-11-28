@@ -1797,6 +1797,7 @@
     "index": "Index: {{issues}} issues, {{state}}",
     "license": "License: {{holder}}, valid until {{until}}",
     "licenseInvalid": "License: {{reason}}",
+    "licenseUsers": "Users who may use AI: {{inUse}} of the {{users}} of the license",
     "version": "AI server {{version}} · response time {{ms}} ms · {{tls}}",
     "tlsOn": "TLS",
     "tlsOff": "no TLS",
@@ -1818,6 +1819,7 @@
       "ai_license_invalid": "The license of the AI server is not valid.",
       "ai_license_expired": "The license of the AI server has expired.",
       "ai_license_expires-soon": "The license of the AI server expires within two weeks.",
+      "ai_license_users-exceeded": "More users may use AI than the license of the AI server allows. Take the permission Use AI from some users (Global permissions), or extend the license.",
       "ai_model_unavailable": "The AI server cannot reach Ollama, which runs its models.",
       "ai_model_missing": "A model of the AI server is not available in Ollama yet.",
       "ai_model_partly-on-cpu": "A model does not fit on the GPU and runs partly on the CPU: suggestions are slow.",
@@ -1832,6 +1834,7 @@
       "ai_sources_forbidden": "The suggestion was stopped: it was based on an issue you may not see.",
       "ai_unavailable": "The AI server cannot be reached or did not answer.",
       "ai_busy": "The AI server is busy. Try again in a moment.",
+      "ai_rate-limited": "You asked for many suggestions in a short time. Try again later.",
       "ai_ticket_invalid": "The AI server did not accept the request (ticket). Try again.",
       "ai_user_forbidden": "You may not use the AI.",
       "ai_issue_not-found": "The AI server cannot find this issue."
