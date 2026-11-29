@@ -7,6 +7,7 @@ package org.buggywuggy.language;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.buggywuggy.language.LanguageService.AdminLanguageResponse;
 import org.buggywuggy.language.LanguageService.CreateLanguageRequest;
 import org.buggywuggy.language.LanguageService.LanguageResponse;
 import org.buggywuggy.language.LanguageService.UpdateLanguageRequest;
@@ -36,8 +37,8 @@ public class LanguageController {
     }
 
     @GetMapping("/api/v1/admin/languages")
-    public List<LanguageResponse> all() {
-        return languages.list(false);
+    public List<AdminLanguageResponse> all() {
+        return languages.listForAdmin();
     }
 
     @PostMapping("/api/v1/admin/languages")

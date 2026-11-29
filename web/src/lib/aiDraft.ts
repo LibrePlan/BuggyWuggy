@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { CSRF_HEADER, csrfToken, seg } from '../api/client';
+import i18n from '../i18n';
 import { ApiError, toApiError } from './apiError';
 
 export interface AiSource {
@@ -84,6 +85,7 @@ export async function streamDraft(
       signal,
       headers: {
         Accept: 'text/event-stream, application/problem+json, application/json',
+        'Accept-Language': i18n.language,
         'Content-Type': 'application/json',
         [CSRF_HEADER]: await csrfToken(),
       },

@@ -4823,6 +4823,20 @@ export interface components {
             name: string;
             dialCode: string;
         };
+        AdminLanguageResponse: {
+            code: string;
+            name: string;
+            enabled: boolean;
+            isDefault: boolean;
+            /** Format: int32 */
+            messagesTranslated: number;
+            /** Format: int32 */
+            messagesTotal: number;
+            /** Format: int32 */
+            mailTemplates: number;
+            /** Format: int32 */
+            mailTemplatesTotal: number;
+        };
         LogLine: {
             /** Format: int64 */
             id: number;
@@ -7805,7 +7819,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["LanguageResponse"][];
+                    "*/*": components["schemas"]["AdminLanguageResponse"][];
                 };
             };
         };

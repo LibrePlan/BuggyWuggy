@@ -12,9 +12,11 @@ import static org.buggywuggy.common.ApiException.notFound;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,14 @@ public class LanguageService {
     public record LanguageResponse(String code, String name, boolean enabled, boolean isDefault) {
     }
 
+    /**
+     * A language for Administration → E-mail, with how much of the server's texts exists in it:
+     * translated messages, and mail templates (built in, or written by an administrator).
+     */
+    public record AdminLanguageResponse(String code, String name, boolean enabled, boolean isDefault,
+            int messagesTranslated, int messagesTotal, int mailTemplates, int mailTemplatesTotal) {
+    }
+
     public record CreateLanguageRequest(
             @NotBlank @Pattern(regexp = CODE_PATTERN, message = "{validation.language-code.pattern}") String code,
             @NotBlank @Size(max = 100) String name) {
@@ -44,9 +54,23 @@ public class LanguageService {
     }
 
     private final JdbcTemplate jdbc;
+    private final TranslationCoverage coverage;
 
-    public LanguageService(JdbcTemplate jdbc) {
+    public LanguageService(JdbcTemplate jdbc, TranslationCoverage coverage) {
         this.jdbc = jdbc;
+        this.coverage = coverage;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminLanguageResponse> listForAdmin() {
+        return list(false).stream().map(l -> {
+            TranslationCoverage.Coverage c = coverage.of(l.code());
+            Set<String> templates = new HashSet<>(c.mailTemplates());
+            templates.addAll(jdbc.queryForList("select template_key from mail_template where language_code = ?",
+                    String.class, l.code()));
+            return new AdminLanguageResponse(l.code(), l.name(), l.enabled(), l.isDefault(), c.messages(),
+                    c.messagesTotal(), templates.size(), c.mailTemplatesTotal());
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -65,19 +89,34 @@ public class LanguageService {
     /** The enabled language for a user locale such as {@code nl-BE}: exact, then base language, then default. */
     @Transactional(readOnly = true)
     public String resolve(String locale) {
-        if (locale != null && !locale.isBlank()) {
+        return match(locale == null ? List.of() : List.of(locale)).orElseGet(this::defaultCode);
+    }
+
+    /**
+     * The first enabled language for a list of locales in order of preference (a profile
+     * language, or the languages of a browser): per locale the exact code, then its base
+     * language ({@code nl-BE} → {@code nl}). Empty when none is enabled.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> match(List<String> locales) {
+        List<String> enabled = null;
+        for (String locale : locales) {
+            if (locale == null || locale.isBlank() || locale.strip().equals("*")) {
+                continue;
+            }
+            if (enabled == null) {
+                enabled = jdbc.queryForList("select code from language where enabled", String.class);
+            }
             String tag = locale.strip().toLowerCase(Locale.ROOT).replace('_', '-');
             String base = tag.contains("-") ? tag.substring(0, tag.indexOf('-')) : tag;
-            List<String> enabled = jdbc.queryForList(
-                    "select code from language where enabled and code in (?, ?)", String.class, tag, base);
             if (enabled.contains(tag)) {
-                return tag;
+                return Optional.of(tag);
             }
             if (enabled.contains(base)) {
-                return base;
+                return Optional.of(base);
             }
         }
-        return defaultCode();
+        return Optional.empty();
     }
 
     @Transactional(readOnly = true)

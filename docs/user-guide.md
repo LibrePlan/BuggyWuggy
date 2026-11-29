@@ -856,8 +856,9 @@ such as *My open issues* therefore works for everybody.
 Choose **Profile** in the menu under your name to change:
 
 - your **full name** and **e-mail address**;
-- your **language**: the language of the e-mails you get (the web interface itself is in
-  English for now);
+- your **language**: the language of the web interface and of the e-mails you get. Leave it
+  empty to follow the language of your browser (e-mails then use the default language of the
+  installation). The interface switches as soon as you save;
 - your **time zone** (stored for later use; the web interface shows times in the time zone
   of your browser);
 - your **e-mail notifications**: see below;
@@ -1053,4 +1054,3 @@ These features are planned but not available in the current version:
 
 - Scrum boards with sprints and a backlog, dashboards and reports
 - A text query language like Jira's JQL
-- The web interface in other languages than English (e-mails are available in English and Dutch)

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import i18n from '../i18n';
 import { ApiError, toApiError } from '../lib/apiError';
 import { readCookie } from '../lib/cookies';
 
@@ -19,7 +20,8 @@ export type Query = Record<string, string | number | boolean | undefined | null>
  * Errors are thrown as {@link ApiError}.
  */
 export async function api<T>(method: Method, path: string, options: { body?: unknown; query?: Query } = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  // Server messages in the language of the interface (the server prefers the profile language).
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': i18n.language };
   const form = options.body instanceof FormData;
   // For FormData the browser sets the multipart Content-Type with its boundary.
   if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json';
@@ -34,7 +36,7 @@ export async function api<T>(method: Method, path: string, options: { body?: unk
       body: options.body === undefined ? undefined : form ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError(0, 'The server cannot be reached.', 'network');
+    throw new ApiError(0, i18n.t('error.network'), 'network');
   }
 
   if (response.status === 204) return undefined as T;
