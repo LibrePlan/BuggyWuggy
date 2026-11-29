@@ -1,6 +1,6 @@
 # Plan: the web interface and e-mails in the user's language
 
-Status: built (2026-11-29), to be tried. Branch: `plan/i18n`.
+Status: done (2026-11-29), tried and merged into main. Branch: `plan/i18n`.
 
 ## Why
 
@@ -120,7 +120,7 @@ section *Languages*: enabling, the default, and what the coverage column means.
 - **Translating installation data** (issue type, status, priority and role names, process
   definitions): these are the installation's own words and stay as the admin typed them, as
   decided earlier for roles.
-- **The help guides** in Dutch (decision 4).
+- **The help guides** in Dutch (decision 4): on the to-do list, see *Next* below.
 - Right-to-left languages.
 
 ## Steps
@@ -147,3 +147,11 @@ All proposals accepted:
 3. **Dutch terms**: keep *issue*, and `je`.
 4. **Help guides**: stay English, with the note *"The guides are in English."* in other languages.
 5. **New installations**: issue types, priorities and the like stay seeded in English.
+
+## Next
+
+- **Translate the help guides** (`docs/user-guide.md`, `docs/installation.md` and the other
+  guides under **Help**), starting with Dutch. To be worked out in its own plan: how a
+  translated guide is stored and found (e.g. `user-guide.nl.md` next to the English one), what
+  happens when the English guide changes and the translation lags behind, and whether the help
+  search covers both. Until then the note *"The guides are in English."* stays.
