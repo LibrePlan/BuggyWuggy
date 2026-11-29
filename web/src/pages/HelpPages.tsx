@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Anchor, AppShell, Box, Container, Group, NavLink, ScrollArea, Stack, Text, Typography } from '@mantine/core';
+import { Alert, Anchor, AppShell, Box, Container, Group, NavLink, ScrollArea, Stack, Text, Typography } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -62,6 +62,7 @@ export function HelpLayout({ children }: { children: ReactNode }) {
 
 /** A guide or the license, as rendered by the server from the documentation. */
 export function HelpPage({ page }: { page?: string }) {
+  const { t, i18n } = useTranslation();
   const params = useParams();
   const id = page ?? params.page ?? '';
   const help = useHelpPage(id);
@@ -134,8 +135,14 @@ export function HelpPage({ page }: { page?: string }) {
           )}
           <Box miw={0} maw={900} flex={1} mx={inSidebar ? undefined : 'auto'}>
             {!inSidebar && <Box mb="lg">{searchBox}</Box>}
+            {/* The guides are only written in English (docs/plan-i18n.md, decision 4). */}
+            {!i18n.language.startsWith('en') && (
+              <Alert color="gray" mb="lg">
+                {t('help.englishOnly')}
+              </Alert>
+            )}
             <Typography>
-              <div ref={content} className="bw-help" dangerouslySetInnerHTML={{ __html: help.data.html }} />
+              <div ref={content} className="bw-help" lang="en" dangerouslySetInnerHTML={{ __html: help.data.html }} />
             </Typography>
           </Box>
         </Group>

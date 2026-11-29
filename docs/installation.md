@@ -26,6 +26,7 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
 8. [Running as a service (systemd)](#running-as-a-service-systemd)
 9. [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
 10. [Administration](#administration)
+    - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
     - [Donation](#donation)
 11. [Backup and restore](#backup-and-restore)
@@ -561,6 +562,33 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 - **Backup**: download a complete backup, or restore one; see
   [From the web interface](#from-the-web-interface).
 - **Donation**: support the project; see [Donation](#donation).
+
+### Languages
+
+BuggyWuggy comes in **English** and **Dutch**: the web interface, the messages of the server,
+the mail templates and the process templates. The help guides are in English only.
+
+Every user reads BuggyWuggy in one language, picked in this order:
+
+1. the language in their [profile](user-guide.md#your-profile), when that language is enabled;
+2. otherwise the first enabled language of their browser (`nl-BE` matches `nl`);
+3. otherwise the **default language** of the installation.
+
+Before logging in, the login page follows the browser and has a small language menu; the
+choice is kept in that browser. Mails have no browser: they are in the profile language, or
+in the default language. Scripts with an [API token](#automating-with-the-rest-api) get
+messages in the language of the token's user.
+
+On **Administration → E-mail → Languages** you enable and disable languages, choose the
+default one and add new ones. The table shows per language what is translated: the web
+interface, the server messages, and the mail templates (built in, or written by an
+administrator). A language can be enabled before the web interface is translated into it,
+for example to write mail templates in it; the interface is then shown in English, with dates
+and numbers in that language. Names that administrators type, such as issue types, statuses,
+priorities and project roles, are not translated: they are shown as they were typed.
+
+A new translation is added as files, without changing code; see
+[Translating BuggyWuggy](translating.md).
 
 ### Mail templates
 

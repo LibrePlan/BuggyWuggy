@@ -99,6 +99,7 @@ export type UpdateComponentRequest = Schemas['UpdateComponentRequest'];
 export type CreateVersionRequest = Schemas['CreateVersionRequest'];
 export type UpdateVersionRequest = Schemas['UpdateVersionRequest'];
 export type LanguageResponse = Schemas['LanguageResponse'];
+export type AdminLanguageResponse = Schemas['AdminLanguageResponse'];
 export type MailStatus = Schemas['MailStatus'];
 export type FailedMail = Schemas['FailedMail'];
 export type InboundMailStatus = Schemas['InboundMailStatus'];

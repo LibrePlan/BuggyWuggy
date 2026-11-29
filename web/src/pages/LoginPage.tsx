@@ -28,6 +28,7 @@ import { post } from '../api/client';
 import { keys, useDonation, useMyself, useSetupStatus, useSso, useVersion } from '../api/queries';
 import type { LoginResponse, MyselfResponse } from '../api/types';
 import { DemoNotice } from '../components/DemoNotice';
+import { LanguageMenu } from '../components/LanguageMenu';
 import { Logo } from '../components/Logo';
 import { PageLoader } from '../components/QueryState';
 import { SupportProject } from '../components/SupportProject';
@@ -175,6 +176,7 @@ export function LoginPage() {
               </Stack>
             )}
           </Paper>
+          <LanguageMenu />
         </Box>
       </Flex>
       {/* As wide as the logo and the login fields together. */}

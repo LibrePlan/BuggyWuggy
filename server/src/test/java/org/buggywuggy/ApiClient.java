@@ -36,6 +36,7 @@ public class ApiClient {
     private final HttpClient http;
     private boolean sendCsrfHeader = true;
     private String bearer;
+    private String acceptLanguage;
 
     public ApiClient(int port) {
         this.baseUrl = "http://localhost:" + port;
@@ -46,6 +47,12 @@ public class ApiClient {
     public ApiClient withBearer(String token) {
         bearer = token;
         sendCsrfHeader = false;
+        return this;
+    }
+
+    /** Sends {@code Accept-Language}, like a browser set to these languages. */
+    public ApiClient withAcceptLanguage(String header) {
+        acceptLanguage = header;
         return this;
     }
 
@@ -213,6 +220,9 @@ public class ApiClient {
         try {
             if (bearer != null) {
                 builder.header("Authorization", "Bearer " + bearer);
+            }
+            if (acceptLanguage != null) {
+                builder.header("Accept-Language", acceptLanguage);
             }
             var response = http.send(builder.header("Accept", "application/json").build(), BodyHandlers.ofString());
             return new Response(response.statusCode(), response.body());

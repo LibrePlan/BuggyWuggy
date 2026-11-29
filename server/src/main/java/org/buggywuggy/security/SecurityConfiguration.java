@@ -63,7 +63,7 @@ public class SecurityConfiguration {
                                 "/api/v1/auth/two-factor", "/api/v1/auth/two-factor/enrollment").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/donation", "/api/v1/donation/comic.png",
                                 "/api/v1/donation/comic-2x.png", "/api/v1/version", "/api/v1/help/license",
-                                "/api/v1/maintenance").permitAll()
+                                "/api/v1/maintenance", "/api/v1/languages").permitAll()
                         .requestMatchers("/api/v1/help/admin-guide")
                         .hasAnyAuthority(Authorities.SYSTEM_ADMIN, Authorities.ADMINISTER)
                         .requestMatchers("/api/v1/admin/**")

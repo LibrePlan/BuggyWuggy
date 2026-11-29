@@ -2,7 +2,8 @@
 
 How the BuggyWuggy repository is organised: its branches, version numbers and releases, and how a
 patch reaches an older release. Setting up a development machine, building and testing are in the
-[README](README.md#development-setup).
+[README](README.md#development-setup); adding or changing a translation is in
+[Translating BuggyWuggy](docs/translating.md).
 
 ## Branches
 

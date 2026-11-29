@@ -39,6 +39,7 @@ import type {
   GlobalPermissionResponse,
   PermissionScheme,
   PermissionSchemeSummary,
+  AdminLanguageResponse,
   LanguageResponse,
   MailStatus,
   TemplateResponse,
@@ -592,7 +593,7 @@ export function useLanguages() {
 }
 
 export function useAdminLanguages() {
-  return useQuery({ queryKey: keys.adminLanguages, queryFn: () => get<LanguageResponse[]>('/api/v1/admin/languages') });
+  return useQuery({ queryKey: keys.adminLanguages, queryFn: () => get<AdminLanguageResponse[]>('/api/v1/admin/languages') });
 }
 
 export function useMailStatus() {

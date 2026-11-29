@@ -26,8 +26,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { del, patch, post, seg } from '../../api/client';
 import { keys, useAdminLanguages, useFailedMails, useInboundMail, useMailStatus, useMailTemplates } from '../../api/queries';
-import type { LanguageResponse, MailboxStatus } from '../../api/types';
+import type { AdminLanguageResponse, MailboxStatus } from '../../api/types';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
+import { hasTranslation } from '../../i18n';
 import { fieldErrorMap } from '../../lib/apiError';
 import { formatDateTime } from '../../lib/format';
 import { notifyError, notifySaved } from '../../lib/notify';
@@ -332,6 +333,33 @@ function TemplatesSection() {
   );
 }
 
+/** How much of BuggyWuggy is translated into a language (docs/plan-i18n.md, section 6). */
+function LanguageCoverage({ language: l }: { language: AdminLanguageResponse }) {
+  const { t } = useTranslation();
+  const web = hasTranslation(l.code);
+  const messages = l.messagesTotal ? Math.floor((100 * l.messagesTranslated) / l.messagesTotal) : 0;
+  return (
+    <Stack gap={2}>
+      <Group gap={4}>
+        <Badge size="xs" variant="light" color={web ? 'green' : 'gray'}>
+          {web ? t('admin.mail.coverage.web') : t('admin.mail.coverage.webEnglish')}
+        </Badge>
+        <Badge size="xs" variant="light" color={messages === 100 ? 'green' : 'gray'}>
+          {t('admin.mail.coverage.messages', { percent: messages })}
+        </Badge>
+        <Badge size="xs" variant="light" color={l.mailTemplates >= l.mailTemplatesTotal ? 'green' : 'gray'}>
+          {t('admin.mail.coverage.mails', { count: l.mailTemplates, total: l.mailTemplatesTotal })}
+        </Badge>
+      </Group>
+      {!web && (
+        <Text size="xs" c="dimmed">
+          {t('admin.mail.coverage.webEnglishHelp')}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
 function LanguagesSection() {
   const { t } = useTranslation();
   const languages = useAdminLanguages();
@@ -342,13 +370,13 @@ function LanguagesSection() {
     void queryClient.invalidateQueries({ queryKey: keys.mailTemplates });
   };
   const update = useMutation({
-    mutationFn: ({ language, request }: { language: LanguageResponse; request: Record<string, unknown> }) =>
+    mutationFn: ({ language, request }: { language: AdminLanguageResponse; request: Record<string, unknown> }) =>
       patch(`/api/v1/admin/languages/${seg(language.code)}`, request),
     onSuccess: invalidate,
     onError: notifyError,
   });
   const remove = useMutation({
-    mutationFn: (language: LanguageResponse) => del(`/api/v1/admin/languages/${seg(language.code)}`),
+    mutationFn: (language: AdminLanguageResponse) => del(`/api/v1/admin/languages/${seg(language.code)}`),
     onSuccess: invalidate,
     onError: notifyError,
   });
@@ -388,6 +416,7 @@ function LanguagesSection() {
           <Table.Tr>
             <Table.Th w={90}>{t('admin.mail.code')}</Table.Th>
             <Table.Th>{t('admin.mail.languageName')}</Table.Th>
+            <Table.Th>{t('admin.mail.coverage.title')}</Table.Th>
             <Table.Th w={110}>{t('admin.mail.enabled')}</Table.Th>
             <Table.Th w={80} />
           </Table.Tr>
@@ -407,6 +436,9 @@ function LanguagesSection() {
                     </Badge>
                   )}
                 </Group>
+              </Table.Td>
+              <Table.Td>
+                <LanguageCoverage language={l} />
               </Table.Td>
               <Table.Td>
                 <Switch

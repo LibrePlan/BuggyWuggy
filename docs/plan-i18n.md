@@ -1,6 +1,6 @@
 # Plan: the web interface and e-mails in the user's language
 
-Status: proposal (2026-11-29), decisions open. Branch: `plan/i18n`.
+Status: built (2026-11-29), to be tried. Branch: `plan/i18n`.
 
 ## Why
 
@@ -84,19 +84,21 @@ login page.
 
 ### 5. A check that keeps translations complete
 
-`scripts/ci/check-translations.sh` (called from `ci.yml` and `scripts/ci-local.sh`), fails when,
-for a **shipped** language (now `nl`):
+Two tests that run in every build (and so in CI and ci-local): `TranslationsTest` (server) and
+`web/src/locales/locales.test.ts` (web). They fail when, for a **shipped** language (now `nl`):
 
 - a key in `en.json` or `messages.properties` is missing from the translation, or the
   translation has a key English does not have (left over after a rename);
 - the placeholders differ (`{{name}}` in i18next, `{0}` in properties);
 - a plural key misses a form the language needs (`_one`/`_other` for Dutch);
 - a built-in mail template exists in `mail-templates/en/` but not in the language's directory,
-  or uses other keywords.
+  or uses other keywords (the same for process templates);
+- a mail template has no name or description in `messages.properties`.
 
-The web lint also fails on texts in TSX that are not translated: an ESLint rule
-(`i18next/no-literal-string`, JSX text only) in `web/`, with an allow list for things like `·` and
-`BuggyWuggy`. The rule is turned on after a one-time sweep for the few literal texts that exist.
+`locales.test.ts` also fails on texts in TSX that are not translated: JSX text and text
+attributes (`label`, `title`, `placeholder`, `aria-label`, …) with words in them, with an allow
+list for names like `BuggyWuggy`. It parses the TSX with oxc (`rolldown/utils`); the project has
+no ESLint, so no ESLint rule.
 
 ### 6. Admin → Languages shows what is translated
 
@@ -109,8 +111,9 @@ language*: the admin sees why, instead of wondering (in line with "disabled, not
 
 `docs/translating.md` (linked from `CONTRIBUTING.md`): copy `en.json` to `xx.json`,
 `messages.properties` to `messages_xx.properties`, `mail-templates/en/` to `mail-templates/xx/`;
-run the check; add the language under Admin → Languages (or in a migration, if it is to be
-shipped). Plus the glossary of section 4.
+run the tests; add the language under Admin → Languages (or in a migration, if it is to be
+shipped). Plus the glossary of section 4. The administrator guide (`docs/installation.md`) gets a
+section *Languages*: enabling, the default, and what the coverage column means.
 
 ### Not in this plan
 
@@ -128,24 +131,19 @@ shipped). Plus the glossary of section 4.
 2. **Web**: lazy `locales/*.json`, language choice of section 1, `Accept-Language` header on API
    calls, `<html lang>`, language menu on the login page, instant switch from the profile.
 3. **Dutch**: `nl.json` complete, `messages_nl.properties` complete.
-4. **Check**: `check-translations.sh` in CI and ci-local, ESLint rule plus the sweep.
+4. **Check**: `TranslationsTest` and `locales.test.ts`, plus the sweep for literal texts.
 5. **Admin → Languages**: coverage per language and the note.
-6. **Docs**: `docs/translating.md`, `CONTRIBUTING.md`, user guide (profile language).
+6. **Docs**: `docs/translating.md`, `CONTRIBUTING.md`, user guide (profile language),
+   administrator guide (*Languages*), features.
 7. **Try**: `scripts/seed/i18n.sh` (users *anna* with `nl`, *piet* with no language, *jan* with
    `en`; a few issues with comments so mails and plurals show) and `docs/checklists/i18n.md`.
 
-## Open decisions
+## Decisions (2026-11-29)
 
-1. **Browser language when the profile is empty**: follow the browser (proposed), or always the
-   installation default? Following the browser is what most users expect; the default is more
-   predictable for an organisation that wants one language.
-2. **Mails when the profile is empty**: the default language (proposed), or remember the browser
-   language of the last login and use that? Remembering is friendlier, but a mail's language then
-   changes silently with the browser someone last used.
-3. **Dutch terms**: keep *issue* (proposed, as in the current Dutch mails) or switch to
-   *melding* / *bevinding*? And `je` (as now) or `u`?
-4. **Help guides**: stay English with a note *"The guides are in English."* (proposed), or
-   translate the user guide to Dutch as well (large, and needs to be kept up to date with every
-   feature)?
-5. **New installations**: keep seeding issue types and priorities in English (proposed), or seed
-   them in the language chosen as default at first start?
+All proposals accepted:
+
+1. **Empty profile language, web**: follow the browser, then the installation default.
+2. **Empty profile language, mails**: the installation default; the browser is not remembered.
+3. **Dutch terms**: keep *issue*, and `je`.
+4. **Help guides**: stay English, with the note *"The guides are in English."* in other languages.
+5. **New installations**: issue types, priorities and the like stay seeded in English.

@@ -51,6 +51,12 @@ public abstract class IntegrationTest {
                              ('USE_AI', 'users')) as p (permission, group_name)
                 join user_group g on g.name = p.group_name""");
         resetPermissionSchemes();
+        // The languages of the migrations, English the default: without a profile language or
+        // Accept-Language header the server answers in the default language.
+        jdbc.update("delete from mail_template where language_code not in ('en', 'nl')");
+        jdbc.update("delete from language where code not in ('en', 'nl')");
+        jdbc.update("update language set enabled = true, is_default = false");
+        jdbc.update("update language set is_default = true where code = 'en'");
     }
 
     /** The roles of the migrations, and the grants of the default scheme as the first test found them. */

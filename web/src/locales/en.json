@@ -25,7 +25,8 @@
   "error": {
     "title": "Something went wrong",
     "unknown": "An unexpected error occurred.",
-    "home": "Go to the start page"
+    "home": "Go to the start page",
+    "network": "The server cannot be reached."
   },
   "notFound": {
     "title": "Not found",
@@ -628,7 +629,7 @@
       "customized": "Changed by an administrator",
       "builtIn": "Built-in template",
       "customizedLegend": "✎ = changed by an administrator. The other templates are the built-in ones.",
-      "languagesIntro": "Mails can be sent in the enabled languages. A language without own templates uses those of the default language.",
+      "languagesIntro": "The web interface and the mails are available in the enabled languages. A language without its own mail templates uses those of the default language.",
       "code": "Code",
       "languageName": "Name",
       "enabled": "Enabled",
@@ -658,7 +659,15 @@
       "problems": "The template contains errors",
       "sampleData": "Shown with sample data.",
       "plainText": "Plain text",
-      "demoTitle": "E-mail is switched off"
+      "demoTitle": "E-mail is switched off",
+      "coverage": {
+        "title": "Translated",
+        "web": "Web interface",
+        "webEnglish": "Web interface: English",
+        "webEnglishHelp": "The web interface is shown in English for this language: it has no translation yet (see Languages in the administrator guide).",
+        "messages": "Messages {{percent}} %",
+        "mails": "Mail templates {{count}} of {{total}}"
+      }
     },
     "import": "Import",
     "importer": {
@@ -1047,8 +1056,8 @@
     "passwordChanged": "Your password has been changed.",
     "passwordHelp": "You stay logged in here; your other sessions are logged out.",
     "language": "Language",
-    "languageHelp": "Language of the e-mails you get. The web interface is in English for now.",
-    "languageDefault": "Default language",
+    "languageHelp": "The language of the web interface and of the e-mails you get. Empty: the language of your browser for the web interface, the default language for e-mails.",
+    "languageDefault": "Browser language",
     "notifications": "E-mail notifications",
     "emailNotifications": "Mail me about issues",
     "emailNotificationsHelp": "About issues you watch, reported or are assigned to. Several changes by one person are combined into one mail.",
@@ -1277,7 +1286,8 @@
       "sections_one": "{{count}} section",
       "sections_other": "{{count}} sections",
       "keys": "Enter: next match"
-    }
+    },
+    "englishOnly": "The guides are in English."
   },
   "about": {
     "tagline": "Open source, self-hosted issue tracker",
@@ -1310,7 +1320,8 @@
     "image": "Insert an image from the attachments",
     "sample": "text",
     "sampleCode": "code",
-    "linkText": "link text"
+    "linkText": "link text",
+    "attachmentNotFound": "Attachment not found"
   },
   "tokens": {
     "title": "API tokens",
@@ -1886,5 +1897,8 @@
       "LOW": "low confidence",
       "NONE": "no sources"
     }
+  },
+  "language": {
+    "menu": "Language"
   }
 }

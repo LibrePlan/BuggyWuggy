@@ -24,6 +24,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CSRF_HEADER, csrfToken, del, post } from '../../api/client';
 import { useBackupStatus } from '../../api/queries';
+import i18n from '../../i18n';
 import type { RestoreCheck } from '../../api/types';
 import { watchMaintenance } from '../../components/MaintenanceOverlay';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
@@ -295,7 +296,7 @@ async function uploadWithProgress(file: File, onProgress: (percent: number) => v
       if (xhr.status >= 200 && xhr.status < 300) resolve(body as RestoreCheck);
       else reject(toApiError(xhr.status, body));
     };
-    xhr.onerror = () => reject(new ApiError(0, 'The server cannot be reached.', 'network'));
+    xhr.onerror = () => reject(new ApiError(0, i18n.t('error.network'), 'network'));
     xhr.send(file);
   });
 }

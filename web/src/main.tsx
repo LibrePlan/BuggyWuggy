@@ -5,7 +5,7 @@
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import './styles.css';
-import './i18n';
+import { applyLanguage, startLanguage } from './i18n';
 
 import { MantineProvider, createTheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
@@ -15,6 +15,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { keys } from './api/queries';
 import { router } from './App';
+import { LanguageSync } from './components/LanguageSync';
 import { MaintenanceOverlay } from './components/MaintenanceOverlay';
 import { ApiError } from './lib/apiError';
 
@@ -44,14 +45,18 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
-      <Notifications position="top-right" />
-      <MaintenanceOverlay />
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </MantineProvider>
-  </StrictMode>,
+// The translation of the last language shown is loaded first, so the page does not flash in English.
+void applyLanguage(startLanguage()).finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <MantineProvider theme={theme} defaultColorScheme="auto">
+        <Notifications position="top-right" />
+        <MaintenanceOverlay />
+        <QueryClientProvider client={queryClient}>
+          <LanguageSync />
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </MantineProvider>
+    </StrictMode>,
+  ),
 );

@@ -4,6 +4,7 @@
 
 import MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
+import i18n from '../i18n';
 
 /**
  * Markdown of issue descriptions and comments, as HTML. The rules (the server renders mails
@@ -142,7 +143,7 @@ md.renderer.rules.link_open = (tokens, idx, options, env: Env, self) => {
     } else {
       token.attrs = (token.attrs ?? []).filter(([name]) => name !== 'href');
       token.attrJoin('class', 'bw-missing');
-      token.attrSet('title', 'Attachment not found');
+      token.attrSet('title', i18n.t('markdown.attachmentNotFound'));
     }
   } else if (/^(https?:|mailto:)/i.test(href)) {
     token.attrSet('target', '_blank');
@@ -169,7 +170,7 @@ md.renderer.rules.image = (tokens, idx, options, env: Env, self) => {
   if (/^https?:/i.test(src)) {
     return `<a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer nofollow" class="bw-image-ref">${label}</a>`;
   }
-  return `<span class="bw-missing" title="Attachment not found">${label}</span>`;
+  return `<span class="bw-missing" title="${escapeHtml(i18n.t('markdown.attachmentNotFound'))}">${label}</span>`;
 };
 
 /** The HTML of {@code markdown}; safe to insert in the page. */
