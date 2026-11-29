@@ -2,8 +2,8 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Code, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, Textarea, TextInput, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCircleCheck, IconCircleX, IconLock, IconLockOpen } from '@tabler/icons-react';
+import { Alert, Button, Code, CopyButton, Group, List, NumberInput, Paper, PasswordInput, Stack, Switch, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { IconAlertTriangle, IconCheck, IconCircleCheck, IconCircleX, IconCopy, IconLock, IconLockOpen } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
@@ -196,12 +196,38 @@ type StatusShape = {
     };
     ollama?: { reachable?: boolean; version?: string };
     models?: { role?: string; name?: string; available?: boolean; loaded?: boolean; onGpuPercent?: number }[];
-    license?: { valid?: boolean; holder?: string; validUntil?: string; reason?: string; users?: number; usersInUse?: number };
+    license?: {
+      valid?: boolean;
+      holder?: string;
+      validUntil?: string;
+      reason?: string;
+      users?: number;
+      usersInUse?: number;
+      challenge?: string;
+    };
     database?: { configured?: boolean; connected?: boolean; error?: string };
     dataLeavesServer?: boolean;
     warnings?: string[];
   };
 };
+
+/** The challenge of the AI server's installation, which its license must be made for. */
+function LicenseChallenge({ value }: { value: string }) {
+  const { t } = useTranslation();
+  return (
+    <Group gap="xs" mt={2}>
+      <Text size="sm">{t('aiServer.licenseChallenge')}</Text>
+      <Code>{value}</Code>
+      <CopyButton value={value}>
+        {({ copied, copy }) => (
+          <Button size="compact-xs" variant="subtle" onClick={copy} leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}>
+            {copied ? t('aiServer.copied') : t('aiServer.copy')}
+          </Button>
+        )}
+      </CopyButton>
+    </Group>
+  );
+}
 
 /** A message key of BuggyWuggy or of the AI server, translated; unknown keys are shown as they are. */
 export function reasonText(t: TFunction, code: string, detail?: string | null) {
@@ -340,6 +366,7 @@ function TestResultView({ result, onTrust }: { result: AiServerTestResult; onTru
                   {details.license.valid
                     ? t('aiServer.license', { holder: details.license.holder ?? '?', until: details.license.validUntil ?? '?' })
                     : t('aiServer.licenseInvalid', { reason: reasonText(t, details.license.reason ?? 'ai.license.invalid') })}
+                  {details.license.challenge && <LicenseChallenge value={details.license.challenge} />}
                 </List.Item>
               )}
               {details?.license?.users != null && (
