@@ -16,30 +16,25 @@ import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.UUID;
-import java.util.regex.Pattern;
+import java.util.OptionalLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
 
 /**
  * Stores blobs as files under {@code <data dir>/attachments/<xx>/<uuid>}, where {@code xx} are
  * the first two characters of the key, so no directory grows too large. Files are written to a
  * temporary name first and then moved into place, so a crash never leaves a half-written blob
- * under a valid key.
+ * under a valid key. The default store; see {@link AttachmentStorageConfiguration}.
  */
-@Component
 public class FileSystemBlobStore implements BlobStore {
 
     private static final Logger log = LoggerFactory.getLogger(FileSystemBlobStore.class);
-    private static final Pattern KEY = Pattern.compile("^[0-9a-f]{32}$");
 
     private final Path root;
 
-    public FileSystemBlobStore(@Value("${buggywuggy.data-dir}") Path dataDir) throws IOException {
+    public FileSystemBlobStore(Path dataDir) throws IOException {
         this.root = dataDir.toAbsolutePath().normalize().resolve("attachments");
         try {
             Files.createDirectories(root);
@@ -55,8 +50,7 @@ public class FileSystemBlobStore implements BlobStore {
     }
 
     @Override
-    public StoredBlob put(InputStream content) throws IOException {
-        String key = UUID.randomUUID().toString().replace("-", "");
+    public StoredBlob put(String key, InputStream content) throws IOException {
         Path target = path(key);
         Files.createDirectories(target.getParent());
         Path temp = Files.createTempFile(target.getParent(), "upload-", ".tmp");
@@ -70,7 +64,7 @@ public class FileSystemBlobStore implements BlobStore {
             try {
                 Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temp, target);
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
             }
             return new StoredBlob(key, size, HexFormat.of().formatHex(sha256.digest()));
         } finally {
@@ -93,10 +87,23 @@ public class FileSystemBlobStore implements BlobStore {
         }
     }
 
-    private Path path(String key) {
-        if (!KEY.matcher(key).matches()) {
-            throw new IllegalArgumentException("Invalid storage key");
+    @Override
+    public OptionalLong usableSpace() {
+        try {
+            return OptionalLong.of(Files.getFileStore(root).getUsableSpace());
+        } catch (IOException e) {
+            log.warn("Cannot determine the free space in {}: {}", root, e.toString());
+            return OptionalLong.empty();
         }
+    }
+
+    @Override
+    public String location() {
+        return root.toString();
+    }
+
+    private Path path(String key) {
+        BlobStore.checkKey(key);
         return root.resolve(key.substring(0, 2)).resolve(key);
     }
 

@@ -17,6 +17,7 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
    - [Downloading a release](#downloading-a-release)
    - [Building from source](#building-from-source)
 5. [Configuration](#configuration)
+   - [Attachment storage](#attachment-storage)
    - [E-mail](#e-mail)
    - [Issues from e-mail](#issues-from-e-mail)
    - [Two-factor login](#two-factor-login)
@@ -144,7 +145,8 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | How long an idle login stays valid, e.g. `30m`, `8h`, `7d`. |
 | `BUGGYWUGGY_SECURE_COOKIES` | `false` | Set to `true` when users reach BuggyWuggy over HTTPS (recommended). The session cookie is then only sent over HTTPS. |
 | `BUGGYWUGGY_SETUP_TOKEN` | *(random, written to the log)* | Fixed token for first-time setup. Useful for automated installations. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files. It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files (unless they are [stored in S3](#attachment-storage)), the keys in `secrets/` and uploaded backups. It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | Where attachment files are stored: `file` (in the data directory) or `s3` (in S3-compatible object storage); see [Attachment storage](#attachment-storage). |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Largest file that can be attached, e.g. `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Largest total size of the files in one upload. |
 | `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Where users get the source code, shown under Help → About. The AGPL requires offering the source of the version you run: point it at your own repository if you changed BuggyWuggy. |
@@ -227,6 +229,92 @@ The file contains passwords: make it readable only for root and the `buggywuggy`
 
 **TaskWarrior urgency.** The coefficients of the urgency calculation are set under
 `buggywuggy.taskwarrior.urgency`; see [TaskWarrior urgency](taskwarrior.md#configuration).
+
+### Attachment storage
+
+By default, attached files are stored in the data directory, under `attachments/`. They can
+be stored in a bucket of an S3-compatible object store instead: AWS S3, or another service
+with the S3 API, self-hosted or not (the tests run against
+[Garage](https://garagehq.deuxfleurs.fr)). Use object storage when the server has no
+persistent disk of its own (a container platform), or to keep large attachments off the
+server's disk. The database stays in PostgreSQL either way.
+
+| Setting | Environment variable | Default | Description |
+|---|---|---|---|
+| `buggywuggy.attachment-storage.type` | `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | `file`: in `<data directory>/attachments/`. `s3`: in the bucket below. |
+| `buggywuggy.attachment-storage.s3.bucket` | `BUGGYWUGGY_S3_BUCKET` | *(none)* | The bucket. It must exist; BuggyWuggy does not create it. |
+| `buggywuggy.attachment-storage.s3.prefix` | `BUGGYWUGGY_S3_PREFIX` | `attachments/` | Put in front of every object name, so the bucket can hold other things too. May be empty. |
+| `buggywuggy.attachment-storage.s3.endpoint` | `BUGGYWUGGY_S3_ENDPOINT` | *(AWS S3)* | The address of an S3-compatible service, e.g. `https://s3.example.org`. |
+| `buggywuggy.attachment-storage.s3.region` | `BUGGYWUGGY_S3_REGION` | *(see below)* | The region, e.g. `eu-central-1`. Self-hosted services usually have a fixed name, such as `garage` for Garage. |
+| `buggywuggy.attachment-storage.s3.path-style-access` | `BUGGYWUGGY_S3_PATH_STYLE_ACCESS` | `false` | `true`: address the bucket as `<endpoint>/<bucket>` instead of `<bucket>.<endpoint>`. Most self-hosted services need `true`. |
+| `buggywuggy.attachment-storage.s3.access-key-id` | `BUGGYWUGGY_S3_ACCESS_KEY_ID` | *(see below)* | The access key. |
+| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(see below)* | The secret of the access key. |
+
+Settings that are left empty fall back to the defaults of the AWS SDK, so the standard AWS
+environment variables work as well: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`,
+`AWS_REGION`, and `AWS_ENDPOINT_URL_S3` (or `AWS_ENDPOINT_URL`) for the endpoint. Without
+credentials in the settings or the environment, the SDK also tries the AWS profile
+(`~/.aws/credentials`) and the role of an EC2 instance, ECS task or EKS pod. Without a region
+anywhere, `us-east-1` is used.
+
+For AWS S3, with the credentials of an instance role:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: acme-buggywuggy
+      region: eu-central-1
+```
+
+For a self-hosted service:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: buggywuggy
+      endpoint: https://s3.example.org
+      region: garage
+      path-style-access: true
+      access-key-id: the-access-key-id
+      secret-access-key: the-secret-access-key
+```
+
+BuggyWuggy checks at startup that it can reach the bucket with these settings, and stops with
+a message that says what is wrong when it cannot (no such bucket, access denied, wrong region).
+
+**The bucket.** Keep it private: BuggyWuggy serves every file itself, after checking that the
+user may see the issue. The access key needs these permissions on the bucket (in AWS IAM
+terms): `s3:ListBucket` (for the check at startup; without it a missing file reads as "access
+denied" rather than "not found"), and `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and
+`s3:AbortMultipartUpload` on the objects under the prefix. Files larger than 8 MB are uploaded
+in parts; when an upload breaks off, BuggyWuggy aborts it, but a lifecycle rule that removes
+incomplete multipart uploads after a day or so is a good safeguard against leftovers after a
+crash.
+
+**The data directory is still needed** with object storage, for the keys in `secrets/` (see
+[Two-factor login](#two-factor-login) and [Webhooks](#webhooks)), for an uploaded backup while
+it is being restored, and as a cache. On a platform without a persistent disk, the keys in
+`secrets/` are created again at every start: second-factor login and webhook secrets then do
+not survive a restart.
+
+**Moving existing attachments to a bucket.** The objects have the same names as the files
+under `<data directory>/attachments/` (`<prefix><xx>/<key>`), so a copy is all it takes. Stop
+BuggyWuggy, copy the files, switch the setting and start it again, for example:
+
+```sh
+sudo systemctl stop buggywuggy
+aws s3 sync /var/lib/buggywuggy/attachments/ s3://acme-buggywuggy/attachments/
+# set BUGGYWUGGY_ATTACHMENT_STORAGE=s3 and the bucket settings, then:
+sudo systemctl start buggywuggy
+```
+
+Add `--endpoint-url https://s3.example.org` for a service other than AWS S3. Moving back works
+the same way, in the other direction. Alternatively, make a [backup](#from-the-web-interface)
+before switching and restore it afterwards.
 
 ### E-mail
 
@@ -1207,7 +1295,8 @@ BuggyWuggy keeps its data in two places, and a complete backup contains both:
 - the **data directory** (`BUGGYWUGGY_DATA_DIR`): the attached files, and with
   [two-factor login](#two-factor-login) the key `secrets/two-factor.key`. Its `cache`
   directory need not be backed up: BuggyWuggy downloads its contents again when they are
-  missing.
+  missing. With [attachments in object storage](#attachment-storage), the attached files are
+  in the bucket instead, and the data directory only holds the keys.
 
 The key of two-factor login protects the secrets in the database: keep backups of the
 `secrets` directory apart from the database backups where you can, and only readable for root.
@@ -1245,6 +1334,14 @@ rsync -a --delete /var/lib/buggywuggy/ /backup/buggywuggy-files/
 
 Restore the files to the data directory before starting BuggyWuggy, owned by the
 `buggywuggy` user. Files that are in the copy but no longer in the database do no harm.
+
+With [attachments in object storage](#attachment-storage), back up the bucket (or the part
+under the prefix) the same way, after the database: switch on versioning of the bucket, or
+copy it to another bucket or to disk. Objects too are only ever added or deleted:
+
+```sh
+aws s3 sync s3://acme-buggywuggy/attachments/ /backup/buggywuggy-files/
+```
 
 Test your restore procedure regularly.
 
@@ -1284,17 +1381,18 @@ To confirm, type `RESTORE` and your password (and the code of your second factor
 one; administrators who log in with single sign-on only must have logged in at most 15 minutes
 ago). During the restore every page shows its progress and the API answers 503; background jobs
 pause. BuggyWuggy loads the backup into a separate schema `bw_restore` first, upgrades it there,
-unpacks the attachments next to the current ones, and then replaces all data in one transaction.
-If anything fails, the data stays as it was. Mails, notifications and webhook calls that were
-still waiting in the backup are not sent. Afterwards everyone is logged out, and logs in with the
-accounts of the backup.
+stores the backup's attachments next to the current ones (skipping those it already has), and
+then replaces all data in one transaction. Only after that does it delete the attachments that
+only the replaced data had. If anything fails, the data and the attachments stay as they were. Mails,
+notifications and webhook calls that were still waiting in the backup are not sent. Afterwards
+everyone is logged out, and logs in with the accounts of the backup.
 
 Requirements:
 
 - the database user may create a schema in the database (it is the owner, as in
   [Preparing the database](#preparing-the-database)); the check says so when it may not;
-- free disk space in the data directory for the uploaded zip and the attachments, which are
-  unpacked next to the current ones;
+- free disk space in the data directory for the uploaded zip and, when attachments are stored
+  there, for the attachments of the backup, which are stored next to the current ones;
 - a reverse proxy that lets the upload of the zip through: the templates in
   [docs/reverse-proxy](reverse-proxy/) allow any size and an hour for `/api/v1/admin/restore`
   only. Update your own proxy configuration the same way.

@@ -128,6 +128,18 @@
             <artifactId>jackson-dataformat-yaml</artifactId>
         </dependency>
         <dependency>
+            <!-- Attachments in S3-compatible object storage (org.buggywuggy.attachment.S3BlobStore).
+                 Only the synchronous client is used: the Netty-based asynchronous HTTP client is left out. -->
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <!-- Compile scope: backup and restore use its COPY API (docs/plan-backup-restore.md). -->

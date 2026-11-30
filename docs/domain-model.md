@@ -234,13 +234,17 @@ columns can be added without changing existing rows.
 ### `attachment`
 `(id, issue_id, author_id, file_name, media_type, size_bytes, sha256, storage_key, created_at)`
 
-File contents are stored outside the database through a `BlobStore` interface. v1
-implementation: local filesystem, `<data-dir>/attachments/<xx>/<storage_key>`, where
-`storage_key` is a random 32-hex-digit UUID and `xx` its first two digits (to keep
-directories small). A file is written to a temporary name and moved into place atomically;
-`sha256` is computed while it streams. Files are never changed. They are deleted only after
-the transaction that deletes their attachment (or its issue or project) commits, and a
-failed upload removes the files it wrote. *(later)* S3-compatible storage.
+File contents are stored outside the database through a `BlobStore` interface, chosen with
+`buggywuggy.attachment-storage.type`. The default stores them on the local filesystem,
+`<data-dir>/attachments/<xx>/<storage_key>`, where `storage_key` is a random 32-hex-digit UUID
+and `xx` its first two digits (to keep directories small). A file is written to a temporary
+name and moved into place atomically; `sha256` is computed while it streams. Files are never
+changed, and a key is never reused for other contents. They are deleted only after the
+transaction that deletes their attachment (or its issue or project) commits, and a failed
+upload removes the files it wrote. `S3BlobStore` keeps them in a bucket of an S3-compatible
+object store under the same names, `<prefix><xx>/<storage_key>`: one `PutObject`, or a
+multipart upload in parts of 8 MB that is aborted when it fails, so memory use does not grow
+with the file.
 
 Only PNG, JPEG, GIF and WebP are shown inline; everything else is served as a download with
 `X-Content-Type-Options: nosniff` and a sandboxing `Content-Security-Policy`, so uploaded

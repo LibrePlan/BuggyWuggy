@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +20,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 import org.buggywuggy.ApiClient;
 import org.buggywuggy.ApiClient.FilePart;
+import org.buggywuggy.attachment.BlobStore;
 import org.buggywuggy.issue.IssueTestSupport;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
@@ -28,7 +31,10 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Backup and restore through the API (docs/plan-backup-restore.md). */
+/**
+ * Backup and restore through the API (docs/plan-backup-restore.md), with attachments on disk;
+ * {@code S3BackupRestoreIntegrationTest} runs the same tests with attachments in object storage.
+ */
 class BackupRestoreIntegrationTest extends IssueTestSupport {
 
     private static final byte[] FILE = "the contents of an attachment".getBytes(StandardCharsets.UTF_8);
@@ -41,6 +47,9 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
 
     @Autowired
     JdbcConnectionDetails connection;
+
+    @Autowired
+    BlobStore blobs;
 
     @Value("${buggywuggy.data-dir}")
     java.nio.file.Path dataDir;
@@ -63,8 +72,11 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         createProject(admin, "BUG", "Bug Tracker");
         String key = createIssue(admin, "BUG", "Bug", "Broken layout");
         var uploaded = admin.upload("/api/v1/issues/" + key + "/attachments",
-                List.of(new FilePart("notes.txt", "text/plain", FILE)));
+                List.of(new FilePart("notes.txt", "text/plain", FILE),
+                        new FilePart("removed.txt", "text/plain", FILE)));
         long attachment = ((Number) uploaded.json("$[0].id")).longValue();
+        long removed = ((Number) uploaded.json("$[1].id")).longValue();
+        String removedKey = storageKey(removed);
         long uma = createUser(admin, "uma", "uma-password-123");
         jdbc.update("insert into user_two_factor (user_id, secret, enrolled_at, last_step) values (?, ?, now(), 0)",
                 uma, new byte[] {1, 2, 3});
@@ -81,12 +93,17 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         // Changes after the backup, which the restore takes away.
         createProject(admin, "OPS", "Operations");
         String later = createIssue(admin, "BUG", "Task", "Made after the backup");
+        assertThat(admin.delete("/api/v1/issues/" + key + "/attachments/" + removed).status()).isEqualTo(204);
+        assertThat(blobs.get(removedKey).exists()).isFalse();
+        var laterUpload = admin.upload("/api/v1/issues/" + key + "/attachments",
+                List.of(new FilePart("later.txt", "text/plain", FILE)));
+        String laterKey = storageKey(((Number) laterUpload.json("$[0].id")).longValue());
 
         var check = admin.postBytes("/api/v1/admin/restore", "application/zip", download.body());
         assertThat(check.status()).as(check.toString()).isEqualTo(200);
         assertThat((Boolean) check.json("$.restorable")).as(check.toString()).isTrue();
         assertThat((Integer) check.json("$.summary.issues")).isEqualTo(1);
-        assertThat((Integer) check.json("$.summary.attachments")).isEqualTo(1);
+        assertThat((Integer) check.json("$.summary.attachments")).isEqualTo(2);
         assertThat((String) check.json("$.summary.twoFactor")).isEqualTo("KEPT");
         assertThat((String) check.json("$.summary.webhooks")).isEqualTo("KEPT");
         assertThat((Boolean) check.json("$.summary.olderVersion")).isFalse();
@@ -115,6 +132,11 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         assertThat((List<String>) again.get("/api/v1/projects").json("$.items[*].key")).containsExactly("BUG");
         assertThat(again.get("/api/v1/issues/" + later).status()).isEqualTo(404);
         assertThat(again.download("/api/v1/attachments/" + attachment + "/content").body()).isEqualTo(FILE);
+        // The attachment deleted after the backup is back; the one added after it is gone with its file.
+        assertThat(again.download("/api/v1/attachments/" + removed + "/content").body()).isEqualTo(FILE);
+        assertThat(blobs.get(laterKey).exists()).isFalse();
+        assertThat(jdbc.queryForList("select file_name from attachment order by id", String.class))
+                .containsExactly("notes.txt", "removed.txt");
         assertThat(jdbc.queryForObject("select count(*) from user_two_factor where user_id = ?", Integer.class, uma))
                 .isEqualTo(1);
         // The sequences continue after the restored rows.
@@ -203,6 +225,42 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void aRestoreThatFailsWhileStoringAttachmentsRemovesWhatItStored() throws IOException {
+        ApiClient admin = setupAndLoginAdmin();
+        createProject(admin, "BUG", "Bug Tracker");
+        String key = createIssue(admin, "BUG", "Bug", "Broken layout");
+        var uploaded = admin.upload("/api/v1/issues/" + key + "/attachments",
+                List.of(new FilePart("one.txt", "text/plain", FILE), new FilePart("two.txt", "text/plain", FILE)));
+        List<String> backedUp = List.of(storageKey(((Number) uploaded.json("$[0].id")).longValue()),
+                storageKey(((Number) uploaded.json("$[1].id")).longValue())).stream().sorted().toList();
+        byte[] backup = admin.download("/api/v1/admin/backup").body();
+        for (Object id : (List<?>) uploaded.json("$[*].id")) {
+            admin.delete("/api/v1/issues/" + key + "/attachments/" + id);
+        }
+        long kept = ((Number) admin.upload("/api/v1/issues/" + key + "/attachments",
+                List.of(new FilePart("kept.txt", "text/plain", FILE))).json("$[0].id")).longValue();
+
+        var check = admin.postBytes("/api/v1/admin/restore", "application/zip", backup);
+        assertThat((Boolean) check.json("$.restorable")).as(check.toString()).isTrue();
+        // The checked upload changes on disk: the attachment stored last (in key order) no longer
+        // matches its checksum, after the first one was stored.
+        Files.write(dataDir.resolve("restore").resolve(check.json("$.id") + ".zip"),
+                rewrite(backup, new BackupManifest.Attachment(backedUp.get(1), 0, "").entry(),
+                        b -> "changed".getBytes(StandardCharsets.UTF_8)));
+        admin.post("/api/v1/admin/restore/" + check.json("$.id") + "/start",
+                "{\"confirmation\": \"RESTORE\", \"password\": \"" + ADMIN_PASSWORD + "\"}");
+        assertThat(awaitRestore(admin)).isEqualTo("FAILED");
+        assertThat((String) admin.get("/api/v1/maintenance").json("$.error")).contains("checksum");
+
+        assertThat(blobs.get(backedUp.get(0)).exists()).isFalse();
+        assertThat(blobs.get(backedUp.get(1)).exists()).isFalse();
+        assertThat(jdbc.queryForList("select file_name from attachment", String.class)).containsExactly("kept.txt");
+        try (InputStream in = blobs.get(storageKey(kept)).getInputStream()) {
+            assertThat(in.readAllBytes()).isEqualTo(FILE);
+        }
+    }
+
+    @Test
     void aBackupOfAnOlderVersionIsMigrated() throws IOException {
         ApiClient admin = setupAndLoginAdmin();
         otherDatabase = "bw_backup_" + UUID.randomUUID().toString().replace("-", "");
@@ -216,7 +274,7 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
                 values ('oldadmin', 'Old admin', 'old@example.org', ?, true, now())""",
                 "{noop}old-password-1234");
         ByteArrayOutputStream zip = new ByteArrayOutputStream();
-        backups.write(old, dataDir.resolve("no-attachments"), zip, "test");
+        backups.write(old, blobs, zip, "test");
 
         var check = admin.postBytes("/api/v1/admin/restore", "application/zip", zip.toByteArray());
         assertThat((Boolean) check.json("$.restorable")).as(check.toString()).isTrue();
@@ -251,6 +309,10 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
     }
 
     // --- helpers ---------------------------------------------------------------------
+
+    private String storageKey(long attachmentId) {
+        return jdbc.queryForObject("select storage_key from attachment where id = ?", String.class, attachmentId);
+    }
 
     private String awaitRestore(ApiClient client) {
         Instant until = Instant.now().plus(Duration.ofSeconds(120));
