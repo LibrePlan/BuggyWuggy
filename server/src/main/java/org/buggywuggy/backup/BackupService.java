@@ -5,12 +5,11 @@
  */
 package org.buggywuggy.backup;
 
+import java.io.FileNotFoundException;
 import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
@@ -28,6 +27,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.sql.DataSource;
 import org.buggywuggy.ai.AiServerKey;
+import org.buggywuggy.attachment.BlobStore;
 import org.buggywuggy.common.SecretKeys;
 import org.buggywuggy.demo.DemoMode;
 import org.buggywuggy.security.twofactor.TwoFactorKey;
@@ -37,7 +37,6 @@ import org.postgresql.copy.CopyManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.info.GitProperties;
 import org.springframework.stereotype.Service;
@@ -45,8 +44,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Writes a backup zip (docs/plan-backup-restore.md): every table in PostgreSQL's COPY format,
- * read in one snapshot, then the attachment files of that snapshot, then {@code manifest.json}.
- * Needs no {@code pg_dump} and streams: the memory used does not grow with the data.
+ * read in one snapshot, then the attachments of that snapshot from the {@link BlobStore}, then
+ * {@code manifest.json}. Needs no {@code pg_dump} and streams: the memory used does not grow
+ * with the data.
  */
 @Service
 public class BackupService {
@@ -54,7 +54,7 @@ public class BackupService {
     private static final Logger log = LoggerFactory.getLogger(BackupService.class);
 
     private final DataSource dataSource;
-    private final Path attachmentsRoot;
+    private final BlobStore blobs;
     private final DemoMode demo;
     private final String version;
     private final String commit;
@@ -64,11 +64,11 @@ public class BackupService {
     private final JsonMapper json;
     private final Clock clock;
 
-    public BackupService(DataSource dataSource, @Value("${buggywuggy.data-dir}") Path dataDir, DemoMode demo,
+    public BackupService(DataSource dataSource, BlobStore blobs, DemoMode demo,
             ObjectProvider<BuildProperties> build, ObjectProvider<GitProperties> git, TwoFactorKey twoFactorKey,
             WebhookKey webhookKey, AiServerKey aiServerKey, JsonMapper json, Clock clock) {
         this.dataSource = dataSource;
-        this.attachmentsRoot = dataDir.toAbsolutePath().normalize().resolve("attachments");
+        this.blobs = blobs;
         this.demo = demo;
         BuildProperties b = build.getIfAvailable();
         GitProperties g = git.getIfAvailable();
@@ -104,11 +104,12 @@ public class BackupService {
 
     /** Writes the backup of this installation to {@code out}, which is left open. */
     public BackupManifest write(OutputStream out, String createdBy) throws IOException {
-        return write(dataSource, attachmentsRoot, out, createdBy);
+        return write(dataSource, blobs, out, createdBy);
     }
 
-    /** As {@link #write(OutputStream, String)}, of another database and attachment directory (tests). */
-    BackupManifest write(DataSource source, Path attachmentDir, OutputStream out, String createdBy) throws IOException {
+    /** As {@link #write(OutputStream, String)}, of another database and attachment store (tests). */
+    BackupManifest write(DataSource source, BlobStore attachmentStore, OutputStream out, String createdBy)
+            throws IOException {
         ZipOutputStream zip = new ZipOutputStream(out);
         List<BackupManifest.Table> tables = new ArrayList<>();
         List<String> keys = new ArrayList<>();
@@ -149,24 +150,34 @@ public class BackupService {
         List<BackupManifest.Attachment> attachments = new ArrayList<>();
         List<String> missing = new ArrayList<>();
         for (String key : keys) {
-            Path file = attachmentDir.resolve(key.substring(0, 2)).resolve(key);
-            if (!key.matches("[0-9a-f]{32}") || !Files.isRegularFile(file)) {
+            if (!BlobStore.isKey(key)) {
                 missing.add(key);
                 continue;
             }
+            // Opened before the zip entry starts, so a missing file leaves no empty entry behind.
+            InputStream in;
+            try {
+                in = attachmentStore.get(key).getInputStream();
+            } catch (FileNotFoundException e) {
+                missing.add(key);
+                continue;
+            } catch (IOException e) {
+                throw new IOException("Cannot read attachment " + key + ": " + e.getMessage(), e);
+            }
             BackupManifest.Attachment entry = new BackupManifest.Attachment(key, 0, "");
-            zip.putNextEntry(new ZipEntry(entry.entry()));
-            Digesting body = new Digesting(zip);
-            try (InputStream in = Files.newInputStream(file)) {
+            Digesting body;
+            try (in) {
+                zip.putNextEntry(new ZipEntry(entry.entry()));
+                body = new Digesting(zip);
                 in.transferTo(body);
             } catch (IOException e) {
-                throw new IOException("Cannot read attachment file " + file + ": " + e.getMessage(), e);
+                throw new IOException("Cannot read attachment " + key + ": " + e.getMessage(), e);
             }
             zip.closeEntry();
             attachments.add(new BackupManifest.Attachment(key, body.bytes, body.sha256()));
         }
         if (!missing.isEmpty()) {
-            log.warn("Backup: {} attachment files are missing in {}", missing.size(), attachmentDir);
+            log.warn("Backup: {} attachment files are missing in {}", missing.size(), attachmentStore.location());
         }
 
         BackupManifest manifest = new BackupManifest(BackupManifest.FORMAT, BackupManifest.FORMAT_VERSION, version,

@@ -15,7 +15,6 @@ import java.io.OutputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,18 +25,19 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.sql.DataSource;
+import org.buggywuggy.attachment.BlobStore;
+import org.buggywuggy.attachment.BlobStore.StoredBlob;
 import org.buggywuggy.backup.BackupDtos.Problem;
 import org.buggywuggy.backup.BackupDtos.RestoreCheckResponse;
 import org.buggywuggy.backup.BackupDtos.SecretOutcome;
@@ -58,6 +58,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -66,9 +67,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Restores a backup zip (docs/plan-backup-restore.md). An upload is checked completely before
  * anything changes. The restore loads the backup into a separate schema made by the migrations
- * of the backup's version, migrates it to this version, unpacks the attachments next to the
- * current ones, and only then replaces all data in one transaction and swaps the attachment
- * directories. Until that transaction commits, the current data is untouched.
+ * of the backup's version, migrates it to this version, stores the attachments the current data
+ * does not have in the {@link BlobStore}, and only then replaces all data in one transaction.
+ * Until that transaction commits, the current data and its attachments are untouched; after it,
+ * the attachments only the old data referred to are deleted.
  */
 @Service
 public class RestoreService {
@@ -95,13 +97,15 @@ public class RestoreService {
     private final MessageSource messages;
     private final JsonMapper json;
     private final Clock clock;
+    private final BlobStore blobs;
     private final Path dataDir;
     private final Path uploads;
     private final Map<String, Upload> checked = new ConcurrentHashMap<>();
 
     public RestoreService(DataSource dataSource, JdbcConnectionDetails connection, BackupService backups,
             Maintenance maintenance, DemoMode demo, PasswordEncoder passwords, TwoFactorService twoFactor,
-            MessageSource messages, JsonMapper json, Clock clock, @Value("${buggywuggy.data-dir}") Path dataDir) {
+            MessageSource messages, JsonMapper json, Clock clock, BlobStore blobs,
+            @Value("${buggywuggy.data-dir}") Path dataDir) {
         this.dataSource = dataSource;
         this.connection = connection;
         this.backups = backups;
@@ -112,6 +116,7 @@ public class RestoreService {
         this.messages = messages;
         this.json = json;
         this.clock = clock;
+        this.blobs = blobs;
         this.dataDir = dataDir.toAbsolutePath().normalize();
         this.uploads = this.dataDir.resolve("restore");
     }
@@ -175,7 +180,7 @@ public class RestoreService {
             }
             checkVersions(manifest, problems);
             checkEntries(zip, manifest, problems);
-            checkSpace(manifest, file, problems);
+            checkSpace(manifest, problems);
         } catch (IOException e) {
             problems.add(problem("backup.not-a-zip"));
         }
@@ -272,12 +277,16 @@ public class RestoreService {
         return true;
     }
 
-    private void checkSpace(BackupManifest manifest, Path file, List<Problem> problems) throws IOException {
+    private void checkSpace(BackupManifest manifest, List<Problem> problems) {
+        OptionalLong free = blobs.usableSpace();
+        if (free.isEmpty()) {
+            return;  // e.g. object storage, which has no fixed size
+        }
         long attachments = manifest.attachments().stream().mapToLong(BackupManifest.Attachment::bytes).sum();
-        long free = Files.getFileStore(dataDir).getUsableSpace();
-        // The attachments are unpacked next to the current ones before the swap.
-        if (free < attachments + 100L * 1024 * 1024) {
-            problems.add(problem("backup.disk-space", attachments / (1024 * 1024) + 100, free / (1024 * 1024)));
+        // The attachments are stored next to the current ones before the swap.
+        if (free.getAsLong() < attachments + 100L * 1024 * 1024) {
+            problems.add(problem("backup.disk-space", attachments / (1024 * 1024) + 100,
+                    free.getAsLong() / (1024 * 1024)));
         }
     }
 
@@ -363,7 +372,9 @@ public class RestoreService {
 
     private void run(Upload upload, String username) {
         BackupManifest manifest = upload.manifest();
-        Path newAttachments = dataDir.resolve("attachments.new");
+        // Attachments this restore stored that the current data does not refer to: deleted again
+        // when the restore fails before the swap.
+        Set<String> stored = new HashSet<>();
         DriverManagerDataSource staging = stagingDataSource();
         try (ZipFile zip = new ZipFile(upload.file().toFile())) {
             maintenance.progress(Phase.STAGING, 0, 0, null);
@@ -376,11 +387,13 @@ public class RestoreService {
             maintenance.progress(Phase.MIGRATING, 0, 0, null);
             flyway(staging).load().migrate();
 
-            unpackAttachments(zip, manifest, newAttachments);
+            Set<String> current = currentAttachmentKeys();
+            storeAttachments(zip, manifest, current, stored);
 
             maintenance.progress(Phase.SWAPPING, 0, 0, null);
             swap(manifest, username);
-            swapAttachments(newAttachments);
+            stored.clear();  // the restored data refers to them now
+            deleteAttachmentsOfOldData(current, manifest);
 
             execute("drop schema " + STAGING + " cascade");
             deleteQuietly(upload.file());
@@ -394,7 +407,7 @@ public class RestoreService {
             } catch (RuntimeException cleanup) {
                 log.warn("Restore: cannot drop the schema {}", STAGING, cleanup);
             }
-            deleteTree(newAttachments);
+            stored.forEach(blobs::delete);
             deleteQuietly(upload.file());
             maintenance.failed(clock.instant(), e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         }
@@ -436,26 +449,68 @@ public class RestoreService {
         }
     }
 
-    private void unpackAttachments(ZipFile zip, BackupManifest manifest, Path target) throws IOException {
-        deleteTree(target);
-        Files.createDirectories(target);
+    private Set<String> currentAttachmentKeys() throws SQLException {
+        Set<String> keys = new HashSet<>();
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement();
+                ResultSet rs = s.executeQuery("select storage_key from attachment")) {
+            while (rs.next()) {
+                keys.add(rs.getString(1));
+            }
+        }
+        return keys;
+    }
+
+    /**
+     * Stores the backup's attachments under their own keys, except those the current data
+     * already has. A key is a random UUID that is never reused for other contents, so a stored
+     * blob with the key and the size of the backup's file is that file; the current data keeps
+     * it as it is. Only a blob of the current data that is missing or damaged (of another size)
+     * is written, with the backup's contents. The others the restore stores are added to
+     * {@code stored}, so a failed restore can delete them.
+     */
+    private void storeAttachments(ZipFile zip, BackupManifest manifest, Set<String> current, Set<String> stored)
+            throws IOException {
         int n = 0;
+        int kept = 0;
         for (BackupManifest.Attachment a : manifest.attachments()) {
             if (++n % 50 == 1 || n == manifest.attachments().size()) {
                 maintenance.progress(Phase.ATTACHMENTS, n, manifest.attachments().size(), null);
             }
-            Path file = target.resolve(a.key().substring(0, 2)).resolve(a.key());
-            Files.createDirectories(file.getParent());
-            BackupService.Digesting digest;
-            try (InputStream in = zip.getInputStream(zip.getEntry(a.entry()));
-                    OutputStream out = Files.newOutputStream(file)) {
-                digest = new BackupService.Digesting(out);
-                in.transferTo(digest);
+            if (current.contains(a.key()) && hasSize(a.key(), a.bytes())) {
+                kept++;
+                continue;
             }
-            if (digest.bytes != a.bytes() || !digest.sha256().equals(a.sha256())) {
+            if (!current.contains(a.key())) {
+                stored.add(a.key());
+            }
+            StoredBlob blob;
+            try (InputStream in = zip.getInputStream(zip.getEntry(a.entry()))) {
+                blob = blobs.put(a.key(), in);
+            }
+            if (blob.size() != a.bytes() || !blob.sha256().equals(a.sha256())) {
                 throw new IOException("Attachment " + a.key() + " differs from the backup's checksum");
             }
         }
+        log.info("Restore: {} attachments stored, {} already present", manifest.attachments().size() - kept, kept);
+    }
+
+    private boolean hasSize(String key, long bytes) throws IOException {
+        Resource blob = blobs.get(key);
+        return blob.exists() && blob.contentLength() == bytes;
+    }
+
+    /** After the swap: the attachments that only the replaced data referred to. */
+    private void deleteAttachmentsOfOldData(Set<String> current, BackupManifest manifest) {
+        Set<String> restored = new HashSet<>();
+        manifest.attachments().forEach(a -> restored.add(a.key()));
+        int deleted = 0;
+        for (String key : current) {
+            if (!restored.contains(key) && BlobStore.isKey(key)) {
+                blobs.delete(key);
+                deleted++;
+            }
+        }
+        log.info("Restore: {} attachments of the replaced data deleted", deleted);
     }
 
     /** Replaces all data with that of the staging schema, in one transaction. */
@@ -575,17 +630,6 @@ public class RestoreService {
         }
     }
 
-    private void swapAttachments(Path newAttachments) throws IOException {
-        Path current = dataDir.resolve("attachments");
-        Path old = dataDir.resolve("attachments.old");
-        deleteTree(old);
-        if (Files.exists(current)) {
-            Files.move(current, old, StandardCopyOption.ATOMIC_MOVE);
-        }
-        Files.move(newAttachments, current, StandardCopyOption.ATOMIC_MOVE);
-        deleteTree(old);
-    }
-
     public BackupDtos.BackupStatusResponse status(BuggyWuggyPrincipal user) {
         boolean password;
         try (Connection c = dataSource.getConnection();
@@ -684,17 +728,6 @@ public class RestoreService {
             Files.deleteIfExists(file);
         } catch (IOException e) {
             log.warn("Cannot delete {}", file, e);
-        }
-    }
-
-    private static void deleteTree(Path dir) {
-        if (!Files.exists(dir)) {
-            return;
-        }
-        try (Stream<Path> paths = Files.walk(dir)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(RestoreService::deleteQuietly);
-        } catch (IOException e) {
-            log.warn("Cannot delete {}", dir, e);
         }
     }
 }

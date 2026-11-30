@@ -58,6 +58,7 @@
 ## Administration and operations
 
 - **Self-hosted:** a single executable JAR with PostgreSQL as the only dependency.
+- **Attachments on disk or in S3-compatible object storage** (AWS S3, or a self-hosted service).
 - **Guided first-time setup**, and a configuration file template generated on first start.
 - **Web-based administration** for users, groups, permissions, default board, e-mail and imports, and a **backup and restore** of all data with one button each. Projects can be archived, restored and deleted.
 - **Complete REST API** with interactive OpenAPI documentation. The web interface uses the same API.

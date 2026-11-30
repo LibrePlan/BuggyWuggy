@@ -43,7 +43,8 @@ server:
         secure: ${BUGGYWUGGY_SECURE_COOKIES:false}  # set to true when served over HTTPS
 
 buggywuggy:
-  # Where BuggyWuggy keeps files (attachments). Back it up together with the database.
+  # Where BuggyWuggy keeps files: attachments (with attachment-storage type "file"), the keys in
+  # secrets/ and uploaded backups. Back it up together with the database.
   data-dir: ${BUGGYWUGGY_DATA_DIR:data}
   secrets:
     # Create a missing key for secrets in data-dir/secrets/ when that loses nothing (a new
@@ -53,6 +54,19 @@ buggywuggy:
   config:
     # Write a configuration file template on the first start when there is none.
     generate: ${BUGGYWUGGY_CONFIG_GENERATE:true}
+  # Where attachment files are stored: "file" (data-dir/attachments) or "s3" (a bucket of an
+  # S3-compatible object store). Empty S3 settings fall back to the AWS SDK's defaults, such as
+  # AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION and AWS_ENDPOINT_URL_S3.
+  attachment-storage:
+    type: ${BUGGYWUGGY_ATTACHMENT_STORAGE:file}
+    s3:
+      bucket: ${BUGGYWUGGY_S3_BUCKET:}
+      prefix: ${BUGGYWUGGY_S3_PREFIX:attachments/}
+      endpoint: ${BUGGYWUGGY_S3_ENDPOINT:}
+      region: ${BUGGYWUGGY_S3_REGION:}
+      path-style-access: ${BUGGYWUGGY_S3_PATH_STYLE_ACCESS:false}
+      access-key-id: ${BUGGYWUGGY_S3_ACCESS_KEY_ID:}
+      secret-access-key: ${BUGGYWUGGY_S3_SECRET_ACCESS_KEY:}
   # The address users open BuggyWuggy at; used for links in e-mails.
   base-url: ${BUGGYWUGGY_BASE_URL:http://localhost:8080}
   # Where users get the source code (AGPL section 13); shown under Help → About. Point it at

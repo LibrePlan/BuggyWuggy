@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.buggywuggy</groupId>
         <artifactId>buggywuggy-parent</artifactId>
-        <version>3.2.5</version>
+        <version>3.2.6</version>
     </parent>
 
     <artifactId>buggywuggy-server</artifactId>
@@ -126,6 +126,18 @@
         <dependency>
             <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Attachments in S3-compatible object storage (org.buggywuggy.attachment.S3BlobStore).
+                 Only the synchronous client is used: the Netty-based asynchronous HTTP client is left out. -->
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
