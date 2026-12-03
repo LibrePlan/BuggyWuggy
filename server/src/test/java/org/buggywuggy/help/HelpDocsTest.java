@@ -115,7 +115,7 @@ class HelpDocsTest {
 
         // A regional variant uses its base language; a language without translations is English.
         assertThat(docs.page("user-guide", "nl-BE").orElseThrow().parts().get(1).language()).isEqualTo("nl");
-        assertThat(docs.page("user-guide", "de").orElseThrow().parts())
+        assertThat(docs.page("user-guide", "fy").orElseThrow().parts())
                 .allSatisfy(p -> assertThat(p.language()).isEqualTo("en"));
         assertThat(docs.page("user-guide").orElseThrow().html()).doesNotContain("Configuratie");
         assertThat(docs.page("user-guide", "<script>").orElseThrow().language()).isEqualTo("en");
