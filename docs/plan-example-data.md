@@ -89,3 +89,12 @@ escalation and a skipped step (follow-up, 2026-12-03: the first version was only
 - **Deadlines** only on steps that are done or whose deadline lies in the future when the
   examples are added: an overdue step escalates through the scheduler, with mail. The laptop
   step's deadline passes a few days after the examples are added; from then on it is overdue.
+
+## Budgets and time
+
+- Lotte, the only *Budget manager*, sets the budgets and cost rates (story actions `budget` and
+  `rate`); `time: 1h30m` on a `comment` or `step` books time.
+- EX: budget 2,500, time optional, rates for the people who work there. TEST: budget 1,200 with
+  *time required*, rates only for Tess, Daan and the administrator, so the budget page lists the
+  other example people as blocked. PROC: no budget and no rates; the steps book time without
+  cost.

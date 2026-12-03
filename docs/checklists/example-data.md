@@ -31,6 +31,11 @@ administrator of the script's output.
       release notes. After approval, announcement and demo script go side by side.
 - [ ] *Publish the new opening hours*: review and English page side by side, *Update the
       printed flyer* skipped with its reason, the process issue resolved.
+- [ ] **EX → Budget** (as administrator): budget 2,500, about 13 hours booked for 1,129.58, the
+      cost rates of Robin, Tess, Daan and Eva. The time is on the comments of EX-1, EX-2 and EX-3.
+- [ ] **TEST → Budget**: *time required*; Tess, Daan and the administrator have a rate, the other
+      example people are listed as blocked. Commenting on TEST-1 as administrator asks for a time.
+- [ ] The process steps show booked time without cost (PROC has no budget and no rates).
 - [ ] **Activity** and the issue history show the past dates, not today.
 - [ ] Administration → E-mail → outbox (or the mail log): no mail was sent or queued for the
       examples. No webhook delivery for them.

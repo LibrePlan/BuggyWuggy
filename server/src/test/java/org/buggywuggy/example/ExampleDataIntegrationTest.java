@@ -83,8 +83,22 @@ class ExampleDataIntegrationTest extends IntegrationTest {
                 select c.external, c.received, c.mail_message_id, c.created_at from comment c
                 join issue i on i.id = c.issue_id join project p on p.id = i.project_id
                 where p.key = 'EX' and i.number = 1 order by c.created_at""");
-        assertThat(comments).extracting(c -> c.get("external")).containsExactly(true, false, false, true);
-        assertThat(comments).extracting(c -> c.get("received")).containsExactly(false, true, false, false);
+        assertThat(comments).extracting(c -> c.get("external")).containsExactly(true, false, false, true, false, false, false);
+        assertThat(comments).extracting(c -> c.get("received")).containsExactly(false, true, false, false, false, false, false);
+
+        // Budgets: EX with time and cost; TEST requires time, only some people have a rate.
+        var ex = admin.get("/api/v1/projects/EX/budget");
+        assertThat(ex.status()).as(ex.toString()).isEqualTo(200);
+        assertThat(((Number) ex.json("$.amount")).doubleValue()).isEqualTo(2500.0);
+        // Robin 25m at 65, Tess 1h30m at 75, Daan 10h30m at 90, Eva 45m at 60.
+        assertThat(((Number) ex.json("$.used")).doubleValue()).isEqualTo(1129.58);
+        var test = admin.get("/api/v1/projects/TEST/budget");
+        assertThat((Boolean) test.json("$.timeRequired")).isTrue();
+        assertThat((List<String>) test.json("$.blockedUsers[*].username")).contains("ex.robin")
+                .doesNotContain("ex.tess", ADMIN);
+        assertThat(jdbc.queryForObject("""
+                select sum(t.minutes) from time_entry t join project p on p.id = t.project_id
+                where p.key = 'PROC' and t.cost is null""", Long.class)).isEqualTo(1175L);
         assertThat(comments.getFirst().get("mail_message_id")).isNotNull();
 
         // The test run of the valid submission failed; the keyboard run is not done.

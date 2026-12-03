@@ -55,6 +55,9 @@ import org.buggywuggy.testcase.TestCaseDtos.TestCaseRequest;
 import org.buggywuggy.testcase.TestCaseDtos.TestCaseStepRequest;
 import org.buggywuggy.testcase.TestCaseService;
 import org.buggywuggy.testcase.TestRunService;
+import org.buggywuggy.timetracking.BudgetService;
+import org.buggywuggy.timetracking.BudgetService.SetCostRateRequest;
+import org.buggywuggy.timetracking.BudgetService.UpdateBudgetRequest;
 import org.buggywuggy.user.UserAccount;
 import org.buggywuggy.user.UserAccountRepository;
 import org.buggywuggy.user.UserGroup;
@@ -81,6 +84,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 public class ExampleData {
 
     private static final Logger log = LoggerFactory.getLogger(ExampleData.class);
+    private static final Pattern TIME = Pattern.compile("^(?:(\\d+)h)?(?:(\\d+)m)?$");
     private static final Pattern AT = Pattern.compile("^-(\\d+)d\\s+(\\d{1,2}):(\\d{2})$");
     static final String ENGLISH = "en";
 
@@ -104,6 +108,7 @@ public class ExampleData {
     private final ProcessTemplateService processFiles;
     private final ProcessEngine processes;
     private final InboundMailService inbound;
+    private final BudgetService budgets;
     private final YAMLMapper yaml = YAMLMapper.builder().build();
     private final TransactionTemplate transactions;
 
@@ -111,7 +116,7 @@ public class ExampleData {
             UserAccountRepository users, BuggyWuggyUserDetailsService principals, ProjectService projects,
             ProjectRoleService roles, IssueService issues, IssueWorkflowService workflow, CommentService comments,
             IssueLinkService links, TestCaseService testCases, TestRunService testRuns,
-            ProcessTemplateService processFiles, ProcessEngine processes, InboundMailService inbound,
+            ProcessTemplateService processFiles, ProcessEngine processes, InboundMailService inbound, BudgetService budgets,
             PlatformTransactionManager transactionManager) {
         this.jdbc = jdbc;
         this.clock = clock;
@@ -129,6 +134,7 @@ public class ExampleData {
         this.processFiles = processFiles;
         this.processes = processes;
         this.inbound = inbound;
+        this.budgets = budgets;
         this.transactions = new TransactionTemplate(transactionManager);
     }
 
@@ -423,6 +429,11 @@ public class ExampleData {
                 case "process" -> process(a);
                 case "start" -> start(a);
                 case "step" -> step(a);
+                case "budget" -> budgets.updateBudget(person(a.get("by").asString()), a.get("project").asString(),
+                        new UpdateBudgetRequest(a.get("amount").decimalValue(),
+                                a.has("time-required") && a.get("time-required").asBoolean()));
+                case "rate" -> budgets.setRate(person(a.get("by").asString()), a.get("project").asString(),
+                        people.get(a.get("user").asString()), new SetCostRateRequest(a.get("rate").decimalValue()));
                 case "reopen" -> processes.reopen(person(a.get("by").asString()), issueKey(a, "run"), stepKey(a));
                 case "skip" -> processes.skip(person(a.get("by").asString()), issueKey(a, "run"), stepKey(a),
                         new SkipRequest(text(a, "reason")));
@@ -480,7 +491,7 @@ public class ExampleData {
         private void comment(JsonNode a) {
             boolean external = a.has("external") && a.get("external").asBoolean();
             comments.create(person(a.get("by").asString()), issueKey(a, "issue"),
-                    new CreateCommentRequest(a.get("text").asString(), external, null), false);
+                    new CreateCommentRequest(a.get("text").asString(), external, minutes(a)), false);
         }
 
         private void transition(String key, BuggyWuggyPrincipal by, Status.Category to, String resolution) {
@@ -596,7 +607,7 @@ public class ExampleData {
             BuggyWuggyPrincipal by = person(a.get("by").asString());
             String key = stepKey(a);
             if (a.has("text")) {
-                comments.create(by, key, new CreateCommentRequest(a.get("text").asString(), false, null), false);
+                comments.create(by, key, new CreateCommentRequest(a.get("text").asString(), false, minutes(a)), false);
             }
             // With an unsuccessful resolution (Won't Fix) the step is rejected: the process escalates.
             transition(key, by, Status.Category.DONE, text(a, "resolution"));
@@ -636,6 +647,19 @@ public class ExampleData {
         private Optional<Long> roleId(String name) {
             return jdbc.queryForList("select id from project_role where lower(name) = lower(:name)",
                     Map.of("name", name), Long.class).stream().findFirst();
+        }
+
+        /** {@code time: 1h30m} (or {@code 45m}, {@code 3h}) in minutes; null without a time. */
+        private Integer minutes(JsonNode node) {
+            if (!node.has("time")) {
+                return null;
+            }
+            Matcher m = TIME.matcher(node.get("time").asString().strip());
+            if (!m.matches() || (m.group(1) == null && m.group(2) == null)) {
+                throw new IllegalArgumentException("Example time must look like 1h30m: " + node.get("time"));
+            }
+            return (m.group(1) == null ? 0 : Integer.parseInt(m.group(1)) * 60)
+                    + (m.group(2) == null ? 0 : Integer.parseInt(m.group(2)));
         }
 
         private String text(JsonNode node, String field) {
