@@ -4662,6 +4662,7 @@ export interface components {
             anchor: string;
             language: string;
             outdated: boolean;
+            machine: boolean;
         };
         FeedbackStatus: {
             allowed: boolean;

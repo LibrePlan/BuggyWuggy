@@ -1291,10 +1291,11 @@
     },
     "englishOnly": "Die Guides sind auf Englisch.",
     "guideLanguage": "Sprache des Handbuchs",
-    "partial": "Dieses Handbuch ist noch nicht vollständig übersetzt:",
+    "partial": "Zur Übersetzung dieses Handbuchs:",
     "untranslated": "noch nicht übersetzt, auf Englisch angezeigt",
     "outdated": "aus einer älteren englischen Version übersetzt; der englische Text kann mehr enthalten",
-    "readEnglish": "Die englische Version lesen"
+    "readEnglish": "Die englische Version lesen",
+    "machine": "maschinell übersetzt und noch nicht von einem Menschen geprüft; Korrekturen sind willkommen"
   },
   "about": {
     "tagline": "Open Source, selbst gehosteter Issue Tracker",

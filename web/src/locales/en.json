@@ -1291,10 +1291,11 @@
     },
     "englishOnly": "The guides are in English.",
     "guideLanguage": "Language of the guide",
-    "partial": "Not all of this guide is translated yet:",
+    "partial": "About the translation of this guide:",
     "untranslated": "not translated yet, shown in English",
     "outdated": "translated from an older English version; the English text may say more",
-    "readEnglish": "Read the English version"
+    "readEnglish": "Read the English version",
+    "machine": "machine-translated and not yet checked by a person; corrections are welcome"
   },
   "about": {
     "tagline": "Open source, self-hosted issue tracker",

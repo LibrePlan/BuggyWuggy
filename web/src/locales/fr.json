@@ -1302,10 +1302,11 @@
     },
     "englishOnly": "Les guides sont en anglais.",
     "guideLanguage": "Langue du guide",
-    "partial": "Ce guide n'est pas encore entièrement traduit :",
+    "partial": "À propos de la traduction de ce guide :",
     "untranslated": "pas encore traduit, affiché en anglais",
     "outdated": "traduit d'une version anglaise plus ancienne ; le texte anglais peut en dire plus",
-    "readEnglish": "Lire la version anglaise"
+    "readEnglish": "Lire la version anglaise",
+    "machine": "traduit automatiquement et pas encore relu par une personne ; les corrections sont les bienvenues"
   },
   "about": {
     "tagline": "Open source, auto-hôte de suivi des problèmes",

@@ -8,7 +8,8 @@
 #   scripts/help-translation-status.sh        every language in docs/i18n/
 #   scripts/help-translation-status.sh nl     one language (also one without translations yet)
 # A translation is outdated when the git blob id on its first line,
-# <!-- source: <file> <id> -->, is not that of the English file as it is now. For each outdated
+# <!-- source: <file> <id> [machine] -->, is not that of the English file as it is now; "machine"
+# marks a machine translation that no person has read yet. For each outdated
 # file it prints the command that shows what changed in English since, and the new
 # source line to put in the translation once it is brought up to date.
 set -euo pipefail
@@ -44,15 +45,20 @@ for language in "${languages[@]}"; do
             continue
         fi
         translated=$((translated + 1))
-        source=$(head -n 1 "$translation" | sed -nE 's/^<!--[[:space:]]*source:[[:space:]]*([a-z0-9-]+\.md)[[:space:]]+([0-9a-f]{7,40})[[:space:]]*-->.*$/\1 \2/p')
+        first=$(head -n 1 "$translation")
+        source=$(sed -nE 's/^<!--[[:space:]]*source:[[:space:]]*([a-z0-9-]+\.md)[[:space:]]+([0-9a-f]{7,40})([[:space:]]+machine)?[[:space:]]*-->.*$/\1 \2/p' <<< "$first")
         name=${source% *}
         id=${source#* }
+        machine=""
+        if [[ $first =~ [[:space:]]machine[[:space:]]*--\> ]]; then
+            machine=" (machine translation, not yet read)"
+        fi
         if [[ -z $source || $name != "$file" ]]; then
             echo "  no source  $file: the first line must be <!-- source: $file $current -->"
         elif [[ $current == "$id"* ]]; then
-            echo "  up to date $file"
+            echo "  up to date $file$machine"
         else
-            echo "  outdated   $file"
+            echo "  outdated   $file$machine"
             echo "             what changed: git cat-file -p $id | diff -u - docs/$file"
             echo "             when done, first line: <!-- source: $file $current -->"
         fi

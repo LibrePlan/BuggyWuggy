@@ -61,6 +61,10 @@ in English otherwise. The checks above do not require them. Details are in
 
   `git hash-object docs/taskwarrior.md` gives the id. When the English file changes, the
   translation is *outdated*: it is still shown, with a note and a link to the English text.
+- **Machine translations.** A translation made by a program ends its source line with
+  `machine` (`<!-- source: taskwarrior.md 1051537… machine -->`); the help page then says it
+  is machine-translated and not yet checked. Whoever has read and corrected the file removes
+  the word.
 - **Anchors.** Links in BuggyWuggy and between the guides point at headings by their English
   anchor. Keep it by ending the translated heading with `{#anchor}`:
 
@@ -73,7 +77,7 @@ in English otherwise. The checks above do not require them. Details are in
   in an up-to-date translation.
 - **Links.** Links to another guide file stay as they are (`user-guide.md#linking-issues`)
   and lead to that guide in the same language. Other files of the repository are reached
-  from `docs/i18n/<language>/`, so `../../domain-model.md`.
+  from `docs/i18n/<language>/`, so `../../domain-model.md` and `../../systemd/buggywuggy.env`.
 - **Status.** `scripts/help-translation-status.sh [language]` lists per language which files
   are up to date, outdated or missing. For an outdated file it prints the command that shows
   what changed in English, and the new source line.

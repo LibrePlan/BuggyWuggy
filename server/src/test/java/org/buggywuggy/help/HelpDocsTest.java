@@ -101,14 +101,16 @@ class HelpDocsTest {
         var page = docs.page("user-guide", "nl").orElseThrow();
         assertThat(page.language()).isEqualTo("nl");
         assertThat(page.parts()).extracting(HelpDocs.HelpPart::file, HelpDocs.HelpPart::language,
-                HelpDocs.HelpPart::outdated)
-                .containsExactly(tuple("user-guide.md", "en", false), tuple("taskwarrior.md", "nl", false));
+                HelpDocs.HelpPart::outdated, HelpDocs.HelpPart::machine)
+                .containsExactly(tuple("user-guide.md", "en", false, false),
+                        tuple("taskwarrior.md", "nl", false, false));
         assertThat(page.parts().get(1).title()).isEqualTo("TaskWarrior-urgentie");
         assertThat(page.parts().get(1).anchor()).isEqualTo("taskwarrior--taskwarrior-urgency");
         // The explicit anchors keep the English ids; the source line and {#…} are not shown.
         assertThat(page.html()).contains("<section lang=\"en\">", "<section lang=\"nl\">",
                 "id=\"taskwarrior--configuration\">Configuratie</h2>", "href=\"#taskwarrior--the-terms\"")
                 .doesNotContain("{#", "source:");
+        assertThat(docs.page("admin-guide", "qx").orElseThrow().html()).doesNotContain("source:", "machine");
         assertThat(page.headings()).extracting(HelpDocs.HelpHeading::text).contains("Configuratie");
 
         // A regional variant uses its base language; a language without translations is English.
@@ -121,10 +123,12 @@ class HelpDocsTest {
 
     @Test
     void aTranslationMadeFromAnotherEnglishVersionIsOutdated() {
-        // Test fixtures in src/test/resources/help/i18n/qx: a wrong blob id, and no source line.
+        // Test fixtures in src/test/resources/help/i18n/qx: no source line, and a wrong blob id
+        // with "machine" (a machine translation nobody has read yet).
         var page = docs.page("admin-guide", "qx").orElseThrow();
-        assertThat(page.parts()).extracting(HelpDocs.HelpPart::language, HelpDocs.HelpPart::outdated)
-                .containsExactly(tuple("qx", true), tuple("qx", true));
+        assertThat(page.parts()).extracting(HelpDocs.HelpPart::language, HelpDocs.HelpPart::outdated,
+                HelpDocs.HelpPart::machine)
+                .containsExactly(tuple("qx", true, false), tuple("qx", true, true));
         assertThat(page.html()).contains("id=\"single-sign-on--settings\">Settings (qx)</h2>",
                 "href=\"#languages\"",
                 "href=\"https://example.org/buggywuggy/blob/main/docs/domain-model.md\"",

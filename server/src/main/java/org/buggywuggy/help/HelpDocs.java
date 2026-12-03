@@ -54,8 +54,9 @@ import org.springframework.web.util.HtmlUtils;
  * <p>Translations (docs/plan-help-i18n.md) are in {@code docs/i18n/<language>/<file>.md}; a
  * guide takes per file the translation, or the English file when there is none. A translated
  * heading keeps the English anchor with {@code {#anchor}} at its end. The first line of a
- * translation, {@code <!-- source: <file> <git blob id> -->}, names the English version it was
- * made from; when the English file has changed since, the translation is <em>outdated</em>.
+ * translation, {@code <!-- source: <file> <git blob id> [machine] -->}, names the English version
+ * it was made from; when the English file has changed since, the translation is
+ * <em>outdated</em>. {@code machine} marks a machine translation that no person has read yet.
  */
 @Component
 public class HelpDocs {
@@ -108,9 +109,11 @@ public class HelpDocs {
 
     /**
      * One file of a guide: its first heading and that heading's anchor, the language it is shown
-     * in, and whether that translation was made from an older English version.
+     * in, whether that translation was made from an older English version, and whether it was
+     * translated by a machine and not yet read by a person.
      */
-    public record HelpPart(String file, String title, String anchor, String language, boolean outdated) {
+    public record HelpPart(String file, String title, String anchor, String language, boolean outdated,
+            boolean machine) {
     }
 
     /**
@@ -133,12 +136,15 @@ public class HelpDocs {
     private static final Pattern LANGUAGE = Pattern.compile("^[a-z]{2,3}(-[a-z0-9]{2,8})?$");
     /** The first line of a translation. */
     static final Pattern SOURCE_LINE = Pattern.compile(
-            "\\A<!--\\s*source:\\s*([a-z0-9-]+\\.md)\\s+([0-9a-f]{7,40})\\s*-->[ \\t]*(\\r?\\n|\\z)");
+            "\\A<!--\\s*source:\\s*([a-z0-9-]+\\.md)\\s+([0-9a-f]{7,40})(\\s+machine)?\\s*-->[ \\t]*(\\r?\\n|\\z)");
     /** An explicit anchor at the end of a heading: {@code ## Configuratie {#configuration}}. */
     private static final Pattern HEADING_ANCHOR = Pattern.compile("\\s*\\{#([A-Za-z0-9_-]+)}\\s*$");
 
-    /** A file as it is shown: its Markdown (without the source line) and its language. */
-    private record Source(String file, String language, String markdown, boolean outdated) {
+    /**
+     * A file as it is shown: its Markdown (without the source line), its language, and whether
+     * it is outdated or machine-translated (not yet read by a person).
+     */
+    private record Source(String file, String language, String markdown, boolean outdated, boolean machine) {
     }
 
     private final String sourceUrl;
@@ -215,7 +221,7 @@ public class HelpDocs {
                 }
             }
         }
-        return new Source(file, ENGLISH, read(file), false);
+        return new Source(file, ENGLISH, read(file), false, false);
     }
 
     private Optional<Source> translation(String file, String code) {
@@ -226,11 +232,13 @@ public class HelpDocs {
         String text = new String(bytes, StandardCharsets.UTF_8);
         Matcher line = SOURCE_LINE.matcher(text);
         boolean current = false;
+        boolean machine = false;
         if (line.find()) {
             current = line.group(1).equals(file) && blobId(file).startsWith(line.group(2));
+            machine = line.group(3) != null;
             text = text.substring(line.end());
         }
-        return Optional.of(new Source(file, code, text, !current));
+        return Optional.of(new Source(file, code, text, !current, machine));
     }
 
     /** The git blob id of an English file ({@code git hash-object docs/<file>}). */
@@ -305,7 +313,7 @@ public class HelpDocs {
             html.append("<section lang=\"").append(source.language()).append("\">")
                     .append(renderer.render(entry.getValue())).append("</section>\n");
             parts.add(new HelpPart(file, firstTitles.getOrDefault(file, file), firstIds.getOrDefault(file, ""),
-                    source.language(), source.outdated()));
+                    source.language(), source.outdated(), source.machine()));
         }
         return new HelpPage(guide.id, guide.title, language, html.toString(), List.copyOf(headings),
                 List.copyOf(parts));

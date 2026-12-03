@@ -189,7 +189,7 @@ function GuideLanguage({
   onEnglishChange: (english: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { translated, untranslated, outdated } = guideState(page.parts);
+  const { translated, untranslated, outdated, machine } = guideState(page.parts);
   return (
     <Stack gap="sm" mb="lg">
       {(translated || english) && (
@@ -208,7 +208,7 @@ function GuideLanguage({
       {!english && !translated && (
         <Alert color="gray">{t('help.englishOnly')}</Alert>
       )}
-      {!english && translated && (untranslated.length > 0 || outdated.length > 0) && (
+      {!english && translated && (untranslated.length > 0 || outdated.length > 0 || machine.length > 0) && (
         <Alert color={outdated.length ? 'yellow' : 'gray'}>
           <Text size="sm" mb={4}>
             {t('help.partial')}
@@ -230,6 +230,15 @@ function GuideLanguage({
                 </Anchor>
                 {': '}
                 {t('help.outdated')}
+              </List.Item>
+            ))}
+            {machine.map((p) => (
+              <List.Item key={p.file}>
+                <Anchor href={`#${p.anchor}`} inherit>
+                  {p.title}
+                </Anchor>
+                {': '}
+                {t('help.machine')}
               </List.Item>
             ))}
           </List>

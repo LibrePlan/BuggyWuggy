@@ -1302,10 +1302,11 @@
     },
     "englishOnly": "Le guide sono in inglese.",
     "guideLanguage": "Lingua della guida",
-    "partial": "Questa guida non è ancora tradotta completamente:",
+    "partial": "Sulla traduzione di questa guida:",
     "untranslated": "non ancora tradotto, mostrato in inglese",
     "outdated": "tradotto da una versione inglese precedente; il testo inglese può dire di più",
-    "readEnglish": "Leggi la versione inglese"
+    "readEnglish": "Leggi la versione inglese",
+    "machine": "tradotto automaticamente e non ancora controllato da una persona; le correzioni sono benvenute"
   },
   "about": {
     "tagline": "Open source, tracker di emissione self-hosted",

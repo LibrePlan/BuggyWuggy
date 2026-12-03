@@ -39,6 +39,11 @@ translators, file by file. The Dutch `taskwarrior.md` is the first, as an exampl
    a link to the English version. The build does not fail on it.
    `git cat-file -p <old> | diff -u - docs/<file>` shows what changed in English.
 5. **Example:** only `taskwarrior.md` is translated (Dutch), as a working example.
+6. **Machine translations** (2026-12-03): the other guides are translated by a local model
+   outside this repository. Such a file ends its source line with `machine`
+   (`<!-- source: x.md <id> machine -->`); `HelpPart.machine` and a line in the help page's
+   note (*machine-translated and not yet checked by a person; corrections are welcome*) say
+   so, until a person who has read it removes the word.
 
 ## Design
 

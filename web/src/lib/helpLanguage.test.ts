@@ -4,7 +4,12 @@
 import { describe, expect, it } from 'vitest';
 import { guideState, languageName } from './helpLanguage';
 
-const part = (file: string, language: string, outdated = false) => ({ file, language, outdated });
+const part = (file: string, language: string, outdated = false, machine = false) => ({
+  file,
+  language,
+  outdated,
+  machine,
+});
 
 describe('guideState', () => {
   it('sees a guide without translations as English only', () => {
@@ -23,7 +28,13 @@ describe('guideState', () => {
 
   it('needs no note for a complete, current translation', () => {
     const s = guideState([part('user-guide.md', 'nl'), part('taskwarrior.md', 'nl')]);
-    expect(s).toEqual({ translated: true, untranslated: [], outdated: [] });
+    expect(s).toEqual({ translated: true, untranslated: [], outdated: [], machine: [] });
+  });
+
+  it('lists machine translations, an outdated one only as outdated', () => {
+    const s = guideState([part('user-guide.md', 'de', false, true), part('taskwarrior.md', 'de', true, true)]);
+    expect(s.machine.map((p) => p.file)).toEqual(['user-guide.md']);
+    expect(s.outdated.map((p) => p.file)).toEqual(['taskwarrior.md']);
   });
 });
 

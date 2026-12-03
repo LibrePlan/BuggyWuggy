@@ -54,3 +54,12 @@ user.
 14. Run `scripts/help-translation-status.sh`: `nl` lists `taskwarrior.md` as outdated with a
     command under *what changed*; running it shows your added sentence.
 15. Undo the change: `git checkout docs/taskwarrior.md`.
+
+## A machine translation
+
+16. Add ` machine` to the first line of `docs/i18n/nl/taskwarrior.md`
+    (`<!-- source: taskwarrior.md 1051537… machine -->`) and restart with `--working-tree`.
+17. As `anna`: the note lists *TaskWarrior-urgentie: machinaal vertaald en nog niet door een
+    mens nagekeken; verbeteringen zijn welkom*. `scripts/help-translation-status.sh nl` says
+    *(machine translation, not yet read)*.
+18. Undo the change: `git checkout docs/i18n/nl/taskwarrior.md`.

@@ -1291,10 +1291,11 @@
     },
     "englishOnly": "De handleidingen zijn in het Engels.",
     "guideLanguage": "Taal van de handleiding",
-    "partial": "Deze handleiding is nog niet helemaal vertaald:",
+    "partial": "Over de vertaling van deze handleiding:",
     "untranslated": "nog niet vertaald, getoond in het Engels",
     "outdated": "vertaald van een oudere Engelse versie; de Engelse tekst kan meer zeggen",
-    "readEnglish": "De Engelse versie lezen"
+    "readEnglish": "De Engelse versie lezen",
+    "machine": "machinaal vertaald en nog niet door een mens nagekeken; verbeteringen zijn welkom"
   },
   "about": {
     "tagline": "Open source, self-hosted issuetracker",

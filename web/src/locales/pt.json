@@ -1302,10 +1302,11 @@
     },
     "englishOnly": "Os guias estão em inglês.",
     "guideLanguage": "Idioma do guia",
-    "partial": "Este guia ainda não está totalmente traduzido:",
+    "partial": "Sobre a tradução deste guia:",
     "untranslated": "ainda não traduzido, mostrado em inglês",
     "outdated": "traduzido de uma versão em inglês mais antiga; o texto em inglês pode dizer mais",
-    "readEnglish": "Ler a versão em inglês"
+    "readEnglish": "Ler a versão em inglês",
+    "machine": "traduzido automaticamente e ainda não revisado por uma pessoa; correções são bem-vindas"
   },
   "about": {
     "tagline": "Código aberto, localizador de problemas auto- hospedado",

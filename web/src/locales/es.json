@@ -1302,10 +1302,11 @@
     },
     "englishOnly": "Los guías están en inglés.",
     "guideLanguage": "Idioma de la guía",
-    "partial": "Esta guía aún no está traducida por completo:",
+    "partial": "Sobre la traducción de esta guía:",
     "untranslated": "aún no traducido, se muestra en inglés",
     "outdated": "traducido de una versión en inglés más antigua; el texto en inglés puede decir más",
-    "readEnglish": "Leer la versión en inglés"
+    "readEnglish": "Leer la versión en inglés",
+    "machine": "traducido automáticamente y aún no revisado por una persona; las correcciones son bienvenidas"
   },
   "about": {
     "tagline": "Fuente abierta, rastreador de emisión auto hospedado",
