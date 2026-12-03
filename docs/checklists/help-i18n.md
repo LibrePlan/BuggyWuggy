@@ -29,10 +29,14 @@ first line).
 6. Choose **English** in the switch: the address gets `?lang=en`, the whole guide is English,
    the note is gone. Reload: still English. Choose **Nederlands**: Dutch again, `?lang=` gone.
 
-## Nothing translated (piet, German)
+## German (piet)
 
-7. Log in as `piet` and open the user guide: the switch is absent, and the note says *Die
-   Guides sind auf Englisch.* (as before this plan). Choosing nothing else is needed.
+7. Log in as `piet` and open the user guide: the switch *Deutsch | English* and a grey note
+   *Zur Übersetzung dieses Handbuchs:* with two lines, *BuggyWuggy Benutzerhandbuch* and
+   *TaskWarrior Dringlichkeit*, each *maschinell übersetzt und noch nicht von einem Menschen
+   geprüft; Korrekturen sind willkommen*. Every language of the interface now has translated
+   guides; the note *Die Guides sind auf Englisch.* for a language without them is covered by
+   `HelpDocsTest` (with `fy`).
 
 ## English (jan)
 
@@ -45,9 +49,8 @@ first line).
    (*Installatiehandleiding van BuggyWuggy*, *Single Sign-On (OpenID Connect)*), and the grey
    note lists both as machine translated. Follow the link to *TaskWarrior-urgentie* in the
    installation guide: it opens the Dutch chapter. Set the profile language back to English.
-10. **Administration → E-mail → Languages**: English, Nederlands, Français, Italiano,
-    Español, Português (Brasil) and Українська *Help 4 of 4* (green), the other languages
-    *Help 0 of 4*.
+10. **Administration → E-mail → Languages**: every language, English included, shows
+    *Help 4 of 4* (green).
 
 ## An outdated translation
 
