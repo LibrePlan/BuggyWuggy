@@ -11,7 +11,9 @@
 # a version set with this script is committed as it is.
 set -euo pipefail
 
-cd "$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)"
+# The repository of this script, from its own place: not with git rev-parse, which in a hook of
+# a worktree (GIT_DIR set) answers the current directory.
+cd "$(dirname "$(readlink -f "$0")")/.."
 POMS=(pom.xml web/pom.xml server/pom.xml)
 new=${1:?usage: scripts/set-version.sh x.y.z}
 if [[ ! $new =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then

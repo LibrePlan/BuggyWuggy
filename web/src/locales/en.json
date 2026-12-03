@@ -46,7 +46,9 @@
     "token": "Setup token",
     "tokenHelp": "Printed in the server log at startup (or set with BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Create administrator",
-    "done": "The administrator has been created. You can log in now."
+    "done": "The administrator has been created. You can log in now.",
+    "examples": "Add example projects",
+    "examplesHelp": "Three small projects (EX, TEST and PROC) that show issues, a customer conversation by e-mail, tests and processes. You can remove them later under Administration → Import."
   },
   "login": {
     "title": "Log in",
@@ -670,6 +672,15 @@
       }
     },
     "import": "Import",
+    "examples": {
+      "title": "Example projects",
+      "description": "Three small projects (EX, TEST and PROC) with one story: a customer's e-mail, a failed test and a release process. No e-mail is sent.",
+      "present": "The example projects {{projects}} are present. Removing them deletes their issues and the example people.",
+      "add": "Add example projects",
+      "remove": "Remove example projects",
+      "removeConfirm": "Remove the projects {{projects}} with all their issues, and the example people? This cannot be undone.",
+      "keysTaken": "The project keys {{keys}} are already in use by other projects."
+    },
     "importer": {
       "intro": "Copy the issues of another issue tracker into BuggyWuggy, with their comments, attachments and history. Original authors and dates are kept; nobody is notified by e-mail.",
       "help": "How importing works",

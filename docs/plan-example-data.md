@@ -1,0 +1,76 @@
+# Plan: example projects for a new installation
+
+Status: built (2026-12-03), to be tried. Branch: `plan/example-data`. Ideas and the story:
+[initial-demo-data.md](initial-demo-data.md) (Dutch).
+
+## Why
+
+A new installation is empty: a new administrator sees no issue, no test run and no process,
+and has to imagine what BuggyWuggy does. Three small example projects tell one story instead:
+a customer mails that the confirmation of the contact form does not arrive; the team reproduces
+it with a test, and the result holds up the release of a version. A process project adds the
+onboarding of an employee and a finished website update.
+
+## Decisions (2026-12-03)
+
+1. **When:** a checkbox *Add example projects* on the setup page, on by default. Under
+   **Administration → Import** an administrator can add them later (when they are not there)
+   and remove them again (projects, their issues, and the example people).
+2. **Language:** the language of the setup page (the interface language, sent as
+   `Accept-Language`). Example texts exist in English and Dutch; other languages use English
+   until a translation is added.
+3. **Dates:** the story is spread over the last two weeks: the customer mailed ten days ago,
+   the test failed a week ago, `PROC-3` was finished last week.
+4. **Keys:** `EX` (Example project), `TEST` (Example with tests), `PROC` (Example with
+   processes).
+5. **Demo mode** also adds them at start-up, next to the `DEMO` project, when they are not
+   there.
+
+## Design
+
+- **Through the real services.** `ExampleData` creates everything with the services a user
+  would use (`ProjectService`, `IssueService`, `IssueWorkflowService`, `CommentService`,
+  `IssueLinkService`, `TestCaseService`, `TestRunService`, `ProcessTemplateService`,
+  `ProcessEngine`), acting as the example people. So history, states and the process engine
+  behave as in real use, also after later schema changes.
+- **One file per language:** `server/src/main/resources/example-data/<language>/examples.yaml`:
+  the people, the projects and a *story*: a list of actions in time order (`mail`, `issue`,
+  `comment`, `reply`, `transition`, `link`, `test-case`, `test-run`, `result`, `process`,
+  `start`, `step`), each with `at: -10d 09:15` (days before today, time of day). A
+  translation has the same actions and keys; only texts differ (`TranslationsTest`).
+- **The customer's mails** go through `InboundMailService` (a mailbox `example`), so `EX-1`
+  is an issue made from a mail with Sam as reporter, and Sam's answers are threaded comments;
+  the support answers are external comments that get a Message-ID but are never sent.
+- **Time:** the application's `Clock` bean can be set per thread (`TimeTravel`); the story
+  sets it before each action. Columns that the database fills with `now()` are set to the
+  action's time afterwards (every timestamp at or after the start of the transaction is one
+  the action just wrote).
+- **No mail, no webhooks:** the rows that the story wrote to `outbox_event` are marked
+  processed and its `mail_outbox` and `webhook_delivery` rows removed, in the same
+  transaction.
+- **The example people** are regular accounts without a password (`example.org` addresses),
+  so they cannot log in until an administrator gives them one; they get project roles in the
+  example projects. The administrator who sets up is project lead of the three projects.
+- **Bookkeeping:** table `example_data (kind, ref_id)` records the projects and people made,
+  for *Remove*. Removing deletes the projects (with their issues) and the people who have
+  nothing left elsewhere; others are deactivated.
+- **A process step uses a test case of its own project**, so `PROC` has its own copy of the
+  retest *Confirmation mail after the fix*, used by the step *Check installation and customer
+  dialogue on demo*.
+
+## API and UI
+
+- `POST /api/v1/setup/admin`: `examples` (default true).
+- `GET /api/v1/admin/examples` (present, which projects), `POST` (add), `DELETE` (remove).
+- Setup page: checkbox. Administration → Import: a card *Example projects* with *Add* or
+  *Remove* (disabled with a hint when the keys are taken by other projects).
+
+## Tests
+
+- `ExampleDataIntegrationTest`: setup with examples: projects, issue states, threaded mail
+  comments, test run outcome, process step states, dates in the past, no pending outbox event,
+  mail or webhook delivery; remove; add again; setup without examples; Dutch texts.
+- `TranslationsTest`: every `example-data/<language>/examples.yaml` has the same structure as
+  English.
+- Try: `scripts/seed/example-data.sh` (none needed beyond setup), checklist
+  `docs/checklists/example-data.md`.

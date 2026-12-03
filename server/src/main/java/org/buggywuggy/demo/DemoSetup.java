@@ -7,6 +7,7 @@ package org.buggywuggy.demo;
 
 import java.util.List;
 import java.util.Set;
+import org.buggywuggy.example.ExampleData;
 import org.buggywuggy.project.ProjectDtos.CreateProjectRequest;
 import org.buggywuggy.project.ProjectService;
 import org.buggywuggy.security.Authorities;
@@ -35,8 +36,11 @@ public class DemoSetup implements ApplicationRunner {
     private final UserAccountRepository users;
     private final UserService userService;
     private final ProjectService projects;
+    private final ExampleData examples;
 
-    public DemoSetup(DemoMode demo, UserAccountRepository users, UserService userService, ProjectService projects) {
+    public DemoSetup(DemoMode demo, UserAccountRepository users, UserService userService, ProjectService projects,
+            ExampleData examples) {
+        this.examples = examples;
         this.demo = demo;
         this.users = users;
         this.userService = userService;
@@ -54,6 +58,13 @@ public class DemoSetup implements ApplicationRunner {
             ensure();
         } catch (RuntimeException e) {
             log.warn("Could not set up the demo account or project: {}", e.getMessage());
+        }
+        try {
+            if (examples.addForDemo()) {
+                log.info("Example projects added for the demo");
+            }
+        } catch (RuntimeException e) {
+            log.warn("Could not add the example projects: {}", e.toString(), e);
         }
     }
 

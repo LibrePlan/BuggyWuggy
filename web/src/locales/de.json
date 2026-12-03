@@ -46,7 +46,9 @@
     "token": "Setup-Token",
     "tokenHelp": "Gedruckt im Serverlog beim Start (oder eingestellt mit BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Administrator erstellen",
-    "done": "Der Administrator wurde erstellt. Sie können sich jetzt anmelden."
+    "done": "Der Administrator wurde erstellt. Sie können sich jetzt anmelden.",
+    "examples": "Beispielprojekte hinzufügen",
+    "examplesHelp": "Drei kleine Projekte (EX, TEST und PROC), die Issues, ein Kundengespräch per E-Mail, Tests und Prozesse zeigen. Sie können sie später unter Verwaltung → Einfuhr entfernen."
   },
   "login": {
     "title": "Anmelden",
@@ -670,6 +672,15 @@
       }
     },
     "import": "Einfuhr",
+    "examples": {
+      "title": "Beispielprojekte",
+      "description": "Drei kleine Projekte (EX, TEST und PROC) mit einer Geschichte: die E-Mail eines Kunden, ein fehlgeschlagener Test und ein Release-Prozess. Es wird keine E-Mail versendet.",
+      "present": "Die Beispielprojekte {{projects}} sind vorhanden. Beim Entfernen werden ihre Issues und die Beispielpersonen gelöscht.",
+      "add": "Beispielprojekte hinzufügen",
+      "remove": "Beispielprojekte entfernen",
+      "removeConfirm": "Die Projekte {{projects}} mit allen Issues und die Beispielpersonen entfernen? Dies kann nicht rückgängig gemacht werden.",
+      "keysTaken": "Die Projektschlüssel {{keys}} werden bereits von anderen Projekten verwendet."
+    },
     "importer": {
       "intro": "Kopieren Sie Vorgänge aus einem anderen Issue-Tracker mit Kommentaren, Anhängen und Verlauf nach BuggyWuggy. Die ursprünglichen Verfasser und Datumsangaben bleiben erhalten. Es werden keine E-Mail-Benachrichtigungen verschickt.",
       "help": "Wie der Import funktioniert",

@@ -1460,6 +1460,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exampleProjects"];
+        put?: never;
+        post: operations["addExampleProjects"];
+        delete: operations["removeExampleProjects"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ai/test": {
         parameters: {
             query?: never;
@@ -3247,6 +3263,7 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            examples?: boolean | null;
         };
         UserResponse: {
             /** Format: int64 */
@@ -4208,6 +4225,11 @@ export interface components {
             /** Format: int32 */
             memberCount: number;
             builtIn: boolean;
+        };
+        ExampleProjectsResponse: {
+            present: boolean;
+            projects: string[];
+            keysTaken: string[];
         };
         AiServerTestRequest: {
             url?: string;
@@ -8042,6 +8064,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GroupResponse"];
+                };
+            };
+        };
+    };
+    exampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
+                };
+            };
+        };
+    };
+    addExampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
+                };
+            };
+        };
+    };
+    removeExampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
                 };
             };
         };

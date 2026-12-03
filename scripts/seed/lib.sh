@@ -44,12 +44,13 @@ bw_session_post() {
     echo "$out"
 }
 
-# bw_setup SETUP_TOKEN USER PASSWORD: creates the first system administrator.
+# bw_setup SETUP_TOKEN USER PASSWORD: creates the first system administrator, without the example
+# projects (scripts/seed/example-data.sh adds them).
 bw_setup() {
     local jar
     jar=$(mktemp -p "${BW_TRY_DIR:?}" cookies.XXXXXX)
     bw_session_post "$jar" /api/v1/setup/admin "$(jq -nc --arg t "$1" --arg u "$2" --arg p "$3" \
-        '{setupToken: $t, username: $u, displayName: "Administrator", email: ($u + "@example.org"), password: $p}')" > /dev/null
+        '{setupToken: $t, username: $u, displayName: "Administrator", email: ($u + "@example.org"), password: $p, examples: false}')" > /dev/null
     rm -f "$jar"
 }
 

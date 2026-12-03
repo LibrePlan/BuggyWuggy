@@ -135,4 +135,41 @@ class TranslationsTest {
             return files.map(f -> f.getFileName().toString()).collect(TreeSet::new, Set::add, Set::addAll);
         }
     }
+
+    /** The texts of an example-data file; everything else must be the same in every language. */
+    private static final Set<String> EXAMPLE_TEXTS = Set.of("name", "description", "summary", "text", "subject",
+            "action", "expected", "note");
+
+    /** The example projects (docs/plan-example-data.md): every translation tells the same story. */
+    @Test
+    void exampleDataHasTheSameStructureInEveryLanguage() throws IOException {
+        Path root = RESOURCES.resolve("example-data");
+        var yaml = tools.jackson.dataformat.yaml.YAMLMapper.builder().build();
+        var english = skeleton(yaml.readTree(root.resolve("en/examples.yaml").toFile()));
+        List<Path> files;
+        try (Stream<Path> dirs = Files.list(root)) {
+            files = dirs.map(d -> d.resolve("examples.yaml")).filter(Files::exists).toList();
+        }
+        assertThat(files).hasSizeGreaterThan(1);
+        for (Path file : files) {
+            assertThat(skeleton(yaml.readTree(file.toFile()))).as(file.toString()).isEqualTo(english);
+        }
+    }
+
+    private static Object skeleton(tools.jackson.databind.JsonNode node) {
+        if (node.isObject()) {
+            Map<String, Object> map = new TreeMap<>();
+            for (var field : node.properties()) {
+                map.put(field.getKey(), EXAMPLE_TEXTS.contains(field.getKey()) && field.getValue().isString()
+                        ? "<text>" : skeleton(field.getValue()));
+            }
+            return map;
+        }
+        if (node.isArray()) {
+            List<Object> list = new ArrayList<>();
+            node.forEach(n -> list.add(skeleton(n)));
+            return list;
+        }
+        return node.asString();
+    }
 }

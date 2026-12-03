@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Checkbox, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +20,7 @@ export function SetupPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const form = useForm<SetupRequest & { confirm: string }>({
-    initialValues: { setupToken: '', username: 'admin', displayName: '', email: '', password: '', confirm: '' },
+    initialValues: { setupToken: '', username: 'admin', displayName: '', email: '', password: '', confirm: '', examples: true },
     validate: {
       setupToken: (v) => (v.trim() ? null : t('validation.required')),
       username: (v) => (v.trim() ? null : t('validation.required')),
@@ -74,6 +74,11 @@ export function SetupPage() {
               required
               autoComplete="new-password"
               {...form.getInputProps('confirm')}
+            />
+            <Checkbox
+              label={t('setup.examples')}
+              description={t('setup.examplesHelp')}
+              {...form.getInputProps('examples', { type: 'checkbox' })}
             />
             <Button type="submit" loading={setup.isPending}>
               {t('setup.submit')}

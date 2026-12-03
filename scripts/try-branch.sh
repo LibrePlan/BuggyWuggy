@@ -23,8 +23,9 @@
 # own passwords. The copy stays in the throwaway database of this script.
 set -euo pipefail
 
-# The repository of this script, wherever it is started from.
-root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
+# The repository of this script, wherever it is started from. From the script's own place: git
+# rev-parse would answer the current directory in a hook of a worktree (GIT_DIR set).
+root=$(readlink -f "$(dirname "$(readlink -f "$0")")/..")
 cd "$root"
 PORT=18080
 DB_PORT=55433

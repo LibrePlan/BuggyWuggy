@@ -9,6 +9,7 @@ import { useImportJobs } from '../../api/queries';
 import type { ImportJob } from '../../api/types';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { formatDateTime } from '../../lib/format';
+import { ExampleProjectsCard } from './ExampleProjectsCard';
 
 /** The trackers BuggyWuggy can import from, now or later. */
 const SOURCES = [
@@ -115,6 +116,7 @@ export function ImportPage() {
         </SimpleGrid>
       </Stack>
       <ImportJobs />
+      <ExampleProjectsCard />
     </Stack>
   );
 }

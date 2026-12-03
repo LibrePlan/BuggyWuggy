@@ -28,6 +28,7 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
 10. [Administration](#administration)
     - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
+    - [Example projects](#example-projects)
     - [Donation](#donation)
 11. [Backup and restore](#backup-and-restore)
 12. [Upgrading](#upgrading)
@@ -430,7 +431,11 @@ A new installation has no users. The first administrator is created with a one-t
 2. Open BuggyWuggy in the browser. It shows the **Welcome to BuggyWuggy** page.
 3. Enter the setup token, a username, your full name, an e-mail address and a password of at
    least 12 characters.
-4. Choose **Create administrator** and log in with the new account.
+4. Leave **Add example projects** on to get three small example projects (`EX`, `TEST` and
+   `PROC`) in the language of the page: a customer's e-mail, tests and processes, dated over
+   the last two weeks, with example people who cannot log in. No e-mail is sent for them. You
+   can remove them, or add them later, under **Administration → Import → Example projects**.
+5. Choose **Create administrator** and log in with the new account.
 
 This first account is a *system administrator* and a member of the groups `administrators` and
 `users`. After setup the token can no longer be used.
@@ -1019,6 +1024,23 @@ deleted project count as not imported.
 **The access token is never stored**: not in the database and not in the log. BuggyWuggy keeps
 it in memory for 24 hours, so **Run again** works without typing it; after a restart you are
 asked for it again.
+
+### Example projects
+
+The setup page adds three example projects, unless you switch **Add example projects** off:
+*Example project* (`EX`), *Example with tests* (`TEST`) and *Example with processes* (`PROC`).
+They tell one story over the last two weeks: a customer mails that the contact form's
+confirmation does not arrive, a test reproduces it and holds up a release, and a process
+onboards a new employee. The texts are in the language of the setup page (English or Dutch;
+other languages get English).
+
+The example people (`ex.robin`, `ex.tess`, …, and the customer Sam Peters) cannot log in: they
+have no password. No e-mail or webhook was sent for anything in the examples.
+
+Under **Administration → Import → Example projects** you remove them: the three projects with
+all their issues, and the example people (a person who is still used elsewhere is deactivated
+instead). You can add them again there, as long as no other project uses the keys `EX`, `TEST`
+or `PROC`.
 
 ### Donation
 
