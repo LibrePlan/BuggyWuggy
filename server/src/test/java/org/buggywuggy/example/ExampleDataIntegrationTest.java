@@ -186,10 +186,22 @@ class ExampleDataIntegrationTest extends IntegrationTest {
         assertThat(one("select name from project where key = 'EX'")).isEqualTo("Voorbeeldproject");
     }
 
+    /** Every translation plays through, as German does here (the others have the same structure). */
+    @Test
+    void germanSetupGetsGermanTexts() {
+        // The test database has only English and Dutch; German must be an enabled language.
+        jdbc.update("insert into language (code, name, enabled, is_default) values ('de', 'Deutsch', true, false)");
+        setup("de", "");
+        assertThat(one("select name from project where key = 'EX'")).isEqualTo("Beispielprojekt");
+        assertThat(one("select name from project where key = 'TEST'")).isEqualTo("Beispiel mit Tests");
+    }
+
     @Test
     void otherLanguagesFallBackToEnglish() {
         assertThat(ExampleData.fileLanguage("nl-BE")).isEqualTo("nl");
-        assertThat(ExampleData.fileLanguage("de")).isEqualTo("en");
+        assertThat(ExampleData.fileLanguage("de")).isEqualTo("de");
+        assertThat(ExampleData.fileLanguage("pt-BR")).isEqualTo("pt");
+        assertThat(ExampleData.fileLanguage("pl")).isEqualTo("en");
         assertThat(ExampleData.fileLanguage(null)).isEqualTo("en");
         assertThat(ExampleData.fileLanguage("../../etc")).isEqualTo("en");
     }

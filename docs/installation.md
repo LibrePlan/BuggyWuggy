@@ -1031,8 +1031,8 @@ The setup page adds three example projects, unless you switch **Add example proj
 *Example project* (`EX`), *Example with tests* (`TEST`) and *Example with processes* (`PROC`).
 They tell one story over the last two weeks: a customer mails that the contact form's
 confirmation does not arrive, a test reproduces it and holds up a release, and a process
-onboards a new employee. The texts are in the language of the setup page (English or Dutch;
-other languages get English).
+onboards a new employee. The texts are in the language of the setup page (English, Dutch,
+German, French, Spanish, Italian, Portuguese or Ukrainian; other languages get English).
 
 The example people (`ex.robin`, `ex.tess`, …, and the customer Sam Peters) cannot log in: they
 have no password. No e-mail or webhook was sent for anything in the examples.

@@ -48,7 +48,7 @@
     "submit": "Criar administrador",
     "done": "O administrador foi criado. Podes entrar agora.",
     "examples": "Adicionar projetos de exemplo",
-    "examplesHelp": "Três pequenos projetos (EX, TEST e PROC) que mostram issues, uma conversa com um cliente por e-mail, testes e processos. Pode removê-los mais tarde em Administração → Importar."
+    "examplesHelp": "Três pequenos projetos (EX, TEST e PROC) que mostram ocorrências, uma conversa com um cliente por e-mail, testes e processos. Você pode removê-los mais tarde em Administração → Importar."
   },
   "login": {
     "title": "Entrar",
@@ -683,11 +683,11 @@
     "examples": {
       "title": "Projetos de exemplo",
       "description": "Três pequenos projetos (EX, TEST e PROC) com uma só história: o e-mail de um cliente, um teste falhado e um processo de lançamento. Nenhum e-mail é enviado.",
-      "present": "Os projetos de exemplo {{projects}} estão presentes. Removê-los apaga as suas issues e as pessoas de exemplo.",
+      "present": "Os projetos de exemplo {{projects}} estão presentes. Removê-los apaga as suas ocorrências e as pessoas de exemplo.",
       "add": "Adicionar projetos de exemplo",
       "remove": "Remover projetos de exemplo",
-      "removeConfirm": "Remover os projetos {{projects}} com todas as suas issues e as pessoas de exemplo? Não é possível desfazer.",
-      "keysTaken": "As chaves de projeto {{keys}} já estão a ser usadas por outros projetos."
+      "removeConfirm": "Remover os projetos {{projects}} com todas as suas ocorrências e as pessoas de exemplo? Não é possível desfazer.",
+      "keysTaken": "As chaves de projeto {{keys}} já estão sendo usadas por outros projetos."
     },
     "importer": {
       "intro": "Copie as questões de outro rastreador de problemas para BuggyWuggy, com seus comentários, anexos e história. Autores originais e datas são mantidas; ninguém é notificado por e-mail.",

@@ -19,8 +19,9 @@ escalation and a skipped step (follow-up, 2026-12-03: the first version was only
    **Administration → Import** an administrator can add them later (when they are not there)
    and remove them again (projects, their issues, and the example people).
 2. **Language:** the language of the setup page (the interface language, sent as
-   `Accept-Language`). Example texts exist in English and Dutch; other languages use English
-   until a translation is added.
+   `Accept-Language`). Example texts exist in all eight interface languages (en, nl
+   written by hand, de, fr, es, it, pt, uk translated from English on 2026-12-03); another language
+   uses English until a translation is added.
 3. **Dates:** the story is spread over the last two weeks: the customer mailed ten days ago,
    the test failed a week ago, the website update was finished last week.
 4. **Keys:** `EX` (Example project), `TEST` (Example with tests), `PROC` (Example with

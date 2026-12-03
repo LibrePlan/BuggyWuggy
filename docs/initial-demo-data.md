@@ -9,7 +9,7 @@ afgeronde website-update.
 
 Het verhaal speelt zich af in de twee weken vóór de installatie: elke handeling heeft haar eigen
 datum en tijd, ook in de geschiedenis. Er wordt geen e-mail en geen webhook verstuurd. De teksten
-zijn in de taal van de setuppagina (Engels of Nederlands; andere talen krijgen Engels). Onder
+zijn in de taal van de setuppagina (alle acht talen van de interface; een andere taal krijgt Engels). Onder
 **Beheer → Importeren → Voorbeeldprojecten** kan de beheerder ze verwijderen en opnieuw toevoegen.
 
 Technisch: het verhaal staat in `server/src/main/resources/example-data/<taal>/examples.yaml`,

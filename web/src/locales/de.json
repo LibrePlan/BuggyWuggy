@@ -48,7 +48,7 @@
     "submit": "Administrator erstellen",
     "done": "Der Administrator wurde erstellt. Sie können sich jetzt anmelden.",
     "examples": "Beispielprojekte hinzufügen",
-    "examplesHelp": "Drei kleine Projekte (EX, TEST und PROC), die Issues, ein Kundengespräch per E-Mail, Tests und Prozesse zeigen. Sie können sie später unter Verwaltung → Einfuhr entfernen."
+    "examplesHelp": "Drei kleine Projekte (EX, TEST und PROC), die Vorgänge, ein Kundengespräch per E-Mail, Tests und Prozesse zeigen. Sie können sie später unter Verwaltung → Einfuhr entfernen."
   },
   "login": {
     "title": "Anmelden",
@@ -675,10 +675,10 @@
     "examples": {
       "title": "Beispielprojekte",
       "description": "Drei kleine Projekte (EX, TEST und PROC) mit einer Geschichte: die E-Mail eines Kunden, ein fehlgeschlagener Test und ein Release-Prozess. Es wird keine E-Mail versendet.",
-      "present": "Die Beispielprojekte {{projects}} sind vorhanden. Beim Entfernen werden ihre Issues und die Beispielpersonen gelöscht.",
+      "present": "Die Beispielprojekte {{projects}} sind vorhanden. Beim Entfernen werden ihre Vorgänge und die Beispielpersonen gelöscht.",
       "add": "Beispielprojekte hinzufügen",
       "remove": "Beispielprojekte entfernen",
-      "removeConfirm": "Die Projekte {{projects}} mit allen Issues und die Beispielpersonen entfernen? Dies kann nicht rückgängig gemacht werden.",
+      "removeConfirm": "Die Projekte {{projects}} mit allen Vorgängen und die Beispielpersonen entfernen? Dies kann nicht rückgängig gemacht werden.",
       "keysTaken": "Die Projektschlüssel {{keys}} werden bereits von anderen Projekten verwendet."
     },
     "importer": {

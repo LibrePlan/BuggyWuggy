@@ -1,0 +1,332 @@
+# Приклади проєктів нової інсталяції, українською. Same structure as example-data/en/examples.yaml;
+# only the texts differ (TranslationsTest).
+format: buggywuggy-examples
+version: 1
+
+people:
+  - username: "ex.robin"
+    name: "Robin Smit"
+    email: "robin@example.org"
+    roles: ["Developers"]
+  - username: "ex.tess"
+    name: "Tess de Boer"
+    email: "tess@example.org"
+    roles: ["Developers", "Testers"]
+  - username: "ex.daan"
+    name: "Daan Visser"
+    email: "daan@example.org"
+    roles: ["Developers"]
+  - username: "ex.bas"
+    name: "Bas Mulder"
+    email: "bas@example.org"
+    roles: ["Developers"]
+  - username: "ex.hanna"
+    name: "Hanna Bakker"
+    email: "hanna@example.org"
+    roles: ["Developers"]
+  - username: "ex.ivo"
+    name: "Ivo Jansen"
+    email: "ivo@example.org"
+    roles: ["Developers"]
+  - username: "ex.lotte"
+    name: "Lotte Meijer"
+    email: "lotte@example.org"
+    roles: ["Developers", "Budget managers"]
+  - username: "ex.alex"
+    name: "Alex de Wit"
+    email: "alex@example.org"
+    roles: ["Developers"]
+  - username: "ex.pim"
+    name: "Pim Kok"
+    email: "pim@example.org"
+    roles: ["Developers"]
+  - username: "ex.mila"
+    name: "Mila Dekker"
+    email: "mila@example.org"
+    roles: ["Developers"]
+  - username: "ex.eva"
+    name: "Eva Smits"
+    email: "eva@example.org"
+    roles: ["Developers"]
+
+projects:
+  - key: "EX"
+    name: "Приклад проєкту"
+    description: "Приклад: клієнт повідомляє електронною поштою, що підтвердження з контактної форми не надходить. Robin відповідає від служби підтримки, Tess відтворює проблему, Daan її виправляє. Видалити приклади проєктів можна в Адміністрування → Імпорт."
+  - key: "TEST"
+    name: "Приклад із тестами"
+    description: "Тестові сценарії для контактної форми та їх виконання на кандидаті до випуску. Один не пройшов: це проблема EX-1."
+  - key: "PROC"
+    name: "Приклад із процесами"
+    description: "Процеси з паралельними кроками: адаптація нового співробітника, купівля ноутбука для нього (відхилена під час погодження бюджету), випуск контактної форми з передачею маркетингу та завершене оновлення вебсайту."
+
+story:
+  - mail:
+      ref: "contact"
+      project: "EX"
+      at: "-10d 09:20"
+      from: { email: "sam@example.com", name: "Sam Peters" }
+      subject: "Немає листа-підтвердження після надсилання контактної форми"
+      text: |-
+        Добрий день!
+
+        Сьогодні вранці через сайт надіслано мою заявку з контактної форми. Сайт повідомив,
+        що повідомлення надіслано, але листа-підтвердження досі немає. Чи надійшов мій запит?
+
+        З повагою,
+        Sam Peters
+  - update: { issue: "contact", at: "-10d 09:45", by: "ex.robin", type: "Bug", priority: "High", assignee: "ex.robin" }
+  - comment: { issue: "contact", at: "-10d 10:05", by: "ex.robin", time: "15m", external: true, text: "Вітаємо, Sam! Ваш запит надійшов. Дякуємо, що повідомили. Підкажіть, будь ласка, приблизно о котрій годині ви надіслали форму і чи не потрапило підтвердження до папки «Спам»?" }
+  - reply:
+      issue: "contact"
+      at: "-10d 10:40"
+      from: { email: "sam@example.com", name: "Sam Peters" }
+      text: "Приблизно о 9:15. Папку «Спам» перевірено: там теж нічого немає."
+  - issue: { ref: "keyboard", project: "EX", at: "-9d 08:50", by: "ex.daan", type: "Task", summary: "Зробити навігацію доступною з клавіатури", description: "Усі пункти меню мають бути доступні клавішею Tab у логічному порядку, а пункт із фокусом має бути добре видно." }
+  - issue: { ref: "tab-order", project: "EX", at: "-8d 10:30", by: "ex.daan", type: "Sub-task", parent: "keyboard", summary: "Виправити порядок переходу Tab у головному меню" }
+  - issue: { ref: "focus", project: "EX", at: "-8d 10:31", by: "ex.daan", type: "Sub-task", parent: "keyboard", summary: "Показувати помітну рамку фокуса" }
+  - issue: { ref: "opening-hours", project: "EX", at: "-9d 11:00", by: "ex.eva", type: "Task", assignee: "ex.eva", summary: "Оновити години роботи", description: "Години роботи змінюються з наступного місяця; їх показують сторінка контактів і нижній колонтитул сайту." }
+  - test-case:
+      ref: "valid"
+      project: "TEST"
+      at: "-12d 14:00"
+      by: "ex.tess"
+      name: "Коректне надсилання"
+      description: "Контактна форма з правильно заповненими обов'язковими полями."
+      steps:
+        - action: "Заповніть усі обов'язкові поля коректними значеннями й надішліть форму."
+          expected: "На екрані з'являється підтвердження."
+        - action: "Перевірте поштову скриньку введеної адреси."
+          expected: "Надійшов рівно один лист-підтвердження."
+  - test-case:
+      ref: "invalid-mail"
+      project: "TEST"
+      at: "-12d 14:20"
+      by: "ex.tess"
+      name: "Некоректна адреса електронної пошти"
+      steps:
+        - action: "Введіть `name@` як адресу електронної пошти й спробуйте надіслати форму."
+          expected: "Поле показує помилку, а форма не надсилається."
+  - test-case:
+      ref: "keyboard-test"
+      project: "TEST"
+      at: "-12d 14:40"
+      by: "ex.tess"
+      name: "Керування з клавіатури"
+      steps:
+        - action: "Пройдіть форму клавішею Tab і надішліть її клавішею Enter."
+          expected: "Усі поля доступні, фокус залишається видимим, а порядок логічний."
+  - test-case:
+      ref: "retest"
+      project: "TEST"
+      at: "-12d 15:00"
+      by: "ex.tess"
+      name: "Лист-підтвердження після виправлення"
+      steps:
+        - action: "Надішліть форму в демосередовищі з тестовою адресою."
+          expected: "На цю адресу надходить рівно один лист-підтвердження."
+  - test-run: { ref: "run-valid", project: "TEST", case: "valid", at: "-9d 13:00", by: "ex.tess", assignee: "ex.tess", summary: "Коректне надсилання на кандидаті 2.4" }
+  - result: { run: "run-valid", step: 1, result: "PASSED", at: "-9d 13:10", by: "ex.tess" }
+  - result: { run: "run-valid", step: 2, result: "FAILED", at: "-9d 13:30", by: "ex.tess", note: "Жодного листа через 15 хвилин, навіть у папці «Спам». Див. EX-1." }
+  - link: { issue: "run-valid", to: "contact", type: "Relates", at: "-9d 13:32", by: "ex.tess" }
+  - test-run: { ref: "run-invalid", project: "TEST", case: "invalid-mail", at: "-9d 13:40", by: "ex.tess", assignee: "ex.tess", summary: "Некоректна адреса електронної пошти на кандидаті 2.4" }
+  - result: { run: "run-invalid", step: 1, result: "PASSED", at: "-9d 13:45", by: "ex.tess" }
+  - test-run: { ref: "run-keyboard", project: "TEST", case: "keyboard-test", at: "-9d 13:50", by: "ex.tess", summary: "Керування з клавіатури на кандидаті 2.4" }
+  - comment: { issue: "contact", at: "-9d 14:00", by: "ex.tess", time: "1h30m", text: "Відтворено з тестовою адресою. Надсилання зберігається, і сторінка показує підтвердження, але лист не надходить. Див. невдале виконання тесту в *Приклад із тестами*." }
+  - comment: { issue: "contact", at: "-9d 14:30", by: "ex.robin", time: "10m", external: true, text: "Дякуємо, Sam. Нам вдалося відтворити проблему. Повторно заповнювати форму не потрібно. Ми повідомимо, щойно лист-підтвердження знову запрацює." }
+  - update: { issue: "contact", at: "-9d 15:00", by: "ex.daan", assignee: "ex.daan" }
+  - transition: { issue: "contact", at: "-9d 15:05", by: "ex.daan", to: "IN_PROGRESS" }
+  - issue: { ref: "mail-text", project: "EX", at: "-8d 10:00", by: "ex.robin", type: "Task", summary: "Перевірити текст листа-підтвердження", description: "Раз уже ми виправляємо лист, зробімо заодно його текст зрозумілішим. Чернетка:\n\n> Дякуємо за ваше повідомлення. Ми його отримали й відповімо протягом двох робочих\n> днів. Надсилати його повторно не потрібно.\n\nТак підходить?" }
+  - link: { issue: "mail-text", to: "contact", type: "Relates", at: "-8d 10:02", by: "ex.robin" }
+  - comment: { issue: "opening-hours", at: "-6d 16:10", by: "ex.eva", time: "45m", text: "Змінено на сторінці контактів, у нижньому колонтитулі та на сторінці з годинами роботи; перевірено на робочому сайті." }
+  - transition: { issue: "opening-hours", at: "-6d 16:12", by: "ex.eva", to: "DONE", resolution: "Done" }
+  - test-case:
+      ref: "retest-proc"
+      project: "PROC"
+      at: "-14d 08:50"
+      by: "ex.tess"
+      name: "Лист-підтвердження після виправлення"
+      steps:
+        - action: "Надішліть форму в демосередовищі з тестовою адресою."
+          expected: "На цю адресу надходить рівно один лист-підтвердження."
+  - process:
+      ref: "onboarding"
+      project: "PROC"
+      at: "-14d 09:00"
+      by: "admin"
+      name: "Новий співробітник"
+      description: "Усе, що має відбутися до приходу та протягом першого тижня нового співробітника."
+      steps:
+        - key: "start-date"
+          summary: "Підтвердити дату початку роботи й наставника"
+          assignee: "ex.hanna"
+          duration: "2d"
+        - key: "accounts"
+          summary: "Створити облікові записи"
+          assignee: "ex.ivo"
+          after: ["start-date"]
+          duration: "3d"
+          description: "Електронна пошта, вхід до мережі та доступ до систем зі списку."
+        - key: "laptop"
+          summary: "Підготувати ноутбук"
+          assignee: "ex.ivo"
+          after: ["accounts"]
+          duration: "14d"
+        - key: "workplace"
+          summary: "Організувати робоче місце, перепустку й ключі"
+          assignee: "ex.bas"
+          after: ["start-date"]
+          duration: "14d"
+        - key: "first-day"
+          summary: "Спланувати перший робочий день"
+          assignee: "ex.lotte"
+          after: ["laptop", "workplace"]
+          description: "Знайомство з колегами та короткий вступ до продукту."
+        - key: "access"
+          summary: "Увійти й перевірити доступи"
+          assignee: "ex.alex"
+          after: ["first-day"]
+        - key: "first-week"
+          summary: "Підбити підсумки першого тижня"
+          assignee: "ex.lotte"
+          after: ["access"]
+          description: "Відкриті питання отримують відповідального й дату перевірки."
+  - process:
+      ref: "purchase"
+      project: "PROC"
+      at: "-14d 09:10"
+      by: "admin"
+      name: "Запит на закупівлю"
+      description: "Купівля чогось — від комерційної пропозиції до доставки. Що й навіщо, вкажіть в описі."
+      steps:
+        - key: "quote"
+          summary: "Отримати комерційну пропозицію"
+          assignee: "initiator"
+        - key: "budget"
+          summary: "Погодити бюджет"
+          assignee: { role: "Budget managers" }
+          after: ["quote"]
+        - key: "order"
+          summary: "Оформити замовлення"
+          assignee: "ex.ivo"
+          after: ["budget"]
+        - key: "receive"
+          summary: "Отримати й перевірити доставку"
+          assignee: "initiator"
+          after: ["order"]
+  - process:
+      ref: "release"
+      project: "PROC"
+      at: "-14d 09:30"
+      by: "admin"
+      name: "Випуск і передача маркетингу"
+      description: "Від складу випуску до його анонсу."
+      steps:
+        - key: "scope"
+          summary: "Зафіксувати склад випуску"
+          assignee: "initiator"
+        - key: "acceptance"
+          summary: "Провести приймальні тести"
+          assignee: { role: "Testers" }
+          after: ["scope"]
+        - key: "packages"
+          summary: "Зібрати й зафіксувати пакети випуску"
+          assignee: "ex.daan"
+          after: ["acceptance"]
+        - key: "demo-install"
+          summary: "Установити кандидата на демосервери"
+          assignee: "ex.bas"
+          after: ["packages"]
+        - key: "release-notes"
+          summary: "Написати примітки до випуску"
+          assignee: "ex.pim"
+          after: ["packages"]
+          description: "Основні зміни, відомі обмеження та адреси демо."
+        - key: "demo-check"
+          summary: "Перевірити встановлення й діалог із клієнтом на демо"
+          assignee: { role: "Testers" }
+          after: ["demo-install"]
+          test: "retest-proc"
+        - key: "approve"
+          summary: "Затвердити випуск"
+          assignee: "initiator"
+          after: ["demo-check", "release-notes"]
+        - key: "announcement"
+          summary: "Написати анонс"
+          assignee: "ex.mila"
+          after: ["approve"]
+        - key: "demo-script"
+          summary: "Оновити сценарій демонстрації та знімки екрана"
+          assignee: "ex.pim"
+          after: ["approve"]
+        - key: "publish"
+          summary: "Опублікувати анонс"
+          assignee: "ex.mila"
+          after: ["announcement", "demo-script"]
+          description: "Спланувати публікацію й зафіксувати опубліковані посилання."
+  - process:
+      ref: "website"
+      project: "PROC"
+      at: "-14d 10:00"
+      by: "admin"
+      name: "Оновлення вебсайту"
+      description: "Зміна вебсайту, перевірена до публікації."
+      steps:
+        - key: "prepare"
+          summary: "Підготувати зміну"
+          assignee: "initiator"
+        - key: "review"
+          summary: "Перевірити текст"
+          assignee: "ex.robin"
+          after: ["prepare"]
+          duration: "2d"
+        - key: "translate"
+          summary: "Оновити англійську сторінку"
+          assignee: "ex.hanna"
+          after: ["prepare"]
+          duration: "3d"
+        - key: "flyer"
+          summary: "Оновити друкований буклет"
+          assignee: "initiator"
+          after: ["prepare"]
+        - key: "publish"
+          summary: "Опублікувати й перевірити робочу сторінку"
+          assignee: "ex.bas"
+          after: ["review", "translate"]
+  - start: { ref: "alex", project: "PROC", process: "onboarding", at: "-12d 08:30", by: "ex.hanna", summary: "Вихід на роботу: Alex" }
+  - step: { run: "alex", key: "start-date", at: "-11d 11:30", by: "ex.hanna", time: "30m", text: "Alex починає в понеділок; Robin буде наставником." }
+  - step: { run: "alex", key: "accounts", at: "-10d 14:00", by: "ex.ivo", time: "2h", text: "Облікові записи створено; Alex отримає пароль у перший день." }
+  - step: { run: "alex", key: "workplace", at: "-6d 15:00", by: "ex.bas", time: "1h30m", text: "Робоче місце поруч із Robin; перепустка й ключі на рецепції." }
+  - start: { ref: "laptop-purchase", project: "PROC", process: "purchase", at: "-10d 15:30", by: "ex.ivo", summary: "Ноутбук для Alex" }
+  - step: { run: "laptop-purchase", key: "quote", at: "-10d 16:00", by: "ex.ivo", time: "45m", text: "Пропозиція на ноутбук для розробника: 2450 євро." }
+  - step: { run: "laptop-purchase", key: "budget", at: "-8d 11:00", by: "ex.lotte", time: "20m", resolution: "Won't Fix", text: "Задорого для цієї посади. Будь ласка, запросіть пропозицію на стандартну модель." }
+  - start: { ref: "release-run", project: "PROC", process: "release", at: "-11d 09:00", by: "admin", summary: "Випустити й продемонструвати контактну форму" }
+  - step: { run: "release-run", key: "scope", at: "-11d 10:00", by: "admin", time: "1h", text: "Список змін і відкритих завдань додано до приміток до випуску." }
+  - step: { run: "release-run", key: "acceptance", at: "-9d 16:00", by: "ex.tess", time: "4h", resolution: "Won't Fix", text: "Не прийнято: бракує листа-підтвердження (EX-1)." }
+  - comment: { issue: "release-run", at: "-9d 16:20", by: "admin", text: "Випускаємо з EX-1 як відомою проблемою; повторний тест на демо перевірить виправлення до затвердження." }
+  - reopen: { run: "release-run", key: "acceptance", at: "-9d 16:21", by: "admin" }
+  - step: { run: "release-run", key: "acceptance", at: "-9d 16:45", by: "ex.tess", time: "15m", text: "Прийнято, з EX-1 як відомою проблемою." }
+  - step: { run: "release-run", key: "packages", at: "-7d 11:00", by: "ex.daan", time: "3h", text: "Кандидат 2.4.0-rc2: пакети й результат збирання додано." }
+  - step: { run: "release-run", key: "release-notes", at: "-6d 10:00", by: "ex.pim", time: "2h", text: "Чернетку приміток до випуску додано; EX-1 указано серед відомих обмежень." }
+  - step: { run: "release-run", key: "demo-install", at: "-5d 14:00", by: "ex.bas", time: "1h30m", text: "Установлено на demo-1 і demo-2; версія 2.4.0-rc2." }
+  - start: { ref: "hours-run", project: "PROC", process: "website", at: "-8d 09:30", by: "ex.eva", summary: "Опублікувати нові години роботи" }
+  - step: { run: "hours-run", key: "prepare", at: "-8d 10:00", by: "ex.eva", time: "1h", text: "Нові години роботи готові в редакторі." }
+  - skip: { run: "hours-run", key: "flyer", at: "-8d 10:05", by: "ex.eva", reason: "Цього сезону нових буклетів не буде." }
+  - step: { run: "hours-run", key: "review", at: "-7d 09:15", by: "ex.robin", time: "30m", text: "Текст і години перевірено; усе гаразд." }
+  - step: { run: "hours-run", key: "translate", at: "-7d 14:00", by: "ex.hanna", time: "45m", text: "Англійська сторінка теж має нові години." }
+  - step: { run: "hours-run", key: "publish", at: "-6d 16:20", by: "ex.bas", time: "30m", text: "Опубліковано й перевірено на робочій сторінці; див. EX-3." }
+  - budget: { project: "EX", amount: 2500, at: "-14d 08:00", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.robin", rate: 65, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.tess", rate: 75, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.daan", rate: 90, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.eva", rate: 60, at: "-14d 08:01", by: "ex.lotte" }
+  - budget: { project: "TEST", amount: 1200, time-required: true, at: "-14d 08:05", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "ex.tess", rate: 75, at: "-14d 08:06", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "ex.daan", rate: 90, at: "-14d 08:06", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "admin", rate: 80, at: "-14d 08:06", by: "ex.lotte" }
+  - comment: { issue: "contact", at: "-8d 16:30", by: "ex.daan", time: "3h", text: "Причину знайдено: поштове завдання зупиняється на адресі відправника, яку поштовий сервер не приймає. Саме надсилання форми зберігається." }
+  - comment: { issue: "contact", at: "-7d 11:30", by: "ex.daan", time: "4h30m", text: "Виправлення готове: підтвердження використовує перевірену адресу відправника, а невдале надсилання повторюється й записується в журнал." }
+  - comment: { issue: "contact", at: "-4d 10:15", by: "ex.daan", time: "1h", text: "На demo-1 і demo-2 з 2.4.0-rc3; готово до повторного тесту." }
+  - comment: { issue: "keyboard", at: "-8d 11:00", by: "ex.daan", time: "2h", text: "Порядок переходу Tab у головному меню проаналізовано: вибір мови стоїть перед логотипом." }
+  - comment: { issue: "run-valid", at: "-9d 13:35", by: "ex.tess", time: "1h", text: "Виконано на кандидаті 2.4: крок 1 пройдено, крок 2 не пройдено (немає листа, див. EX-1)." }
+  - comment: { issue: "run-invalid", at: "-9d 13:46", by: "ex.tess", time: "20m", text: "Пройдено; повідомлення про помилку зрозуміле." }
