@@ -67,6 +67,10 @@ buggywuggy:
       path-style-access: ${BUGGYWUGGY_S3_PATH_STYLE_ACCESS:false}
       access-key-id: ${BUGGYWUGGY_S3_ACCESS_KEY_ID:}
       secret-access-key: ${BUGGYWUGGY_S3_SECRET_ACCESS_KEY:}
+  backup:
+    # With attachments in S3: where an uploaded backup waits until it is restored, in the same
+    # bucket, so no volume is needed for it.
+    s3-prefix: ${BUGGYWUGGY_S3_RESTORE_PREFIX:restore/}
   # The address users open BuggyWuggy at; used for links in e-mails.
   base-url: ${BUGGYWUGGY_BASE_URL:http://localhost:8080}
   # Where users get the source code (AGPL section 13); shown under Help → About. Point it at

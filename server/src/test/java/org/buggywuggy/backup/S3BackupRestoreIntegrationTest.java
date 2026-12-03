@@ -7,6 +7,10 @@ package org.buggywuggy.backup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.buggywuggy.GarageContainer;
 import org.buggywuggy.attachment.S3BlobStore;
 import org.junit.jupiter.api.Test;
@@ -26,5 +30,30 @@ class S3BackupRestoreIntegrationTest extends BackupRestoreIntegrationTest {
     @Test
     void usesTheBucket() {
         assertThat(blobs).isInstanceOf(S3BlobStore.class);
+    }
+
+    @Test
+    void anUploadToRestoreIsKeptInTheBucket() throws Exception {
+        S3BlobStore bucket = (S3BlobStore) blobs;
+        String id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+        byte[] zip = "a backup".getBytes(StandardCharsets.UTF_8);
+        Path file = uploads.save(id, new ByteArrayInputStream(zip));
+        assertThat(file).hasBinaryContent(zip);
+        assertThat(bucket.listFiles("restore/")).containsExactly("restore/" + id + ".zip");
+
+        // Another instance, or this one after a restart: only the bucket has it.
+        Files.delete(file);
+        assertThat(uploads.fetch(id)).hasBinaryContent(zip);
+        assertThat(uploads.fetch("1f8fad5b-d9cb-469f-a165-70867728950e")).isNull();
+        assertThat(uploads.fetch("../../etc/passwd")).isNull();
+
+        // Cleaning removes only uploads, not other files under the prefix.
+        Path other = Files.writeString(Files.createTempFile("other", ".txt"), "other");
+        bucket.putFile("restore/notes.txt", other);
+        uploads.deleteAll();
+        assertThat(bucket.listFiles("restore/")).containsExactly("restore/notes.txt");
+        assertThat(uploads.file(id)).doesNotExist();
+        bucket.deleteFile("restore/notes.txt");
+        Files.delete(other);
     }
 }

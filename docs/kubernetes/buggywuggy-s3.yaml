@@ -1,0 +1,171 @@
+# BuggyWuggy — open source, self-hosted issue tracker
+# Copyright (C) 2026 The BuggyWuggy contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# An example of BuggyWuggy on Kubernetes with attachments in S3-compatible object storage, so
+# without a volume (docs/installation.md, "Running on Kubernetes").
+# Before applying it, create the bucket and the three Secrets:
+#   java -jar buggywuggy.jar secrets generate --out bw-secrets/
+#   kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
+#   kubectl create secret generic buggywuggy-db --from-literal=password='...'
+#   kubectl create secret generic buggywuggy-s3 --from-literal=secret-access-key='...'
+# and change the image, the host name, the database address and the S3 settings below.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: buggywuggy
+data:
+  BUGGYWUGGY_DB_URL: jdbc:postgresql://postgres.example.svc:5432/buggywuggy
+  BUGGYWUGGY_DB_USER: buggywuggy
+  BUGGYWUGGY_BASE_URL: https://bugs.example.org
+  BUGGYWUGGY_SECURE_COOKIES: "true"
+  SERVER_FORWARD_HEADERS_STRATEGY: framework
+  # The keys come from the Secret buggywuggy-keys: never make new ones.
+  BUGGYWUGGY_SECRETS_GENERATE: "false"
+  BUGGYWUGGY_CONFIG_GENERATE: "false"
+  BUGGYWUGGY_ATTACHMENT_STORAGE: s3
+  BUGGYWUGGY_S3_BUCKET: buggywuggy
+  BUGGYWUGGY_S3_ENDPOINT: https://s3.example.org
+  BUGGYWUGGY_S3_REGION: garage
+  BUGGYWUGGY_S3_PATH_STYLE_ACCESS: "true"
+  BUGGYWUGGY_S3_ACCESS_KEY_ID: the-access-key-id
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: buggywuggy
+spec:
+  # One instance: during a restore only the instance that runs it stops answering.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: buggywuggy
+  template:
+    metadata:
+      labels:
+        app: buggywuggy
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: buggywuggy
+          image: registry.example.org/buggywuggy:3.2.3
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: buggywuggy
+          env:
+            - name: BUGGYWUGGY_DB_PASSWORD_FILE
+              value: /etc/buggywuggy/db/password
+            - name: BUGGYWUGGY_TWO_FACTOR_KEY_FILE
+              value: /etc/buggywuggy/keys/two-factor.key
+            - name: BUGGYWUGGY_WEBHOOK_KEY_FILE
+              value: /etc/buggywuggy/keys/webhook.key
+            - name: BUGGYWUGGY_AI_SERVER_KEY_FILE
+              value: /etc/buggywuggy/keys/ai-server.key
+            - name: BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE
+              value: /etc/buggywuggy/s3/secret-access-key
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/buggywuggy
+            - name: keys
+              mountPath: /etc/buggywuggy/keys
+              readOnly: true
+            - name: db
+              mountPath: /etc/buggywuggy/db
+              readOnly: true
+            - name: s3
+              mountPath: /etc/buggywuggy/s3
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              memory: 1Gi
+              cpu: 250m
+            limits:
+              memory: 1536Mi
+          # The database migrations of an upgrade run before the server answers.
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 4
+      volumes:
+        # Only a cache: attachments and uploaded backups are in the bucket.
+        - name: data
+          emptyDir: {}
+        - name: keys
+          secret:
+            secretName: buggywuggy-keys
+            defaultMode: 0400
+        - name: db
+          secret:
+            secretName: buggywuggy-db
+            defaultMode: 0400
+        - name: s3
+          secret:
+            secretName: buggywuggy-s3
+            defaultMode: 0400
+        # The working copy of an uploaded backup during a restore: room for the largest backup.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 4Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: buggywuggy
+spec:
+  selector:
+    app: buggywuggy
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: buggywuggy
+  annotations:
+    # Backups to restore can be large; see BUGGYWUGGY_MAX_UPLOAD_SIZE as well.
+    nginx.ingress.kubernetes.io/proxy-body-size: 2g
+spec:
+  tls:
+    - hosts: [bugs.example.org]
+      secretName: buggywuggy-tls
+  rules:
+    - host: bugs.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: buggywuggy
+                port:
+                  name: http

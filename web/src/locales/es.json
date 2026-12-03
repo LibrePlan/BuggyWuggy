@@ -977,13 +977,18 @@
       "webhooksKept": "Kept: la copia de seguridad fue hecha con la llave de este servidor.",
       "webhooksReset": "Reiniciar: la copia de seguridad tiene otra clave. {{count}} webhooks se apagan; dar a cada uno un nuevo secreto y encenderlo.",
       "warning": "Restaurar elimina todos los datos y archivos adjuntos actuales de BuggyWuggy, y registra a todos, usted también. Mientras se ejecuta, BuggyWuggy no se puede utilizar.",
+      "verifyAttachments": "Verificar los adjuntos existentes con SHA-256",
+      "verifyAttachmentsHelp": "También lee cada adjunto ya almacenado y lo compara con la copia de seguridad, de modo que se reemplaza un archivo dañado que no cambió de tamaño. La restauración tarda más, sobre todo con S3.",
       "confirmLabel": "Tipo {{word}} para confirmar",
       "password": "Su contraseña",
       "code": "Código de su segundo factor",
       "recentLogin": "Inicia sesión con un solo letrero: la restauración necesita un login de la mayoría {{minutes}} hace unos minutos. Sal y vuelve a entrar si es necesario.",
       "restoreNow": "Restaura ahora",
       "another": "Elija otro archivo",
-      "lastRestore": "Última restauración: {{date}} por {{name}}, de una copia de seguridad de {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Última restauración: {{date}} por {{name}}, de una copia de seguridad de {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Se verificaron los adjuntos existentes; se reemplazó {{count}} archivo dañado.",
+      "lastRestoreVerified_many": "Se verificaron los adjuntos existentes; se reemplazaron {{count}} archivos dañados.",
+      "lastRestoreVerified_other": "Se verificaron los adjuntos existentes; se reemplazaron {{count}} archivos dañados."
     }
   },
   "settings": {

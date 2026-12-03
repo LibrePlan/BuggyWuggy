@@ -977,13 +977,18 @@
       "webhooksKept": "Kept: la sauvegarde a été faite avec la clé de ce serveur.",
       "webhooksReset": "Réinitialisez : la sauvegarde a une autre clé. {{count}} les webhooks sont désactivés ; donnez à chacun un nouveau secret et allumez-le.",
       "warning": "Restaurer supprime toutes les données et pièces jointes actuelles de BuggyWuggy, et enregistre tout le monde, vous aussi. Pendant qu'il fonctionne, BuggyWuggy ne peut pas être utilisé.",
+      "verifyAttachments": "Vérifier les pièces jointes existantes avec SHA-256",
+      "verifyAttachmentsHelp": "Lit aussi chaque pièce jointe déjà stockée et la compare à la sauvegarde, afin de remplacer un fichier endommagé sans changement de taille. La restauration prend alors plus de temps, surtout avec S3.",
       "confirmLabel": "Type {{word}} à confirmer",
       "password": "Votre mot de passe",
       "code": "Code de votre deuxième facteur",
       "recentLogin": "Vous vous connectez avec une connexion unique : la restauration a besoin d'une connexion au plus {{minutes}} il y a quelques minutes. Déconnectez-vous et revenez si nécessaire.",
       "restoreNow": "Restaurer maintenant",
       "another": "Choisissez un autre fichier",
-      "lastRestore": "Dernière restauration : {{date}} par {{name}}, à partir d'une sauvegarde de {{backupDate}} (BuggyWuggy {{version}}."
+      "lastRestore": "Dernière restauration : {{date}} par {{name}}, à partir d'une sauvegarde de {{backupDate}} (BuggyWuggy {{version}}.",
+      "lastRestoreVerified_one": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichier endommagé a été remplacé.",
+      "lastRestoreVerified_many": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichiers endommagés ont été remplacés.",
+      "lastRestoreVerified_other": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichiers endommagés ont été remplacés."
     }
   },
   "settings": {

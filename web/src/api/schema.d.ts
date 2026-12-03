@@ -3959,6 +3959,7 @@ export interface components {
             confirmation?: string;
             password?: string;
             code?: string;
+            verifyAttachments?: boolean | null;
         };
         SaveAsProcessTemplateRequest: {
             projectKey: string;

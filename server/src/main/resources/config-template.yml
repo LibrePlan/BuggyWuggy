@@ -89,6 +89,10 @@
 ##     The secret of the access key; better given as a file with
 ##     BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE [BUGGYWUGGY_S3_SECRET_ACCESS_KEY]
 #      secret-access-key: ""
+#  backup:
+##   With attachments in S3: the prefix in the same bucket where an uploaded backup waits until
+##   it is restored [BUGGYWUGGY_S3_RESTORE_PREFIX]
+#    s3-prefix: restore/
 ##  The address users open BuggyWuggy at; links in e-mails point here [BUGGYWUGGY_BASE_URL]
 #  base-url: http://localhost:8080
 ##  Where users get the source code (AGPL section 13), shown under Help → About. Point it at

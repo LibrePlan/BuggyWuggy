@@ -969,13 +969,17 @@
       "webhooksKept": "Kept: the backup was made with this server's key.",
       "webhooksReset": "Reset: the backup has another key. {{count}} webhooks are switched off; give each a new secret and switch it on.",
       "warning": "Restoring deletes all current data and attachments of BuggyWuggy, and logs everyone out, you too. While it runs, BuggyWuggy cannot be used.",
+      "verifyAttachments": "Verify existing attachments with SHA-256",
+      "verifyAttachmentsHelp": "Also reads every attachment that is already stored and compares it with the backup, so a file damaged without changing its size is replaced. The restore takes longer, especially with S3.",
       "confirmLabel": "Type {{word}} to confirm",
       "password": "Your password",
       "code": "Code of your second factor",
       "recentLogin": "You log in with single sign-on: the restore needs a login of at most {{minutes}} minutes ago. Log out and in again if needed.",
       "restoreNow": "Restore now",
       "another": "Choose another file",
-      "lastRestore": "Last restore: {{date}} by {{name}}, from a backup of {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Last restore: {{date}} by {{name}}, from a backup of {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Existing attachments were verified; {{count}} damaged file was replaced.",
+      "lastRestoreVerified_other": "Existing attachments were verified; {{count}} damaged files were replaced."
     }
   },
   "settings": {

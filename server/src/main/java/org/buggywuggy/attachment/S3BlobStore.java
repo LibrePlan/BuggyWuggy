@@ -12,6 +12,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -181,7 +184,10 @@ public class S3BlobStore implements BlobStore, AutoCloseable {
 
     @Override
     public StoredBlob put(String key, InputStream content) throws IOException {
-        String object = object(key);
+        return putObject(object(key), key, content);
+    }
+
+    private StoredBlob putObject(String object, String key, InputStream content) throws IOException {
         MessageDigest sha256 = sha256();
         InputStream in = new DigestInputStream(content, sha256);
         byte[] part = in.readNBytes(partSize);
@@ -233,6 +239,55 @@ public class S3BlobStore implements BlobStore, AutoCloseable {
     /** A body that can be read again when the SDK retries, without copying the bytes. */
     private static RequestBody body(byte[] bytes) {
         return RequestBody.fromContentProvider(() -> new ByteArrayInputStream(bytes), bytes.length, CONTENT_TYPE);
+    }
+
+    // --- other files in the bucket, outside the attachments (uploaded backups to restore) ------
+
+    /**
+     * Stores a file as {@code object}, a full object name that the caller chose and checked;
+     * streamed in parts like an attachment.
+     */
+    public void putFile(String object, Path file) throws IOException {
+        try (InputStream in = Files.newInputStream(file)) {
+            putObject(object, null, in);
+        }
+    }
+
+    /** Copies {@code object} to {@code target}; false when there is no such object. */
+    public boolean getFile(String object, Path target) throws IOException {
+        try (ResponseInputStream<GetObjectResponse> in = s3.getObject(b -> b.bucket(bucket).key(object))) {
+            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (S3Exception e) {
+            if (notFound(e)) {
+                return false;
+            }
+            throw new IOException("Reading " + location(object) + " failed: " + e.getMessage(), e);
+        } catch (SdkException e) {
+            throw new IOException("Reading " + location(object) + " failed: " + e.getMessage(), e);
+        }
+    }
+
+    /** Deletes {@code object}; a missing object is not an error, a failure is logged. */
+    public void deleteFile(String object) {
+        try {
+            s3.deleteObject(b -> b.bucket(bucket).key(object));
+        } catch (SdkException e) {
+            log.warn("Could not delete {}: {}", location(object), e.toString());
+        }
+    }
+
+    /** The names of the objects that start with {@code prefix}. */
+    public List<String> listFiles(String prefix) {
+        List<String> names = new ArrayList<>();
+        s3.listObjectsV2Paginator(b -> b.bucket(bucket).prefix(prefix)).contents()
+                .forEach(o -> names.add(o.key()));
+        return names;
+    }
+
+    /** {@code s3://bucket/object}, for messages. */
+    public String locationOf(String object) {
+        return location(object);
     }
 
     @Override

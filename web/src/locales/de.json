@@ -969,13 +969,17 @@
       "webhooksKept": "Gepflegt: Das Backup wurde mit dem Schlüssel dieses Servers erstellt.",
       "webhooksReset": "Reset: Das Backup hat einen anderen Schlüssel. {{count}} Webhooks sind ausgeschaltet; geben Sie jedem ein neues Geheimnis und schalten Sie es ein.",
       "warning": "Das Wiederherstellen löscht alle aktuellen Daten und Anhänge von BuggyWuggy und protokolliert alle, auch Sie. Während es läuft, kann BuggyWuggy nicht verwendet werden.",
+      "verifyAttachments": "Vorhandene Anhänge mit SHA-256 prüfen",
+      "verifyAttachmentsHelp": "Liest auch jeden bereits gespeicherten Anhang und vergleicht ihn mit dem Backup, sodass eine Datei ersetzt wird, die beschädigt ist, ohne ihre Größe zu ändern. Die Wiederherstellung dauert dann länger, besonders mit S3.",
       "confirmLabel": "Typ {{word}} zur Bestätigung",
       "password": "Dein Passwort",
       "code": "Code Ihres zweiten Faktors",
       "recentLogin": "Sie melden sich mit Single Sign-on an: Die Wiederherstellung benötigt ein Login von höchstens {{minutes}} Minuten.",
       "restoreNow": "Jetzt wiederherstellen",
       "another": "Wählen Sie eine andere Datei",
-      "lastRestore": "Letzte Wiederherstellung: {{date}} durch {{name}}, aus einem Backup von {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Letzte Wiederherstellung: {{date}} durch {{name}}, aus einem Backup von {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Vorhandene Anhänge wurden geprüft; {{count}} beschädigte Datei wurde ersetzt.",
+      "lastRestoreVerified_other": "Vorhandene Anhänge wurden geprüft; {{count}} beschädigte Dateien wurden ersetzt."
     }
   },
   "settings": {

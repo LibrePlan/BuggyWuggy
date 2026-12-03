@@ -262,7 +262,8 @@ server's disk. The database stays in PostgreSQL either way.
 | `buggywuggy.attachment-storage.s3.region` | `BUGGYWUGGY_S3_REGION` | *(see below)* | The region, e.g. `eu-central-1`. Self-hosted services usually have a fixed name, such as `garage` for Garage. |
 | `buggywuggy.attachment-storage.s3.path-style-access` | `BUGGYWUGGY_S3_PATH_STYLE_ACCESS` | `false` | `true`: address the bucket as `<endpoint>/<bucket>` instead of `<bucket>.<endpoint>`. Most self-hosted services need `true`. |
 | `buggywuggy.attachment-storage.s3.access-key-id` | `BUGGYWUGGY_S3_ACCESS_KEY_ID` | *(see below)* | The access key. |
-| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(see below)* | The secret of the access key. |
+| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(see below)* | The secret of the access key. Better given as a file with `BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE` (see [Configuration](#configuration)). |
+| `buggywuggy.backup.s3-prefix` | `BUGGYWUGGY_S3_RESTORE_PREFIX` | `restore/` | Where an uploaded backup waits until it is restored, in the same bucket; see [From the web interface](#from-the-web-interface). |
 
 Settings that are left empty fall back to the defaults of the AWS SDK, so the standard AWS
 environment variables work as well: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`,
@@ -702,12 +703,17 @@ where the disk of a container is lost at a restart, mind where its state is:
 | The database | A PostgreSQL outside the pod (a managed database or an operator), see [Requirements](#requirements). |
 | Settings | Environment variables from a ConfigMap; passwords from a Secret with [`_FILE`](#configuration). |
 | [Keys for secrets](#keys-for-secrets) | A Secret, made once with `secrets generate`. **Not** created by BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
-| Attachments, uploaded backups to restore | The data directory, on a PersistentVolumeClaim. |
-| Temporary files | `/tmp`, an `emptyDir`. |
+| Attachments, uploaded backups to restore | A bucket in [S3-compatible object storage](#attachment-storage) (recommended), or the data directory on a PersistentVolumeClaim. |
+| Temporary files | `/tmp`, an `emptyDir`; with S3 it holds the working copy of a backup during a restore. |
 
-The repository has an example: [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml)
-(ConfigMap, PersistentVolumeClaim, Deployment, Service and Ingress), and
-[`docs/kubernetes/Dockerfile`](kubernetes/Dockerfile) for the image.
+The repository has two examples, with ConfigMap, Deployment, Service and Ingress:
+
+- [`docs/kubernetes/buggywuggy-s3.yaml`](kubernetes/buggywuggy-s3.yaml): attachments in a
+  bucket, **no volume**: the pod keeps nothing that a restart may not lose;
+- [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml): attachments on a
+  PersistentVolumeClaim, when there is no object storage.
+
+[`docs/kubernetes/Dockerfile`](kubernetes/Dockerfile) builds the image.
 
 **1. The image.** There is no published image yet. Build one from a release: put
 `buggywuggy.jar` next to the `Dockerfile` and run
@@ -739,16 +745,27 @@ Moving an existing installation: use `secrets export --out bw-secrets/` on the o
 instead (see [Keys for secrets](#keys-for-secrets)), and move the data with a
 [backup and restore from the web interface](#from-the-web-interface).
 
-**4. Apply** the example after changing the image, the host name (`bugs.example.org`), the
-address of the database and the size of the volume:
+**4. The bucket** (with `buggywuggy-s3.yaml`). Create a bucket and an access key that may read,
+write, delete and list in it, and put the secret of the key in a Secret:
 
 ```sh
-kubectl apply -f buggywuggy.yaml
+kubectl create secret generic buggywuggy-s3 --from-literal=secret-access-key='the-secret'
+```
+
+Attachments go under `attachments/` and uploaded backups under `restore/` in the bucket; see
+[Attachment storage](#attachment-storage) for the settings, also for AWS with a role of the pod
+instead of a key.
+
+**5. Apply** the example after changing the image, the host name (`bugs.example.org`), the
+address of the database, and the S3 settings or the size of the volume:
+
+```sh
+kubectl apply -f buggywuggy-s3.yaml
 kubectl logs deployment/buggywuggy -f
 ```
 
-The pod gets the keys and the database password as files (`BUGGYWUGGY_…_FILE`), so they are
-not in its environment. The startup probe gives the database migrations of an upgrade up to
+The pod gets the keys and the passwords as files (`BUGGYWUGGY_…_FILE`), so they are not in its
+environment. The startup probe gives the database migrations of an upgrade up to
 ten minutes. The log shows the setup token for the [first-time setup](#first-time-setup);
 or set `BUGGYWUGGY_SETUP_TOKEN` (from a Secret) for an automated installation.
 
@@ -757,19 +774,21 @@ or set `BUGGYWUGGY_SETUP_TOKEN` (from a Secret) for an automated installation.
 can be reached through the Ingress alone, and check that the Ingress controller replaces
 `X-Forwarded-For` instead of adding to what the client sent (ingress-nginx does so unless
 `use-forwarded-headers` is on); see [HTTPS with a reverse proxy](#https-with-a-reverse-proxy).
-`proxy-body-size` lets large backups through for a restore.
+`proxy-body-size` lets large backups through for a restore; `/tmp` needs room for the largest
+backup (`sizeLimit` in the example).
 
-**One replica.** Run one pod, with the `Recreate` strategy: the volume is `ReadWriteOnce`, and
-a restore (its upload and its progress) is handled by the pod that received it. Sessions,
-mails and scheduled jobs are in the database, so a restarted pod continues where the previous
-one stopped.
+**One replica.** Run one pod, with the `Recreate` strategy. A restore puts only the pod that
+runs it into maintenance: a second pod would go on answering, and writing, during the restore.
+With a volume, `ReadWriteOnce` allows one pod anyway. Sessions, mails, scheduled jobs and (with
+S3) attachments and uploaded backups are outside the pod, so a restarted pod continues where the
+previous one stopped.
 
 **Upgrading** is changing the image tag. The new pod migrates the database at start-up; make a
 database backup first, as in [Upgrading](#upgrading).
 
-**Backups.** Back up the database with your PostgreSQL tooling and the volume with your
-volume snapshots, or download a complete backup under **Administration → Backup**. Keep the
-Secret with the keys apart from them.
+**Backups.** Back up the database with your PostgreSQL tooling, and the bucket (versioning or
+replication of the object storage) or the volume (snapshots); or download a complete backup
+under **Administration → Backup**. Keep the Secret with the keys apart from them.
 
 ## Administration
 
@@ -1577,12 +1596,28 @@ only the replaced data had. If anything fails, the data and the attachments stay
 notifications and webhook calls that were still waiting in the backup are not sent. Afterwards
 everyone is logged out, and logs in with the accounts of the backup.
 
+**Verify existing attachments with SHA-256.** An attachment that is already stored with the
+size of the backup's file counts as that file: its name is a random key that is never used
+for other contents. A file that was damaged without changing its size (a failing disk, a
+half-overwritten block) would thus stay damaged. Tick *Verify existing attachments with SHA-256*
+to read every such file, compare it with the checksum in the backup and replace a damaged one
+with the backup's copy. The restore then takes longer: all attachments are read once, from the
+bucket with [S3](#attachment-storage). The last restore on the page says how many files were
+replaced.
+
+**Where the upload waits.** The uploaded zip is kept in `<data directory>/restore/` until the
+restore starts or you choose another file. With [attachments in S3](#attachment-storage) it is
+stored in the bucket as well, under `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), with a working
+copy in the temporary directory: on a platform without a persistent disk no volume is needed
+for it. A new upload removes the previous one.
+
 Requirements:
 
 - the database user may create a schema in the database (it is the owner, as in
   [Preparing the database](#preparing-the-database)); the check says so when it may not;
-- free disk space in the data directory for the uploaded zip and, when attachments are stored
-  there, for the attachments of the backup, which are stored next to the current ones;
+- free disk space for the uploaded zip (in the data directory, or with S3 in the temporary
+  directory) and, when attachments are stored in the data directory, for the attachments of the
+  backup, which are stored next to the current ones;
 - a reverse proxy that lets the upload of the zip through: the templates in
   [docs/reverse-proxy](reverse-proxy/) allow any size and an hour for `/api/v1/admin/restore`
   only. Update your own proxy configuration the same way.

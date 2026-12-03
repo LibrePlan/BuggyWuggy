@@ -51,6 +51,9 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
     @Autowired
     BlobStore blobs;
 
+    @Autowired
+    RestoreUploads uploads;
+
     @Value("${buggywuggy.data-dir}")
     java.nio.file.Path dataDir;
 
@@ -254,7 +257,7 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         assertThat((Boolean) check.json("$.restorable")).as(check.toString()).isTrue();
         // The checked upload changes on disk: the attachment stored last (in key order) no longer
         // matches its checksum, after the first one was stored.
-        Files.write(dataDir.resolve("restore").resolve(check.json("$.id") + ".zip"),
+        Files.write(uploads.file(check.json("$.id")),
                 rewrite(backup, new BackupManifest.Attachment(backedUp.get(1), 0, "").entry(),
                         b -> "changed".getBytes(StandardCharsets.UTF_8)));
         admin.post("/api/v1/admin/restore/" + check.json("$.id") + "/start",
@@ -268,6 +271,43 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         try (InputStream in = blobs.get(storageKey(kept)).getInputStream()) {
             assertThat(in.readAllBytes()).isEqualTo(FILE);
         }
+    }
+
+    @Test
+    void verifyingReplacesAnAttachmentDamagedWithoutChangingItsSize() throws IOException {
+        ApiClient admin = setupAndLoginAdmin();
+        createProject(admin, "BUG", "Bug Tracker");
+        String key = createIssue(admin, "BUG", "Bug", "Broken layout");
+        long attachment = ((Number) admin.upload("/api/v1/issues/" + key + "/attachments",
+                List.of(new FilePart("notes.txt", "text/plain", FILE))).json("$[0].id")).longValue();
+        String storageKey = storageKey(attachment);
+        byte[] backup = admin.download("/api/v1/admin/backup").body();
+        byte[] damaged = FILE.clone();
+        damaged[0] ^= 1;
+        blobs.put(storageKey, new ByteArrayInputStream(damaged));
+
+        // Without verifying, a stored file of the right size counts as the backup's.
+        restore(admin, backup, false);
+        admin = loginAs(ADMIN, ADMIN_PASSWORD);
+        assertThat(admin.download("/api/v1/attachments/" + attachment + "/content").body()).isEqualTo(damaged);
+        assertThat(jdbc.queryForObject("select value->>'attachmentsRepaired' from application_setting"
+                + " where key = 'backup.last-restore'", String.class)).isNull();
+
+        restore(admin, backup, true);
+        admin = loginAs(ADMIN, ADMIN_PASSWORD);
+        assertThat(admin.download("/api/v1/attachments/" + attachment + "/content").body()).isEqualTo(FILE);
+        assertThat(jdbc.queryForObject("select value->>'attachmentsRepaired' from application_setting"
+                + " where key = 'backup.last-restore'", String.class)).isEqualTo("1");
+    }
+
+    private void restore(ApiClient admin, byte[] backup, boolean verify) {
+        var check = admin.postBytes("/api/v1/admin/restore", "application/zip", backup);
+        assertThat((Boolean) check.json("$.restorable")).as(check.toString()).isTrue();
+        var started = admin.post("/api/v1/admin/restore/" + check.json("$.id") + "/start",
+                "{\"confirmation\": \"RESTORE\", \"password\": \"" + ADMIN_PASSWORD
+                        + "\", \"verifyAttachments\": " + verify + "}");
+        assertThat(started.status()).as(started.toString()).isEqualTo(202);
+        assertThat(awaitRestore(admin)).isEqualTo("DONE");
     }
 
     @Test

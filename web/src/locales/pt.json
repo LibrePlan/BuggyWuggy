@@ -977,13 +977,18 @@
       "webhooksKept": "Mantido: o backup foi feito com a chave deste servidor.",
       "webhooksReset": "Reset: o backup tem outra chave. {{count}} webhooks são desligados; dar a cada um um novo segredo e ligá-lo.",
       "warning": "Restaurar apaga todos os dados e anexos atuais de BuggyWuggy, e registra todos para fora, você também. Enquanto corre, BuggyWuggy não pode ser usado.",
+      "verifyAttachments": "Verificar os anexos existentes com SHA-256",
+      "verifyAttachmentsHelp": "Também lê cada anexo já armazenado e o compara com o backup, para substituir um arquivo danificado que não mudou de tamanho. A restauração demora mais, principalmente com S3.",
       "confirmLabel": "Tipo {{word}} para confirmar",
       "password": "Sua senha",
       "code": "Código do segundo fator",
       "recentLogin": "Você faz login com single sign-on: a restauração precisa de um login de no máximo {{minutes}} minutos atrás. Sair e entrar novamente, se necessário.",
       "restoreNow": "Restaurar agora",
       "another": "Escolha outro arquivo",
-      "lastRestore": "Última restauração: {{date}} por {{name}}, de um backup de {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Última restauração: {{date}} por {{name}}, de um backup de {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Os anexos existentes foram verificados; {{count}} arquivo danificado foi substituído.",
+      "lastRestoreVerified_many": "Os anexos existentes foram verificados; {{count}} arquivos danificados foram substituídos.",
+      "lastRestoreVerified_other": "Os anexos existentes foram verificados; {{count}} arquivos danificados foram substituídos."
     }
   },
   "settings": {

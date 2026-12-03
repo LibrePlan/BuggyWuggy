@@ -969,13 +969,17 @@
       "webhooksKept": "Behouden: de backup is gemaakt met de sleutel van deze server.",
       "webhooksReset": "Gereset: de backup heeft een andere sleutel. {{count}} webhooks worden uitgezet; geef elk een nieuw geheim en zet hem weer aan.",
       "warning": "Terugzetten verwijdert alle huidige gegevens en bijlagen van BuggyWuggy, en logt iedereen uit, jou ook. Zolang het loopt, kan BuggyWuggy niet worden gebruikt.",
+      "verifyAttachments": "Bestaande bijlagen controleren met SHA-256",
+      "verifyAttachmentsHelp": "Leest ook elke bijlage die al is opgeslagen en vergelijkt die met de backup, zodat een bestand dat beschadigd is zonder van grootte te veranderen wordt vervangen. De restore duurt dan langer, vooral met S3.",
       "confirmLabel": "Typ {{word}} om te bevestigen",
       "password": "Je wachtwoord",
       "code": "Code van je tweede factor",
       "recentLogin": "Je logt in met single sign-on: voor het terugzetten moet je hooguit {{minutes}} minuten geleden ingelogd zijn. Log zo nodig uit en weer in.",
       "restoreNow": "Nu terugzetten",
       "another": "Ander bestand kiezen",
-      "lastRestore": "Laatste restore: {{date}} door {{name}}, uit een backup van {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Laatste restore: {{date}} door {{name}}, uit een backup van {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Bestaande bijlagen zijn gecontroleerd; {{count}} beschadigd bestand is vervangen.",
+      "lastRestoreVerified_other": "Bestaande bijlagen zijn gecontroleerd; {{count}} beschadigde bestanden zijn vervangen."
     }
   },
   "settings": {

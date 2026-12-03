@@ -108,6 +108,16 @@ bw_issue() {
          + (if $d == "" then {} else {description: $d} end)')" | jq -r .key
 }
 
+# bw_attach ISSUE_KEY FILE_NAME CONTENT_TYPE CONTENT: one attachment with CONTENT.
+bw_attach() {
+    local out
+    if ! out=$(printf '%s' "$4" | curl -sS --fail-with-body -H "Authorization: Bearer $BW_TOKEN" \
+            -H "Accept: application/json" -F "file=@-;filename=$2;type=$3" "$BW_URL/api/v1/issues/$1/attachments"); then
+        echo "seed: attachment $2 on $1 failed: $out" >&2
+        return 1
+    fi
+}
+
 # bw_comment ISSUE_KEY "Text" [minutes]: a comment, with a time spent when minutes is given.
 bw_comment() {
     bw_api POST "/api/v1/issues/$1/comments" "$(jq -nc --arg b "$2" --arg m "${3:-}" \
