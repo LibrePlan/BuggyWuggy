@@ -45,8 +45,8 @@ first line).
    (*Installatiehandleiding van BuggyWuggy*, *Single Sign-On (OpenID Connect)*), and the grey
    note lists both as machine translated. Follow the link to *TaskWarrior-urgentie* in the
    installation guide: it opens the Dutch chapter. Set the profile language back to English.
-10. **Administration → E-mail → Languages**: English, Nederlands, Français and Italiano
-    *Help 4 of 4* (green), the other languages *Help 0 of 4*.
+10. **Administration → E-mail → Languages**: English, Nederlands, Français, Italiano and
+    Español *Help 4 of 4* (green), the other languages *Help 0 of 4*.
 
 ## An outdated translation
 
