@@ -13,6 +13,7 @@ uses. How users get their language is in the
 | Server messages (errors, validation, texts in mails) | `server/src/main/resources/i18n/messages.properties` | `messages_nl.properties` |
 | Built-in mail templates | `server/src/main/resources/mail-templates/en/` | `mail-templates/nl/` |
 | Built-in process templates | `server/src/main/resources/process-templates/en/` | `process-templates/nl/` |
+| Help guides | `docs/user-guide.md`, `docs/taskwarrior.md`, `docs/installation.md`, `docs/single-sign-on.md` | `docs/i18n/nl/user-guide.md`, … |
 
 A language code is lower case, such as `de` or `pt-br`; a properties file uses an underscore
 there (`messages_pt_BR.properties`). A regional variant falls back to its base language
@@ -43,6 +44,40 @@ the keywords, never the keywords themselves.
 
 The checks run for every language that has a messages file, so a shipped translation stays
 complete: whoever adds an English text adds the translations in the same change.
+
+## The help guides
+
+The guides under **Help** are long and change often, so they are translated per file and need
+not be complete: a guide shows each file in the user's language when it is translated, and
+in English otherwise. The checks above do not require them. Details are in
+[plan-help-i18n.md](plan-help-i18n.md); the Dutch `docs/i18n/nl/taskwarrior.md` is an example.
+
+- **The source line.** The first line of a translation says which English version it was made
+  from, by its git blob id:
+
+  ```
+  <!-- source: taskwarrior.md 1051537f8ebe9ec5f0d11eda9219fe7569e804d6 -->
+  ```
+
+  `git hash-object docs/taskwarrior.md` gives the id. When the English file changes, the
+  translation is *outdated*: it is still shown, with a note and a link to the English text.
+- **Anchors.** Links in BuggyWuggy and between the guides point at headings by their English
+  anchor. Keep it by ending the translated heading with `{#anchor}`:
+
+  ```
+  ## Configuratie {#configuration}
+  ```
+
+  The anchor is the English heading in lower case, with hyphens for spaces. Headings that
+  nothing links to may go without; `HelpTranslationsTest` names every anchor that is missing
+  in an up-to-date translation.
+- **Links.** Links to another guide file stay as they are (`user-guide.md#linking-issues`)
+  and lead to that guide in the same language. Other files of the repository are reached
+  from `docs/i18n/<language>/`, so `../../domain-model.md`.
+- **Status.** `scripts/help-translation-status.sh [language]` lists per language which files
+  are up to date, outdated or missing. For an outdated file it prints the command that shows
+  what changed in English, and the new source line.
+- **Checks.** `./mvnw -pl server -am test -Dtest='HelpDocsTest,HelpTranslationsTest'`.
 
 ## No texts outside the translation files
 

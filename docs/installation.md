@@ -566,7 +566,10 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 ### Languages
 
 BuggyWuggy comes in **English** and **Dutch**: the web interface, the messages of the server,
-the mail templates and the process templates. The help guides are in English only.
+the mail templates and the process templates. The help guides are written in English; a
+chapter that has been translated is shown in the user's language, with a switch to the English
+text, and a note when the translation is older than the English chapter (see
+*The help guides* in [Translating BuggyWuggy](translating.md)).
 
 Every user reads BuggyWuggy in one language, picked in this order:
 

@@ -666,7 +666,9 @@
         "webEnglish": "Web-interface: Engels",
         "webEnglishHelp": "Voor deze taal wordt de web-interface in het Engels getoond: er is nog geen vertaling van (zie Languages in de beheerdershandleiding).",
         "messages": "Meldingen {{percent}} %",
-        "mails": "Mailsjablonen {{count}} van {{total}}"
+        "mails": "Mailsjablonen {{count}} van {{total}}",
+        "help": "Help {{count}} van {{total}}",
+        "helpOutdated": "Help {{count}} van {{total}}, {{outdated}} verouderd"
       }
     },
     "import": "Importeren",
@@ -1287,7 +1289,12 @@
       "sections_other": "{{count}} onderdelen",
       "keys": "Enter: volgende treffer"
     },
-    "englishOnly": "De handleidingen zijn in het Engels."
+    "englishOnly": "De handleidingen zijn in het Engels.",
+    "guideLanguage": "Taal van de handleiding",
+    "partial": "Deze handleiding is nog niet helemaal vertaald:",
+    "untranslated": "nog niet vertaald, getoond in het Engels",
+    "outdated": "vertaald van een oudere Engelse versie; de Engelse tekst kan meer zeggen",
+    "readEnglish": "De Engelse versie lezen"
   },
   "about": {
     "tagline": "Open source, self-hosted issuetracker",

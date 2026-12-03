@@ -674,7 +674,9 @@
         "webEnglish": "Interface Web: Inglês",
         "webEnglishHelp": "A interface web é mostrada em inglês para esta língua: ainda não tem tradução (ver Línguas no guia de administrador).",
         "messages": "Mensagens {{percent}} %",
-        "mails": "Modelos de correio {{count}} de {{total}}"
+        "mails": "Modelos de correio {{count}} de {{total}}",
+        "help": "Ajuda {{count}} de {{total}}",
+        "helpOutdated": "Ajuda {{count}} de {{total}}, {{outdated}} desatualizado(s)"
       }
     },
     "import": "Importar",
@@ -1298,7 +1300,12 @@
       "sections_many": "{{count}} seções",
       "keys": "Digite: próxima ocorrência"
     },
-    "englishOnly": "Os guias estão em inglês."
+    "englishOnly": "Os guias estão em inglês.",
+    "guideLanguage": "Idioma do guia",
+    "partial": "Este guia ainda não está totalmente traduzido:",
+    "untranslated": "ainda não traduzido, mostrado em inglês",
+    "outdated": "traduzido de uma versão em inglês mais antiga; o texto em inglês pode dizer mais",
+    "readEnglish": "Ler a versão em inglês"
   },
   "about": {
     "tagline": "Código aberto, localizador de problemas auto- hospedado",

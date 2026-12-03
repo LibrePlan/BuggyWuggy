@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.buggywuggy</groupId>
         <artifactId>buggywuggy-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.1.1</version>
     </parent>
 
     <artifactId>buggywuggy-server</artifactId>
@@ -183,6 +183,8 @@
                 <targetPath>help</targetPath>
                 <includes>
                     <include>*.md</include>
+                    <!-- Translations of the guides (docs/plan-help-i18n.md). -->
+                    <include>i18n/*/*.md</include>
                 </includes>
             </resource>
             <resource>

@@ -674,7 +674,9 @@
         "webEnglish": "Interfaccia web: Inglese",
         "webEnglishHelp": "L'interfaccia web è mostrata in inglese per questa lingua: non ha ancora alcuna traduzione (vedere Lingue nella guida dell'amministratore).",
         "messages": "Messaggi {{percent}} %",
-        "mails": "Modelli di posta {{count}} di {{total}}"
+        "mails": "Modelli di posta {{count}} di {{total}}",
+        "help": "Guide {{count}} di {{total}}",
+        "helpOutdated": "Guide {{count}} di {{total}}, {{outdated}} obsolete"
       }
     },
     "import": "Importazioni",
@@ -1298,7 +1300,12 @@
       "sections_many": "{{count}} sezioni",
       "keys": "Inserisci: la prossima partita"
     },
-    "englishOnly": "Le guide sono in inglese."
+    "englishOnly": "Le guide sono in inglese.",
+    "guideLanguage": "Lingua della guida",
+    "partial": "Questa guida non è ancora tradotta completamente:",
+    "untranslated": "non ancora tradotto, mostrato in inglese",
+    "outdated": "tradotto da una versione inglese precedente; il testo inglese può dire di più",
+    "readEnglish": "Leggi la versione inglese"
   },
   "about": {
     "tagline": "Open source, tracker di emissione self-hosted",

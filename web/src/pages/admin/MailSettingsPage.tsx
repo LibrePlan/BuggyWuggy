@@ -350,6 +350,20 @@ function LanguageCoverage({ language: l }: { language: AdminLanguageResponse }) 
         <Badge size="xs" variant="light" color={l.mailTemplates >= l.mailTemplatesTotal ? 'green' : 'gray'}>
           {t('admin.mail.coverage.mails', { count: l.mailTemplates, total: l.mailTemplatesTotal })}
         </Badge>
+        {/* The help guides, per file (docs/plan-help-i18n.md). */}
+        <Badge
+          size="xs"
+          variant="light"
+          color={l.helpOutdated > 0 ? 'yellow' : l.helpTranslated >= l.helpTotal ? 'green' : 'gray'}
+        >
+          {l.helpOutdated > 0
+            ? t('admin.mail.coverage.helpOutdated', {
+                count: l.helpTranslated,
+                total: l.helpTotal,
+                outdated: l.helpOutdated,
+              })
+            : t('admin.mail.coverage.help', { count: l.helpTranslated, total: l.helpTotal })}
+        </Badge>
       </Group>
       {!web && (
         <Text size="xs" c="dimmed">

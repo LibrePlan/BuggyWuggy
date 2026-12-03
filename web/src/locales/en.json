@@ -666,7 +666,9 @@
         "webEnglish": "Web interface: English",
         "webEnglishHelp": "The web interface is shown in English for this language: it has no translation yet (see Languages in the administrator guide).",
         "messages": "Messages {{percent}} %",
-        "mails": "Mail templates {{count}} of {{total}}"
+        "mails": "Mail templates {{count}} of {{total}}",
+        "help": "Help {{count}} of {{total}}",
+        "helpOutdated": "Help {{count}} of {{total}}, {{outdated}} outdated"
       }
     },
     "import": "Import",
@@ -1287,7 +1289,12 @@
       "sections_other": "{{count}} sections",
       "keys": "Enter: next match"
     },
-    "englishOnly": "The guides are in English."
+    "englishOnly": "The guides are in English.",
+    "guideLanguage": "Language of the guide",
+    "partial": "Not all of this guide is translated yet:",
+    "untranslated": "not translated yet, shown in English",
+    "outdated": "translated from an older English version; the English text may say more",
+    "readEnglish": "Read the English version"
   },
   "about": {
     "tagline": "Open source, self-hosted issue tracker",

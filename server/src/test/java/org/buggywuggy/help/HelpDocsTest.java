@@ -6,6 +6,7 @@
 package org.buggywuggy.help;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -14,6 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.buggywuggy.help.HelpDocs.Guide;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** The documentation as rendered for the Help menu, from the real docs/*.md. */
 class HelpDocsTest {
@@ -23,32 +26,33 @@ class HelpDocsTest {
 
     private final HelpDocs docs = new HelpDocs("https://example.org/buggywuggy/");
 
-    private Set<String> ids(Guide guide) {
+    private Set<String> ids(Guide guide, String language) {
         Set<String> ids = new HashSet<>();
-        Matcher m = ID.matcher(docs.page(guide.id()).orElseThrow().html());
+        Matcher m = ID.matcher(docs.page(guide.id(), language).orElseThrow().html());
         while (m.find()) {
             ids.add(m.group(1));
         }
         return ids;
     }
 
-    @Test
-    void everyLinkWithinTheHelpLeadsToAnExistingHeading() {
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "nl"})
+    void everyLinkWithinTheHelpLeadsToAnExistingHeading(String language) {
         for (Guide guide : Guide.values()) {
-            var page = docs.page(guide.id()).orElseThrow();
+            var page = docs.page(guide.id(), language).orElseThrow();
             assertThat(page.headings()).isNotEmpty();
             Matcher m = HREF.matcher(page.html());
             int checked = 0;
             while (m.find()) {
                 String href = m.group(1).replace("&amp;", "&");
                 if (href.startsWith("#")) {
-                    assertThat(ids(guide)).as("%s in %s", href, guide).contains(href.substring(1));
+                    assertThat(ids(guide, language)).as("%s in %s", href, guide).contains(href.substring(1));
                     checked++;
                 } else if (href.startsWith("/help/")) {
                     String[] parts = href.substring("/help/".length()).split("#", 2);
                     Guide other = Guide.byId(parts[0]).orElseThrow();
                     if (parts.length == 2) {
-                        assertThat(ids(other)).as("%s in %s", href, guide).contains(parts[1]);
+                        assertThat(ids(other, language)).as("%s in %s", href, guide).contains(parts[1]);
                     }
                     checked++;
                 } else {
@@ -90,6 +94,51 @@ class HelpDocsTest {
     void escapesHtmlInTheDocumentation() {
         assertThat(docs.page("admin-guide").orElseThrow().html()).contains("&lt;tenant-id&gt;")
                 .doesNotContain("<tenant-id>");
+    }
+
+    @Test
+    void aGuideTakesTheTranslationPerFileAndEnglishForTheRest() {
+        var page = docs.page("user-guide", "nl").orElseThrow();
+        assertThat(page.language()).isEqualTo("nl");
+        assertThat(page.parts()).extracting(HelpDocs.HelpPart::file, HelpDocs.HelpPart::language,
+                HelpDocs.HelpPart::outdated)
+                .containsExactly(tuple("user-guide.md", "en", false), tuple("taskwarrior.md", "nl", false));
+        assertThat(page.parts().get(1).title()).isEqualTo("TaskWarrior-urgentie");
+        assertThat(page.parts().get(1).anchor()).isEqualTo("taskwarrior--taskwarrior-urgency");
+        // The explicit anchors keep the English ids; the source line and {#…} are not shown.
+        assertThat(page.html()).contains("<section lang=\"en\">", "<section lang=\"nl\">",
+                "id=\"taskwarrior--configuration\">Configuratie</h2>", "href=\"#taskwarrior--the-terms\"")
+                .doesNotContain("{#", "source:");
+        assertThat(page.headings()).extracting(HelpDocs.HelpHeading::text).contains("Configuratie");
+
+        // A regional variant uses its base language; a language without translations is English.
+        assertThat(docs.page("user-guide", "nl-BE").orElseThrow().parts().get(1).language()).isEqualTo("nl");
+        assertThat(docs.page("user-guide", "de").orElseThrow().parts())
+                .allSatisfy(p -> assertThat(p.language()).isEqualTo("en"));
+        assertThat(docs.page("user-guide").orElseThrow().html()).doesNotContain("Configuratie");
+        assertThat(docs.page("user-guide", "<script>").orElseThrow().language()).isEqualTo("en");
+    }
+
+    @Test
+    void aTranslationMadeFromAnotherEnglishVersionIsOutdated() {
+        // Test fixtures in src/test/resources/help/i18n/qx: a wrong blob id, and no source line.
+        var page = docs.page("admin-guide", "qx").orElseThrow();
+        assertThat(page.parts()).extracting(HelpDocs.HelpPart::language, HelpDocs.HelpPart::outdated)
+                .containsExactly(tuple("qx", true), tuple("qx", true));
+        assertThat(page.html()).contains("id=\"single-sign-on--settings\">Settings (qx)</h2>",
+                "href=\"#languages\"",
+                "href=\"https://example.org/buggywuggy/blob/main/docs/domain-model.md\"",
+                "href=\"https://example.org/buggywuggy/blob/main/docs/i18n/qx/notes.md\"");
+        assertThat(docs.coverage("qx")).isEqualTo(new HelpDocs.HelpCoverage(2, 2, 4));
+        assertThat(docs.coverage("nl")).isEqualTo(new HelpDocs.HelpCoverage(1, 0, 4));
+        assertThat(docs.coverage("en")).isEqualTo(new HelpDocs.HelpCoverage(4, 0, 4));
+    }
+
+    @Test
+    void theBlobIdIsGits() {
+        // git hash-object of "hello\n"
+        assertThat(HelpDocs.gitBlobId("hello\n".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                .isEqualTo("ce013625030ba8dba906f756967f9e9ca394464a");
     }
 
     @Test

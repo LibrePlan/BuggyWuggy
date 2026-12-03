@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import org.buggywuggy.help.HelpDocs;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,10 +39,12 @@ public class LanguageService {
 
     /**
      * A language for Administration → E-mail, with how much of the server's texts exists in it:
-     * translated messages, and mail templates (built in, or written by an administrator).
+     * translated messages, mail templates (built in, or written by an administrator), and the
+     * files of the help guides (translated, of which outdated; docs/plan-help-i18n.md).
      */
     public record AdminLanguageResponse(String code, String name, boolean enabled, boolean isDefault,
-            int messagesTranslated, int messagesTotal, int mailTemplates, int mailTemplatesTotal) {
+            int messagesTranslated, int messagesTotal, int mailTemplates, int mailTemplatesTotal,
+            int helpTranslated, int helpOutdated, int helpTotal) {
     }
 
     public record CreateLanguageRequest(
@@ -55,10 +58,12 @@ public class LanguageService {
 
     private final JdbcTemplate jdbc;
     private final TranslationCoverage coverage;
+    private final HelpDocs help;
 
-    public LanguageService(JdbcTemplate jdbc, TranslationCoverage coverage) {
+    public LanguageService(JdbcTemplate jdbc, TranslationCoverage coverage, HelpDocs help) {
         this.jdbc = jdbc;
         this.coverage = coverage;
+        this.help = help;
     }
 
     @Transactional(readOnly = true)
@@ -68,8 +73,10 @@ public class LanguageService {
             Set<String> templates = new HashSet<>(c.mailTemplates());
             templates.addAll(jdbc.queryForList("select template_key from mail_template where language_code = ?",
                     String.class, l.code()));
+            HelpDocs.HelpCoverage h = help.coverage(l.code());
             return new AdminLanguageResponse(l.code(), l.name(), l.enabled(), l.isDefault(), c.messages(),
-                    c.messagesTotal(), templates.size(), c.mailTemplatesTotal());
+                    c.messagesTotal(), templates.size(), c.mailTemplatesTotal(), h.translated(), h.outdated(),
+                    h.total());
         }).toList();
     }
 

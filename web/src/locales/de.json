@@ -666,7 +666,9 @@
         "webEnglish": "Webinterface: Englisch",
         "webEnglishHelp": "Die Weboberfläche wird für diese Sprache in Englisch angezeigt: Sie hat noch keine Übersetzung (siehe Sprachen im Administratorhandbuch).",
         "messages": "Nachrichten {{percent}} %",
-        "mails": "E-Mail-Vorlagen {{count}} von {{total}}"
+        "mails": "E-Mail-Vorlagen {{count}} von {{total}}",
+        "help": "Hilfe {{count}} von {{total}}",
+        "helpOutdated": "Hilfe {{count}} von {{total}}, {{outdated}} veraltet"
       }
     },
     "import": "Einfuhr",
@@ -1287,7 +1289,12 @@
       "sections_other": "{{count}} Abschnitte",
       "keys": "Enter: Nächstes Spiel"
     },
-    "englishOnly": "Die Guides sind auf Englisch."
+    "englishOnly": "Die Guides sind auf Englisch.",
+    "guideLanguage": "Sprache des Handbuchs",
+    "partial": "Dieses Handbuch ist noch nicht vollständig übersetzt:",
+    "untranslated": "noch nicht übersetzt, auf Englisch angezeigt",
+    "outdated": "aus einer älteren englischen Version übersetzt; der englische Text kann mehr enthalten",
+    "readEnglish": "Die englische Version lesen"
   },
   "about": {
     "tagline": "Open Source, selbst gehosteter Issue Tracker",

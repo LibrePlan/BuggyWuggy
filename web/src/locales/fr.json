@@ -674,7 +674,9 @@
         "webEnglish": "Interface Web : anglais",
         "webEnglishHelp": "L'interface web est affichée en anglais pour cette langue : elle n'a pas encore de traduction (voir Langues dans le guide de l'administrateur).",
         "messages": "Messages {{percent}} %",
-        "mails": "Modèles de courrier {{count}} de {{total}}"
+        "mails": "Modèles de courrier {{count}} de {{total}}",
+        "help": "Aide {{count}} sur {{total}}",
+        "helpOutdated": "Aide {{count}} sur {{total}}, {{outdated}} obsolète(s)"
       }
     },
     "import": "Importation",
@@ -1298,7 +1300,12 @@
       "sections_many": "{{count}} sections",
       "keys": "Saisissez : prochaine correspondance"
     },
-    "englishOnly": "Les guides sont en anglais."
+    "englishOnly": "Les guides sont en anglais.",
+    "guideLanguage": "Langue du guide",
+    "partial": "Ce guide n'est pas encore entièrement traduit :",
+    "untranslated": "pas encore traduit, affiché en anglais",
+    "outdated": "traduit d'une version anglaise plus ancienne ; le texte anglais peut en dire plus",
+    "readEnglish": "Lire la version anglaise"
   },
   "about": {
     "tagline": "Open source, auto-hôte de suivi des problèmes",
