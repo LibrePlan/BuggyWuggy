@@ -49,7 +49,8 @@ class HelpIntegrationTest extends IntegrationTest {
 
         var dutch = fenna.get("/api/v1/help/user-guide?lang=nl");
         assertThat(dutch.<String>json("$.language")).isEqualTo("nl");
-        assertThat(dutch.<String>json("$.parts[0].language")).isEqualTo("en");
+        assertThat(dutch.<String>json("$.parts[0].language")).isEqualTo("nl");
+        assertThat(dutch.<Boolean>json("$.parts[0].machine")).isTrue();
         assertThat(dutch.<String>json("$.parts[1].language")).isEqualTo("nl");
         assertThat(dutch.<Boolean>json("$.parts[1].outdated")).isFalse();
 

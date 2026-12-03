@@ -93,10 +93,10 @@ class UserLocaleIntegrationTest extends IntegrationTest {
         }
         assertThat((List<Integer>) list.json("$[?(@.code == 'fy')].messagesTranslated")).containsExactly(0);
         assertThat((List<Integer>) list.json("$[?(@.code == 'fy')].mailTemplates")).containsExactly(1);
-        // The help guides: the Dutch taskwarrior.md (docs/plan-help-i18n.md), also for Flemish.
+        // The help guides: all four in Dutch (docs/plan-help-i18n.md), also for Flemish.
         for (String code : List.of("nl", "nl-be")) {
             assertThat((List<Integer>) list.json("$[?(@.code == '" + code + "')].helpTranslated")).as(code)
-                    .containsExactly(1);
+                    .containsExactly(4);
             assertThat((List<Integer>) list.json("$[?(@.code == '" + code + "')].helpTotal")).as(code)
                     .containsExactly(4);
         }
