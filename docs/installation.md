@@ -27,7 +27,8 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
 7. [First-time setup](#first-time-setup)
 8. [Running as a service (systemd)](#running-as-a-service-systemd)
 9. [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
-10. [Running on Kubernetes](#running-on-kubernetes)
+10. [Running in a container](#running-in-a-container)
+    - [Running on Kubernetes](#running-on-kubernetes)
 11. [Administration](#administration)
     - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
@@ -693,7 +694,50 @@ or older, check that it does the same.
 BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
 it under a sub-path such as `https://example.org/bugs/` is not supported yet.
 
-## Running on Kubernetes
+## Running in a container
+
+Every release is published as a container image for amd64 and arm64:
+
+```sh
+docker pull ghcr.io/libreplan/buggywuggy:3.2
+```
+
+| Tag | Points to |
+|---|---|
+| `3.2.7` | Exactly that release. Use this for production, and change it on purpose to upgrade. |
+| `3.2` | The newest release of 3.2: bug fixes only. |
+| `3` | The newest release of 3. |
+| `latest` | The newest release. |
+
+The image holds the jar of the release (`/opt/buggywuggy/buggywuggy.jar`) on Eclipse Temurin
+25 (JRE), runs as an unprivileged user (uid 10001, group 0), listens on port 8080, and keeps its
+data in `/var/lib/buggywuggy` (`BUGGYWUGGY_DATA_DIR`, a volume). It writes no configuration
+template: configure it with [environment variables](#configuration), and passwords with
+`_FILE` from a mounted secret. The Java heap is at most 75% of the container's memory limit.
+Its source is [`container/Dockerfile`](../container/Dockerfile); `scripts/build-image.sh`
+builds the same image from a jar of your own.
+
+A quick start with Docker, with PostgreSQL in another container:
+
+```sh
+docker network create buggywuggy
+docker run -d --name buggywuggy-db --network buggywuggy \
+    -e POSTGRES_DB=buggywuggy -e POSTGRES_USER=buggywuggy -e POSTGRES_PASSWORD=choose-a-password \
+    -v buggywuggy-db:/var/lib/postgresql/data postgres:16
+docker run -d --name buggywuggy --network buggywuggy -p 8080:8080 \
+    -e BUGGYWUGGY_DB_URL=jdbc:postgresql://buggywuggy-db:5432/buggywuggy \
+    -e BUGGYWUGGY_DB_PASSWORD=choose-a-password \
+    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.2
+docker logs -f buggywuggy
+```
+
+The log shows the setup token for the [first-time setup](#first-time-setup) at
+`http://localhost:8080`. The volume `buggywuggy-data` holds the attachments and the
+[keys for secrets](#keys-for-secrets): keep it, and back it up with the database. Commands of
+BuggyWuggy run in the image as well, for example
+`docker run --rm ghcr.io/libreplan/buggywuggy:3.2 secrets generate --format env`.
+
+### Running on Kubernetes
 
 BuggyWuggy runs in a container like any Java service. On Kubernetes, and on other platforms
 where the disk of a container is lost at a restart, mind where its state is:
@@ -713,18 +757,10 @@ The repository has two examples, with ConfigMap, Deployment, Service and Ingress
 - [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml): attachments on a
   PersistentVolumeClaim, when there is no object storage.
 
-[`docs/kubernetes/Dockerfile`](kubernetes/Dockerfile) builds the image.
-
-**1. The image.** There is no published image yet. Build one from a release: put
-`buggywuggy.jar` next to the `Dockerfile` and run
-
-```sh
-docker build -t registry.example.org/buggywuggy:3.2.3 .
-docker push registry.example.org/buggywuggy:3.2.3
-```
-
-The image runs as an unprivileged user (uid 10001) with the data directory
-`/var/lib/buggywuggy`, and writes no configuration template.
+**1. The image.** The examples use `ghcr.io/libreplan/buggywuggy` (see
+[Running in a container](#running-in-a-container)) with a release tag such as `3.2.7`: set the
+release you want, and change it to upgrade. With your own registry, build and push the image
+with `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.2.7`.
 
 **2. The database.** Create the database and its user as in
 [Preparing the database](#preparing-the-database), including the `pg_trgm` extension, and put
@@ -1731,6 +1767,8 @@ and tested, not deployed.
 | URL | Purpose |
 |---|---|
 | `/actuator/health` | Returns `{"status":"UP"}` when the application and its database are healthy. Use it for load balancers and monitoring. |
+| `/actuator/health/liveness` | `UP` while the application itself runs, also when the database is down: for a liveness probe, so a database outage does not restart it. |
+| `/actuator/health/readiness` | `UP` when the application has started and its database answers: for a readiness probe. |
 | `/actuator/info` | Basic application information. |
 | `/api/docs` | Interactive API documentation. |
 | `/api/openapi` | The OpenAPI description of the REST API, for generating API clients. |

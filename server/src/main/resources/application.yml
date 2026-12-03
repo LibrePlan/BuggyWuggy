@@ -136,3 +136,12 @@ management:
     web:
       exposure:
         include: health,info
+  endpoint:
+    health:
+      # /actuator/health/liveness: only the application itself; /actuator/health/readiness: the
+      # database too (Kubernetes probes, docs/kubernetes/).
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

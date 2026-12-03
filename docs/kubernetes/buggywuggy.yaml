@@ -7,7 +7,7 @@
 #   java -jar buggywuggy.jar secrets generate --out bw-secrets/
 #   kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
 #   kubectl create secret generic buggywuggy-db --from-literal=password='...'
-# and change the image, the host name and the database address below.
+# and change the image tag, the host name and the database address below.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -55,7 +55,8 @@ spec:
         fsGroup: 10001
       containers:
         - name: buggywuggy
-          image: registry.example.org/buggywuggy:3.2.3
+          # A release; pin the exact one (e.g. 3.2.7) and change it to upgrade.
+          image: ghcr.io/libreplan/buggywuggy:3.2
           ports:
             - name: http
               containerPort: 8080
@@ -100,14 +101,16 @@ spec:
               port: http
             periodSeconds: 5
             failureThreshold: 120
+          # Ready: the database is reachable too. Alive: only the process itself, so a
+          # database outage does not restart the pod.
           readinessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/readiness
               port: http
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/liveness
               port: http
             periodSeconds: 30
             failureThreshold: 4
