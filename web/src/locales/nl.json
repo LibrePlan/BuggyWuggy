@@ -932,7 +932,20 @@
       "intro": "Een backup bevat alle gegevens van BuggyWuggy: de database en de bijlagen. Gebruik hem om BuggyWuggy naar een andere server te verhuizen, om een testkopie te maken, of om terug te gaan na een vergissing. Gebruik voor regelmatige backups pg_dump en een kopie van de datamap (zie de installatiehandleiding).",
       "backupTitle": "Backup van de gegevens",
       "backupText": "Downloadt een zipbestand met de database en alle bijlagen, gemaakt terwijl BuggyWuggy blijft draaien. Het bevat elke wachtwoordhash, elk e-mailadres en elk afgeschermd issue: bewaar het even veilig als de server zelf.",
-      "backupSecrets": "De sleutels in de map secrets van de datamap zitten niet in de backup. Op deze server houdt een restore ieders tweestapsverificatie en de geheimen van de webhooks; op een andere server worden ze gereset, tenzij je die map ook kopieert.",
+      "backupSecrets": "De sleutels voor geheimen in de database (tweestapsverificatie, webhooks, AI-server) zitten niet in de backup. Op deze server houdt een restore ieders tweestapsverificatie en de geheimen van de webhooks; op een andere server worden ze gereset, tenzij die dezelfde sleutels heeft.",
+      "keysTitle": "Sleutels voor geheimen",
+      "keysHelp": "Bewaar deze sleutels veilig, los van de backups. Zonder sleutel zijn de geheimen die hij versleutelt onleesbaar; BuggyWuggy start dan niet. Zie „Sleutels voor geheimen” in de installatiehandleiding.",
+      "keyName": {
+        "two-factor": "Tweestapsverificatie",
+        "webhook": "Webhooks",
+        "ai-server": "AI-server"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Environment variable",
+        "FILE": "Bestand (…_FILE)",
+        "DIRECTORY": "Map secrets",
+        "NONE": "Ontbreekt"
+      },
       "backup": "Backup maken",
       "restoreTitle": "Gegevens terugzetten",
       "restoreText": "Vervangt alle gegevens en bijlagen van deze BuggyWuggy door die van een backup. Eerst wordt de zip gecontroleerd; er verandert niets tot je bevestigt.",

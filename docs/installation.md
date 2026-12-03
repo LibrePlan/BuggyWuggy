@@ -20,21 +20,23 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
    - [E-mail](#e-mail)
    - [Issues from e-mail](#issues-from-e-mail)
    - [Two-factor login](#two-factor-login)
+   - [Keys for secrets](#keys-for-secrets)
    - [Single sign-on](#single-sign-on)
 6. [Running BuggyWuggy](#running-buggywuggy)
 7. [First-time setup](#first-time-setup)
 8. [Running as a service (systemd)](#running-as-a-service-systemd)
 9. [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
-10. [Administration](#administration)
+10. [Running on Kubernetes](#running-on-kubernetes)
+11. [Administration](#administration)
     - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
     - [Example projects](#example-projects)
     - [Donation](#donation)
-11. [Backup and restore](#backup-and-restore)
-12. [Upgrading](#upgrading)
+12. [Backup and restore](#backup-and-restore)
+13. [Upgrading](#upgrading)
     - [Automatic deployment to a test server](#automatic-deployment-to-a-test-server)
-13. [Monitoring](#monitoring)
-14. [Troubleshooting](#troubleshooting)
+14. [Monitoring](#monitoring)
+15. [Troubleshooting](#troubleshooting)
 
 ## Overview
 
@@ -145,14 +147,25 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | How long an idle login stays valid, e.g. `30m`, `8h`, `7d`. |
 | `BUGGYWUGGY_SECURE_COOKIES` | `false` | Set to `true` when users reach BuggyWuggy over HTTPS (recommended). The session cookie is then only sent over HTTPS. |
 | `BUGGYWUGGY_SETUP_TOKEN` | *(random, written to the log)* | Fixed token for first-time setup. Useful for automated installations. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files. It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files and, unless they are given otherwise, the [keys for secrets](#keys-for-secrets). It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Largest file that can be attached, e.g. `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Largest total size of the files in one upload. |
 | `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Where users get the source code, shown under Help → About. The AGPL requires offering the source of the version you run: point it at your own repository if you changed BuggyWuggy. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | With single sign-on: who may log in with a password (`all`, `system-admins`, `none`); see [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: every user logs in with a code from an authenticator app besides the password; see [Two-factor login](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | The name authenticator apps show with the code, e.g. `BuggyWuggy ACME` when users have several installations. |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(the files in `<data directory>/secrets/`)* | The keys for secrets in the database, in Base64; see [Keys for secrets](#keys-for-secrets). |
+| `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Create a missing key for secrets when that loses nothing (a new installation). Set to `false` where the disk is not kept, e.g. on [Kubernetes](#running-on-kubernetes); BuggyWuggy then does not start without the keys. |
+| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Write a [configuration file template](#configuration-file) on the first start when there is none. Set to `false` in containers. |
 | `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download the xkcd comic of the donation text on the login page once from imgs.xkcd.com (see [Donation](#donation)). `false`: BuggyWuggy never contacts xkcd.com, and the login page shows only the comic's attribution. |
+
+**Values from files (`_FILE`).** Every `BUGGYWUGGY_…` variable can also be given as the same
+name with `_FILE`: the path of a file that holds the value, such as a mounted Kubernetes or
+Docker secret. For example `BUGGYWUGGY_DB_PASSWORD_FILE=/run/secrets/db-password`. One line
+break at the end of the file is ignored. This keeps passwords out of the environment of the
+process and out of `docker inspect`. When both `BUGGYWUGGY_X` and `BUGGYWUGGY_X_FILE` are set,
+`BUGGYWUGGY_X` is used and the log warns; a `_FILE` that cannot be read stops BuggyWuggy at
+start-up. (Spring Boot's own `spring.config.import=configtree:/run/secrets/` works as well.)
 
 Because BuggyWuggy is a Spring Boot application, any standard Spring Boot setting can also be
 given as an environment variable. One that is useful behind a reverse proxy:
@@ -377,15 +390,80 @@ Authenticator or Microsoft Authenticator. It applies to all users, administrator
 - **Wrong codes** count as failed logins (see the login protection above): after 5, the user
   has to wait 15 minutes and start again with the password. A login waits at most 5 minutes
   for the code.
-- **The key.** The secrets are stored encrypted in the database (AES-256-GCM). The key is
-  `<data directory>/secrets/two-factor.key`, created at the first setup, readable only for
-  the BuggyWuggy user. Back it up (see [Backup and restore](#backup-and-restore)); without
-  it every user has to set up two-factor login again, after an administrator reset theirs.
+- **The key.** The secrets are stored encrypted in the database (AES-256-GCM), with the
+  two-factor key; see [Keys for secrets](#keys-for-secrets). Back it up; without it every user
+  has to set up two-factor login again, after an administrator reset theirs.
 - **Scripts and the REST API** log in like the web interface (`POST /api/v1/auth/login`, then
   `POST /api/v1/auth/two-factor` with `{"code": "123456"}`), so with two-factor login on,
   unattended scripts cannot log in.
 - **Single sign-on** logins do not ask for this second factor; enforce MFA at the identity
   provider instead.
+
+### Keys for secrets
+
+Some secrets are stored encrypted in the database (AES-256-GCM), so that a copy of the database,
+such as a backup, does not give them away. Each kind has its own key of 32 random bytes:
+
+| Key | Encrypts | Variable | File in `<data directory>/secrets/` |
+|---|---|---|---|
+| Two-factor | The secrets of [two-factor login](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
+| Webhook | The secrets that sign [webhook](#webhooks) calls | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
+| AI server | The API key of the AI server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+
+BuggyWuggy takes each key from the first of these places that has it:
+
+1. the variable, with the key in Base64 (44 characters);
+2. the variable with `_FILE`, e.g. `BUGGYWUGGY_TWO_FACTOR_KEY_FILE`: the path of a file with
+   the key, either the 32 bytes themselves or Base64 text;
+3. the file in `<data directory>/secrets/`.
+
+A value that is set but unusable (no Base64, not 32 bytes, an unreadable file) stops
+BuggyWuggy at start-up; it never falls back to the next place. **Administration → Backup**
+shows where each key comes from, never the key itself.
+
+**A new installation** gets its keys in `<data directory>/secrets/` at the first start,
+readable only for the BuggyWuggy user. With `BUGGYWUGGY_SECRETS_GENERATE=false` it does not:
+then the keys must be given, and BuggyWuggy does not start without them.
+
+**A missing or changed key stops BuggyWuggy.** BuggyWuggy records a fingerprint (SHA-256) of
+each key in the database. When a key is later missing or different, or when the database holds
+secrets but the key that encrypted them is gone, BuggyWuggy does not start, and the log says
+which key and where it looked. It never makes a new key in that case: the secrets encrypted
+with the old one would be lost. Give the original key back (from a backup of the `secrets`
+directory or of the Kubernetes Secret). Only when it is truly lost: remove the secrets it
+encrypted and the recorded fingerprint, and start again, for example for the two-factor key:
+
+```sql
+delete from user_recovery_code;
+delete from user_two_factor;
+delete from application_setting where key = 'secrets.keys';
+```
+
+(for the webhook key: `update webhook set active = false, secret_encrypted = ''::bytea;` and
+give each webhook a new secret; for the AI server key: `delete from application_setting where
+key = 'ai-server.api-key';` and enter the API key again).
+
+**Generating the keys** without starting BuggyWuggy, e.g. for Kubernetes:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+java -jar buggywuggy.jar secrets generate --format env
+```
+
+The first writes `two-factor.key`, `webhook.key` and `ai-server.key` into `bw-secrets/`
+(never overwriting a file); the second prints `BUGGYWUGGY_TWO_FACTOR_KEY=…` lines instead.
+
+**Moving an installation** to another place, such as Kubernetes, without losing second-factor
+logins, webhook secrets and the AI server's API key: on the old server, as the BuggyWuggy user
+and with its environment, print the keys it uses now:
+
+```sh
+java -jar buggywuggy.jar secrets export --format env --data-dir /var/lib/buggywuggy
+java -jar buggywuggy.jar secrets export --out bw-secrets/ --data-dir /var/lib/buggywuggy
+```
+
+Keep the keys apart from the database backups, readable only for those who manage
+BuggyWuggy.
 
 ### Single sign-on
 
@@ -525,6 +603,85 @@ or older, check that it does the same.
 
 BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
 it under a sub-path such as `https://example.org/bugs/` is not supported yet.
+
+## Running on Kubernetes
+
+BuggyWuggy runs in a container like any Java service. On Kubernetes, and on other platforms
+where the disk of a container is lost at a restart, mind where its state is:
+
+| What | Where on Kubernetes |
+|---|---|
+| The database | A PostgreSQL outside the pod (a managed database or an operator), see [Requirements](#requirements). |
+| Settings | Environment variables from a ConfigMap; passwords from a Secret with [`_FILE`](#configuration). |
+| [Keys for secrets](#keys-for-secrets) | A Secret, made once with `secrets generate`. **Not** created by BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
+| Attachments, uploaded backups to restore | The data directory, on a PersistentVolumeClaim. |
+| Temporary files | `/tmp`, an `emptyDir`. |
+
+The repository has an example: [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml)
+(ConfigMap, PersistentVolumeClaim, Deployment, Service and Ingress), and
+[`docs/kubernetes/Dockerfile`](kubernetes/Dockerfile) for the image.
+
+**1. The image.** There is no published image yet. Build one from a release: put
+`buggywuggy.jar` next to the `Dockerfile` and run
+
+```sh
+docker build -t registry.example.org/buggywuggy:3.2.3 .
+docker push registry.example.org/buggywuggy:3.2.3
+```
+
+The image runs as an unprivileged user (uid 10001) with the data directory
+`/var/lib/buggywuggy`, and writes no configuration template.
+
+**2. The database.** Create the database and its user as in
+[Preparing the database](#preparing-the-database), including the `pg_trgm` extension, and put
+the password in a Secret:
+
+```sh
+kubectl create secret generic buggywuggy-db --from-literal=password='choose-a-strong-password'
+```
+
+**3. The keys.** Generate them once, keep a copy in a safe place, and put them in a Secret:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
+```
+
+Moving an existing installation: use `secrets export --out bw-secrets/` on the old server
+instead (see [Keys for secrets](#keys-for-secrets)), and move the data with a
+[backup and restore from the web interface](#from-the-web-interface).
+
+**4. Apply** the example after changing the image, the host name (`bugs.example.org`), the
+address of the database and the size of the volume:
+
+```sh
+kubectl apply -f buggywuggy.yaml
+kubectl logs deployment/buggywuggy -f
+```
+
+The pod gets the keys and the database password as files (`BUGGYWUGGY_…_FILE`), so they are
+not in its environment. The startup probe gives the database migrations of an upgrade up to
+ten minutes. The log shows the setup token for the [first-time setup](#first-time-setup);
+or set `BUGGYWUGGY_SETUP_TOKEN` (from a Secret) for an automated installation.
+
+**Behind the Ingress.** The example sets `SERVER_FORWARD_HEADERS_STRATEGY=framework` and
+`BUGGYWUGGY_SECURE_COOKIES=true`; the Ingress terminates HTTPS. Only do this when BuggyWuggy
+can be reached through the Ingress alone, and check that the Ingress controller replaces
+`X-Forwarded-For` instead of adding to what the client sent (ingress-nginx does so unless
+`use-forwarded-headers` is on); see [HTTPS with a reverse proxy](#https-with-a-reverse-proxy).
+`proxy-body-size` lets large backups through for a restore.
+
+**One replica.** Run one pod, with the `Recreate` strategy: the volume is `ReadWriteOnce`, and
+a restore (its upload and its progress) is handled by the pod that received it. Sessions,
+mails and scheduled jobs are in the database, so a restarted pod continues where the previous
+one stopped.
+
+**Upgrading** is changing the image tag. The new pod migrates the database at start-up; make a
+database backup first, as in [Upgrading](#upgrading).
+
+**Backups.** Back up the database with your PostgreSQL tooling and the volume with your
+volume snapshots, or download a complete backup under **Administration → Backup**. Keep the
+Secret with the keys apart from them.
 
 ## Administration
 
@@ -1226,13 +1383,14 @@ Changes to project roles take effect immediately; users do not need to log in ag
 BuggyWuggy keeps its data in two places, and a complete backup contains both:
 
 - the **PostgreSQL database**: everything except the contents of attached files;
-- the **data directory** (`BUGGYWUGGY_DATA_DIR`): the attached files, and with
-  [two-factor login](#two-factor-login) the key `secrets/two-factor.key`. Its `cache`
-  directory need not be backed up: BuggyWuggy downloads its contents again when they are
-  missing.
+- the **data directory** (`BUGGYWUGGY_DATA_DIR`): the attached files, and the
+  [keys for secrets](#keys-for-secrets) in `secrets/` (unless you give them as variables). Its
+  `cache` directory need not be backed up: BuggyWuggy downloads its contents again when they
+  are missing.
 
-The key of two-factor login protects the secrets in the database: keep backups of the
-`secrets` directory apart from the database backups where you can, and only readable for root.
+The keys protect the secrets in the database: keep backups of the `secrets` directory (or of
+the variables or Secret that hold the keys) apart from the database backups where you can,
+and only readable for root.
 
 ### Database
 
@@ -1283,8 +1441,13 @@ For scheduled backups, keep using `pg_dump` and a copy of the data directory as 
 - `attachments/`: every attached file of that snapshot.
 - `manifest.json`, written last: the version of BuggyWuggy and of the database, whether it is a
   demo installation, who made the backup and when, a SHA-256 checksum of every other file, and a
-  SHA-256 hash of each key in `secrets/` (not the keys themselves). A download that broke off has
-  no manifest and cannot be restored.
+  SHA-256 hash of each [key for secrets](#keys-for-secrets) (not the keys themselves). A download
+  that broke off has no manifest and cannot be restored.
+
+Below the button, *Keys for secrets* lists the three keys (second-factor login, webhooks, AI
+server) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
+with the variable or file. The keys themselves are never shown and are not in the backup: keep
+them safe separately.
 
 The zip holds every password hash, e-mail address and restricted issue: keep it as safe as the
 server.
@@ -1295,12 +1458,17 @@ upgraded by the normal migrations), that a demo backup goes to a demo installati
 one to a normal installation, and that there is enough disk space. The page then says what the
 backup holds and what happens to second-factor login and webhooks:
 
-- **The same `secrets/` keys** (always when you restore on the server that made the backup):
-  everyone keeps their second-factor login, and webhooks keep their secrets. Both are as they
-  were at the moment of the backup.
+- **The same keys** (always when you restore on the server that made the backup): everyone
+  keeps their second-factor login, webhooks keep their secrets, and the AI server keeps its API
+  key. All are as they were at the moment of the backup.
 - **Other keys** (another server): second-factor login is reset (users set it up again at their
-  next login) and webhooks are switched off without a secret. To avoid this, copy the `secrets`
-  directory of the old server to the new one, with BuggyWuggy stopped, before restoring.
+  next login), webhooks are switched off without a secret, and the AI server's API key is
+  removed (enter it again under **Administration → AI server**; backups of BuggyWuggy 3.2.3 and
+  older do not record this key, and then the API key is kept). To avoid this, give the new
+  server the keys of the old one before restoring, with BuggyWuggy stopped: copy the `secrets`
+  directory, or use `secrets export` (see [Keys for secrets](#keys-for-secrets)).
+
+After a restore, BuggyWuggy keeps checking its own keys at start-up, not those of the backup.
 
 To confirm, type `RESTORE` and your password (and the code of your second factor if you have
 one; administrators who log in with single sign-on only must have logged in at most 15 minutes
@@ -1445,6 +1613,17 @@ PostgreSQL accepts connections from this host (`pg_hba.conf`).
 **"permission denied to create extension pg_trgm".**
 Enable the extension once as a superuser (see [Preparing the database](#preparing-the-database))
 and start again.
+
+**"BuggyWuggy did not start: a key for secrets in the database is missing or wrong".**
+A key that encrypted secrets in the database is gone, or another key is given (for example
+after a move to new hardware or to Kubernetes, or a lost data directory). Give the original key
+back; the message names the variable and the file it looked for. Do not let BuggyWuggy make a
+new one: see [Keys for secrets](#keys-for-secrets), also for what to do when the key is truly
+lost.
+
+**"There is no key … BUGGYWUGGY_SECRETS_GENERATE is false".**
+A new installation without keys: generate them with `java -jar buggywuggy.jar secrets generate`
+and give them as described in [Keys for secrets](#keys-for-secrets).
 
 **No e-mails arrive.**
 Open **Administration → E-mail**. If it says that sending mail is not configured, set

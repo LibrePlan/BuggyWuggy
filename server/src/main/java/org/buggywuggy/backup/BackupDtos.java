@@ -8,6 +8,7 @@ package org.buggywuggy.backup;
 import java.time.Instant;
 import java.util.List;
 import org.buggywuggy.common.ApiNullable;
+import org.buggywuggy.common.SecretKeys;
 
 /** Request and response bodies of backup and restore. */
 public final class BackupDtos {
@@ -45,9 +46,14 @@ public final class BackupDtos {
     /**
      * Administration → Backup: the last restore (JSON as stored), and what the current user must
      * enter to confirm a restore: the password, a second-factor code; without a password a login
-     * of at most {@code recentLoginMinutes} ago.
+     * of at most {@code recentLoginMinutes} ago. {@code keys}: where each key for secrets comes
+     * from (docs/plan-env-config.md), never the key itself.
      */
     public record BackupStatusResponse(@ApiNullable String lastRestore, boolean passwordRequired,
-            boolean codeRequired, int recentLoginMinutes) {
+            boolean codeRequired, int recentLoginMinutes, List<KeySource> keys) {
+    }
+
+    /** {@code name}: two-factor, webhook or ai-server; {@code where}: the variable or file. */
+    public record KeySource(String name, SecretKeys.Source source, String where) {
     }
 }

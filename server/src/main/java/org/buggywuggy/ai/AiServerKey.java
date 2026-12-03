@@ -7,7 +7,10 @@ package org.buggywuggy.ai;
 
 import java.nio.file.Path;
 import org.buggywuggy.common.SecretKeyFile;
+import org.buggywuggy.common.SecretKeys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,7 +20,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class AiServerKey extends SecretKeyFile {
 
-    public AiServerKey(@Value("${buggywuggy.data-dir}") Path dataDir) {
-        super(dataDir, "ai-server", "AI server");
+    /** Only the secrets directory (tests). */
+    public AiServerKey(Path dataDir) {
+        super(dataDir, SecretKeys.AI_SERVER);
+    }
+
+    @Autowired
+    public AiServerKey(@Value("${buggywuggy.data-dir}") Path dataDir, Environment environment) {
+        super(dataDir, SecretKeys.AI_SERVER, environment::getProperty);
     }
 }

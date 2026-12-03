@@ -45,6 +45,14 @@ server:
 buggywuggy:
   # Where BuggyWuggy keeps files (attachments). Back it up together with the database.
   data-dir: ${BUGGYWUGGY_DATA_DIR:data}
+  secrets:
+    # Create a missing key for secrets in data-dir/secrets/ when that loses nothing (a new
+    # installation). Set to false where the disk is not kept (Kubernetes): then the keys must be
+    # given (BUGGYWUGGY_TWO_FACTOR_KEY, ..._FILE); see "Keys for secrets" in docs/installation.md.
+    generate: ${BUGGYWUGGY_SECRETS_GENERATE:true}
+  config:
+    # Write a configuration file template on the first start when there is none.
+    generate: ${BUGGYWUGGY_CONFIG_GENERATE:true}
   # The address users open BuggyWuggy at; used for links in e-mails.
   base-url: ${BUGGYWUGGY_BASE_URL:http://localhost:8080}
   # Where users get the source code (AGPL section 13); shown under Help → About. Point it at

@@ -932,7 +932,20 @@
       "intro": "Ein Backup enthält alle Daten von BuggyWuggy: die Datenbank und die Anhängedateien. Verwenden Sie es, um BuggyWuggy auf einen anderen Server zu verschieben, eine Testkopie zu erstellen oder nach einem Fehler zurückzugehen. Verwenden Sie für reguläre Backups pg_dump und eine Kopie des Datenverzeichnisses (siehe Installationsanleitung).",
       "backupTitle": "Backup-Daten",
       "backupText": "Laden Sie eine Zip-Datei mit der Datenbank und allen Anhängen herunter, die während BuggyWuggy ausgeführt wird. Es enthält jeden Passwort-Hash, jede E-Mail-Adresse und jedes eingeschränkte Vorgang: Halten Sie es so sicher wie der Server selbst.",
-      "backupSecrets": "Die Schlüssel im Geheimordner des Datenverzeichnisses sind nicht im Backup. Auf diesem Server behält eine Wiederherstellung die Zweitfaktor-Anmeldung aller und die Webhook-Geheimnisse; auf einem anderen Server werden sie zurückgesetzt, es sei denn, Sie kopieren auch diesen Ordner.",
+      "backupSecrets": "Die Schlüssel für Geheimnisse in der Datenbank (Zweitfaktor-Anmeldung, Webhooks, KI-Server) sind nicht im Backup. Auf diesem Server behält eine Wiederherstellung die Zweitfaktor-Anmeldung aller und die Webhook-Geheimnisse; auf einem anderen Server werden sie zurückgesetzt, es sei denn, er hat dieselben Schlüssel.",
+      "keysTitle": "Schlüssel für Geheimnisse",
+      "keysHelp": "Bewahren Sie diese Schlüssel sicher und getrennt von den Backups auf. Ohne sie sind die damit verschlüsselten Geheimnisse nicht lesbar; BuggyWuggy startet dann nicht. Siehe „Schlüssel für Geheimnisse“ in der Installationsanleitung.",
+      "keyName": {
+        "two-factor": "Zweitfaktor-Anmeldung",
+        "webhook": "Webhooks",
+        "ai-server": "KI-Server"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Umgebungsvariable",
+        "FILE": "Datei (…_FILE)",
+        "DIRECTORY": "Geheimordner",
+        "NONE": "Fehlt"
+      },
       "backup": "Backup-Daten",
       "restoreTitle": "Daten wiederherstellen",
       "restoreText": "Ersetzt alle Daten und Anhänge dieser BuggyWuggy durch die eines Backups. Der Zip wird zuerst überprüft; nichts ändert sich, bis Sie bestätigen.",

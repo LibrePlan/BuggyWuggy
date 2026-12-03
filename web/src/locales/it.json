@@ -940,7 +940,20 @@
       "intro": "Un backup contiene tutti i dati di BuggyWuggy: il database e i file di allegato. Utilizzare per spostare BuggyWuggy in un altro server, per fare una copia di prova, o per tornare indietro dopo un errore. Per i backup regolari, utilizzare pg_dump e una copia della directory dati (vedere la guida di installazione).",
       "backupTitle": "Dati di backup",
       "backupText": "Scarica un file zip con il database e tutti gli allegati, fatto mentre BuggyWuggy continua a funzionare. Contiene ogni hash password, indirizzo e-mail e problema ristretto: tenerlo al sicuro come il server stesso.",
-      "backupSecrets": "Le chiavi nella cartella dei segreti della directory di dati non sono nel backup. Su questo server, un ripristino mantiene il login di tutti i secondi fattori e i segreti webhook; su un altro server vengono ripristinati, a meno che non si copia anche quella cartella.",
+      "backupSecrets": "Le chiavi dei segreti nel database (accesso con secondo fattore, webhook, server di IA) non sono nel backup. Su questo server un ripristino mantiene l'accesso con secondo fattore di tutti e i segreti dei webhook; su un altro server vengono reimpostati, a meno che non abbia le stesse chiavi.",
+      "keysTitle": "Chiavi dei segreti",
+      "keysHelp": "Conserva queste chiavi in un luogo sicuro, separate dai backup. Senza di esse i segreti che cifrano non sono leggibili e BuggyWuggy non si avvia. Vedi «Chiavi dei segreti» nella guida all'installazione.",
+      "keyName": {
+        "two-factor": "Accesso con secondo fattore",
+        "webhook": "Webhook",
+        "ai-server": "Server di IA"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Variabile d'ambiente",
+        "FILE": "File (…_FILE)",
+        "DIRECTORY": "Cartella dei segreti",
+        "NONE": "Mancante"
+      },
       "backup": "Dati di backup",
       "restoreTitle": "Ripristinare i dati",
       "restoreText": "Sostituisce tutti i dati e gli allegati di questo BuggyWuggy con quelli di un backup. La zip viene controllata prima; nulla cambia fino a quando non si conferma.",

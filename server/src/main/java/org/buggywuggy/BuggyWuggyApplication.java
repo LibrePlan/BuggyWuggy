@@ -19,6 +19,7 @@ package org.buggywuggy;
 
 import java.util.Arrays;
 import org.buggywuggy.common.ConfigTemplate;
+import org.buggywuggy.common.SecretsCommand;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -30,6 +31,11 @@ public class BuggyWuggyApplication {
             // Print the configuration file template without starting the application.
             System.out.print(ConfigTemplate.text());
             return;
+        }
+        if (args.length > 0 && args[0].equals(SecretsCommand.COMMAND)) {
+            // Make or export the keys for secrets without starting the application.
+            System.exit(new SecretsCommand(System::getenv, System.out, System.err)
+                    .run(Arrays.asList(args).subList(1, args.length)));
         }
         SpringApplication.run(BuggyWuggyApplication.class, args);
     }
