@@ -13,6 +13,7 @@ uses. How users get their language is in the
 | Server messages (errors, validation, texts in mails) | `server/src/main/resources/i18n/messages.properties` | `messages_nl.properties` |
 | Built-in mail templates | `server/src/main/resources/mail-templates/en/` | `mail-templates/nl/` |
 | Built-in process templates | `server/src/main/resources/process-templates/en/` | `process-templates/nl/` |
+| Example projects of a new installation | `server/src/main/resources/example-data/en/examples.yaml` | `example-data/nl/examples.yaml` |
 
 A language code is lower case, such as `de` or `pt-br`; a properties file uses an underscore
 there (`messages_pt_BR.properties`). A regional variant falls back to its base language
@@ -29,6 +30,11 @@ placeholder a single quote is written twice (`''{0}''`). Save the file as UTF-8.
 
 **Mail templates** are HTML with keywords between double braces; translate the text around
 the keywords, never the keywords themselves.
+
+**Example projects** tell a story in YAML. Translate only the texts (`name`, `description`,
+`summary`, `text`, `subject`, `action`, `expected`, `note`); everything else (keys, people,
+times, references) stays exactly as in English. Without a translation, a new installation in
+that language gets the English examples.
 
 ## Adding a language
 

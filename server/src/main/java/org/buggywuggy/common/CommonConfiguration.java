@@ -20,11 +20,12 @@ public class CommonConfiguration {
     /**
      * All "now" timestamps come from this clock, so tests can control time. It ticks in
      * microseconds, the precision of PostgreSQL timestamps, so a value returned right after a
-     * change is identical to the value read back later.
+     * change is identical to the value read back later. The example data sets it back in time
+     * for its own thread only ({@link TimeTravel}).
      */
     @Bean
     Clock clock() {
-        return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
+        return new TimeTravel(Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
     }
 
     /**

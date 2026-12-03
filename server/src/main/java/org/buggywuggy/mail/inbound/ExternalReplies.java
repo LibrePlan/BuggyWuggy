@@ -69,15 +69,24 @@ public class ExternalReplies {
     }
 
     /**
-     * Queues the comment for the sender, in the transaction of the comment, with a Message-ID of
-     * its own that is kept with the comment: an answer to it refers to it (In-Reply-To).
+     * Gives the comment its Message-ID, without sending it: an answer to it can refer to it. Used
+     * by {@link #send}, and alone by the example data, whose external comments are never sent.
      */
-    public void send(Target target, long commentId, String issueKey, String authorName, String body) {
+    public String messageId(long commentId) {
         String host = java.net.URI.create(baseUrl).getHost();
         String messageId = "<comment-" + commentId + "." + java.util.UUID.randomUUID().toString().replace("-", "")
                 + "@" + (host == null || host.isBlank() ? "buggywuggy" : host) + ">";
         jdbc.update("update comment set mail_message_id = :id where id = :comment",
                 Map.of("id", messageId, "comment", commentId));
+        return messageId;
+    }
+
+    /**
+     * Queues the comment for the sender, in the transaction of the comment, with a Message-ID of
+     * its own that is kept with the comment: an answer to it refers to it (In-Reply-To).
+     */
+    public void send(Target target, long commentId, String issueKey, String authorName, String body) {
+        String messageId = messageId(commentId);
         String original = target.subject() == null ? "" : target.subject().strip();
         String subject = (original.toLowerCase(Locale.ROOT).startsWith("re:") ? original : "Re: " + original).strip();
         if (!subject.contains("[" + issueKey + "]")) {

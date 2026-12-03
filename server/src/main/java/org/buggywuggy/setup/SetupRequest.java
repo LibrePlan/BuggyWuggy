@@ -14,11 +14,18 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.buggywuggy.common.ApiNullable;
 
 public record SetupRequest(
         @NotBlank @Size(max = 200) String setupToken,
         @NotBlank @Pattern(regexp = USERNAME_PATTERN, message = "{validation.username.pattern}") String username,
         @NotBlank @Size(max = 255) String displayName,
         @NotBlank @Email @Size(max = 255) String email,
-        @NotNull @Size(min = PASSWORD_MIN, max = PASSWORD_MAX, message = "{validation.password.size}") String password) {
+        @NotNull @Size(min = PASSWORD_MIN, max = PASSWORD_MAX, message = "{validation.password.size}") String password,
+        /** Add the example projects (docs/plan-example-data.md); absent means yes. */
+        @ApiNullable Boolean examples) {
+
+    public boolean wantsExamples() {
+        return examples == null || examples;
+    }
 }

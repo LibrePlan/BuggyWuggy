@@ -46,7 +46,9 @@
     "token": "Jeton de configuration",
     "tokenHelp": "Imprimé dans le journal du serveur au démarrage (ou défini avec BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Créer un administrateur",
-    "done": "L'administrateur a été créé. Vous pouvez vous connecter maintenant."
+    "done": "L'administrateur a été créé. Vous pouvez vous connecter maintenant.",
+    "examples": "Ajouter des projets d'exemple",
+    "examplesHelp": "Trois petits projets (EX, TEST et PROC) qui montrent des tickets, un échange par e-mail avec un client, des tests et des processus. Vous pourrez les supprimer plus tard dans Administration → Importation."
   },
   "login": {
     "title": "Se connecter",
@@ -678,6 +680,15 @@
       }
     },
     "import": "Importation",
+    "examples": {
+      "title": "Projets d'exemple",
+      "description": "Trois petits projets (EX, TEST et PROC) avec une seule histoire : l'e-mail d'un client, un test échoué et un processus de publication. Aucun e-mail n'est envoyé.",
+      "present": "Les projets d'exemple {{projects}} sont présents. Les supprimer efface leurs tickets et les personnes d'exemple.",
+      "add": "Ajouter les projets d'exemple",
+      "remove": "Supprimer les projets d'exemple",
+      "removeConfirm": "Supprimer les projets {{projects}} avec tous leurs tickets, ainsi que les personnes d'exemple ? Cette action est irréversible.",
+      "keysTaken": "Les clés de projet {{keys}} sont déjà utilisées par d'autres projets."
+    },
     "importer": {
       "intro": "Copiez les numéros d'un autre traqueur de questions dans BuggyWuggy, avec leurs commentaires, pièces jointes et historique. Les auteurs originaux et les dates sont conservés; personne n'est averti par courriel.",
       "help": "Fonctionnement de l’import",

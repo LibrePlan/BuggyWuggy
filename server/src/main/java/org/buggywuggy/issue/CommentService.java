@@ -85,6 +85,16 @@ public class CommentService {
     }
 
     public CommentResponse create(BuggyWuggyPrincipal user, String issueIdOrKey, CreateCommentRequest request) {
+        return create(user, issueIdOrKey, request, true);
+    }
+
+    /**
+     * As {@link #create(BuggyWuggyPrincipal, String, CreateCommentRequest)}; with {@code send}
+     * false an external comment gets its Message-ID but is not mailed, and needs no mail
+     * settings (the example data, docs/plan-example-data.md).
+     */
+    public CommentResponse create(BuggyWuggyPrincipal user, String issueIdOrKey, CreateCommentRequest request,
+            boolean send) {
         IssueAccess access = issues.access(user, issueIdOrKey);
         access.project().require(ProjectPermission.ADD_COMMENT);
         access.requireWritable();
@@ -94,7 +104,7 @@ public class CommentService {
         ExternalReplies.Target target = null;
         if (external) {
             target = replies.target(issueId).orElseThrow(() -> badRequest("comment.no-mail-sender"));
-            if (!replies.canSend()) {
+            if (send && !replies.canSend()) {
                 throw badRequest("comment.mail-not-configured");
             }
         }
@@ -109,8 +119,10 @@ public class CommentService {
                         .addValue("external", external),
                 Long.class);
         timeEntries.book(id, issueId, projectId, user.id(), request.timeSpentMinutes(), now);
-        if (target != null) {
+        if (target != null && send) {
             replies.send(target, id, access.key(), user.displayName(), body);
+        } else if (target != null) {
+            replies.messageId(id);
         }
         fields.addWatcher(issueId, user.id(), now);
         fields.touch(issueId, now);

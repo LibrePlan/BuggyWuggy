@@ -46,7 +46,9 @@
     "token": "Token di configurazione",
     "tokenHelp": "Stampato nel registro server all'avvio (o impostato con BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Crea amministratore",
-    "done": "L'amministratore è stato creato. Ora puoi accedere."
+    "done": "L'amministratore è stato creato. Ora puoi accedere.",
+    "examples": "Aggiungi progetti di esempio",
+    "examplesHelp": "Tre piccoli progetti (EX, TEST e PROC) che mostrano segnalazioni, una conversazione con un cliente via e-mail, test e processi. Puoi rimuoverli in seguito in Amministrazione → Importazioni."
   },
   "login": {
     "title": "Accedi",
@@ -678,6 +680,15 @@
       }
     },
     "import": "Importazioni",
+    "examples": {
+      "title": "Progetti di esempio",
+      "description": "Tre piccoli progetti (EX, TEST e PROC) con un'unica storia: l'e-mail di un cliente, un test fallito e un processo di rilascio. Non viene inviata alcuna e-mail.",
+      "present": "I progetti di esempio {{projects}} sono presenti. Rimuovendoli si eliminano le loro segnalazioni e le persone di esempio.",
+      "add": "Aggiungi progetti di esempio",
+      "remove": "Rimuovi progetti di esempio",
+      "removeConfirm": "Rimuovere i progetti {{projects}} con tutte le loro segnalazioni e le persone di esempio? L'operazione non può essere annullata.",
+      "keysTaken": "Le chiavi di progetto {{keys}} sono già usate da altri progetti."
+    },
     "importer": {
       "intro": "Copiare i problemi di un altro tracker di emissione in BuggyWuggy, con i loro commenti, allegati e storia. Gli autori e le date originali sono mantenute; nessuno viene notificato via e-mail.",
       "help": "Come funziona l’importazione",

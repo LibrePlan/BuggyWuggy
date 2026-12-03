@@ -46,7 +46,9 @@
     "token": "Installatietoken",
     "tokenHelp": "Staat bij het starten in het serverlog (of stel het in met BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Beheerder aanmaken",
-    "done": "De beheerder is aangemaakt. Je kunt nu inloggen."
+    "done": "De beheerder is aangemaakt. Je kunt nu inloggen.",
+    "examples": "Voorbeeldprojecten toevoegen",
+    "examplesHelp": "Drie kleine projecten (EX, TEST en PROC) die issues, een klantgesprek per e-mail, tests en processen laten zien. Je kunt ze later verwijderen onder Beheer → Importeren."
   },
   "login": {
     "title": "Inloggen",
@@ -670,6 +672,15 @@
       }
     },
     "import": "Importeren",
+    "examples": {
+      "title": "Voorbeeldprojecten",
+      "description": "Drie kleine projecten (EX, TEST en PROC) met één verhaal: de e-mail van een klant, een mislukte test en een releaseproces. Er wordt geen e-mail verstuurd.",
+      "present": "De voorbeeldprojecten {{projects}} zijn aanwezig. Verwijderen wist hun issues en de voorbeeldpersonen.",
+      "add": "Voorbeeldprojecten toevoegen",
+      "remove": "Voorbeeldprojecten verwijderen",
+      "removeConfirm": "De projecten {{projects}} met al hun issues en de voorbeeldpersonen verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "keysTaken": "De projectsleutels {{keys}} zijn al in gebruik door andere projecten."
+    },
     "importer": {
       "intro": "Kopieer de issues van een andere issuetracker naar BuggyWuggy, met hun reacties, bijlagen en geschiedenis. De oorspronkelijke auteurs en datums blijven behouden; niemand krijgt een e-mail.",
       "help": "Hoe importeren werkt",
