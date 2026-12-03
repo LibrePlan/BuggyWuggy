@@ -1441,8 +1441,13 @@ For scheduled backups, keep using `pg_dump` and a copy of the data directory as 
 - `attachments/`: every attached file of that snapshot.
 - `manifest.json`, written last: the version of BuggyWuggy and of the database, whether it is a
   demo installation, who made the backup and when, a SHA-256 checksum of every other file, and a
-  SHA-256 hash of each key in `secrets/` (not the keys themselves). A download that broke off has
-  no manifest and cannot be restored.
+  SHA-256 hash of each [key for secrets](#keys-for-secrets) (not the keys themselves). A download
+  that broke off has no manifest and cannot be restored.
+
+Below the button, *Keys for secrets* lists the three keys (second-factor login, webhooks, AI
+server) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
+with the variable or file. The keys themselves are never shown and are not in the backup: keep
+them safe separately.
 
 The zip holds every password hash, e-mail address and restricted issue: keep it as safe as the
 server.
@@ -1453,12 +1458,17 @@ upgraded by the normal migrations), that a demo backup goes to a demo installati
 one to a normal installation, and that there is enough disk space. The page then says what the
 backup holds and what happens to second-factor login and webhooks:
 
-- **The same `secrets/` keys** (always when you restore on the server that made the backup):
-  everyone keeps their second-factor login, and webhooks keep their secrets. Both are as they
-  were at the moment of the backup.
+- **The same keys** (always when you restore on the server that made the backup): everyone
+  keeps their second-factor login, webhooks keep their secrets, and the AI server keeps its API
+  key. All are as they were at the moment of the backup.
 - **Other keys** (another server): second-factor login is reset (users set it up again at their
-  next login) and webhooks are switched off without a secret. To avoid this, copy the `secrets`
-  directory of the old server to the new one, with BuggyWuggy stopped, before restoring.
+  next login), webhooks are switched off without a secret, and the AI server's API key is
+  removed (enter it again under **Administration → AI server**; backups of BuggyWuggy 3.2.3 and
+  older do not record this key, and then the API key is kept). To avoid this, give the new
+  server the keys of the old one before restoring, with BuggyWuggy stopped: copy the `secrets`
+  directory, or use `secrets export` (see [Keys for secrets](#keys-for-secrets)).
+
+After a restore, BuggyWuggy keeps checking its own keys at start-up, not those of the backup.
 
 To confirm, type `RESTORE` and your password (and the code of your second factor if you have
 one; administrators who log in with single sign-on only must have logged in at most 15 minutes
