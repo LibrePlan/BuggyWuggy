@@ -16,7 +16,7 @@ people:
   - { username: ex.bas, name: Bas Mulder, email: bas@example.org, roles: [Developers] }
   - { username: ex.hanna, name: Hanna Bakker, email: hanna@example.org, roles: [Developers] }
   - { username: ex.ivo, name: Ivo Jansen, email: ivo@example.org, roles: [Developers] }
-  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers] }
+  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers, Budget managers] }
   - { username: ex.alex, name: Alex de Wit, email: alex@example.org, roles: [Developers] }
   - { username: ex.pim, name: Pim Kok, email: pim@example.org, roles: [Developers] }
   - { username: ex.mila, name: Mila Dekker, email: mila@example.org, roles: [Developers] }
@@ -37,7 +37,8 @@ projects:
   - key: PROC
     name: Example with processes
     description: >-
-      Processes: the onboarding of a new employee, the release of the contact form with the
+      Processes with steps side by side: the onboarding of a new employee, the purchase of
+      their laptop (rejected by the budget manager), the release of the contact form with the
       hand-over to marketing, and a website update that is finished.
 
 story:
@@ -205,6 +206,18 @@ story:
   - transition: { issue: opening-hours, at: -6d 16:12, by: ex.eva, to: DONE, resolution: Done }
 
   # --- Processes ------------------------------------------------------------------------------
+  # Roles: Tess is the only Tester and Lotte the only Budget manager in the example projects, so
+  # a role step goes to them without a question at the start. Durations only where the deadline
+  # has not passed today, or the step is done: an overdue step would escalate, with mail.
+  - test-case:
+      ref: retest-proc
+      project: PROC
+      at: -14d 08:50
+      by: ex.tess
+      name: Confirmation e-mail after the fix
+      steps:
+        - action: Send the form on the demo environment with a test address.
+          expected: Exactly one confirmation e-mail arrives at that address.
   - process:
       ref: onboarding
       project: PROC
@@ -213,11 +226,25 @@ story:
       name: New employee
       description: Everything that has to happen before and in the first week of a new employee.
       steps:
-        - { key: start-date, summary: Confirm the start date and the buddy, assignee: ex.hanna }
-        - { key: equipment, summary: 'Prepare laptop, account and access rights', assignee: ex.ivo, after: [start-date] }
-        - { key: first-day, summary: Plan the first working day, assignee: ex.lotte, after: [equipment], description: 'Introductions and a short introduction to the product.' }
-        - { key: access, summary: Check access and follow the introduction, assignee: ex.alex, after: [first-day] }
+        - { key: start-date, summary: Confirm the start date and the buddy, assignee: ex.hanna, duration: 2d }
+        - { key: accounts, summary: Create the accounts, assignee: ex.ivo, after: [start-date], duration: 3d, description: 'E-mail, network login and access to the systems on the list.' }
+        - { key: laptop, summary: Prepare the laptop, assignee: ex.ivo, after: [accounts], duration: 14d }
+        - { key: workplace, summary: 'Arrange a desk, badge and keys', assignee: ex.bas, after: [start-date], duration: 14d }
+        - { key: first-day, summary: Plan the first working day, assignee: ex.lotte, after: [laptop, workplace], description: 'Introductions and a short introduction to the product.' }
+        - { key: access, summary: Log in and check the access, assignee: ex.alex, after: [first-day] }
         - { key: first-week, summary: Evaluate the first week, assignee: ex.lotte, after: [access], description: 'Open points get an owner and a follow-up date.' }
+  - process:
+      ref: purchase
+      project: PROC
+      at: -14d 09:10
+      by: admin
+      name: Purchase request
+      description: Buying something, from a quote to delivery. Put what and why in the description.
+      steps:
+        - { key: quote, summary: Get a quote, assignee: initiator }
+        - { key: budget, summary: Approve the budget, assignee: { role: Budget managers }, after: [quote] }
+        - { key: order, summary: Place the order, assignee: ex.ivo, after: [budget] }
+        - { key: receive, summary: Receive and check the delivery, assignee: initiator, after: [order] }
   - process:
       ref: release
       project: PROC
@@ -227,14 +254,15 @@ story:
       description: From the contents of a release to its announcement.
       steps:
         - { key: scope, summary: Record the contents of the release, assignee: initiator }
-        - { key: acceptance, summary: Run the acceptance tests, assignee: ex.tess, after: [scope] }
+        - { key: acceptance, summary: Run the acceptance tests, assignee: { role: Testers }, after: [scope] }
         - { key: packages, summary: Build and record the release packages, assignee: ex.daan, after: [acceptance] }
         - { key: demo-install, summary: Install the candidate on the demo servers, assignee: ex.bas, after: [packages] }
-        - { key: demo-check, summary: Check installation and customer dialogue on demo, assignee: ex.tess, after: [demo-install], test: retest-proc }
-        - { key: approve, summary: Approve the release, assignee: initiator, after: [demo-check] }
-        - { key: handover, summary: Hand the release over to marketing, assignee: ex.pim, after: [approve], description: 'Marketing gets the release notes, demo addresses, main changes and known limitations.' }
-        - { key: prepare, summary: Prepare the announcement and the demo, assignee: ex.mila, after: [handover], description: 'Write the announcement, make screenshots and check that the demo script fits the released version.' }
-        - { key: publish, summary: Approve and publish the announcement, assignee: ex.mila, after: [prepare], description: 'Have the text reviewed, plan the publication and record the published links.' }
+        - { key: release-notes, summary: Write the release notes, assignee: ex.pim, after: [packages], description: 'Main changes, known limitations and the demo addresses.' }
+        - { key: demo-check, summary: Check installation and customer dialogue on demo, assignee: { role: Testers }, after: [demo-install], test: retest-proc }
+        - { key: approve, summary: Approve the release, assignee: initiator, after: [demo-check, release-notes] }
+        - { key: announcement, summary: Write the announcement, assignee: ex.mila, after: [approve] }
+        - { key: demo-script, summary: Update the demo script and screenshots, assignee: ex.pim, after: [approve] }
+        - { key: publish, summary: Publish the announcement, assignee: ex.mila, after: [announcement, demo-script], description: 'Plan the publication and record the published links.' }
   - process:
       ref: website
       project: PROC
@@ -244,29 +272,39 @@ story:
       description: A change to the website, reviewed before it goes live.
       steps:
         - { key: prepare, summary: Prepare the change, assignee: initiator }
-        - { key: review, summary: Review the text, assignee: ex.robin, after: [prepare] }
-        - { key: publish, summary: Publish and check the live page, assignee: ex.bas, after: [review] }
-  - test-case:
-      ref: retest-proc
-      project: PROC
-      at: -14d 09:20
-      by: ex.tess
-      name: Confirmation e-mail after the fix
-      steps:
-        - action: Send the form on the demo environment with a test address.
-          expected: Exactly one confirmation e-mail arrives at that address.
+        - { key: review, summary: Review the text, assignee: ex.robin, after: [prepare], duration: 2d }
+        - { key: translate, summary: Update the English page, assignee: ex.hanna, after: [prepare], duration: 3d }
+        - { key: flyer, summary: Update the printed flyer, assignee: initiator, after: [prepare] }
+        - { key: publish, summary: Publish and check the live page, assignee: ex.bas, after: [review, translate] }
 
+  # Alex: after the start date, two branches (accounts → laptop, and the workplace) meet at
+  # the first working day. The laptop waits for the purchase below.
   - start: { ref: alex, project: PROC, process: onboarding, at: -12d 08:30, by: ex.hanna, summary: Start of new employee Alex }
   - step: { run: alex, key: start-date, at: -11d 11:30, by: ex.hanna, text: 'Alex starts on Monday; Robin is the buddy.' }
-  - step: { run: alex, key: equipment, at: -6d 15:00, by: ex.ivo, text: 'The laptop is ready and the accounts and access are set up.' }
+  - step: { run: alex, key: accounts, at: -10d 14:00, by: ex.ivo, text: 'Accounts made; Alex gets the password on the first day.' }
+  - step: { run: alex, key: workplace, at: -6d 15:00, by: ex.bas, text: 'Desk next to Robin; badge and keys are at the reception.' }
 
+  # The laptop: the budget manager rejects the quote, so the purchase is escalated to Ivo.
+  - start: { ref: laptop-purchase, project: PROC, process: purchase, at: -10d 15:30, by: ex.ivo, summary: Laptop for Alex }
+  - step: { run: laptop-purchase, key: quote, at: -10d 16:00, by: ex.ivo, text: 'Quote for a developer laptop: 2,450 euro.' }
+  - step: { run: laptop-purchase, key: budget, at: -8d 11:00, by: ex.lotte, resolution: "Won't Fix", text: 'Too expensive for this role. Please ask a quote for the standard model.' }
+
+  # The release: acceptance rejected because of EX-1, reopened by the initiator, then accepted.
+  # Demo installation and release notes run side by side; approval waits for both.
   - start: { ref: release-run, project: PROC, process: release, at: -11d 09:00, by: admin, summary: Release and demonstrate the contact form }
   - step: { run: release-run, key: scope, at: -11d 10:00, by: admin, text: 'The list of changes and open issues is attached to the release notes.' }
-  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, text: 'Done, with one open finding: EX-1, the missing confirmation e-mail.' }
+  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, resolution: "Won't Fix", text: 'Not accepted: the confirmation e-mail is missing (EX-1).' }
+  - comment: { issue: release-run, at: -9d 16:20, by: admin, text: 'We release with EX-1 as a known issue; the retest on demo checks the fix before approval.' }
+  - reopen: { run: release-run, key: acceptance, at: -9d 16:21, by: admin }
+  - step: { run: release-run, key: acceptance, at: -9d 16:45, by: ex.tess, text: 'Accepted, with EX-1 as a known issue.' }
   - step: { run: release-run, key: packages, at: -7d 11:00, by: ex.daan, text: 'Release candidate 2.4.0-rc2: packages and build result are attached.' }
+  - step: { run: release-run, key: release-notes, at: -6d 10:00, by: ex.pim, text: 'Draft release notes are attached; EX-1 is listed under known limitations.' }
   - step: { run: release-run, key: demo-install, at: -5d 14:00, by: ex.bas, text: 'Installed on demo-1 and demo-2; version 2.4.0-rc2.' }
 
+  # The website update: review and translation side by side, the flyer skipped; finished.
   - start: { ref: hours-run, project: PROC, process: website, at: -8d 09:30, by: ex.eva, summary: Publish the new opening hours }
   - step: { run: hours-run, key: prepare, at: -8d 10:00, by: ex.eva, text: 'The new opening hours are ready in the editor.' }
+  - skip: { run: hours-run, key: flyer, at: -8d 10:05, by: ex.eva, reason: 'No new flyers this season.' }
   - step: { run: hours-run, key: review, at: -7d 09:15, by: ex.robin, text: 'Checked the text and the times; fine.' }
+  - step: { run: hours-run, key: translate, at: -7d 14:00, by: ex.hanna, text: 'The English page has the new times too.' }
   - step: { run: hours-run, key: publish, at: -6d 16:20, by: ex.bas, text: 'Published and checked on the live page; see EX-3.' }

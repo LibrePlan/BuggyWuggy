@@ -41,6 +41,7 @@ import org.buggywuggy.issue.IssueService;
 import org.buggywuggy.issue.IssueWorkflowService;
 import org.buggywuggy.issue.Status;
 import org.buggywuggy.mail.inbound.InboundMailService;
+import org.buggywuggy.process.ProcessDtos.SkipRequest;
 import org.buggywuggy.process.ProcessEngine;
 import org.buggywuggy.process.ProcessTemplateDtos.ProcessImportRequest;
 import org.buggywuggy.process.ProcessTemplateService;
@@ -422,6 +423,9 @@ public class ExampleData {
                 case "process" -> process(a);
                 case "start" -> start(a);
                 case "step" -> step(a);
+                case "reopen" -> processes.reopen(person(a.get("by").asString()), issueKey(a, "run"), stepKey(a));
+                case "skip" -> processes.skip(person(a.get("by").asString()), issueKey(a, "run"), stepKey(a),
+                        new SkipRequest(text(a, "reason")));
                 default -> throw new IllegalStateException("Unknown example action: " + name);
             }
         }
@@ -542,8 +546,17 @@ public class ExampleData {
                 if (s.has("description")) {
                     step.put("description", s.get("description").asString());
                 }
-                String assignee = s.get("assignee").asString();
-                step.put("assignee", assignee.equals("initiator") ? "initiator" : Map.of("user", assignee));
+                JsonNode assignee = s.get("assignee");
+                if (assignee.isObject()) {
+                    // { role: Testers }, as in a process file
+                    step.put("assignee", yaml.convertValue(assignee, Map.class));
+                } else {
+                    String who = assignee.asString();
+                    step.put("assignee", who.equals("initiator") ? "initiator" : Map.of("user", who));
+                }
+                if (s.has("duration")) {
+                    step.put("duration", s.get("duration").asString());
+                }
                 if (s.has("test")) {
                     step.put("test", testCaseNames.get(s.get("test").asString()));
                 }
@@ -569,18 +582,24 @@ public class ExampleData {
             runIds.put(a.get("ref").asString(), created.id());
         }
 
-        private void step(JsonNode a) {
-            BuggyWuggyPrincipal by = person(a.get("by").asString());
+        /** The issue key of the step {@code key} of the process run {@code run}. */
+        private String stepKey(JsonNode a) {
             long run = runIds.get(a.get("run").asString());
             long stepIssue = jdbc.queryForObject("""
                     select s.issue_id from process_step s join process_definition_step d on d.id = s.definition_step_id
                     where s.run_issue_id = :run and d.key = :key""",
                     new MapSqlParameterSource("run", run).addValue("key", a.get("key").asString()), Long.class);
-            String key = issues.get(by, String.valueOf(stepIssue)).key();
+            return issues.get(person("admin"), String.valueOf(stepIssue)).key();
+        }
+
+        private void step(JsonNode a) {
+            BuggyWuggyPrincipal by = person(a.get("by").asString());
+            String key = stepKey(a);
             if (a.has("text")) {
                 comments.create(by, key, new CreateCommentRequest(a.get("text").asString(), false, null), false);
             }
-            transition(key, by, Status.Category.DONE, null);
+            // With an unsuccessful resolution (Won't Fix) the step is rejected: the process escalates.
+            transition(key, by, Status.Category.DONE, text(a, "resolution"));
         }
 
         // --- lookups ------------------------------------------------------------------

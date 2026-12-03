@@ -10,7 +10,7 @@ people:
   - { username: ex.bas, name: Bas Mulder, email: bas@example.org, roles: [Developers] }
   - { username: ex.hanna, name: Hanna Bakker, email: hanna@example.org, roles: [Developers] }
   - { username: ex.ivo, name: Ivo Jansen, email: ivo@example.org, roles: [Developers] }
-  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers] }
+  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers, Budget managers] }
   - { username: ex.alex, name: Alex de Wit, email: alex@example.org, roles: [Developers] }
   - { username: ex.pim, name: Pim Kok, email: pim@example.org, roles: [Developers] }
   - { username: ex.mila, name: Mila Dekker, email: mila@example.org, roles: [Developers] }
@@ -31,7 +31,8 @@ projects:
   - key: PROC
     name: Voorbeeld met processen
     description: >-
-      Processen: de onboarding van een nieuwe medewerker, de vrijgave van het contactformulier
+      Processen met stappen naast elkaar: de onboarding van een nieuwe medewerker, de aankoop
+      van een laptop (afgewezen door de budgetbeheerder), de vrijgave van het contactformulier
       met de overdracht aan marketing, en een afgeronde website-update.
 
 story:
@@ -198,6 +199,15 @@ story:
   - transition: { issue: opening-hours, at: -6d 16:12, by: ex.eva, to: DONE, resolution: Done }
 
   # --- Processen ---------------------------------------------------------------------------------
+  - test-case:
+      ref: retest-proc
+      project: PROC
+      at: -14d 08:50
+      by: ex.tess
+      name: Bevestigingsmail na de oplossing
+      steps:
+        - action: Verstuur het formulier op de demo-omgeving met een testadres.
+          expected: Op dat adres komt precies één bevestigingsmail aan.
   - process:
       ref: onboarding
       project: PROC
@@ -206,11 +216,25 @@ story:
       name: Nieuwe medewerker
       description: Alles wat er voor en in de eerste week van een nieuwe medewerker moet gebeuren.
       steps:
-        - { key: start-date, summary: Startdatum en begeleider bevestigen, assignee: ex.hanna }
-        - { key: equipment, summary: 'Laptop, account en toegangsrechten voorbereiden', assignee: ex.ivo, after: [start-date] }
-        - { key: first-day, summary: Eerste werkdag plannen, assignee: ex.lotte, after: [equipment], description: 'Kennismakingen en een korte productintroductie.' }
-        - { key: access, summary: Toegang controleren en introductie volgen, assignee: ex.alex, after: [first-day] }
+        - { key: start-date, summary: Startdatum en begeleider bevestigen, assignee: ex.hanna, duration: 2d }
+        - { key: accounts, summary: Accounts aanmaken, assignee: ex.ivo, after: [start-date], duration: 3d, description: 'E-mail, netwerklogin en toegang tot de systemen op de lijst.' }
+        - { key: laptop, summary: Laptop klaarmaken, assignee: ex.ivo, after: [accounts], duration: 14d }
+        - { key: workplace, summary: 'Bureau, pas en sleutels regelen', assignee: ex.bas, after: [start-date], duration: 14d }
+        - { key: first-day, summary: Eerste werkdag plannen, assignee: ex.lotte, after: [laptop, workplace], description: 'Kennismakingen en een korte productintroductie.' }
+        - { key: access, summary: Inloggen en de toegang controleren, assignee: ex.alex, after: [first-day] }
         - { key: first-week, summary: Eerste week evalueren, assignee: ex.lotte, after: [access], description: 'Open punten krijgen een eigenaar en een vervolgdatum.' }
+  - process:
+      ref: purchase
+      project: PROC
+      at: -14d 09:10
+      by: admin
+      name: Aanvraag voor een aankoop
+      description: Iets kopen, van offerte tot levering. Zet wat en waarom in de omschrijving.
+      steps:
+        - { key: quote, summary: Offerte opvragen, assignee: initiator }
+        - { key: budget, summary: Budget goedkeuren, assignee: { role: Budget managers }, after: [quote] }
+        - { key: order, summary: Bestelling plaatsen, assignee: ex.ivo, after: [budget] }
+        - { key: receive, summary: Levering ontvangen en controleren, assignee: initiator, after: [order] }
   - process:
       ref: release
       project: PROC
@@ -220,14 +244,15 @@ story:
       description: Van de inhoud van een release tot de aankondiging ervan.
       steps:
         - { key: scope, summary: Release-inhoud vastleggen, assignee: initiator }
-        - { key: acceptance, summary: Acceptatietests uitvoeren, assignee: ex.tess, after: [scope] }
+        - { key: acceptance, summary: Acceptatietests uitvoeren, assignee: { role: Testers }, after: [scope] }
         - { key: packages, summary: Releasepackages bouwen en vastleggen, assignee: ex.daan, after: [acceptance] }
         - { key: demo-install, summary: Kandidaatversie op de demoservers installeren, assignee: ex.bas, after: [packages] }
-        - { key: demo-check, summary: Installatie en klantdialoog op demo controleren, assignee: ex.tess, after: [demo-install], test: retest-proc }
-        - { key: approve, summary: Vrijgave goedkeuren, assignee: initiator, after: [demo-check] }
-        - { key: handover, summary: Release overdragen aan marketing, assignee: ex.pim, after: [approve], description: 'Marketing ontvangt de release notes, demo-adressen, belangrijkste wijzigingen en bekende beperkingen.' }
-        - { key: prepare, summary: Aankondiging en demo voorbereiden, assignee: ex.mila, after: [handover], description: 'Schrijf de aankondiging, maak screenshots en controleer of het demoscript past bij de vrijgegeven versie.' }
-        - { key: publish, summary: Aankondiging goedkeuren en publiceren, assignee: ex.mila, after: [prepare], description: 'Laat de tekst beoordelen, plan de publicatie en leg de gepubliceerde links vast.' }
+        - { key: release-notes, summary: Release notes schrijven, assignee: ex.pim, after: [packages], description: 'Belangrijkste wijzigingen, bekende beperkingen en de demo-adressen.' }
+        - { key: demo-check, summary: Installatie en klantdialoog op demo controleren, assignee: { role: Testers }, after: [demo-install], test: retest-proc }
+        - { key: approve, summary: Vrijgave goedkeuren, assignee: initiator, after: [demo-check, release-notes] }
+        - { key: announcement, summary: Aankondiging schrijven, assignee: ex.mila, after: [approve] }
+        - { key: demo-script, summary: Demoscript en screenshots bijwerken, assignee: ex.pim, after: [approve] }
+        - { key: publish, summary: Aankondiging publiceren, assignee: ex.mila, after: [announcement, demo-script], description: 'Plan de publicatie en leg de gepubliceerde links vast.' }
   - process:
       ref: website
       project: PROC
@@ -237,29 +262,33 @@ story:
       description: Een wijziging van de website, beoordeeld voordat die live gaat.
       steps:
         - { key: prepare, summary: Wijziging voorbereiden, assignee: initiator }
-        - { key: review, summary: Tekst beoordelen, assignee: ex.robin, after: [prepare] }
-        - { key: publish, summary: Publiceren en de live pagina controleren, assignee: ex.bas, after: [review] }
-  - test-case:
-      ref: retest-proc
-      project: PROC
-      at: -14d 09:20
-      by: ex.tess
-      name: Bevestigingsmail na de oplossing
-      steps:
-        - action: Verstuur het formulier op de demo-omgeving met een testadres.
-          expected: Op dat adres komt precies één bevestigingsmail aan.
+        - { key: review, summary: Tekst beoordelen, assignee: ex.robin, after: [prepare], duration: 2d }
+        - { key: translate, summary: Engelse pagina bijwerken, assignee: ex.hanna, after: [prepare], duration: 3d }
+        - { key: flyer, summary: Gedrukte folder bijwerken, assignee: initiator, after: [prepare] }
+        - { key: publish, summary: Publiceren en de live pagina controleren, assignee: ex.bas, after: [review, translate] }
 
   - start: { ref: alex, project: PROC, process: onboarding, at: -12d 08:30, by: ex.hanna, summary: Start van nieuwe medewerker Alex }
   - step: { run: alex, key: start-date, at: -11d 11:30, by: ex.hanna, text: 'Alex begint maandag; Robin is de begeleider.' }
-  - step: { run: alex, key: equipment, at: -6d 15:00, by: ex.ivo, text: 'De laptop ligt klaar en de accounts en toegang zijn ingericht.' }
+  - step: { run: alex, key: accounts, at: -10d 14:00, by: ex.ivo, text: 'Accounts aangemaakt; Alex krijgt het wachtwoord op de eerste dag.' }
+  - step: { run: alex, key: workplace, at: -6d 15:00, by: ex.bas, text: 'Bureau naast Robin; pas en sleutels liggen bij de receptie.' }
+
+  - start: { ref: laptop-purchase, project: PROC, process: purchase, at: -10d 15:30, by: ex.ivo, summary: Laptop voor Alex }
+  - step: { run: laptop-purchase, key: quote, at: -10d 16:00, by: ex.ivo, text: 'Offerte voor een ontwikkellaptop: 2.450 euro.' }
+  - step: { run: laptop-purchase, key: budget, at: -8d 11:00, by: ex.lotte, resolution: "Won't Fix", text: 'Te duur voor deze functie. Vraag een offerte voor het standaardmodel.' }
 
   - start: { ref: release-run, project: PROC, process: release, at: -11d 09:00, by: admin, summary: Contactformulier vrijgeven en demonstreren }
   - step: { run: release-run, key: scope, at: -11d 10:00, by: admin, text: 'De lijst met wijzigingen en openstaande issues staat bij de release notes.' }
-  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, text: 'Afgerond, met één open bevinding: EX-1, de ontbrekende bevestigingsmail.' }
+  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, resolution: "Won't Fix", text: 'Niet geaccepteerd: de bevestigingsmail ontbreekt (EX-1).' }
+  - comment: { issue: release-run, at: -9d 16:20, by: admin, text: 'We geven vrij met EX-1 als bekend probleem; de hertest op demo controleert de oplossing vóór de goedkeuring.' }
+  - reopen: { run: release-run, key: acceptance, at: -9d 16:21, by: admin }
+  - step: { run: release-run, key: acceptance, at: -9d 16:45, by: ex.tess, text: 'Geaccepteerd, met EX-1 als bekend probleem.' }
   - step: { run: release-run, key: packages, at: -7d 11:00, by: ex.daan, text: 'Kandidaatversie 2.4.0-rc2: packages en buildresultaat staan erbij.' }
+  - step: { run: release-run, key: release-notes, at: -6d 10:00, by: ex.pim, text: 'Concept-release notes staan erbij; EX-1 staat onder de bekende beperkingen.' }
   - step: { run: release-run, key: demo-install, at: -5d 14:00, by: ex.bas, text: 'Geïnstalleerd op demo-1 en demo-2; versie 2.4.0-rc2.' }
 
   - start: { ref: hours-run, project: PROC, process: website, at: -8d 09:30, by: ex.eva, summary: Publiceer de aangepaste openingstijden }
   - step: { run: hours-run, key: prepare, at: -8d 10:00, by: ex.eva, text: 'De nieuwe openingstijden staan klaar in de editor.' }
+  - skip: { run: hours-run, key: flyer, at: -8d 10:05, by: ex.eva, reason: 'Dit seizoen geen nieuwe folders.' }
   - step: { run: hours-run, key: review, at: -7d 09:15, by: ex.robin, text: 'Tekst en tijden gecontroleerd; akkoord.' }
+  - step: { run: hours-run, key: translate, at: -7d 14:00, by: ex.hanna, text: 'De Engelse pagina heeft de nieuwe tijden ook.' }
   - step: { run: hours-run, key: publish, at: -6d 16:20, by: ex.bas, text: 'Gepubliceerd en gecontroleerd op de live pagina; zie EX-3.' }

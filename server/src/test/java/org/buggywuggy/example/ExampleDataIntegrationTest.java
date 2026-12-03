@@ -39,6 +39,15 @@ class ExampleDataIntegrationTest extends IntegrationTest {
         return id == null ? 0 : id;
     }
 
+    /** The steps of a process run, {@code key=STATE} in their order. */
+    private List<String> steps(String runSummary) {
+        return jdbc.queryForList("""
+                select d.key || '=' || s.state from process_step s
+                join process_definition_step d on d.id = s.definition_step_id
+                join issue r on r.id = s.run_issue_id where r.summary = ? order by s.position""", String.class,
+                runSummary);
+    }
+
     private String one(String sql, Object... args) {
         return jdbc.queryForObject(sql, String.class, args);
     }
@@ -83,19 +92,24 @@ class ExampleDataIntegrationTest extends IntegrationTest {
                 select r.outcome from issue_test_run r join issue i on i.id = r.issue_id
                 where i.summary like 'Valid submission%'""")).isEqualTo("FAILED");
 
-        // Processes: Alex's onboarding waits for Lotte, the release for Tess, the website update is done.
-        assertThat(jdbc.queryForList("""
-                select d.key || '=' || s.state from process_step s
-                join process_definition_step d on d.id = s.definition_step_id
-                join issue r on r.id = s.run_issue_id where r.summary = 'Start of new employee Alex'
-                order by s.position""", String.class))
-                .containsExactly("start-date=DONE", "equipment=DONE", "first-day=ACTIVE", "access=WAITING",
-                        "first-week=WAITING");
-        assertThat(jdbc.queryForList("""
-                select d.key || '=' || s.state from process_step s
-                join process_definition_step d on d.id = s.definition_step_id
-                join issue r on r.id = s.run_issue_id where r.summary = 'Release and demonstrate the contact form'
-                and s.state = 'ACTIVE'""", String.class)).containsExactly("demo-check=ACTIVE");
+        // Alex's onboarding: two branches after the start date; the first day waits for both.
+        assertThat(steps("Start of new employee Alex")).containsExactly("start-date=DONE", "accounts=DONE",
+                "laptop=ACTIVE", "workplace=DONE", "first-day=WAITING", "access=WAITING", "first-week=WAITING");
+        // The laptop purchase: the budget manager (a role) rejected it, so it is escalated.
+        assertThat(steps("Laptop for Alex")).containsExactly("quote=DONE", "budget=ESCALATED", "order=WAITING",
+                "receive=WAITING");
+        assertThat(one("""
+                select u.username from process_step s join issue i on i.id = s.issue_id
+                join user_account u on u.id = i.assignee_id join process_definition_step d on d.id = s.definition_step_id
+                join issue r on r.id = s.run_issue_id where r.summary = 'Laptop for Alex' and d.key = 'budget'"""))
+                .isEqualTo("ex.lotte");
+        // The release: acceptance rejected, reopened and done; the approval waits for two branches.
+        assertThat(steps("Release and demonstrate the contact form")).containsExactly("scope=DONE",
+                "acceptance=DONE", "packages=DONE", "demo-install=DONE", "release-notes=DONE", "demo-check=ACTIVE",
+                "approve=WAITING", "announcement=WAITING", "demo-script=WAITING", "publish=WAITING");
+        // The website update is finished, with the flyer skipped.
+        assertThat(steps("Publish the new opening hours")).containsExactly("prepare=DONE", "review=DONE",
+                "translate=DONE", "flyer=SKIPPED", "publish=DONE");
         assertThat(one("""
                 select s.category from issue i join status s on s.id = i.status_id
                 where i.summary = 'Publish the new opening hours'""")).isEqualTo("DONE");

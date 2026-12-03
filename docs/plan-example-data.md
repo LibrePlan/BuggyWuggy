@@ -9,7 +9,9 @@ A new installation is empty: a new administrator sees no issue, no test run and 
 and has to imagine what BuggyWuggy does. Three small example projects tell one story instead:
 a customer mails that the confirmation of the contact form does not arrive; the team reproduces
 it with a test, and the result holds up the release of a version. A process project adds the
-onboarding of an employee and a finished website update.
+onboarding of an employee (with the rejected purchase of their laptop) and a finished website
+update. The processes show steps side by side, roles as assignee, a rejection with reopen, an
+escalation and a skipped step (follow-up, 2026-12-03: the first version was only straight lines).
 
 ## Decisions (2026-12-03)
 
@@ -20,7 +22,7 @@ onboarding of an employee and a finished website update.
    `Accept-Language`). Example texts exist in English and Dutch; other languages use English
    until a translation is added.
 3. **Dates:** the story is spread over the last two weeks: the customer mailed ten days ago,
-   the test failed a week ago, `PROC-3` was finished last week.
+   the test failed a week ago, the website update was finished last week.
 4. **Keys:** `EX` (Example project), `TEST` (Example with tests), `PROC` (Example with
    processes).
 5. **Demo mode** also adds them at start-up, next to the `DEMO` project, when they are not
@@ -74,3 +76,16 @@ onboarding of an employee and a finished website update.
   English.
 - Try: `scripts/seed/example-data.sh` (none needed beyond setup), checklist
   `docs/checklists/example-data.md`.
+
+## Processes: what they show
+
+- **Steps side by side:** every process forks and joins (`after` with two steps).
+- **Roles:** *Testers* (only Tess) and *Budget managers* (only Lotte) in the example projects, so
+  a role step needs no question at the start.
+- **Rejection:** a step resolved with an unsuccessful resolution (*Won't Fix*) escalates; the
+  release's acceptance is reopened by the initiator (story action `reopen`), the purchase stays
+  escalated.
+- **Skipped:** the website update skips the flyer (story action `skip`).
+- **Deadlines** only on steps that are done or whose deadline lies in the future when the
+  examples are added: an overdue step escalates through the scheduler, with mail. The laptop
+  step's deadline passes a few days after the examples are added; from then on it is overdue.

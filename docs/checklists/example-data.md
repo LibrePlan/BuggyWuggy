@@ -17,11 +17,20 @@ administrator of the script's output.
 - [ ] TEST: the tab **Tests** has four test cases. The run *Valid submission on release
       candidate 2.4* failed at step 2 with the note *See EX-1*, and links to EX-1. The keyboard
       run is not started.
-- [ ] PROC-1 *Start of new employee Alex*: the **Process** panel shows two steps done, *Plan the
-      first working day* active for Lotte Meijer, two waiting.
-- [ ] The release run: four steps done, *Check installation and customer dialogue on demo*
-      active for Tess with the steps of the retest on its issue; the rest waiting.
-- [ ] *Publish the new opening hours*: all three steps done, the process issue resolved.
+- [ ] *Start of new employee Alex*: the **Process** panel shows two branches after the start
+      date: *Create the accounts* (done) → *Prepare the laptop* (active, Ivo, with a deadline in
+      a few days), and *Arrange a desk, badge and keys* (done). *Plan the first working day*
+      waits for both.
+- [ ] *Laptop for Alex* (Purchase request): *Approve the budget* went to Lotte through the role
+      *Budget managers*, was rejected (*Won't Fix*) and the process is escalated, waiting for Ivo
+      to reopen or change it.
+- [ ] The release run: *Run the acceptance tests* (role *Testers*: Tess) was rejected, the
+      administrator commented and reopened it, Tess finished it. *Install on demo* and *Write the
+      release notes* ran side by side; *Check installation and customer dialogue on demo* is
+      active with the retest steps on its issue; *Approve the release* waits for it and the
+      release notes. After approval, announcement and demo script go side by side.
+- [ ] *Publish the new opening hours*: review and English page side by side, *Update the
+      printed flyer* skipped with its reason, the process issue resolved.
 - [ ] **Activity** and the issue history show the past dates, not today.
 - [ ] Administration → E-mail → outbox (or the mail log): no mail was sent or queued for the
       examples. No webhook delivery for them.
