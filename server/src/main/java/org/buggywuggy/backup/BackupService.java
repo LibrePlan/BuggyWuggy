@@ -23,9 +23,12 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.sql.DataSource;
+import org.buggywuggy.ai.AiServerKey;
+import org.buggywuggy.common.SecretKeys;
 import org.buggywuggy.demo.DemoMode;
 import org.buggywuggy.security.twofactor.TwoFactorKey;
 import org.buggywuggy.webhook.WebhookKey;
@@ -57,12 +60,13 @@ public class BackupService {
     private final String commit;
     private final TwoFactorKey twoFactorKey;
     private final WebhookKey webhookKey;
+    private final AiServerKey aiServerKey;
     private final JsonMapper json;
     private final Clock clock;
 
     public BackupService(DataSource dataSource, @Value("${buggywuggy.data-dir}") Path dataDir, DemoMode demo,
             ObjectProvider<BuildProperties> build, ObjectProvider<GitProperties> git, TwoFactorKey twoFactorKey,
-            WebhookKey webhookKey, JsonMapper json, Clock clock) {
+            WebhookKey webhookKey, AiServerKey aiServerKey, JsonMapper json, Clock clock) {
         this.dataSource = dataSource;
         this.attachmentsRoot = dataDir.toAbsolutePath().normalize().resolve("attachments");
         this.demo = demo;
@@ -72,6 +76,7 @@ public class BackupService {
         this.commit = g == null ? null : g.getShortCommitId();
         this.twoFactorKey = twoFactorKey;
         this.webhookKey = webhookKey;
+        this.aiServerKey = aiServerKey;
         this.json = json;
         this.clock = clock;
     }
@@ -81,10 +86,19 @@ public class BackupService {
         return version;
     }
 
+    /** Where each key for secrets comes from, for Administration → Backup. */
+    List<BackupDtos.KeySource> keySources() {
+        return Stream.of(twoFactorKey, webhookKey, aiServerKey).map(k -> {
+            SecretKeys.Resolved r = k.source();
+            return new BackupDtos.KeySource(k.spec().name(), r.source(), r.where());
+        }).toList();
+    }
+
     Map<String, String> secretKeyFingerprints() {
         Map<String, String> keys = new LinkedHashMap<>();
         keys.put("two-factor", twoFactorKey.fingerprint());
         keys.put("webhook", webhookKey.fingerprint());
+        keys.put("ai-server", aiServerKey.fingerprint());
         return keys;
     }
 

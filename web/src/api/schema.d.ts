@@ -4888,6 +4888,13 @@ export interface components {
             codeRequired: boolean;
             /** Format: int32 */
             recentLoginMinutes: number;
+            keys: components["schemas"]["KeySource"][];
+        };
+        KeySource: {
+            name: string;
+            /** @enum {string} */
+            source: "ENVIRONMENT" | "FILE" | "DIRECTORY" | "NONE";
+            where: string;
         };
     };
     responses: never;

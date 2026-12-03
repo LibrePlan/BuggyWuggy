@@ -7,7 +7,10 @@ package org.buggywuggy.security.twofactor;
 
 import java.nio.file.Path;
 import org.buggywuggy.common.SecretKeyFile;
+import org.buggywuggy.common.SecretKeys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,7 +20,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class TwoFactorKey extends SecretKeyFile {
 
-    public TwoFactorKey(@Value("${buggywuggy.data-dir}") Path dataDir) {
-        super(dataDir, "two-factor", "two-factor");
+    /** Only the secrets directory (tests). */
+    public TwoFactorKey(Path dataDir) {
+        super(dataDir, SecretKeys.TWO_FACTOR);
+    }
+
+    @Autowired
+    public TwoFactorKey(@Value("${buggywuggy.data-dir}") Path dataDir, Environment environment) {
+        super(dataDir, SecretKeys.TWO_FACTOR, environment::getProperty);
     }
 }

@@ -134,10 +134,15 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         admin.post("/api/v1/admin/webhooks", """
                 {"name": "CI", "url": "https://ci.example.org/hook", "events": ["issue.created"],
                  "allProjects": true, "active": true}""");
+        jdbc.update("""
+                insert into application_setting (key, value) values ('ai-server.api-key', '"x"')
+                on conflict (key) do nothing""");
         byte[] backup = admin.download("/api/v1/admin/backup").body();
+        jdbc.update("delete from application_setting where key = 'ai-server.api-key'");
         byte[] otherServer = rewrite(backup, "manifest.json", m -> new String(m, StandardCharsets.UTF_8)
                 .replaceAll("\"two-factor\" : \"[0-9a-f]+\"", "\"two-factor\" : \"" + "0".repeat(64) + "\"")
                 .replaceAll("\"webhook\" : \"[0-9a-f]+\"", "\"webhook\" : \"" + "1".repeat(64) + "\"")
+                .replaceAll("\"ai-server\" : \"[0-9a-f]+\"", "\"ai-server\" : \"" + "2".repeat(64) + "\"")
                 .getBytes(StandardCharsets.UTF_8));
 
         var check = admin.postBytes("/api/v1/admin/restore", "application/zip", otherServer);
@@ -151,6 +156,11 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         assertThat(jdbc.queryForObject("select count(*) from user_two_factor", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from webhook where active", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from webhook", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from application_setting where key = 'ai-server.api-key'",
+                Integer.class)).isZero();
+        // The fingerprints of this installation's keys stay recorded, not those of the backup.
+        assertThat(jdbc.queryForObject("select value ->> 'two-factor' from application_setting where key = 'secrets.keys'",
+                String.class)).isNotEqualTo("0".repeat(64)).hasSize(64);
     }
 
     @Test

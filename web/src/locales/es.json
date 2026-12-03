@@ -940,7 +940,20 @@
       "intro": "Una copia de seguridad contiene todos los datos de BuggyWuggy: la base de datos y los archivos adjuntos. Úsalo para mover BuggyWuggy a otro servidor, para hacer una copia de prueba, o para volver después de un error. Para copias de seguridad regulares, utilice pg_dump y una copia del directorio de datos (véase la guía de instalación).",
       "backupTitle": "Datos de copia de seguridad",
       "backupText": "Descarga un archivo zip con la base de datos y todos los archivos adjuntos, hecho mientras BuggyWuggy sigue funcionando. Tiene todas las contraseñas, dirección de correo electrónico y edición restringida: mantenerlo tan seguro como el propio servidor.",
-      "backupSecrets": "Las claves en la carpeta de secretos del directorio de datos no están en la copia de seguridad. En este servidor, una restauración mantiene el segundo factor de acceso de todos y los secretos de Webhook; en otro servidor se reinician, a menos que usted copiar esa carpeta también.",
+      "backupSecrets": "Las claves de los secretos de la base de datos (segundo factor de acceso, webhooks, servidor de IA) no están en la copia de seguridad. En este servidor, una restauración mantiene el segundo factor de acceso de todos y los secretos de los webhooks; en otro servidor se restablecen, salvo que tenga las mismas claves.",
+      "keysTitle": "Claves de los secretos",
+      "keysHelp": "Guarde estas claves en un lugar seguro, aparte de las copias de seguridad. Sin ellas, los secretos que cifran no se pueden leer y BuggyWuggy no arranca. Consulte «Claves de los secretos» en la guía de instalación.",
+      "keyName": {
+        "two-factor": "Segundo factor de acceso",
+        "webhook": "Webhooks",
+        "ai-server": "Servidor de IA"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Variable de entorno",
+        "FILE": "Archivo (…_FILE)",
+        "DIRECTORY": "Carpeta de secretos",
+        "NONE": "Falta"
+      },
       "backup": "Datos de copia de seguridad",
       "restoreTitle": "Recuperar datos",
       "restoreText": "Sustitúyase todos los datos y archivos adjuntos de este BuggyWuggy con los de una copia de seguridad. La cremallera se comprueba primero; nada cambia hasta que confirmas.",

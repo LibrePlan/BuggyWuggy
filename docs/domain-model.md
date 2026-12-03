@@ -69,7 +69,8 @@ Case-insensitive uniqueness via a unique index on `lower(username)` / `lower(ema
 ### `user_two_factor`, `user_recovery_code`
 Two-factor login (TOTP), used when `buggywuggy.security.two-factor.enabled` is on.
 - `user_two_factor(user_id pk fk, secret, enrolled_at, last_step)` — the TOTP secret, encrypted
-  with AES-256-GCM under `<data dir>/secrets/two-factor.key` (nonce + ciphertext + tag, the
+  with AES-256-GCM under the two-factor key ("Keys for secrets" in installation.md; nonce +
+  ciphertext + tag, the
   user id bound as associated data); `last_step` is the last accepted 30-second step, so a code
   is never accepted twice. No row: the user goes through the enrollment wizard at the next
   login. An administrator reset deletes the row.

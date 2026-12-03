@@ -940,7 +940,20 @@
       "intro": "Une sauvegarde contient toutes les données de BuggyWuggy : la base de données et les fichiers joints. Utilisez-le pour déplacer BuggyWuggy vers un autre serveur, pour faire une copie de test, ou pour revenir après une erreur. Pour les sauvegardes régulières, utilisez pg_dump et une copie du répertoire de données (voir le guide d'installation).",
       "backupTitle": "Données de sauvegarde",
       "backupText": "Téléchargez un fichier zip avec la base de données et toutes les pièces jointes, faites pendant que BuggyWuggy continue à fonctionner. Il détient chaque mot de passe hash, adresse e-mail et problème restreint : gardez-le aussi sûr que le serveur lui-même.",
-      "backupSecrets": "Les clés du dossier secrets du répertoire de données ne sont pas dans la sauvegarde. Sur ce serveur, une restauration conserve la connexion de chacun de second facteur et les secrets de webhook; sur un autre serveur, ils sont réinitialisés, à moins que vous ne copiez ce dossier aussi.",
+      "backupSecrets": "Les clés des secrets de la base de données (connexion à second facteur, webhooks, serveur d'IA) ne sont pas dans la sauvegarde. Sur ce serveur, une restauration conserve la connexion à second facteur de chacun et les secrets des webhooks ; sur un autre serveur, ils sont réinitialisés, sauf s'il a les mêmes clés.",
+      "keysTitle": "Clés des secrets",
+      "keysHelp": "Conservez ces clés en lieu sûr, séparément des sauvegardes. Sans elles, les secrets qu'elles chiffrent sont illisibles ; BuggyWuggy ne démarre alors pas. Voir « Clés des secrets » dans le guide d'installation.",
+      "keyName": {
+        "two-factor": "Connexion à second facteur",
+        "webhook": "Webhooks",
+        "ai-server": "Serveur d'IA"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Variable d'environnement",
+        "FILE": "Fichier (…_FILE)",
+        "DIRECTORY": "Dossier secrets",
+        "NONE": "Absente"
+      },
       "backup": "Données de sauvegarde",
       "restoreTitle": "Restaurer les données",
       "restoreText": "Remplace toutes les données et pièces jointes de ce BuggyWuggy par celles d'une sauvegarde. La fermeture éclair est cochée en premier; rien ne change jusqu'à ce que vous confirmiez.",

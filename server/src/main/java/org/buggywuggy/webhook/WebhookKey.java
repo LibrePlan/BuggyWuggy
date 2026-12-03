@@ -7,7 +7,10 @@ package org.buggywuggy.webhook;
 
 import java.nio.file.Path;
 import org.buggywuggy.common.SecretKeyFile;
+import org.buggywuggy.common.SecretKeys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,7 +20,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class WebhookKey extends SecretKeyFile {
 
-    public WebhookKey(@Value("${buggywuggy.data-dir}") Path dataDir) {
-        super(dataDir, "webhook", "webhook");
+    /** Only the secrets directory (tests). */
+    public WebhookKey(Path dataDir) {
+        super(dataDir, SecretKeys.WEBHOOK);
+    }
+
+    @Autowired
+    public WebhookKey(@Value("${buggywuggy.data-dir}") Path dataDir, Environment environment) {
+        super(dataDir, SecretKeys.WEBHOOK, environment::getProperty);
     }
 }
