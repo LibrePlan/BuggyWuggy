@@ -235,6 +235,11 @@ class TestRunIntegrationTest extends IssueTestSupport {
         var toTest = dev.patch("/api/v1/issues/" + task, """
                 {"issueTypeId": %d}""".formatted(typeId("Test")));
         assertThat(toTest.<String>json("$.code")).isEqualTo("issue.type-change-test");
+        // The hierarchy options say the same (docs/plan-issue-hierarchy-edit.md).
+        assertThat(dev.get("/api/v1/issues/" + key + "/hierarchy").<List<String>>json(
+                "$.types[?(@.allowed == true)].type.name")).containsExactly("Test");
+        assertThat(dev.get("/api/v1/issues/" + task + "/hierarchy").<List<String>>json(
+                "$.types[?(@.type.name == 'Test')].reason")).containsExactly(toTest.<String>json("$.detail"));
 
         // A move keeps steps and results, without the test case of the old project.
         createProject(admin, "OT", "Other");

@@ -308,6 +308,32 @@
       "movedTo": "Esta incidencia se ha movido a <issue>{{key}}</issue>. Está cerrada de forma definitiva y solo enlaza con su nueva ubicación.",
       "mailboxChanges": "Las respuestas por correo electrónico pasarán por correo {{to}} del nuevo proyecto en lugar de {{from}}.",
       "mailboxStays": "El nuevo proyecto no tiene buzón de correo: las respuestas por correo electrónico siguen pasando por correo {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Tipo o padre",
+      "help": "Cambie el tipo de la incidencia, su épica o la incidencia de la que es subtarea.",
+      "noPermission": "Para cambiar el tipo o el padre se necesita el permiso Editar las cuestiones.",
+      "title": "Tipo o padre de {{key}}",
+      "epic": "Épica",
+      "epicPlaceholder": "Sin épica: escriba para buscar una",
+      "parent": "Incidencia padre",
+      "parentPlaceholder": "Clave o palabras",
+      "epicHasNoParent": "Una épica no tiene padre.",
+      "parentRequired": "Una subtarea necesita una incidencia padre.",
+      "effectType": "Tipo: {{from}} → {{to}}",
+      "effectParent": "Padre: {{from}} → {{to}}",
+      "none": "ninguno",
+      "nothing": "Todavía no cambia nada.",
+      "done": "{{key}} modificada",
+      "addExisting": "Añadir una incidencia existente",
+      "addTitle": "Añadir una incidencia existente a {{epic}}",
+      "issue": "Incidencia",
+      "add": "Añadir",
+      "added": "{{key}} añadida a {{epic}}",
+      "alreadyIn": "{{key}} ya está en {{epic}}.",
+      "movesFrom": "{{key}} está ahora en la épica {{from}}; pasa a {{epic}}.",
+      "notFound": "La incidencia {{key}} no existe.",
+      "notStandard": "{{key}} no es una historia, funcionalidad, tarea o bug de este proyecto."
     }
   },
   "history": {

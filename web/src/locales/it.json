@@ -308,6 +308,32 @@
       "movedTo": "Questa segnalazione è stata spostata in <issue>{{key}}</issue>. È chiusa definitivamente e rimanda soltanto alla nuova posizione.",
       "mailboxChanges": "Le risposte via e-mail passeranno attraverso mailbox {{to}} del nuovo progetto invece di {{from}}.",
       "mailboxStays": "Il nuovo progetto non ha mailbox: le risposte via e-mail continuano a passare attraverso mailbox {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Tipo o padre",
+      "help": "Cambia il tipo della segnalazione, il suo epic o la segnalazione di cui è una sottoattività.",
+      "noPermission": "Per cambiare il tipo o il padre serve il permesso Modifica dei problemi.",
+      "title": "Tipo o padre di {{key}}",
+      "epic": "Epic",
+      "epicPlaceholder": "Nessun epic: digita per cercarne uno",
+      "parent": "Segnalazione padre",
+      "parentPlaceholder": "Chiave o parole",
+      "epicHasNoParent": "Un epic non ha un padre.",
+      "parentRequired": "Una sottoattività ha bisogno di una segnalazione padre.",
+      "effectType": "Tipo: {{from}} → {{to}}",
+      "effectParent": "Padre: {{from}} → {{to}}",
+      "none": "nessuno",
+      "nothing": "Per ora non cambia nulla.",
+      "done": "{{key}} modificata",
+      "addExisting": "Aggiungi una segnalazione esistente",
+      "addTitle": "Aggiungi una segnalazione esistente a {{epic}}",
+      "issue": "Segnalazione",
+      "add": "Aggiungi",
+      "added": "{{key}} aggiunta a {{epic}}",
+      "alreadyIn": "{{key}} è già in {{epic}}.",
+      "movesFrom": "{{key}} è ora nell’epic {{from}}; passa a {{epic}}.",
+      "notFound": "La segnalazione {{key}} non esiste.",
+      "notStandard": "{{key}} non è una story, una funzionalità, un’attività o un bug di questo progetto."
     }
   },
   "history": {

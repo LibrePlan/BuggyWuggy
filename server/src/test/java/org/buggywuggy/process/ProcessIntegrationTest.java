@@ -508,6 +508,13 @@ class ProcessIntegrationTest extends IssueTestSupport {
         long stepVersion = ((Number) admin.get("/api/v1/issues/" + pick).json("$.version")).longValue();
         assertThat(admin.patch("/api/v1/issues/" + pick, "{\"version\": %d, \"parent\": \"%s\"}"
                 .formatted(stepVersion, task)).<String>json("$.code")).isEqualTo("issue.parent-change-process");
+        // The hierarchy options say the same (docs/plan-issue-hierarchy-edit.md).
+        var stepOptions = admin.get("/api/v1/issues/" + pick + "/hierarchy");
+        assertThat(stepOptions.<Boolean>json("$.parentChangeable")).isFalse();
+        assertThat(stepOptions.<String>json("$.parentReason")).isEqualTo("A step of a process stays a sub-task of its process.");
+        assertThat(stepOptions.<List<String>>json("$.types[?(@.allowed == true)].type.name")).containsExactly("Sub-task");
+        assertThat(admin.get("/api/v1/issues/" + run + "/hierarchy").<List<String>>json(
+                "$.types[?(@.allowed == true)].type.name")).containsExactly("Process");
     }
 
     // --- hidden steps --------------------------------------------------------------------

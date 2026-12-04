@@ -303,6 +303,32 @@
       "movedTo": "This issue was moved to <issue>{{key}}</issue>. It is closed for good and only points to its new place.",
       "mailboxChanges": "Answers by e-mail will go through mailbox {{to}} of the new project instead of {{from}}.",
       "mailboxStays": "The new project has no mailbox: answers by e-mail keep going through mailbox {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Type or parent",
+      "help": "Change the issue's type, its epic, or the issue it is a sub-task of.",
+      "noPermission": "Changing the type or parent needs the permission Edit issues.",
+      "title": "Type or parent of {{key}}",
+      "epic": "Epic",
+      "epicPlaceholder": "No epic: type to search for one",
+      "parent": "Parent issue",
+      "parentPlaceholder": "Key or words",
+      "epicHasNoParent": "An epic has no parent.",
+      "parentRequired": "A sub-task needs a parent issue.",
+      "effectType": "Type: {{from}} → {{to}}",
+      "effectParent": "Parent: {{from}} → {{to}}",
+      "none": "none",
+      "nothing": "Nothing changes yet.",
+      "done": "{{key}} changed",
+      "addExisting": "Add existing issue",
+      "addTitle": "Add an existing issue to {{epic}}",
+      "issue": "Issue",
+      "add": "Add",
+      "added": "{{key}} added to {{epic}}",
+      "alreadyIn": "{{key}} is already in {{epic}}.",
+      "movesFrom": "{{key}} is now in epic {{from}}; it moves to {{epic}}.",
+      "notFound": "Issue {{key}} does not exist.",
+      "notStandard": "{{key}} is not a story, feature, task or bug of this project."
     }
   },
   "history": {

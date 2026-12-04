@@ -182,6 +182,17 @@ public final class IssueDtos {
      * values. When {@code version} is given, the update fails with 409 if the issue has been
      * changed in the meantime.
      */
+    /**
+     * What an issue's type and parent may change to (docs/plan-issue-hierarchy-edit.md): every
+     * issue type, allowed or not with the reason, and whether the parent may change.
+     */
+    public record HierarchyOptions(List<TypeOption> types, boolean parentChangeable,
+            @ApiNullable String parentReason) {
+    }
+
+    public record TypeOption(IssueTypeRef type, boolean allowed, @ApiNullable String reason) {
+    }
+
     public record UpdateIssueRequest(
             Long version,
             @Size(min = 1, max = 255) String summary,

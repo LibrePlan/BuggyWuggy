@@ -81,6 +81,13 @@ public class IssueController {
         return issueService.get(user, idOrKey);
     }
 
+    /** Which types the issue may get and whether its parent may change (docs/plan-issue-hierarchy-edit.md). */
+    @GetMapping("/api/v1/issues/{idOrKey}/hierarchy")
+    public IssueDtos.HierarchyOptions hierarchy(@AuthenticationPrincipal BuggyWuggyPrincipal user,
+            @PathVariable String idOrKey) {
+        return issueService.hierarchy(user, idOrKey);
+    }
+
     @PatchMapping("/api/v1/issues/{idOrKey}")
     public IssueResponse update(@AuthenticationPrincipal BuggyWuggyPrincipal user, @PathVariable String idOrKey,
             @Valid @RequestBody UpdateIssueRequest request) {

@@ -26,8 +26,11 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.buggywuggy.attachment.AttachmentFiles;
 import org.buggywuggy.notification.IssueEvents;
+import org.buggywuggy.common.ApiException;
 import org.buggywuggy.common.PageResponse;
 import org.buggywuggy.issue.IssueDtos.ChildIssueRef;
+import org.buggywuggy.issue.IssueDtos.HierarchyOptions;
+import org.buggywuggy.issue.IssueDtos.TypeOption;
 import org.buggywuggy.issue.IssueDtos.CreateIssueRequest;
 import org.buggywuggy.issue.IssueDtos.IssueRef;
 import org.buggywuggy.issue.IssueDtos.IssueResponse;
@@ -66,6 +69,8 @@ import org.buggywuggy.user.UserGroup;
 import org.buggywuggy.user.UserGroupRepository;
 import org.buggywuggy.user.UserService;
 import org.buggywuggy.workflow.WorkflowService;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -114,6 +119,7 @@ public class IssueService {
     private final IssueVisibility visibility;
     private final TestRuns testRuns;
     private final ProcessRuns processRuns;
+    private final MessageSource messages;
 
     public IssueService(IssueRepository issues, IssueTypeRepository issueTypes, PriorityRepository priorities,
             StatusRepository statuses, ComponentRepository components, ProjectService projects,
@@ -121,7 +127,9 @@ public class IssueService {
             WorkflowService workflows, IssueFieldStore fields, IssueHistory history,
             NamedParameterJdbcTemplate jdbc, Clock clock, IssueSearchService search,
             AttachmentFiles attachmentFiles, IssueEvents events, TimeEntryService timeEntries,
-            UserGroupRepository groups, IssueVisibility visibility, TestRuns testRuns, ProcessRuns processRuns) {
+            UserGroupRepository groups, IssueVisibility visibility, TestRuns testRuns, ProcessRuns processRuns,
+            MessageSource messages) {
+        this.messages = messages;
         this.processRuns = processRuns;
         this.visibility = visibility;
         this.testRuns = testRuns;
@@ -522,28 +530,19 @@ public class IssueService {
                 : request.parent() != null ? resolveParent(access.project(), request.parent())
                 : oldParent;
 
-        if (type.getHierarchyLevel() != oldType.getHierarchyLevel() && issues.hasChildren(issue.getId())) {
-            throw badRequest("issue.type-change-has-children", type.getName());
+        ApiException typeProblem = typeChangeProblem(issue, type, access.project().project().getWorkflowSchemeId());
+        if (typeProblem != null) {
+            throw typeProblem;
         }
         validateParent(issue, type, parent);
-        if (!java.util.Objects.equals(parent == null ? null : parent.getId(),
-                oldParent == null ? null : oldParent.getId()) && processRuns.isStep(issue.getId())) {
-            throw badRequest("issue.parent-change-process");
+        if (!Objects.equals(idOf(parent), idOf(oldParent))) {
+            ApiException parentProblem = parentChangeProblem(issue);
+            if (parentProblem != null) {
+                throw parentProblem;
+            }
         }
 
         if (!type.getId().equals(oldType.getId())) {
-            // A run keeps its type, and no other issue becomes a run (docs/plan-test-runs.md).
-            if (TestRuns.isTestType(type) || testRuns.isRun(issue.getId())) {
-                throw badRequest("issue.type-change-test");
-            }
-            // Nor for processes and their steps (docs/plan-processes.md).
-            if (ProcessRuns.isProcessType(type) || processRuns.isPart(issue.getId())) {
-                throw badRequest("issue.type-change-process");
-            }
-            long workflowId = workflows.workflowFor(access.project().project().getWorkflowSchemeId(), type.getId());
-            if (!workflows.containsStatus(workflowId, issue.getStatus().getId())) {
-                throw badRequest("issue.type-change-workflow", type.getName());
-            }
             changes.record(Fields.ISSUE_TYPE, oldType.getId(), oldType.getName(), type.getId(), type.getName());
             issue.setIssueType(type);
         }
@@ -553,6 +552,65 @@ public class IssueService {
                     idOf(parent), keyOf(projectKey, parent));
             issue.setParent(parent);
         }
+    }
+
+    /**
+     * Why an issue cannot get another type, or null when it can (the same type always can).
+     * Used by the update and by {@link #hierarchy}, so that both say the same.
+     */
+    private ApiException typeChangeProblem(Issue issue, IssueType type, long workflowSchemeId) {
+        IssueType oldType = issue.getIssueType();
+        if (type.getId().equals(oldType.getId())) {
+            return null;
+        }
+        if (type.getHierarchyLevel() != oldType.getHierarchyLevel() && issues.hasChildren(issue.getId())) {
+            return badRequest("issue.type-change-has-children", type.getName());
+        }
+        // A run keeps its type, and no other issue becomes a run (docs/plan-test-runs.md).
+        if (TestRuns.isTestType(type) || testRuns.isRun(issue.getId())) {
+            return badRequest("issue.type-change-test");
+        }
+        // Nor for processes and their steps (docs/plan-processes.md).
+        if (ProcessRuns.isProcessType(type) || processRuns.isPart(issue.getId())) {
+            return badRequest("issue.type-change-process");
+        }
+        long workflowId = workflows.workflowFor(workflowSchemeId, type.getId());
+        if (!workflows.containsStatus(workflowId, issue.getStatus().getId())) {
+            return badRequest("issue.type-change-workflow", type.getName());
+        }
+        return null;
+    }
+
+    /** Why an issue's parent cannot change, or null when it can. */
+    private ApiException parentChangeProblem(Issue issue) {
+        return processRuns.isStep(issue.getId()) ? badRequest("issue.parent-change-process") : null;
+    }
+
+    /**
+     * Which types an issue may get and whether its parent may change, each with the reason when
+     * not (docs/plan-issue-hierarchy-edit.md). The same checks as the update; which parent fits
+     * a type is left to the hierarchy rules of {@link #validateParent}.
+     */
+    @Transactional(readOnly = true)
+    public HierarchyOptions hierarchy(BuggyWuggyPrincipal user, String idOrKey) {
+        IssueAccess access = access(user, idOrKey);
+        Issue issue = access.issue();
+        Project project = access.project().project();
+        ApiException general = project.isArchived() ? conflict("project.archived", project.getProjectKey())
+                : !access.project().has(ProjectPermission.EDIT_ISSUE) ? forbidden("issue.hierarchy-permission")
+                : null;
+        List<TypeOption> types = issueTypes.findAllOrdered().stream().map(type -> {
+            ApiException problem = general != null ? general
+                    : typeChangeProblem(issue, type, project.getWorkflowSchemeId());
+            return new TypeOption(IssueTypeRef.of(type), problem == null, text(problem));
+        }).toList();
+        ApiException parentProblem = general != null ? general : parentChangeProblem(issue);
+        return new HierarchyOptions(types, parentProblem == null, text(parentProblem));
+    }
+
+    private String text(ApiException problem) {
+        return problem == null ? null
+                : messages.getMessage(problem.messageKey(), problem.args(), LocaleContextHolder.getLocale());
     }
 
     /**

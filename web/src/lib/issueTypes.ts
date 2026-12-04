@@ -23,3 +23,12 @@ export function childTypes<T extends Leveled>(types: readonly T[], parentLevel: 
   if (parentLevel <= SUBTASK) return [];
   return types.filter((t) => t.hierarchyLevel === parentLevel - 1);
 }
+
+/**
+ * The level a parent of an issue of this level has: an epic for a standard issue, a standard
+ * issue for a sub-task, none (null) for an epic.
+ */
+export function parentLevel(level: number): number | null {
+  if (level >= EPIC) return null;
+  return level + 1;
+}

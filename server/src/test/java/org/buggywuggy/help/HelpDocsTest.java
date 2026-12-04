@@ -100,10 +100,11 @@ class HelpDocsTest {
     void aGuideTakesTheTranslationPerFileAndEnglishForTheRest() {
         var page = docs.page("user-guide", "nl").orElseThrow();
         assertThat(page.language()).isEqualTo("nl");
+        // Whether the real translations are outdated depends on the last change of the English
+        // guide (allowed, shown with a note); the qx fixtures below test that.
         assertThat(page.parts()).extracting(HelpDocs.HelpPart::file, HelpDocs.HelpPart::language,
-                HelpDocs.HelpPart::outdated, HelpDocs.HelpPart::machine)
-                .containsExactly(tuple("user-guide.md", "nl", false, true),
-                        tuple("taskwarrior.md", "nl", false, false));
+                HelpDocs.HelpPart::machine)
+                .containsExactly(tuple("user-guide.md", "nl", true), tuple("taskwarrior.md", "nl", false));
         assertThat(page.parts().get(1).title()).isEqualTo("TaskWarrior-urgentie");
         assertThat(page.parts().get(1).anchor()).isEqualTo("taskwarrior--taskwarrior-urgency");
         // The explicit anchors keep the English ids; the source line and {#…} are not shown.

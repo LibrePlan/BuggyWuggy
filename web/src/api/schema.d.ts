@@ -2308,6 +2308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{idOrKey}/hierarchy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["hierarchy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issue-types": {
         parameters: {
             query?: never;
@@ -4874,6 +4890,16 @@ export interface components {
             fromText: string | null;
             to: string | null;
             toText: string | null;
+        };
+        HierarchyOptions: {
+            types: components["schemas"]["TypeOption"][];
+            parentChangeable: boolean;
+            parentReason: string | null;
+        };
+        TypeOption: {
+            type: components["schemas"]["IssueTypeRef"];
+            allowed: boolean;
+            reason: string | null;
         };
         IssueTypeResponse: {
             /** Format: int64 */
@@ -9894,6 +9920,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    hierarchy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HierarchyOptions"];
                 };
             };
         };

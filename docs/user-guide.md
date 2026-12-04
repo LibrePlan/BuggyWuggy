@@ -141,6 +141,7 @@ Choose **Create issue** on a project page. Fill in:
 | Field | |
 |---|---|
 | **Type** | Required. Task is preselected. |
+| **Epic** | For a story, feature, task or bug: the epic it belongs to. Optional; it can also be set later ([Changing the type or parent](#changing-the-type-or-parent)). |
 | **Summary** | Required. One line that says what the issue is about. |
 | **Description** | Details: steps to reproduce, expected and actual behaviour, background. |
 | **Priority** | Medium unless you choose otherwise. |
@@ -310,6 +311,36 @@ Epic                  – a large piece of work
 
 The children are listed on the parent's page with their status, and the parent is shown in
 the breadcrumbs of each child.
+
+When you create a story, feature, task or bug with **Create issue**, you can choose its
+**Epic** right away.
+
+### Changing the type or parent
+
+An issue that should have been a sub-task, or should have been in an epic, can be fixed
+afterwards. Choose **Type or parent** on the issue (or the pencil next to its type, or the
+small tree icon on its card on the board). The dialog has the **Type**, and below it the field
+that fits the type:
+
+- **Epic** for a story, feature, task or bug: the epic it belongs to, or empty for none;
+- **Parent issue** for a sub-task: the story, feature, task or bug it is a step of;
+- nothing for an epic, which has no parent.
+
+Both fields suggest only issues of the same project that fit. A task becomes a sub-task by
+choosing *Sub-task* and its parent in one go; a sub-task becomes a task by choosing *Task*
+(and an epic, if you like). Below the fields the dialog says what will change. Both changes
+appear in the issue's history.
+
+Some types cannot be chosen; they are shown greyed out with the reason:
+
+- an issue with sub-tasks (or an epic with issues) keeps its level while it has them;
+- a test run stays a test run, a process stays a process, and no other issue becomes one; a
+  step of a process stays a sub-task of its process;
+- a type whose workflow does not have the issue's current status.
+
+On an epic, **Add existing issue** puts a story, feature, task or bug of the project into the
+epic; if it is in another epic, the dialog says so before it moves. Changing the type or
+parent needs the permission *Edit issues*.
 
 ## Comments
 

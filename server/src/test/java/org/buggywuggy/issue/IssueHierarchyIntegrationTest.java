@@ -9,6 +9,62 @@ import org.junit.jupiter.api.Test;
 /** Epics, standard issues and sub-tasks. */
 class IssueHierarchyIntegrationTest extends IssueTestSupport {
 
+    /**
+     * GET …/hierarchy (docs/plan-issue-hierarchy-edit.md): per type allowed or not with the
+     * reason, and every type it refuses is refused by the update with the same text.
+     */
+    @Test
+    void theHierarchyOptionsSayWhatTheUpdateAllows() {
+        ApiClient admin = setupAndLoginAdmin();
+        createProject(admin, "BUG", "Bug Tracker");
+        String epic = createIssue(admin, "BUG", "Epic", "Epic");
+        createIssue(admin, "BUG", "Story", "In the epic", epic);
+        String story = createIssue(admin, "BUG", "Story", "With sub-tasks");
+        String subtask = createIssue(admin, "BUG", "Sub-task", "A step", story);
+        String task = createIssue(admin, "BUG", "Task", "Alone");
+
+        assertThat(allowed(admin, task)).contains("Epic", "Story", "Feature", "Task", "Bug", "Sub-task")
+                .doesNotContain("Test", "Process");
+        assertThat(allowed(admin, epic)).containsExactly("Epic");
+        assertThat(allowed(admin, story)).contains("Story", "Feature", "Task", "Bug")
+                .doesNotContain("Epic", "Sub-task");
+        assertThat(allowed(admin, subtask)).containsExactly("Epic", "Story", "Feature", "Task", "Bug", "Sub-task")
+                .doesNotContain("Test", "Process");
+        var options = admin.get("/api/v1/issues/" + story + "/hierarchy");
+        assertThat(options.<Boolean>json("$.parentChangeable")).isTrue();
+        assertThat(options.<List<String>>json("$.types[?(@.type.name == 'Epic')].reason"))
+                .containsExactly("The issue type cannot be changed to Epic while the issue has child issues.");
+        assertThat(options.<List<Object>>json("$.types[?(@.type.name == 'Bug')].reason")).containsExactly((Object) null);
+
+        for (String key : List.of(epic, story, subtask, task)) {
+            var types = admin.get("/api/v1/issues/" + key + "/hierarchy");
+            List<Number> refused = types.json("$.types[?(@.allowed == false)].type.id");
+            List<String> reasons = types.json("$.types[?(@.allowed == false)].reason");
+            for (int i = 0; i < refused.size(); i++) {
+                var update = admin.patch("/api/v1/issues/" + key, """
+                        {"issueTypeId": %d}""".formatted(refused.get(i).longValue()));
+                assertThat(update.status()).as("%s → type %s", key, refused.get(i)).isEqualTo(400);
+                assertThat(update.<String>json("$.detail")).isEqualTo(reasons.get(i));
+            }
+        }
+
+        // Without "Edit issues" nothing may change, and the reason says why.
+        createUser(admin, "otto", "otto-password-12");
+        ApiClient otto = loginAs("otto", "otto-password-12");
+        var readOnly = otto.get("/api/v1/issues/" + task + "/hierarchy");
+        assertThat(readOnly.<List<Boolean>>json("$.types[*].allowed")).containsOnly(false);
+        assertThat(readOnly.<Boolean>json("$.parentChangeable")).isFalse();
+        assertThat(readOnly.<String>json("$.parentReason"))
+                .isEqualTo("Changing the type or parent of an issue needs the permission Edit issues.");
+        assertThat(otto.withAcceptLanguage("nl").get("/api/v1/issues/" + task + "/hierarchy")
+                .<String>json("$.parentReason")).startsWith("Voor het wijzigen van het type");
+        assertThat(otto.get("/api/v1/issues/BUG-999/hierarchy").status()).isEqualTo(404);
+    }
+
+    private static List<String> allowed(ApiClient client, String key) {
+        return client.get("/api/v1/issues/" + key + "/hierarchy").json("$.types[?(@.allowed == true)].type.name");
+    }
+
     @Test
     void subTasksBelongToAStandardIssue() {
         ApiClient admin = setupAndLoginAdmin();
