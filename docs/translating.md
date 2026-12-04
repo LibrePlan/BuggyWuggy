@@ -37,6 +37,14 @@ the keywords, never the keywords themselves.
 times, references) stays exactly as in English. Without a translation, a new installation in
 that language gets the English examples.
 
+## The state of every language
+
+`scripts/translation-status.sh` prints one line per language: the interface (the web, and the
+server's messages, mail templates and process templates), the help guides and the example
+projects, each complete, missing or outdated. Outdated means that the English file changed in
+a later commit than the translation. `scripts/translation-status.sh de nl` shows only those
+languages, also one that has no translation yet.
+
 ## Adding a language
 
 1. Copy the English files to the names of the new language (table above) and translate them.
