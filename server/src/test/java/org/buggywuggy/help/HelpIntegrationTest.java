@@ -36,4 +36,28 @@ class HelpIntegrationTest extends IntegrationTest {
         assertThat(adminGuide.status()).isEqualTo(200);
         assertThat(adminGuide.<String>json("$.html")).contains("id=\"single-sign-on--settings\"");
     }
+
+    @Test
+    void theGuidesAreInTheAskedOrTheUsersLanguage() {
+        ApiClient admin = setupAndLoginAdmin();
+        createUser(admin, "fenna", "fenna-password-123");
+        ApiClient fenna = loginAs("fenna", "fenna-password-123");
+
+        var english = fenna.get("/api/v1/help/user-guide");
+        assertThat(english.<String>json("$.language")).isEqualTo("en");
+        assertThat(english.<String>json("$.parts[1].language")).isEqualTo("en");
+
+        var dutch = fenna.get("/api/v1/help/user-guide?lang=nl");
+        assertThat(dutch.<String>json("$.language")).isEqualTo("nl");
+        assertThat(dutch.<String>json("$.parts[0].language")).isEqualTo("nl");
+        assertThat(dutch.<Boolean>json("$.parts[0].machine")).isTrue();
+        assertThat(dutch.<String>json("$.parts[1].language")).isEqualTo("nl");
+        assertThat(dutch.<Boolean>json("$.parts[1].outdated")).isFalse();
+
+        // Without lang: the user's language; lang=en always gives English; an unknown one the user's.
+        fenna.withAcceptLanguage("nl-BE,nl;q=0.9");
+        assertThat(fenna.get("/api/v1/help/user-guide").<String>json("$.language")).isEqualTo("nl");
+        assertThat(fenna.get("/api/v1/help/user-guide?lang=en").<String>json("$.language")).isEqualTo("en");
+        assertThat(fenna.get("/api/v1/help/user-guide?lang=xx").<String>json("$.language")).isEqualTo("nl");
+    }
 }

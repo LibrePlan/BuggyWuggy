@@ -131,7 +131,7 @@ export const keys = {
   aiServerSettings: ['admin', 'ai'] as const,
   aiStatus: ['ai', 'status'] as const,
   sso: ['sso'] as const,
-  help: (page: string) => ['help', page] as const,
+  help: (page: string, lang?: string) => ['help', page, lang ?? ''] as const,
   adminUserSso: (id: number) => ['admin', 'user', id, 'sso'] as const,
   projectRoles: (key: string) => ['project', key, 'roles'] as const,
   admin: ['admin'] as const,
@@ -696,10 +696,11 @@ export function useSso() {
 }
 
 /** A page of the Help menu: a guide or the license, as HTML. */
-export function useHelpPage(page: string) {
+/** A help page; a guide in the language `lang` where it is translated (docs/plan-help-i18n.md). */
+export function useHelpPage(page: string, lang?: string) {
   return useQuery({
-    queryKey: keys.help(page),
-    queryFn: () => get<HelpPage>(`/api/v1/help/${seg(page)}`),
+    queryKey: keys.help(page, lang),
+    queryFn: () => get<HelpPage>(`/api/v1/help/${seg(page)}${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
     staleTime: Infinity,
   });
 }

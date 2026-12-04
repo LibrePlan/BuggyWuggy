@@ -93,6 +93,15 @@ class UserLocaleIntegrationTest extends IntegrationTest {
         }
         assertThat((List<Integer>) list.json("$[?(@.code == 'fy')].messagesTranslated")).containsExactly(0);
         assertThat((List<Integer>) list.json("$[?(@.code == 'fy')].mailTemplates")).containsExactly(1);
+        // The help guides: all four in Dutch (docs/plan-help-i18n.md), also for Flemish.
+        for (String code : List.of("nl", "nl-be")) {
+            assertThat((List<Integer>) list.json("$[?(@.code == '" + code + "')].helpTranslated")).as(code)
+                    .containsExactly(4);
+            assertThat((List<Integer>) list.json("$[?(@.code == '" + code + "')].helpTotal")).as(code)
+                    .containsExactly(4);
+        }
+        assertThat((List<Integer>) list.json("$[?(@.code == 'en')].helpTranslated")).containsExactly(4);
+        assertThat((List<Integer>) list.json("$[?(@.code == 'fy')].helpTranslated")).containsExactly(0);
         // The list for everyone stays short, and can be read before logging in (the login page's menu).
         var open = client().get("/api/v1/languages");
         assertThat(open.status()).isEqualTo(200);

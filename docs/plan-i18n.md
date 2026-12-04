@@ -154,4 +154,5 @@ All proposals accepted:
   guides under **Help**), starting with Dutch. To be worked out in its own plan: how a
   translated guide is stored and found (e.g. `user-guide.nl.md` next to the English one), what
   happens when the English guide changes and the translation lags behind, and whether the help
-  search covers both. Until then the note *"The guides are in English."* stays.
+  search covers both. Until then the note *"The guides are in English."* stays. Worked out in
+  [plan-help-i18n.md](plan-help-i18n.md).

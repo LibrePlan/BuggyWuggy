@@ -4673,8 +4673,18 @@ export interface components {
         HelpPage: {
             id: string;
             title: string;
+            language: string;
             html: string;
             headings: components["schemas"]["HelpHeading"][];
+            parts: components["schemas"]["HelpPart"][];
+        };
+        HelpPart: {
+            file: string;
+            title: string;
+            anchor: string;
+            language: string;
+            outdated: boolean;
+            machine: boolean;
         };
         FeedbackStatus: {
             allowed: boolean;
@@ -4858,6 +4868,12 @@ export interface components {
             mailTemplates: number;
             /** Format: int32 */
             mailTemplatesTotal: number;
+            /** Format: int32 */
+            helpTranslated: number;
+            /** Format: int32 */
+            helpOutdated: number;
+            /** Format: int32 */
+            helpTotal: number;
         };
         LogLine: {
             /** Format: int64 */
@@ -9610,7 +9626,9 @@ export interface operations {
     };
     page: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string;
+            };
             header?: never;
             path: {
                 page: string;

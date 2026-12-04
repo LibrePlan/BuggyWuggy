@@ -2,7 +2,22 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Anchor, AppShell, Box, Container, Group, NavLink, ScrollArea, Stack, Text, Typography } from '@mantine/core';
+import {
+  Alert,
+  Anchor,
+  AppShell,
+  Box,
+  Button,
+  Container,
+  Group,
+  List,
+  NavLink,
+  ScrollArea,
+  SegmentedControl,
+  Stack,
+  Text,
+  Typography,
+} from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +26,8 @@ import { useDonation, useHelpPage, useMyself, useVersion } from '../api/queries'
 import { HelpSearch } from '../components/HelpSearch';
 import { Logo, LogoMark } from '../components/Logo';
 import { ErrorAlert, PageLoader } from '../components/QueryState';
+import type { HelpPage as HelpPageData } from '../api/types';
+import { guideState, languageName } from '../lib/helpLanguage';
 import { SupportProject } from '../components/SupportProject';
 
 /** The Help menu's pages open in a tab of their own: a header of their own, no app navigation. */
@@ -62,15 +79,24 @@ export function HelpLayout({ children }: { children: ReactNode }) {
 
 /** A guide or the license, as rendered by the server from the documentation. */
 export function HelpPage({ page }: { page?: string }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const params = useParams();
   const id = page ?? params.page ?? '';
-  const help = useHelpPage(id);
   const { hash } = useLocation();
   const navigate = useNavigate();
   const content = useRef<HTMLDivElement>(null);
   // The search is part of the address (?q=), so it survives a reload and can be shared.
   const [search] = useSearchParams();
+  // The guide in the language of the interface, or in English with ?lang=en (docs/plan-help-i18n.md).
+  const ownLanguage = !i18n.language.startsWith('en');
+  const english = ownLanguage && search.get('lang') === 'en';
+  const help = useHelpPage(id, english ? 'en' : i18n.language);
+  const chooseEnglish = (value: boolean) => {
+    const p = new URLSearchParams(search);
+    if (value) p.set('lang', 'en');
+    else p.delete('lang');
+    navigate({ search: p.toString() ? `?${p}` : '', hash }, { replace: true });
+  };
   const [query, setQuery] = useState(() => search.get('q') ?? '');
   useEffect(() => {
     if ((search.get('q') ?? '') === query) return;
@@ -135,19 +161,95 @@ export function HelpPage({ page }: { page?: string }) {
           )}
           <Box miw={0} maw={900} flex={1} mx={inSidebar ? undefined : 'auto'}>
             {!inSidebar && <Box mb="lg">{searchBox}</Box>}
-            {/* The guides are only written in English (docs/plan-i18n.md, decision 4). */}
-            {!i18n.language.startsWith('en') && (
-              <Alert color="gray" mb="lg">
-                {t('help.englishOnly')}
-              </Alert>
+            {ownLanguage && help.data.parts.length > 0 && (
+              <GuideLanguage page={help.data} english={english} onEnglishChange={chooseEnglish} />
             )}
             <Typography>
-              <div ref={content} className="bw-help" lang="en" dangerouslySetInnerHTML={{ __html: help.data.html }} />
+              {/* Each file's <section> says its own language. */}
+              <div ref={content} className="bw-help" dangerouslySetInnerHTML={{ __html: help.data.html }} />
             </Typography>
           </Box>
         </Group>
       )}
     </HelpLayout>
+  );
+}
+
+/**
+ * For a user whose interface is not in English: a switch between their language and English,
+ * and which files of the guide are not translated or translated from an older English version.
+ */
+function GuideLanguage({
+  page,
+  english,
+  onEnglishChange,
+}: {
+  page: HelpPageData;
+  english: boolean;
+  onEnglishChange: (english: boolean) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { translated, untranslated, outdated, machine } = guideState(page.parts);
+  return (
+    <Stack gap="sm" mb="lg">
+      {(translated || english) && (
+        <SegmentedControl
+          size="xs"
+          w="fit-content"
+          aria-label={t('help.guideLanguage')}
+          value={english ? 'en' : 'own'}
+          onChange={(v) => onEnglishChange(v === 'en')}
+          data={[
+            { value: 'own', label: languageName(i18n.language) },
+            { value: 'en', label: languageName('en') },
+          ]}
+        />
+      )}
+      {!english && !translated && (
+        <Alert color="gray">{t('help.englishOnly')}</Alert>
+      )}
+      {!english && translated && (untranslated.length > 0 || outdated.length > 0 || machine.length > 0) && (
+        <Alert color={outdated.length ? 'yellow' : 'gray'}>
+          <Text size="sm" mb={4}>
+            {t('help.partial')}
+          </Text>
+          <List size="sm" spacing={2}>
+            {untranslated.map((p) => (
+              <List.Item key={p.file}>
+                <Anchor href={`#${p.anchor}`} inherit>
+                  {p.title}
+                </Anchor>
+                {': '}
+                {t('help.untranslated')}
+              </List.Item>
+            ))}
+            {outdated.map((p) => (
+              <List.Item key={p.file}>
+                <Anchor href={`#${p.anchor}`} inherit>
+                  {p.title}
+                </Anchor>
+                {': '}
+                {t('help.outdated')}
+              </List.Item>
+            ))}
+            {machine.map((p) => (
+              <List.Item key={p.file}>
+                <Anchor href={`#${p.anchor}`} inherit>
+                  {p.title}
+                </Anchor>
+                {': '}
+                {t('help.machine')}
+              </List.Item>
+            ))}
+          </List>
+          {outdated.length > 0 && (
+            <Button size="compact-xs" variant="light" mt="xs" onClick={() => onEnglishChange(true)}>
+              {t('help.readEnglish')}
+            </Button>
+          )}
+        </Alert>
+      )}
+    </Stack>
   );
 }
 
