@@ -8,7 +8,7 @@ import { readCookie } from './cookies';
 import { changedFields, formatBytes, formatDate } from './format';
 import { moved } from './order';
 import { insertAt } from './text';
-import { childTypes, topLevelTypes } from './issueTypes';
+import { childTypes, parentLevel, topLevelTypes } from './issueTypes';
 import { hasConditions, paramsToQuery, queryToParams, sameQuery, type IssueQuery } from './issueQuery';
 import { groupByDescription, linkOptions, normalizeIssueKey } from './links';
 import { suggestProjectKey } from './projectKey';
@@ -79,6 +79,11 @@ describe('issue type hierarchy', () => {
     expect(childTypes(types, 1).map((t) => t.name)).toEqual(['Task']);
     expect(childTypes(types, 0).map((t) => t.name)).toEqual(['Sub-task']);
     expect(childTypes(types, -1)).toEqual([]);
+  });
+  it('knows the level of a parent: an epic for a standard issue, a standard issue for a sub-task', () => {
+    expect(parentLevel(-1)).toBe(0);
+    expect(parentLevel(0)).toBe(1);
+    expect(parentLevel(1)).toBeNull();
   });
 });
 

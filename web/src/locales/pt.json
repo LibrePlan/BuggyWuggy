@@ -308,6 +308,32 @@
       "movedTo": "Esta ocorrência foi movida para <issue>{{key}}</issue>. Foi encerrada definitivamente e agora apenas aponta para o novo local.",
       "mailboxChanges": "As respostas por e-mail passarão pela caixa postal {{to}} do novo projeto em vez de {{from}}.",
       "mailboxStays": "O novo projeto não tem caixa postal: as respostas por e-mail continuam passando pela caixa postal {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Tipo ou pai",
+      "help": "Altere o tipo da ocorrência, o épico dela ou a ocorrência da qual ela é uma subtarefa.",
+      "noPermission": "Para alterar o tipo ou o pai é preciso a permissão Editar problemas.",
+      "title": "Tipo ou pai de {{key}}",
+      "epic": "Épico",
+      "epicPlaceholder": "Sem épico: digite para procurar um",
+      "parent": "Ocorrência pai",
+      "parentPlaceholder": "Chave ou palavras",
+      "epicHasNoParent": "Um épico não tem pai.",
+      "parentRequired": "Uma subtarefa precisa de uma ocorrência pai.",
+      "effectType": "Tipo: {{from}} → {{to}}",
+      "effectParent": "Pai: {{from}} → {{to}}",
+      "none": "nenhum",
+      "nothing": "Nada muda ainda.",
+      "done": "{{key}} alterada",
+      "addExisting": "Adicionar ocorrência existente",
+      "addTitle": "Adicionar uma ocorrência existente a {{epic}}",
+      "issue": "Ocorrência",
+      "add": "Adicionar",
+      "added": "{{key}} adicionada a {{epic}}",
+      "alreadyIn": "{{key}} já está em {{epic}}.",
+      "movesFrom": "{{key}} está agora no épico {{from}}; ela passa para {{epic}}.",
+      "notFound": "A ocorrência {{key}} não existe.",
+      "notStandard": "{{key}} não é uma história, funcionalidade, tarefa ou bug deste projeto."
     }
   },
   "history": {

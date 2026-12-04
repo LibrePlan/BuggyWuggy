@@ -23,7 +23,16 @@ import {
 } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconArrowForward, IconDots, IconExternalLink, IconFolderShare, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import {
+  IconArrowForward,
+  IconDots,
+  IconExternalLink,
+  IconFolderShare,
+  IconPencil,
+  IconPlus,
+  IconSitemap,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -42,6 +51,8 @@ import {
 import type { IssueResponse, TransitionResponse } from '../api/types';
 import { CreateIssueModal } from '../components/CreateIssueModal';
 import { EditIssueModal } from '../components/EditIssueModal';
+import { AddToEpicModal } from '../components/AddToEpicModal';
+import { ChangeHierarchyModal } from '../components/ChangeHierarchyModal';
 import { HelpHint } from '../components/HelpHint';
 import { IssueAttachments } from '../components/IssueAttachments';
 import { Markdown } from '../components/Markdown';
@@ -64,7 +75,7 @@ import { ProcessPanel } from '../components/processes/ProcessPanel';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
-import { childTypes } from '../lib/issueTypes';
+import { childTypes, EPIC } from '../lib/issueTypes';
 import { NotFoundPage } from './NotFoundPage';
 
 export function IssuePage() {
@@ -105,6 +116,8 @@ function IssueView({ issue }: { issue: IssueResponse }) {
   const [creatingChild, childModal] = useDisclosure(false);
   const [deleting, deleteModal] = useDisclosure(false);
   const [moving, moveModal] = useDisclosure(false);
+  const [changingHierarchy, hierarchyModal] = useDisclosure(false);
+  const [addingToEpic, addToEpicModal] = useDisclosure(false);
   const moveOptions = useMoveOptions(issue.key, issue.version, issue.children.length).data;
   const [askResolution, setAskResolution] = useState<TransitionResponse | null>(null);
   // The preview of a comment being written goes in the right column, when it is next to the left.
@@ -188,6 +201,11 @@ function IssueView({ issue }: { issue: IssueResponse }) {
             {childLabel}
           </Button>
         )}
+        {issue.issueType.hierarchyLevel === EPIC && (
+          <Button variant="default" leftSection={<IconPlus size={16} />} disabled={!canEdit} onClick={addToEpicModal.open}>
+            {t('issue.hierarchy.addExisting')}
+          </Button>
+        )}
         {canTransition &&
           (transitions.data ?? []).map((tr) => (
             <Button
@@ -218,6 +236,20 @@ function IssueView({ issue }: { issue: IssueResponse }) {
             label={
               moveOptions?.blocker ? t(`issue.move.blocker.${moveOptions.blocker}`) : t('issue.move.help')
             }
+          />
+        </Group>
+        <Group gap={4} wrap="nowrap">
+          <Button
+            variant="default"
+            leftSection={<IconSitemap size={16} />}
+            disabled={!canEdit}
+            onClick={hierarchyModal.open}
+          >
+            {t('issue.hierarchy.button')}
+          </Button>
+          <HelpHint
+            anchor="changing-the-type-or-parent"
+            label={canEdit ? t('issue.hierarchy.help') : t('issue.hierarchy.noPermission')}
           />
         </Group>
         {permissions.has('DELETE_ISSUE') && (
@@ -355,6 +387,17 @@ function IssueView({ issue }: { issue: IssueResponse }) {
                   <Group gap={6} wrap="nowrap">
                     <IssueTypeIcon type={issue.issueType} size={16} />
                     <Text size="sm">{issue.issueType.name}</Text>
+                    {canEdit && (
+                      <ActionIcon
+                        variant="subtle"
+                        size="sm"
+                        color="gray"
+                        aria-label={t('issue.hierarchy.button')}
+                        onClick={hierarchyModal.open}
+                      >
+                        <IconPencil size={14} />
+                      </ActionIcon>
+                    )}
                   </Group>
                 </Field>
                 <Field label={t('issue.priority')}>
@@ -484,6 +527,10 @@ function IssueView({ issue }: { issue: IssueResponse }) {
       </Grid>
 
       {canEdit && <EditIssueModal issue={issue} opened={editing} onClose={editModal.close} />}
+      <ChangeHierarchyModal issueKey={issue.key} opened={changingHierarchy} onClose={hierarchyModal.close} />
+      {issue.issueType.hierarchyLevel === EPIC && (
+        <AddToEpicModal epic={issue} opened={addingToEpic} onClose={addToEpicModal.close} />
+      )}
       <CreateIssueModal
         projectKey={issue.project.key}
         parent={{ key: issue.key, hierarchyLevel: issue.issueType.hierarchyLevel }}

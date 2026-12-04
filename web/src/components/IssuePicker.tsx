@@ -11,7 +11,8 @@ import { IssueTypeIcon } from './IssueIcons';
 
 /**
  * A text field for an issue key, with suggestions from the issue search (by key or words).
- * The value is the typed text; choosing a suggestion fills in its key.
+ * The value is the typed text; choosing a suggestion fills in its key. With `scope` only
+ * issues of those projects and types are suggested, also before anything is typed.
  */
 export function IssuePicker({
   label,
@@ -20,6 +21,11 @@ export function IssuePicker({
   exclude,
   error,
   placeholder,
+  scope,
+  disabled,
+  description,
+  autoFocus = true,
+  rightSection,
 }: {
   label: string;
   value: string;
@@ -27,10 +33,20 @@ export function IssuePicker({
   exclude?: string;
   error?: React.ReactNode;
   placeholder?: string;
+  scope?: { projectIds: number[]; issueTypeIds: number[] };
+  disabled?: boolean;
+  description?: React.ReactNode;
+  autoFocus?: boolean;
+  rightSection?: React.ReactNode;
 }) {
   const [debounced] = useDebouncedValue(value.trim(), 250);
   const [focused, setFocused] = useState(false);
-  const results = useIssueSearch({ text: debounced }, 0, 10, focused && debounced.length > 0);
+  const results = useIssueSearch(
+    scope ? { text: debounced || undefined, ...scope } : { text: debounced },
+    0,
+    scope ? 20 : 10,
+    focused && (scope !== undefined || debounced.length > 0),
+  );
 
   const byKey = useMemo(() => {
     const map = new Map<string, IssueSummaryResponse>();
@@ -48,8 +64,10 @@ export function IssuePicker({
       data={[...byKey.keys()]}
       filter={({ options }) => options}
       error={error}
-      data-autofocus
-      rightSection={results.isFetching ? <Loader size="xs" /> : undefined}
+      disabled={disabled}
+      description={description}
+      data-autofocus={autoFocus || undefined}
+      rightSection={results.isFetching ? <Loader size="xs" /> : rightSection}
       comboboxProps={{ withinPortal: true }}
       renderOption={({ option }) => {
         const issue = byKey.get(option.value);

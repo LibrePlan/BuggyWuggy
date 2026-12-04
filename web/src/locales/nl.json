@@ -303,6 +303,32 @@
       "movedTo": "Dit issue is verplaatst naar <issue>{{key}}</issue>. Het is voorgoed gesloten en verwijst alleen nog naar de nieuwe plek.",
       "mailboxChanges": "Antwoorden per e-mail gaan voortaan via mailbox {{to}} van het nieuwe project in plaats van {{from}}.",
       "mailboxStays": "Het nieuwe project heeft geen mailbox: antwoorden per e-mail blijven via mailbox {{mailbox}} gaan."
+    },
+    "hierarchy": {
+      "button": "Type of ouder",
+      "help": "Wijzig het type van de issue, de epic ervan, of de issue waarvan het een subtaak is.",
+      "noPermission": "Voor het wijzigen van het type of de ouder is de permissie Issues bewerken nodig.",
+      "title": "Type of ouder van {{key}}",
+      "epic": "Epic",
+      "epicPlaceholder": "Geen epic: typ om er een te zoeken",
+      "parent": "Bovenliggende issue",
+      "parentPlaceholder": "Sleutel of woorden",
+      "epicHasNoParent": "Een epic heeft geen ouder.",
+      "parentRequired": "Een subtaak heeft een bovenliggende issue nodig.",
+      "effectType": "Type: {{from}} → {{to}}",
+      "effectParent": "Ouder: {{from}} → {{to}}",
+      "none": "geen",
+      "nothing": "Er verandert nog niets.",
+      "done": "{{key}} gewijzigd",
+      "addExisting": "Bestaande issue toevoegen",
+      "addTitle": "Een bestaande issue aan {{epic}} toevoegen",
+      "issue": "Issue",
+      "add": "Toevoegen",
+      "added": "{{key}} toegevoegd aan {{epic}}",
+      "alreadyIn": "{{key}} staat al in {{epic}}.",
+      "movesFrom": "{{key}} staat nu in epic {{from}}; het gaat naar {{epic}}.",
+      "notFound": "Issue {{key}} bestaat niet.",
+      "notStandard": "{{key}} is geen story, feature, taak of bug van dit project."
     }
   },
   "history": {

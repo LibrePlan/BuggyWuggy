@@ -16,12 +16,13 @@ import {
   usePriorities,
   useProcessDefinition,
   useProcessDefinitions,
+  useProject,
   useProjectPermissions,
   useTestCases,
 } from '../api/queries';
 import type { CreateIssueRequest, GroupRef, IssueResponse, UserRef } from '../api/types';
 import { fieldErrorMap } from '../lib/apiError';
-import { childTypes, topLevelTypes } from '../lib/issueTypes';
+import { childTypes, EPIC, STANDARD, topLevelTypes } from '../lib/issueTypes';
 import {
   ComponentsSelect,
   DueDateInput,
@@ -31,6 +32,7 @@ import {
   VersionsSelect,
   toIds,
 } from './IssueFormFields';
+import { IssuePicker } from './IssuePicker';
 import { MarkdownEditor } from './MarkdownEditor';
 import { GroupPicker } from './GroupPicker';
 import { UserPicker } from './UserPicker';
@@ -47,6 +49,8 @@ interface Props {
 
 interface Values {
   issueTypeId: string | null;
+  /** The epic of a new story, feature, task or bug at the top level (docs/plan-issue-hierarchy-edit.md). */
+  epic: string;
   summary: string;
   description: string;
   priorityId: string | null;
@@ -98,6 +102,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
   const form = useForm<Values>({
     initialValues: {
       issueTypeId: null,
+      epic: '',
       summary: '',
       description: '',
       priorityId: null,
@@ -158,6 +163,10 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
   }
 
   const isProcess = !!processTypeId && form.values.issueTypeId === processTypeId;
+  const project = useProject(projectKey).data;
+  const chosenType = allTypes?.find((x) => String(x.id) === form.values.issueTypeId);
+  const isStandard = chosenType?.hierarchyLevel === STANDARD && !isProcess && form.values.issueTypeId !== testTypeId;
+  const epicTypeIds = (allTypes ?? []).filter((x) => x.hierarchyLevel === EPIC).map((x) => x.id);
   const definition = useProcessDefinition(
     projectKey,
     isProcess && form.values.processDefinitionId ? Number(form.values.processDefinitionId) : null,
@@ -181,7 +190,7 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
     }
     create.mutate({
       project: projectKey,
-      parent: parent?.key,
+      parent: parent?.key ?? (isStandard && v.epic.trim() ? v.epic.trim().toUpperCase() : undefined),
       issueTypeId: Number(v.issueTypeId),
       summary: v.summary.trim(),
       description: v.description.trim() || undefined,
@@ -220,6 +229,16 @@ export function CreateIssueModal({ projectKey, parent, opened, onClose, onCreate
             error={form.errors.issueTypeId}
             unavailable={unavailable}
           />
+          {!parent && isStandard && project && (
+            <IssuePicker
+              label={t('issue.hierarchy.epic')}
+              placeholder={t('issue.hierarchy.epicPlaceholder')}
+              value={form.values.epic}
+              onChange={(v) => form.setFieldValue('epic', v)}
+              scope={{ projectIds: [project.id], issueTypeIds: epicTypeIds }}
+              autoFocus={false}
+            />
+          )}
           {testTypeId && form.values.issueTypeId === testTypeId && (
             <Select
               label={t('tests.testCase')}

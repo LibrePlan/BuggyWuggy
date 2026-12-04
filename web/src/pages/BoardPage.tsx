@@ -27,6 +27,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+  ActionIcon,
   Alert,
   Anchor,
   Avatar,
@@ -44,10 +45,10 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconSettings, IconUsers } from '@tabler/icons-react';
+import { IconSettings, IconSitemap, IconUsers } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { get, post, seg } from '../api/client';
@@ -65,6 +66,7 @@ import type {
   UserRef,
 } from '../api/types';
 import { SWIMLANES } from '../components/BoardConfigEditor';
+import { ChangeHierarchyModal } from '../components/ChangeHierarchyModal';
 import { IssueTypeIcon, PriorityIcon, StatusBadge } from '../components/IssueIcons';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { initials } from '../components/UserLabel';
@@ -159,6 +161,9 @@ interface PendingMove {
 }
 
 /** The kanban board of a project: drag issues to another column, lane or place. */
+/** Opens *Change type or parent* for a card (docs/plan-issue-hierarchy-edit.md); absent without *Edit issues*. */
+const HierarchyAction = createContext<((key: string) => void) | null>(null);
+
 export function BoardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -170,6 +175,7 @@ export function BoardPage() {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [overCell, setOverCell] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingMove | null>(null);
+  const [hierarchyKey, setHierarchyKey] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -216,6 +222,7 @@ export function BoardPage() {
   const b = board.data;
   const byKey = new Map(b.issues.map((i) => [i.key, i]));
   const movable = b.permissions.transition || b.permissions.assign || b.permissions.edit;
+  const changeHierarchy = b.permissions.edit ? setHierarchyKey : null;
   const activeIssue = activeKey ? byKey.get(activeKey) : undefined;
   const warn = (message: string) => notifications.show({ color: 'orange', message });
 
@@ -398,6 +405,7 @@ export function BoardPage() {
         </Alert>
       )}
 
+      <HierarchyAction.Provider value={changeHierarchy}>
       <DndContext
         sensors={sensors}
         collisionDetection={boardCollision}
@@ -440,6 +448,10 @@ export function BoardPage() {
           {activeIssue ? <CardContent issue={activeIssue} column={b.columns.find((c) => c.id === activeIssue.columnId)} by={by} /> : null}
         </DragOverlay>
       </DndContext>
+      </HierarchyAction.Provider>
+      {hierarchyKey && (
+        <ChangeHierarchyModal issueKey={hierarchyKey} opened onClose={() => setHierarchyKey(null)} />
+      )}
 
       <MoveModal
         pending={pending}
@@ -630,6 +642,7 @@ function BoardCard({
 
 function CardContent({ issue, column, by }: { issue: BoardIssue; column: BoardColumn | undefined; by: Swimlanes }) {
   const { t } = useTranslation();
+  const changeHierarchy = useContext(HierarchyAction);
   return (
     <Paper withBorder shadow="xs" p="xs" radius="sm">
       <Stack gap={6}>
@@ -648,13 +661,34 @@ function CardContent({ issue, column, by }: { issue: BoardIssue; column: BoardCo
               {issue.key}
             </Anchor>
           </Group>
-          {issue.urgency != null && (
-            <Tooltip label={t('taskwarrior.urgency')}>
-              <Text size="xs" c="dimmed">
-                {formatUrgency(issue.urgency)}
-              </Text>
-            </Tooltip>
-          )}
+          <Group gap={2} wrap="nowrap">
+            {issue.urgency != null && (
+              <Tooltip label={t('taskwarrior.urgency')}>
+                <Text size="xs" c="dimmed">
+                  {formatUrgency(issue.urgency)}
+                </Text>
+              </Tooltip>
+            )}
+            {changeHierarchy && (
+              <Tooltip label={t('issue.hierarchy.button')}>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  className="bw-board-card-action"
+                  aria-label={t('issue.hierarchy.button')}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    changeHierarchy(issue.key);
+                  }}
+                >
+                  <IconSitemap size={12} />
+                </ActionIcon>
+              </Tooltip>
+            )}
+          </Group>
         </Group>
         <Text size="sm" lineClamp={3}>
           {issue.summary}

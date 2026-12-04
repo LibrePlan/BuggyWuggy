@@ -308,6 +308,32 @@
       "movedTo": "Ce ticket a été déplacé vers <issue>{{key}}</issue>. Il est définitivement clos et renvoie uniquement à la nouvelle destination.",
       "mailboxChanges": "Les réponses par e-mail passeront par la boîte aux lettres {{to}} du nouveau projet au lieu de {{from}}.",
       "mailboxStays": "Le nouveau projet n'a pas de boîte aux lettres : les réponses par e-mail continuent de passer par la boîte aux lettres {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Type ou parent",
+      "help": "Modifiez le type du ticket, son épopée, ou le ticket dont il est une sous-tâche.",
+      "noPermission": "Pour modifier le type ou le parent, il faut la permission Édition des numéros.",
+      "title": "Type ou parent de {{key}}",
+      "epic": "Épopée",
+      "epicPlaceholder": "Sans épopée : tapez pour en chercher une",
+      "parent": "Ticket parent",
+      "parentPlaceholder": "Clé ou mots",
+      "epicHasNoParent": "Une épopée n’a pas de parent.",
+      "parentRequired": "Une sous-tâche a besoin d’un ticket parent.",
+      "effectType": "Type : {{from}} → {{to}}",
+      "effectParent": "Parent : {{from}} → {{to}}",
+      "none": "aucun",
+      "nothing": "Rien ne change pour l’instant.",
+      "done": "{{key}} modifié",
+      "addExisting": "Ajouter un ticket existant",
+      "addTitle": "Ajouter un ticket existant à {{epic}}",
+      "issue": "Ticket",
+      "add": "Ajouter",
+      "added": "{{key}} ajouté à {{epic}}",
+      "alreadyIn": "{{key}} est déjà dans {{epic}}.",
+      "movesFrom": "{{key}} est maintenant dans l’épopée {{from}} ; il passe à {{epic}}.",
+      "notFound": "Le ticket {{key}} n’existe pas.",
+      "notStandard": "{{key}} n’est pas une story, une fonctionnalité, une tâche ou un bug de ce projet."
     }
   },
   "history": {

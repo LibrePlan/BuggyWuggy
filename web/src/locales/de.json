@@ -303,6 +303,32 @@
       "movedTo": "Dieser Vorgang wurde nach <issue>{{key}}</issue> verschoben. Er ist endgültig geschlossen und verweist nur noch auf den neuen Vorgang.",
       "mailboxChanges": "Antworten per E-Mail gehen durch die Mailbox {{to}} des neuen Projekts anstelle von {{from}}.",
       "mailboxStays": "Das neue Projekt hat keine Mailbox: Antworten per E-Mail gehen weiter durch die Mailbox {{mailbox}}."
+    },
+    "hierarchy": {
+      "button": "Typ oder übergeordneter Vorgang",
+      "help": "Ändern Sie den Typ des Vorgangs, sein Epic oder den Vorgang, dessen Sub-Task er ist.",
+      "noPermission": "Zum Ändern des Typs oder des übergeordneten Vorgangs ist die Berechtigung Vorgänge bearbeiten nötig.",
+      "title": "Typ oder übergeordneter Vorgang von {{key}}",
+      "epic": "Epic",
+      "epicPlaceholder": "Kein Epic: tippen Sie, um eines zu suchen",
+      "parent": "Übergeordneter Vorgang",
+      "parentPlaceholder": "Schlüssel oder Wörter",
+      "epicHasNoParent": "Ein Epic hat keinen übergeordneten Vorgang.",
+      "parentRequired": "Ein Sub-Task braucht einen übergeordneten Vorgang.",
+      "effectType": "Typ: {{from}} → {{to}}",
+      "effectParent": "Übergeordnet: {{from}} → {{to}}",
+      "none": "keiner",
+      "nothing": "Noch ändert sich nichts.",
+      "done": "{{key}} geändert",
+      "addExisting": "Vorhandenen Vorgang hinzufügen",
+      "addTitle": "Einen vorhandenen Vorgang zu {{epic}} hinzufügen",
+      "issue": "Vorgang",
+      "add": "Hinzufügen",
+      "added": "{{key}} zu {{epic}} hinzugefügt",
+      "alreadyIn": "{{key}} ist bereits in {{epic}}.",
+      "movesFrom": "{{key}} ist jetzt im Epic {{from}}; er wechselt zu {{epic}}.",
+      "notFound": "Vorgang {{key}} existiert nicht.",
+      "notStandard": "{{key}} ist keine Story, kein Feature, keine Aufgabe und kein Bug dieses Projekts."
     }
   },
   "history": {

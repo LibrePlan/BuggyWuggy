@@ -69,6 +69,7 @@ import type {
   IssuePage,
   IssueResponse,
   IssueTypeResponse,
+  HierarchyOptions,
   MoveOptions,
   MovePreview,
   MyselfResponse,
@@ -108,6 +109,7 @@ export const keys = {
   attachments: (key: string) => ['issue', key, 'attachments'] as const,
   urgency: (key: string) => ['issue', key, 'urgency'] as const,
   moveOptions: (key: string) => ['issue', key, 'move'] as const,
+  hierarchy: (key: string) => ['issue', key, 'hierarchy'] as const,
   movePreview: (key: string, project: string) => ['issue', key, 'move', project] as const,
   board: (key: string) => ['project', key, 'board'] as const,
   boardConfig: (key: string) => ['project', key, 'board', 'config'] as const,
@@ -267,8 +269,13 @@ export function useMyGroups(enabled = true) {
   return useQuery({ queryKey: keys.myGroups, queryFn: () => get<GroupRef[]>('/api/v1/myself/groups'), enabled });
 }
 
-export function useIssue(key: string) {
-  return useQuery({ queryKey: keys.issue(key), queryFn: () => get<IssueResponse>(`/api/v1/issues/${seg(key)}`) });
+export function useIssue(key: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.issue(key),
+    queryFn: () => get<IssueResponse>(`/api/v1/issues/${seg(key)}`),
+    enabled: enabled && key !== '',
+    retry: false,
+  });
 }
 
 export function useTransitions(key: string, enabled: boolean) {
@@ -287,6 +294,16 @@ export function useMoveOptions(key: string, version: number, children: number) {
   return useQuery({
     queryKey: [...keys.moveOptions(key), version, children],
     queryFn: () => get<MoveOptions>(`/api/v1/issues/${seg(key)}/move`),
+  });
+}
+
+/** Which types the issue may get and whether its parent may change (docs/plan-issue-hierarchy-edit.md). */
+export function useHierarchyOptions(key: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.hierarchy(key),
+    queryFn: () => get<HierarchyOptions>(`/api/v1/issues/${seg(key)}/hierarchy`),
+    enabled,
+    staleTime: 0,
   });
 }
 
