@@ -134,7 +134,10 @@ class HelpDocsTest {
                 "href=\"https://example.org/buggywuggy/blob/main/docs/domain-model.md\"",
                 "href=\"https://example.org/buggywuggy/blob/main/docs/i18n/qx/notes.md\"");
         assertThat(docs.coverage("qx")).isEqualTo(new HelpDocs.HelpCoverage(2, 2, 4));
-        assertThat(docs.coverage("nl")).isEqualTo(new HelpDocs.HelpCoverage(4, 0, 4));
+        // The real translations: all translated; whether they are outdated depends on the English
+        // guides of the moment (scripts/translation-status.sh), so not tested here.
+        assertThat(docs.coverage("nl")).extracting(HelpDocs.HelpCoverage::translated, HelpDocs.HelpCoverage::total)
+                .containsExactly(4, 4);
         assertThat(docs.coverage("en")).isEqualTo(new HelpDocs.HelpCoverage(4, 0, 4));
     }
 
