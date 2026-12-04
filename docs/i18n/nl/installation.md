@@ -738,33 +738,33 @@ prioriteiten en projectrollen, worden niet vertaald: ze worden weergegeven zoals
 Een nieuwe vertaling wordt toegevoegd als bestanden, zonder code te wijzigen; zie
 [Vertalen van BuggyWuggy](../../translating.md).
 
-### Mail templates {#mail-templates}
+### E-mail sjablonen {#mail-templates}
 
-Every mail BuggyWuggy sends has a template per language, which administrators can change on
-**Administration → E-mail**: issue created, updated, assigned, status changed, comment added,
-attachment added, issue deleted, the test mail, and three for processes: *Your turn*, *Process
-escalated* and *Process completed* (with the keywords `{{process.name}}`, `{{process.key}}`,
-`{{process.url}}` and `{{process.reason}}`). BuggyWuggy comes with templates in English
-and Dutch. Users get mails in the language of their profile; when that language is not
-enabled, or has no template, the default language is used.
+Elke e-mail die BuggyWuggy stuurt, heeft een sjabloon per taal, die beheerders kunnen aanpassen op
+**Beheer → E-mail**: issue aangemaakt, bijgewerkt, toegewijst, status gewijzigd, reactie toegevoegd,
+bijlage toegevoegd, issue verwijderd, de test-e-mail, en drie voor processen: *Je beurt*, *Proces
+verhoogd* en *Proces voltooid* (met de trefwoorden `{{process.name}}`, `{{process.key}}`,
+`{{process.url}}` en `{{process.reason}}`). BuggyWuggy heeft sjablonen in het Engels
+en Nederlands. Gebruikers krijgen e-mails in de taal van hun profiel; wanneer die taal niet
+is ingeschakeld, of geen sjabloon heeft, wordt de standaardtaal gebruikt.
 
-A template has a subject and a body in HTML. **Keywords** between double braces, such as
-`{{issue.key}}` or `{{recipient.name}}`, are replaced by information about the issue and the
-recipient. The box next to the editor lists the keywords of the template with an
-explanation, in your own language (choose it in your profile); click one to insert it.
+Een sjabloon heeft een onderwerp en een lichaam in HTML. **Trefwoorden** tussen dubbele haakjes, zoals
+`{{issue.key}}` of `{{recipient.name}}`, worden vervangen door informatie over het issue en de
+ontvanger. Het vakje naast de editor toont de trefwoorden van het sjabloon met een
+verklaring, in jouw eigen taal (kies het in jouw profiel); klik er op om het in te voegen.
 
-- Values of keywords are inserted as text: HTML in an issue summary is shown, never executed.
-- *Block* keywords, such as `{{changes}}` (a table of what changed) and `{{comments}}`, insert
-  ready-made HTML and can only be used in the body.
-- Unknown keywords and unclosed braces are reported with their line number when you save.
-- Scripts, forms, event handlers and style sheets are removed from the HTML; use `style`
-  attributes for layout. The plain-text part of the mail is made from the HTML automatically.
-- **Preview** shows the mail with sample data, **Send test to me** sends it to your own
-  address, and **Reset to default** brings back the built-in template.
+- Waarden van trefwoorden worden ingevoegd als tekst: HTML in een issue samenvatting wordt getoond, nooit uitgevoerd.
+- *Blokketrefwoorden*, zoals `{{changes}}` (een tabel van wat veranderd is) en `{{comments}}`, voegen
+  gereedgemaakte HTML toe en kunnen alleen in het lichaam worden gebruikt.
+- Onbekende trefwoorden en niet-afgesloten haakjes worden gemeld met hun regelnummer wanneer je opslaat.
+- Scripts, formulieren, gebeurtenisafhandelaars en stijlbladen worden verwijderd uit de HTML; gebruik `style`
+  attributen voor lay-out. De platte tekstdeel van de e-mail wordt automatisch gemaakt van de HTML.
+- **Voorbeeld** toont de e-mail met voorbeeldgegevens, **Test naar mij versturen** stuurt het naar jouw eigen
+  adres, en **Standaard terugzetten** brengt de ingebouwde sjabloon terug.
 
-Several changes by one person to one issue within about a minute are sent as one mail. Its
-template is chosen by the most important change: a new issue, then a comment, a status
-change, an assignment, and otherwise *issue updated*.
+Meerdere wijzigingen door één persoon aan één issue binnen ongeveer een minuut worden als één e-mail gestuurd. Het
+sjabloon wordt gekozen door de belangrijkste wijziging: een nieuw issue, dan een reactie, een status
+wijziging, een toewijzing, en anders *issue bijgewerkt*.
 
 ### Processjablonen {#process-templates}
 

@@ -509,22 +509,22 @@ journalctl -u buggywuggy -f
 Wenn Sie das jar oder die Daten anderswo platzieren, ändern Sie die Pfade in beiden Dateien. `-Xmx1g` in
 `ExecStart` ist der maximale Speicher, den Java für BuggyWuggy selbst verwenden darf.
 
-## HTTPS with a reverse proxy {#https-with-a-reverse-proxy}
+## HTTPS mit einem Reverse-Proxy {#https-with-a-reverse-proxy}
 
-Run BuggyWuggy behind a reverse proxy that handles TLS, and let it listen only on localhost or
-an internal network. There are ready-to-use templates, with instructions at the top:
+Führen Sie BuggyWuggy hinter einem Reverse-Proxy aus, der TLS verwaltet, und lassen Sie es nur auf localhost oder
+ein internes Netzwerk lauschen. Es gibt fertige Vorlagen mit Anweisungen am Anfang:
 
 - nginx: [docs/reverse-proxy/nginx.conf](../../reverse-proxy/nginx.conf)
 - Apache httpd 2.4: [docs/reverse-proxy/apache.conf](../../reverse-proxy/apache.conf)
 
-Replace `bugs.example.org`, the certificate paths and the port of BuggyWuggy (`8080`). Both
-templates redirect HTTP to HTTPS (except for Let's Encrypt's `/.well-known/acme-challenge/`),
-pass the original host and scheme in `X-Forwarded-*` headers, allow uploads up to the default
-`BUGGYWUGGY_MAX_UPLOAD_SIZE` of 200 MB (change both together) and wait up to 5 minutes for
-large attachments. Strict-Transport-Security is in the templates but commented out: enable it
-once HTTPS works.
+Ersetzen Sie `bugs.example.org`, die Zertifikatspfade und den Port von BuggyWuggy (`8080`). Beide
+Vorlagen leiten HTTP an HTTPS weiter (außer bei Let's Encrypt's `/.well-known/acme-challenge/`),
+übergeben den ursprünglichen Host und Schema in `X-Forwarded-*`-Headern, erlauben Uploads bis zur Standard-
+`BUGGYWUGGY_MAX_UPLOAD_SIZE` von 200 MB (ändern Sie beide zusammen) und warten bis zu 5 Minuten auf
+große Anlagen. Strict-Transport-Security ist in den Vorlagen, aber auskommentiert: aktivieren Sie es
+einmal HTTPS funktioniert.
 
-Then set in `/etc/buggywuggy/buggywuggy.env`:
+Dann setzen Sie in `/etc/buggywuggy/buggywuggy.env`:
 
 ```sh
 BUGGYWUGGY_BASE_URL=https://bugs.example.org
@@ -532,19 +532,19 @@ BUGGYWUGGY_SECURE_COOKIES=true
 SERVER_FORWARD_HEADERS_STRATEGY=framework
 ```
 
-Only set `SERVER_FORWARD_HEADERS_STRATEGY=framework` when BuggyWuggy can **only** be reached
-through the proxy: it makes BuggyWuggy trust the `X-Forwarded-*` headers, and `Forwarded`.
+Setzen Sie nur `SERVER_FORWARD_HEADERS_STRATEGY=framework`, wenn BuggyWuggy **nur** über den Proxy erreicht werden kann:
+dies macht BuggyWuggy das `X-Forwarded-*`-Header vertrauenswürdig und `Forwarded`.
 
-**The proxy must set these headers itself.** BuggyWuggy takes the client's address from the
-first value of `X-Forwarded-For`, and uses it to limit failed logins. A proxy that only adds to
-a header the client sent (nginx `$proxy_add_x_forwarded_for`, Apache's default) lets a client
-choose its own address, and so try passwords without limit. Both templates therefore replace
-`X-Forwarded-For` and remove `Forwarded`, `X-Forwarded-Prefix` and `X-Forwarded-Ssl` sent by
-clients. If you wrote your own proxy configuration, or used the templates of BuggyWuggy 2.0.14
-or older, check that it does the same.
+**Der Proxy muss diese Header selbst festlegen.** BuggyWuggy nimmt die Client-Adresse aus dem
+ersten Wert von `X-Forwarded-For` und verwendet sie, um fehlgeschlagene Anmeldungen zu begrenzen. Ein Proxy, der nur zu einem Header hinzufügt,
+den der Client gesendet hat (nginx `$proxy_add_x_forwarded_for`, Standard von Apache) erlaubt einem Client,
+seine eigene Adresse zu wählen und so unbegrenzt Passwörter zu probieren. Beide Vorlagen ersetzen daher
+`X-Forwarded-For` und entfernen `Forwarded`, `X-Forwarded-Prefix` und `X-Forwarded-Ssl`, die von
+Clients gesendet werden. Wenn Sie Ihre eigene Proxy-Konfiguration geschrieben haben oder die Vorlagen von BuggyWuggy 2.0.14
+oder älter verwendet haben, prüfen Sie, ob sie dasselbe tut.
 
-BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
-it under a sub-path such as `https://example.org/bugs/` is not supported yet.
+BuggyWuggy muss unter der Wurzel eines Hostnamens (`https://bugs.example.org/`) bereitgestellt werden. Das Bereitstellen
+unter einem Unterpfad wie `https://example.org/bugs/` wird noch nicht unterstützt.
 
 ## Auf Kubernetes laufen {#running-on-kubernetes}
 
