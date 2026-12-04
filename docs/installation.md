@@ -822,6 +822,15 @@ previous one stopped.
 **Upgrading** is changing the image tag. The new pod migrates the database at start-up; make a
 database backup first, as in [Upgrading](#upgrading).
 
+**Changing settings.** BuggyWuggy reads the ConfigMap and the Secrets at start-up only: after
+`kubectl apply` of a changed ConfigMap or Secret, start a new pod with
+`kubectl rollout restart deployment/buggywuggy`. (A changed image or Deployment starts a new pod
+by itself.)
+
+**The bucket at start-up.** With S3, BuggyWuggy checks the bucket when it starts and does not
+start without it: object storage that runs in the same cluster on a volume of one node (as
+local-path does) keeps BuggyWuggy down while that node is away.
+
 **Backups.** Back up the database with your PostgreSQL tooling, and the bucket (versioning or
 replication of the object storage) or the volume (snapshots); or download a complete backup
 under **Administration → Backup**. Keep the Secret with the keys apart from them.
