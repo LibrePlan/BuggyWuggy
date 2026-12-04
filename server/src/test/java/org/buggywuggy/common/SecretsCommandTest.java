@@ -58,7 +58,7 @@ class SecretsCommandTest {
     @Test
     void generatesVariables() {
         assertThat(run("generate", "--format", "env")).isZero();
-        assertThat(out().lines()).hasSize(3).allMatch(l -> l.matches("BUGGYWUGGY_[A-Z_]+_KEY=[A-Za-z0-9+/]{43}="));
+        assertThat(out().lines()).hasSize(4).allMatch(l -> l.matches("BUGGYWUGGY_[A-Z_]+_KEY=[A-Za-z0-9+/]{43}="));
     }
 
     @Test

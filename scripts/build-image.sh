@@ -25,6 +25,6 @@ docker build -f "$root/container/Dockerfile" --build-arg VERSION="$version" --bu
     -t "$tag" "$context"
 
 # The image runs BuggyWuggy: the secrets command needs no database.
-docker run --rm "$tag" secrets generate --format env | grep -c '^BUGGYWUGGY_.*_KEY=' | grep -qx 3 \
+docker run --rm "$tag" secrets generate --format env | grep -c '^BUGGYWUGGY_.*_KEY=' | grep -qx 4 \
     || { echo "error: the image does not run BuggyWuggy" >&2; exit 1; }
 echo "Built $tag (BuggyWuggy $version)."

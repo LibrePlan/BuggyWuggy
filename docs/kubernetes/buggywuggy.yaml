@@ -75,6 +75,9 @@ spec:
               value: /etc/buggywuggy/keys/webhook.key
             - name: BUGGYWUGGY_AI_SERVER_KEY_FILE
               value: /etc/buggywuggy/keys/ai-server.key
+            # Remove this one when the Secret has only the three keys of an older installation.
+            - name: BUGGYWUGGY_STORAGE_KEY_FILE
+              value: /etc/buggywuggy/keys/storage.key
           volumeMounts:
             - name: data
               mountPath: /var/lib/buggywuggy

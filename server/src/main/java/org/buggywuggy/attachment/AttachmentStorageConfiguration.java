@@ -5,24 +5,12 @@
  */
 package org.buggywuggy.attachment;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /** The {@link BlobStore} of the setting {@code buggywuggy.attachment-storage.type}. */
+/** The settings of the attachment storage; the stores themselves: org.buggywuggy.storage.StorageStores. */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AttachmentStorageProperties.class)
 public class AttachmentStorageConfiguration {
-
-    @Bean
-    BlobStore blobStore(AttachmentStorageProperties properties, @Value("${buggywuggy.data-dir}") Path dataDir)
-            throws IOException {
-        return switch (properties.type()) {
-            case FILE -> new FileSystemBlobStore(dataDir);
-            case S3 -> S3BlobStore.create(properties.s3());
-        };
-    }
 }

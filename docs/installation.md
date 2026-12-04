@@ -18,6 +18,7 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
    - [Building from source](#building-from-source)
 5. [Configuration](#configuration)
    - [Attachment storage](#attachment-storage)
+     - [Moving attachments by hand](#moving-attachments-by-hand)
    - [E-mail](#e-mail)
    - [Issues from e-mail](#issues-from-e-mail)
    - [Two-factor login](#two-factor-login)
@@ -30,6 +31,7 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
 10. [Running in a container](#running-in-a-container)
     - [Running on Kubernetes](#running-on-kubernetes)
 11. [Administration](#administration)
+    - [Storage](#storage)
     - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
     - [Example projects](#example-projects)
@@ -157,7 +159,7 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | With single sign-on: who may log in with a password (`all`, `system-admins`, `none`); see [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: every user logs in with a code from an authenticator app besides the password; see [Two-factor login](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | The name authenticator apps show with the code, e.g. `BuggyWuggy ACME` when users have several installations. |
-| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(the files in `<data directory>/secrets/`)* | The keys for secrets in the database, in Base64; see [Keys for secrets](#keys-for-secrets). |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY`, `BUGGYWUGGY_STORAGE_KEY` | *(the files in `<data directory>/secrets/`)* | The keys for secrets in the database, in Base64; see [Keys for secrets](#keys-for-secrets). |
 | `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Create a missing key for secrets when that loses nothing (a new installation). Set to `false` where the disk is not kept, e.g. on [Kubernetes](#running-on-kubernetes); BuggyWuggy then does not start without the keys. |
 | `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Write a [configuration file template](#configuration-file) on the first start when there is none. Set to `false` in containers. |
 | `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download the xkcd comic of the donation text on the login page once from imgs.xkcd.com (see [Donation](#donation)). `false`: BuggyWuggy never contacts xkcd.com, and the login page shows only the comic's attribution. |
@@ -302,6 +304,13 @@ buggywuggy:
 BuggyWuggy checks at startup that it can reach the bucket with these settings, and stops with
 a message that says what is wrong when it cannot (no such bucket, access denied, wrong region).
 
+**From the web interface.** The S3 settings can also be entered under
+**Administration → Storage**, and the attachments moved there from the data directory (and
+back) while BuggyWuggy keeps running; see [Storage](#storage). A setting given in the
+configuration file or as an environment variable wins over the page, and when
+`buggywuggy.attachment-storage.type` (`BUGGYWUGGY_ATTACHMENT_STORAGE`) is set, the page does not
+move the attachments: then move them [by hand](#moving-attachments-by-hand).
+
 **The bucket.** Keep it private: BuggyWuggy serves every file itself, after checking that the
 user may see the issue. The access key needs these permissions on the bucket (in AWS IAM
 terms): `s3:ListBucket` (for the check at startup; without it a missing file reads as "access
@@ -311,14 +320,16 @@ in parts; when an upload breaks off, BuggyWuggy aborts it, but a lifecycle rule 
 incomplete multipart uploads after a day or so is a good safeguard against leftovers after a
 crash.
 
-**The data directory is still needed** with object storage, for the keys in `secrets/` (see
-[Two-factor login](#two-factor-login) and [Webhooks](#webhooks)), for an uploaded backup while
-it is being restored, and as a cache. On a platform without a persistent disk, the keys in
-`secrets/` are created again at every start: second-factor login and webhook secrets then do
-not survive a restart.
+**The data directory is still needed** with object storage, for the
+[keys for secrets](#keys-for-secrets) in `secrets/` unless they are given as variables, and as
+a cache. On a platform without a persistent disk, give the keys as variables (see
+[Running on Kubernetes](#running-on-kubernetes)).
 
-**Moving existing attachments to a bucket.** The objects have the same names as the files
-under `<data directory>/attachments/` (`<prefix><xx>/<key>`), so a copy is all it takes. Stop
+#### Moving attachments by hand
+
+When the storage type is set in the configuration file or the environment (as on Kubernetes),
+or to move to another bucket: the objects have the same names as the files under
+`<data directory>/attachments/` (`<prefix><xx>/<key>`), so a copy is all it takes. Stop
 BuggyWuggy, copy the files, switch the setting and start it again, for example:
 
 ```sh
@@ -328,9 +339,11 @@ aws s3 sync /var/lib/buggywuggy/attachments/ s3://acme-buggywuggy/attachments/
 sudo systemctl start buggywuggy
 ```
 
-Add `--endpoint-url https://s3.example.org` for a service other than AWS S3. Moving back works
-the same way, in the other direction. Alternatively, make a [backup](#from-the-web-interface)
-before switching and restore it afterwards.
+Add `--endpoint-url https://s3.example.org` for a service other than AWS S3 (`rclone sync`
+works as well). Moving back works the same way, in the other direction. Then run **Check the
+attachments** under **Administration → Storage**: it lists every attachment that is missing in
+the new place. Alternatively, make a [backup](#from-the-web-interface) before switching and
+restore it afterwards.
 
 ### E-mail
 
@@ -499,6 +512,7 @@ such as a backup, does not give them away. Each kind has its own key of 32 rando
 | Two-factor | The secrets of [two-factor login](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
 | Webhook | The secrets that sign [webhook](#webhooks) calls | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
 | AI server | The API key of the AI server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+| Storage | The S3 secret set under [Administration → Storage](#storage) | `BUGGYWUGGY_STORAGE_KEY` | `storage.key` |
 
 BuggyWuggy takes each key from the first of these places that has it:
 
@@ -513,7 +527,11 @@ shows where each key comes from, never the key itself.
 
 **A new installation** gets its keys in `<data directory>/secrets/` at the first start,
 readable only for the BuggyWuggy user. With `BUGGYWUGGY_SECRETS_GENERATE=false` it does not:
-then the keys must be given, and BuggyWuggy does not start without them.
+then the keys must be given, and BuggyWuggy does not start without them. The storage key is
+the exception: it came later, so without it BuggyWuggy starts anyway (an installation that
+upgrades with three keys keeps working), and only the S3 secret cannot be set on the
+**Administration → Storage** page; give the secret as `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then, or
+add the key.
 
 **A missing or changed key stops BuggyWuggy.** BuggyWuggy records a fingerprint (SHA-256) of
 each key in the database. When a key is later missing or different, or when the database holds
@@ -531,7 +549,8 @@ delete from application_setting where key = 'secrets.keys';
 
 (for the webhook key: `update webhook set active = false, secret_encrypted = ''::bytea;` and
 give each webhook a new secret; for the AI server key: `delete from application_setting where
-key = 'ai-server.api-key';` and enter the API key again).
+key = 'ai-server.api-key';` and enter the API key again; for the storage key: `delete from
+application_setting where key = 'storage.s3.secret';` and enter the S3 secret again).
 
 **Generating the keys** without starting BuggyWuggy, e.g. for Kubernetes:
 
@@ -540,7 +559,7 @@ java -jar buggywuggy.jar secrets generate --out bw-secrets/
 java -jar buggywuggy.jar secrets generate --format env
 ```
 
-The first writes `two-factor.key`, `webhook.key` and `ai-server.key` into `bw-secrets/`
+The first writes `two-factor.key`, `webhook.key`, `ai-server.key` and `storage.key` into `bw-secrets/`
 (never overwriting a file); the second prints `BUGGYWUGGY_TWO_FACTOR_KEY=…` lines instead.
 
 **Moving an installation** to another place, such as Kubernetes, without losing second-factor
@@ -873,9 +892,57 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 - **Webhooks**: post what happens to issues to another program; see [Webhooks](#webhooks).
 - **Process templates**: the library offered under *From template…* in every project; see
   [Process templates](#process-templates).
+- **Storage**: where the attachments are; test the connection, the S3 settings, move the
+  attachments between the data directory and S3, and check them; see [Storage](#storage).
 - **Backup**: download a complete backup, or restore one; see
   [From the web interface](#from-the-web-interface).
 - **Donation**: support the project; see [Donation](#donation).
+
+### Storage
+
+**Administration → Storage** shows where the attachments are (the data directory or S3
+object storage), how many there are and their size, and the free space on disk.
+
+**Test the connection** writes a small file, reads it back and deletes it, with the saved
+settings, and shows each step with its time, or the error as the storage gave it (no such
+bucket, access denied, wrong region).
+
+**S3 settings.** Bucket, prefix, endpoint, region, path-style access, access key and its
+secret, as in [Attachment storage](#attachment-storage). Saving tests them first: settings that
+do not work are not saved. The secret is stored encrypted with the storage
+[key for secrets](#keys-for-secrets) and never shown again; without that key the secret cannot
+be stored here (give it as `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then). A setting given in the
+configuration file or as an environment variable is shown but cannot be changed, with a "?"
+that says where it comes from. While the attachments, or old copies of them, are in S3, the
+bucket cannot be changed to one that does not have them.
+
+**Moving the attachments** from the data directory to S3, or back:
+
+1. Fill in and save the S3 settings (for a move to S3), and test them.
+2. Click **Move to S3** (or **Move to the data directory**). A background job copies every
+   attachment and checks each copy with its SHA-256 checksum; BuggyWuggy keeps running, and
+   attachments added or deleted meanwhile are taken along. The page shows the progress; the job
+   can be cancelled, and continues by itself after a restart.
+3. When everything is copied, BuggyWuggy switches to the other storage in one step: new
+   attachments go there, and reading falls back to the old storage for anything not found.
+4. The old copies stay. Run **Check the attachments** and then **Remove the old copies**. Until
+   you do, **Move** back copies only what was added since.
+
+An attachment that is missing, or whose copy has another checksum (the original is damaged),
+stops the move before the switch; the page lists them with their issue. Nothing is switched
+then, and you can fix them and move again: what was copied already is skipped.
+
+Not possible during a restore or an import, and a restore waits for a move. When the storage
+type is set in the configuration file or the environment (`BUGGYWUGGY_ATTACHMENT_STORAGE`, as on
+Kubernetes), the page does not move: see [Moving attachments by hand](#moving-attachments-by-hand).
+
+**Check the attachments** compares every attachment of the database with the storage: present
+and of the right size, and with **Also compare the SHA-256 checksums** also the contents (reads
+every file, so slower). It changes nothing; the page lists what is wrong.
+
+**A restore keeps the storage settings** of the installation it restores on, never those of
+the backup: a test installation restored from a production backup does not start writing into
+the production bucket. The attachments of the backup are stored in the current storage.
 
 ### Languages
 
@@ -1605,7 +1672,7 @@ For scheduled backups, keep using `pg_dump` and a copy of the data directory as 
   SHA-256 hash of each [key for secrets](#keys-for-secrets) (not the keys themselves). A download
   that broke off has no manifest and cannot be restored.
 
-Below the button, *Keys for secrets* lists the three keys (second-factor login, webhooks, AI
+Below the button, *Keys for secrets* lists the four keys (second-factor login, webhooks, AI
 server) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
 with the variable or file. The keys themselves are never shown and are not in the backup: keep
 them safe separately.

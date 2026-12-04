@@ -938,7 +938,8 @@
       "keyName": {
         "two-factor": "Tweestapsverificatie",
         "webhook": "Webhooks",
-        "ai-server": "AI-server"
+        "ai-server": "AI-server",
+        "storage": "Opslag (S3-geheim)"
       },
       "keySource": {
         "ENVIRONMENT": "Environment variable",
@@ -1908,6 +1909,97 @@
     "dbHelp": "Sta het account ook toe in pg_hba.conf, alleen vanaf het adres van de AI-server.",
     "indexProgress": "Index: {{done}} van {{total}} issues geladen",
     "indexError": "Fout: {{error}}"
+  },
+  "storage": {
+    "tab": "Opslag",
+    "intro": "Waar de bijlagen bewaard worden: in de datamap, of in S3-compatibele objectopslag. Test de verbinding, wijzig de S3-instellingen, verhuis de bijlagen van de ene naar de andere, en controleer ze.",
+    "whereTitle": "Waar de bijlagen staan",
+    "type": {
+      "FILE": "Datamap",
+      "S3": "S3-objectopslag"
+    },
+    "attachments": "Bijlagen: {{n}} ({{size}})",
+    "free": "vrije ruimte: {{size}}",
+    "previous": "Oude kopieën van vóór de laatste verhuizing staan nog in {{location}}. Ze worden niet meer gebruikt; verwijder ze nadat je de bijlagen hebt gecontroleerd.",
+    "removeOld": "Oude kopieën verwijderen",
+    "testTitle": "Verbinding testen",
+    "testHelp": "Schrijft een klein bestand, leest het terug en verwijdert het, met de bewaarde instellingen.",
+    "testFile": "Datamap testen",
+    "testS3": "S3 testen",
+    "testForm": "Deze instellingen testen",
+    "step": {
+      "CONNECT": "Verbinden",
+      "WRITE": "Schrijven",
+      "READ": "Lezen",
+      "DELETE": "Verwijderen"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "De opslag werkt: {{location}}",
+    "testFailed": "De opslag werkt niet: {{location}}",
+    "s3Title": "S3-instellingen",
+    "s3Help": "Voor bijlagen in S3-compatibele objectopslag, zoals AWS S3, Garage, MinIO of Ceph. Instellingen uit een omgevingsvariabele of het configuratiebestand gaan voor en kunnen hier niet gewijzigd worden.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Voorvoegsel",
+      "endpoint": "Endpoint",
+      "region": "Regio",
+      "pathStyleAccess": "Path-style-adressering",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
+    },
+    "prefixHelp": "Komt vóór elke objectnaam, bijv. attachments/. Mag leeg zijn.",
+    "endpointHelp": "Het adres van de dienst. Leeg: AWS S3.",
+    "regionHelp": "Leeg: de standaard van de AWS SDK. Veel zelf beheerde diensten accepteren elke regio.",
+    "pathStyleHelp": "Spreek de bucket aan als endpoint/bucket; de meeste zelf beheerde diensten hebben dit nodig.",
+    "secretStored": "Er is een geheim bewaard (versleuteld). Laat dit leeg om het te houden.",
+    "removeSecret": "Geheim verwijderen",
+    "origin": {
+      "ENVIRONMENT": "Ingesteld met de omgevingsvariabele {{variable}}; wijzig het daar.",
+      "CONFIG_FILE": "Ingesteld in het configuratiebestand; wijzig het daar."
+    },
+    "noKey": "Er is geen sleutel voor opslaggeheimen (BUGGYWUGGY_STORAGE_KEY), dus het geheim kan hier niet bewaard worden. Geef het als BUGGYWUGGY_S3_SECRET_ACCESS_KEY, of voeg de sleutel toe (zie Keys for secrets in de installatiehandleiding).",
+    "noBucket": "Vul eerst de S3-instellingen in en bewaar ze.",
+    "saveHelp": "Bij het bewaren worden de instellingen eerst getest: instellingen die niet werken worden niet bewaard.",
+    "moveTitle": "Bijlagen verhuizen",
+    "moveHelp": "Kopieert elke bijlage naar de andere opslag en controleert elke kopie, terwijl BuggyWuggy gewoon doordraait. Als alles gekopieerd is, wordt voortaan de andere opslag gebruikt. De oude kopieën blijven staan tot je ze verwijdert, zodat je terug kunt.",
+    "moveWhat": "{{n}} bijlagen ({{size}}) worden gekopieerd naar: {{target}}.",
+    "moveTo": {
+      "S3": "Verhuizen naar S3",
+      "FILE": "Verhuizen naar de datamap"
+    },
+    "moveFixed": "Het opslagtype staat in de omgeving of het configuratiebestand (BUGGYWUGGY_ATTACHMENT_STORAGE), dus de bijlagen kunnen hier niet verhuisd worden.",
+    "moveByHand": "Bijlagen met de hand verhuizen (installatiehandleiding)",
+    "jobRunning": "Er loopt al een andere opslagtaak.",
+    "checkTitle": "Bijlagen controleren",
+    "checkHelp": "Controleert of elke bijlage met de juiste grootte in de opslag staat. Verandert niets.",
+    "verify": "Ook de SHA-256-controlesommen vergelijken (leest elk bestand: trager)",
+    "check": "Controleren",
+    "kind": {
+      "CHECK": "Controle van de bijlagen",
+      "MOVE": "Verhuizing van de bijlagen",
+      "REMOVE_OLD": "Verwijderen van de oude kopieën"
+    },
+    "status": {
+      "RUNNING": "Bezig",
+      "DONE": "Klaar",
+      "FAILED": "Mislukt",
+      "CANCELLED": "Geannuleerd",
+      "INTERRUPTED": "Onderbroken"
+    },
+    "startedBy": "Gestart {{at}} door {{user}}",
+    "progress": "{{handled}} van {{total}}: {{done}} gedaan, {{skipped}} stonden er al, {{failed}} problemen",
+    "cancel": "Annuleren",
+    "col": {
+      "issue": "Issue",
+      "file": "Bestand",
+      "problem": "Probleem"
+    },
+    "problem": {
+      "MISSING": "Ontbreekt",
+      "SIZE": "Verkeerde grootte",
+      "CHECKSUM": "Verkeerde controlesom",
+      "COPY": "Kopiëren mislukt"
+    }
   },
   "ai": {
     "button": "AI",

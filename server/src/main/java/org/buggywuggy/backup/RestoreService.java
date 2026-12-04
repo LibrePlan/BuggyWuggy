@@ -36,6 +36,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.sql.DataSource;
 import org.buggywuggy.attachment.BlobStore;
+import org.buggywuggy.storage.StorageSettings;
 import org.buggywuggy.attachment.BlobStore.StoredBlob;
 import org.buggywuggy.backup.BackupDtos.Problem;
 import org.buggywuggy.backup.BackupDtos.RestoreCheckResponse;
@@ -122,6 +123,11 @@ public class RestoreService {
     public RestoreCheckResponse upload(InputStream body) {
         if (maintenance.restoring()) {
             throw conflict("backup.restore-running");
+        }
+        // A move changes where the upload would be kept.
+        Integer storageJobs = queryInt("select count(*) from storage_job where status = 'RUNNING' and kind = 'MOVE'");
+        if (storageJobs != null && storageJobs > 0) {
+            throw conflict("backup.storage-job-running");
         }
         discardAll();
         String id = UUID.randomUUID().toString();
@@ -319,6 +325,10 @@ public class RestoreService {
         Integer imports = queryInt("select count(*) from import_job where status = 'RUNNING'");
         if (imports != null && imports > 0) {
             throw conflict("backup.import-running");
+        }
+        Integer storageJobs = queryInt("select count(*) from storage_job where status = 'RUNNING'");
+        if (storageJobs != null && storageJobs > 0) {
+            throw conflict("backup.storage-job-running");
         }
         if (!maintenance.begin()) {
             throw conflict("backup.restore-running");
@@ -538,6 +548,18 @@ public class RestoreService {
                 try (Statement s = c.createStatement()) {
                     s.execute("set local lock_timeout = '60s'");
                 }
+                // Where the attachments are is a fact of this installation, not of the backup: a
+                // test copy restored from production must never write into production's bucket.
+                Map<String, String> storage = new LinkedHashMap<>();
+                try (PreparedStatement s = c.prepareStatement(
+                        "select key, value::text from application_setting where key like ?")) {
+                    s.setString(1, StorageSettings.KEYS_LIKE);
+                    try (ResultSet rs = s.executeQuery()) {
+                        while (rs.next()) {
+                            storage.put(rs.getString(1), rs.getString(2));
+                        }
+                    }
+                }
                 Map<String, List<String>> tables = DatabaseSchema.tables(c, schema);
                 tables.remove("flyway_schema_history");
                 Map<String, List<String>> staged = DatabaseSchema.dataTables(c, STAGING);
@@ -567,7 +589,7 @@ public class RestoreService {
                     }
                 }
                 DatabaseSchema.addForeignKeys(c, schema, keys);
-                afterLoad(c, manifest, username, repaired);
+                afterLoad(c, manifest, username, repaired, storage);
                 c.commit();
             } catch (SQLException | RuntimeException e) {
                 c.rollback();
@@ -580,8 +602,8 @@ public class RestoreService {
      * Nothing waiting in the backup is sent now; secrets of another key are reset; the restore
      * is remembered.
      */
-    private void afterLoad(Connection c, BackupManifest manifest, String username, Integer repaired)
-            throws SQLException {
+    private void afterLoad(Connection c, BackupManifest manifest, String username, Integer repaired,
+            Map<String, String> storage) throws SQLException {
         Map<String, String> current = backups.secretKeyFingerprints();
         Map<String, String> theirs = manifest.secretKeys() == null ? Map.of() : manifest.secretKeys();
         Timestamp now = Timestamp.from(clock.instant());
@@ -606,6 +628,9 @@ public class RestoreService {
             s.execute("insert into integration_change (kind) values ('RESET')");
             s.execute("delete from ai_instance");
             s.execute("insert into ai_instance default values");
+            // A backup made during a storage job has it as running: it runs here no more.
+            s.execute("update storage_job set status = 'INTERRUPTED', finished_at = now()"
+                    + " where status = 'RUNNING'");
         }
         try (Statement s = c.createStatement()) {
             if (!current.get("two-factor").equals(theirs.get("two-factor"))) {
@@ -630,6 +655,17 @@ public class RestoreService {
             // The keys of this installation, not those the backup recorded (SecretKeyCheck).
             s.setString(1, json.writeValueAsString(current));
             s.executeUpdate();
+        }
+        try (PreparedStatement delete = c.prepareStatement("delete from application_setting where key like ?");
+                PreparedStatement insert = c.prepareStatement(
+                        "insert into application_setting (key, value) values (?, cast(? as jsonb))")) {
+            delete.setString(1, StorageSettings.KEYS_LIKE);
+            delete.executeUpdate();
+            for (Map.Entry<String, String> setting : storage.entrySet()) {
+                insert.setString(1, setting.getKey());
+                insert.setString(2, setting.getValue());
+                insert.executeUpdate();
+            }
         }
         try (PreparedStatement s = c.prepareStatement("""
                 insert into application_setting (key, value) values ('backup.last-restore', cast(? as jsonb))

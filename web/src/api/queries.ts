@@ -7,6 +7,8 @@ import { ApiError } from '../lib/apiError';
 import { get, post, seg } from './client';
 import type { IssueQuery } from '../lib/issueQuery';
 import type {
+  StorageJobResponse,
+  StorageStatus,
   BudgetResponse,
   CostRateResponse,
   IssueTimeResponse,
@@ -129,6 +131,8 @@ export const keys = {
   process: (issueKey: string) => ['issue', issueKey, 'process'] as const,
   timeTrackingSettings: ['admin', 'time-tracking'] as const,
   aiServerSettings: ['admin', 'ai'] as const,
+  storageStatus: ['admin', 'storage'] as const,
+  storageJob: (id: number) => ['admin', 'storage', 'job', id] as const,
   aiStatus: ['ai', 'status'] as const,
   sso: ['sso'] as const,
   help: (page: string) => ['help', page] as const,
@@ -833,6 +837,25 @@ export function useAiStatus() {
     queryKey: keys.aiStatus,
     queryFn: () => get<AiStatusResponse>('/api/v1/ai/status'),
     staleTime: 30_000,
+  });
+}
+
+/** Administration → Storage; polled while a job runs. */
+export function useStorageStatus() {
+  return useQuery({
+    queryKey: keys.storageStatus,
+    queryFn: () => get<StorageStatus>('/api/v1/admin/storage'),
+    refetchInterval: (query) => (query.state.data?.job?.status === 'RUNNING' ? 1500 : false),
+  });
+}
+
+/** A storage job with the problems it found; polled while it runs. */
+export function useStorageJob(id: number | undefined) {
+  return useQuery({
+    queryKey: keys.storageJob(id ?? 0),
+    queryFn: () => get<StorageJobResponse>(`/api/v1/admin/storage/jobs/${id}`),
+    enabled: id !== undefined,
+    refetchInterval: (query) => (query.state.data?.job.status === 'RUNNING' ? 1500 : false),
   });
 }
 

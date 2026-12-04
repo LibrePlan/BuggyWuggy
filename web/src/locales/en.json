@@ -938,7 +938,8 @@
       "keyName": {
         "two-factor": "Second-factor login",
         "webhook": "Webhooks",
-        "ai-server": "AI server"
+        "ai-server": "AI server",
+        "storage": "Storage (S3 secret)"
       },
       "keySource": {
         "ENVIRONMENT": "Environment variable",
@@ -1908,6 +1909,97 @@
     "dbHelp": "Also allow the account in pg_hba.conf, only from the address of the AI server.",
     "indexProgress": "Index: {{done}} of {{total}} issues loaded",
     "indexError": "Error: {{error}}"
+  },
+  "storage": {
+    "tab": "Storage",
+    "intro": "Where the attachments are stored: in the data directory, or in S3-compatible object storage. Test the connection, change the S3 settings, move the attachments from one to the other, and check them.",
+    "whereTitle": "Where the attachments are",
+    "type": {
+      "FILE": "Data directory",
+      "S3": "S3 object storage"
+    },
+    "attachments": "Attachments: {{n}} ({{size}})",
+    "free": "free space: {{size}}",
+    "previous": "Old copies of before the last move remain in {{location}}. They are no longer used; remove them after you have checked the attachments.",
+    "removeOld": "Remove the old copies",
+    "testTitle": "Test the connection",
+    "testHelp": "Writes a small file, reads it back and deletes it, with the saved settings.",
+    "testFile": "Test the data directory",
+    "testS3": "Test S3",
+    "testForm": "Test these settings",
+    "step": {
+      "CONNECT": "Connect",
+      "WRITE": "Write",
+      "READ": "Read",
+      "DELETE": "Delete"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "The storage works: {{location}}",
+    "testFailed": "The storage does not work: {{location}}",
+    "s3Title": "S3 settings",
+    "s3Help": "For attachments in S3-compatible object storage, such as AWS S3, Garage, MinIO or Ceph. Settings given as an environment variable or in the configuration file win and cannot be changed here.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Prefix",
+      "endpoint": "Endpoint",
+      "region": "Region",
+      "pathStyleAccess": "Path-style access",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
+    },
+    "prefixHelp": "Put in front of every object name, e.g. attachments/. May be empty.",
+    "endpointHelp": "The address of the service. Empty: AWS S3.",
+    "regionHelp": "Empty: the default of the AWS SDK. Many self-hosted services accept any region.",
+    "pathStyleHelp": "Address the bucket as endpoint/bucket; most self-hosted services need this.",
+    "secretStored": "A secret is stored (encrypted). Leave this empty to keep it.",
+    "removeSecret": "Remove the secret",
+    "origin": {
+      "ENVIRONMENT": "Set by the environment variable {{variable}}; change it there.",
+      "CONFIG_FILE": "Set in the configuration file; change it there."
+    },
+    "noKey": "There is no key for storage secrets (BUGGYWUGGY_STORAGE_KEY), so the secret cannot be stored here. Give it as BUGGYWUGGY_S3_SECRET_ACCESS_KEY, or add the key (see Keys for secrets in the installation guide).",
+    "noBucket": "Fill in and save the S3 settings first.",
+    "saveHelp": "Saving tests the settings first: settings that do not work are not saved.",
+    "moveTitle": "Move the attachments",
+    "moveHelp": "Copies every attachment to the other storage and checks each copy, while BuggyWuggy keeps running. When everything is copied, the other storage is used from then on. The old copies stay until you remove them, so you can move back.",
+    "moveWhat": "{{n}} attachments ({{size}}) will be copied to: {{target}}.",
+    "moveTo": {
+      "S3": "Move to S3",
+      "FILE": "Move to the data directory"
+    },
+    "moveFixed": "The storage type is set in the environment or the configuration file (BUGGYWUGGY_ATTACHMENT_STORAGE), so the attachments cannot be moved here.",
+    "moveByHand": "Moving attachments by hand (installation guide)",
+    "jobRunning": "Another storage job is running.",
+    "checkTitle": "Check the attachments",
+    "checkHelp": "Checks that every attachment is in the storage with the right size. Changes nothing.",
+    "verify": "Also compare the SHA-256 checksums (reads every file: slower)",
+    "check": "Check",
+    "kind": {
+      "CHECK": "Check of the attachments",
+      "MOVE": "Move of the attachments",
+      "REMOVE_OLD": "Removal of the old copies"
+    },
+    "status": {
+      "RUNNING": "Running",
+      "DONE": "Done",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "INTERRUPTED": "Interrupted"
+    },
+    "startedBy": "Started {{at}} by {{user}}",
+    "progress": "{{handled}} of {{total}}: {{done}} done, {{skipped}} already there, {{failed}} problems",
+    "cancel": "Cancel",
+    "col": {
+      "issue": "Issue",
+      "file": "File",
+      "problem": "Problem"
+    },
+    "problem": {
+      "MISSING": "Missing",
+      "SIZE": "Wrong size",
+      "CHECKSUM": "Wrong checksum",
+      "COPY": "Copy failed"
+    }
   },
   "ai": {
     "button": "AI",

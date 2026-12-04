@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.buggywuggy.GarageContainer;
 import org.buggywuggy.attachment.S3BlobStore;
+import org.buggywuggy.storage.RoutingBlobStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -29,12 +30,12 @@ class S3BackupRestoreIntegrationTest extends BackupRestoreIntegrationTest {
 
     @Test
     void usesTheBucket() {
-        assertThat(blobs).isInstanceOf(S3BlobStore.class);
+        assertThat(((RoutingBlobStore) blobs).active()).isInstanceOf(S3BlobStore.class);
     }
 
     @Test
     void anUploadToRestoreIsKeptInTheBucket() throws Exception {
-        S3BlobStore bucket = (S3BlobStore) blobs;
+        S3BlobStore bucket = ((RoutingBlobStore) blobs).bucket();
         String id = "0f8fad5b-d9cb-469f-a165-70867728950e";
         byte[] zip = "a backup".getBytes(StandardCharsets.UTF_8);
         Path file = uploads.save(id, new ByteArrayInputStream(zip));

@@ -8,6 +8,7 @@ package org.buggywuggy.attachment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.buggywuggy.GarageContainer;
+import org.buggywuggy.storage.RoutingBlobStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -35,7 +36,7 @@ class S3AttachmentIntegrationTest extends AttachmentIntegrationTest {
 
     @Test
     void usesTheBucket() {
-        assertThat(blobs).isInstanceOf(S3BlobStore.class);
+        assertThat(((RoutingBlobStore) blobs).active()).isInstanceOf(S3BlobStore.class);
         assertThat(blobs.location()).isEqualTo("s3://" + GarageContainer.BUCKET + "/" + PREFIX);
     }
 }

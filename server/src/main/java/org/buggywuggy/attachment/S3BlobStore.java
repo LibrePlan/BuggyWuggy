@@ -94,6 +94,13 @@ public class S3BlobStore implements BlobStore, AutoCloseable {
      * wrong setting stops BuggyWuggy at startup rather than at the first upload.
      */
     public static S3BlobStore create(AttachmentStorageProperties.S3 settings) {
+        S3BlobStore store = open(settings);
+        log.info("Attachments are stored in {}", store.location());
+        return store;
+    }
+
+    /** As {@link #create}, without saying in the log that the attachments are there (a test, a move). */
+    public static S3BlobStore open(AttachmentStorageProperties.S3 settings) {
         if (settings.bucket() == null) {
             throw new AttachmentStorageException("Attachment storage type s3 needs a bucket: set "
                     + "buggywuggy.attachment-storage.s3.bucket [BUGGYWUGGY_S3_BUCKET]");
@@ -106,7 +113,6 @@ public class S3BlobStore implements BlobStore, AutoCloseable {
             client.close();
             throw e;
         }
-        log.info("Attachments are stored in {}", store.location());
         return store;
     }
 

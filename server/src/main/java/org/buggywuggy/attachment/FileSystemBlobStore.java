@@ -46,7 +46,6 @@ public class FileSystemBlobStore implements BlobStore {
             throw new IOException("The attachment directory " + root + " is not writable. "
                     + "Set BUGGYWUGGY_DATA_DIR to a writable directory.");
         }
-        log.info("Attachments are stored in {}", root);
     }
 
     @Override

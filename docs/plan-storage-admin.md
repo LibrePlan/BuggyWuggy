@@ -141,3 +141,23 @@ All for administrators (*Administer BuggyWuggy*).
    then set `BUGGYWUGGY_ATTACHMENT_STORAGE=s3`, start, and run *Check the attachments*).
 4. Old copies are removed only by the administrator (*Remove the old copies*).
 5. Moving works both ways from the start: disk → S3 and S3 → disk.
+
+## As built
+
+- Server: package `org.buggywuggy.storage`. `StorageSettings` (where each value comes from, the
+  page settings in `application_setting`), `RoutingBlobStore` (the only `BlobStore`: writes to
+  the active store, reads fall back to the old copies, deletes reach every store),
+  `StorageStores` (opens the stores), `StorageJobs` (check, move, remove old copies, one at a
+  time, in `storage_job`; V204), `StorageAdmin` and `StorageController`
+  (`/api/v1/admin/storage`).
+- A move copies everything while BuggyWuggy runs, then a last round with writes paused, and
+  switches only when every copy matches its SHA-256 checksum. Pausing a move is cancelling it
+  and starting again: what was copied is skipped.
+- The storage key is **optional**: an installation without it (such as a Kubernetes Secret
+  with three keys and `BUGGYWUGGY_SECRETS_GENERATE=false`) starts, and only the secret field of
+  the page is unavailable. Backup and `secrets export` skip a missing optional key.
+- A restore keeps `storage.%` in `application_setting`, marks a running storage job
+  interrupted, and is refused while a storage job runs.
+- Web: `pages/admin/StoragePage.tsx`, tab *Storage*; texts in all eight languages.
+- Documentation: installation.md, *Administration → Storage* and *Moving attachments by hand*.
+  Checklist: [checklists/storage-admin.md](checklists/storage-admin.md).

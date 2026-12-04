@@ -8,13 +8,23 @@ package org.buggywuggy.attachment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import org.buggywuggy.common.CommonConfiguration;
+import org.buggywuggy.storage.RoutingBlobStore;
+import org.buggywuggy.storage.StorageKey;
+import org.buggywuggy.storage.StorageSettings;
+import org.buggywuggy.storage.StorageStores;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.diagnostics.FailureAnalysis;
 import org.springframework.boot.diagnostics.FailureAnalyzer;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.core.io.support.SpringFactoriesLoader;
+import org.springframework.jdbc.core.ResultSetExtractor;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /** The setting {@code buggywuggy.attachment-storage.type} chooses the {@link BlobStore}. */
 class AttachmentStorageConfigurationTest {
@@ -24,21 +34,38 @@ class AttachmentStorageConfigurationTest {
 
     private ApplicationContextRunner runner() {
         return new ApplicationContextRunner()
-                .withUserConfiguration(CommonConfiguration.class, AttachmentStorageConfiguration.class)
+                .withUserConfiguration(CommonConfiguration.class, AttachmentStorageConfiguration.class,
+                        StorageStores.class, StorageSettings.class, StorageKey.class)
+                .withBean(JsonMapper.class, JsonMapper::new)
+                .withBean(NamedParameterJdbcTemplate.class, NoSettings::new)
                 .withPropertyValues("buggywuggy.data-dir=" + dataDir);
+    }
+
+    /** A database without settings of Administration → Storage. */
+    static final class NoSettings extends NamedParameterJdbcTemplate {
+
+        NoSettings() {
+            super(new DriverManagerDataSource());
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> T query(String sql, Map<String, ?> params, ResultSetExtractor<T> extractor) {
+            return (T) new HashMap<String, String>();
+        }
     }
 
     @Test
     void storesFilesInTheDataDirectoryByDefault() {
         runner().run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(context.getBean(BlobStore.class)).isInstanceOf(FileSystemBlobStore.class);
+            assertThat(context.getBean(RoutingBlobStore.class).active()).isInstanceOf(FileSystemBlobStore.class);
             assertThat(context.getBean(BlobStore.class).location())
                     .isEqualTo(dataDir.resolve("attachments").toString());
         });
         // As the environment variable leaves it when it is set but empty.
         runner().withPropertyValues("buggywuggy.attachment-storage.type=").run(context ->
-                assertThat(context.getBean(BlobStore.class)).isInstanceOf(FileSystemBlobStore.class));
+                assertThat(context.getBean(RoutingBlobStore.class).active()).isInstanceOf(FileSystemBlobStore.class));
     }
 
     @Test

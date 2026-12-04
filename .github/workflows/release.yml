@@ -148,7 +148,7 @@ jobs:
         shell: bash
         run: |
           keys=$(docker run --rm buggywuggy:check secrets generate --format env | grep -c '^BUGGYWUGGY_.*_KEY=')
-          if [[ $keys != 3 ]]; then
+          if [[ $keys != 4 ]]; then
             echo "::error::the image does not run BuggyWuggy" >&2
             exit 1
           fi
