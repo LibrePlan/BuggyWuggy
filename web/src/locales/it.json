@@ -984,6 +984,7 @@
       "code": "Codice del tuo secondo fattore",
       "recentLogin": "Si accede con singolo segno-on: il ripristino ha bisogno di un login al massimo {{minutes}} minuti fa. Accedi e rientra, se necessario.",
       "restoreNow": "Ripristina ora",
+      "restoreNowDisabled": "Digita {{word}} in maiuscolo nel campo qui sopra per attivare questo pulsante.",
       "another": "Scegli un altro file",
       "lastRestore": "Ultimo ripristino: {{date}} entro {{name}}, da un backup di {{backupDate}} (BuggyWuggy {{version}}).",
       "lastRestoreVerified_one": "Gli allegati esistenti sono stati verificati; {{count}} file danneggiato è stato sostituito.",

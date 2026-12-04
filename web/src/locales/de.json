@@ -976,6 +976,7 @@
       "code": "Code Ihres zweiten Faktors",
       "recentLogin": "Sie melden sich mit Single Sign-on an: Die Wiederherstellung benötigt ein Login von höchstens {{minutes}} Minuten.",
       "restoreNow": "Jetzt wiederherstellen",
+      "restoreNowDisabled": "Geben Sie {{word}} in Großbuchstaben in das Feld oben ein, um diese Schaltfläche zu aktivieren.",
       "another": "Wählen Sie eine andere Datei",
       "lastRestore": "Letzte Wiederherstellung: {{date}} durch {{name}}, aus einem Backup von {{backupDate}} (BuggyWuggy {{version}}).",
       "lastRestoreVerified_one": "Vorhandene Anhänge wurden geprüft; {{count}} beschädigte Datei wurde ersetzt.",

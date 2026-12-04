@@ -976,6 +976,7 @@
       "code": "Code of your second factor",
       "recentLogin": "You log in with single sign-on: the restore needs a login of at most {{minutes}} minutes ago. Log out and in again if needed.",
       "restoreNow": "Restore now",
+      "restoreNowDisabled": "Type {{word}} in the field above, in capitals, to enable this button.",
       "another": "Choose another file",
       "lastRestore": "Last restore: {{date}} by {{name}}, from a backup of {{backupDate}} (BuggyWuggy {{version}}).",
       "lastRestoreVerified_one": "Existing attachments were verified; {{count}} damaged file was replaced.",

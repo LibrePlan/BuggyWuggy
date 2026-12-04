@@ -984,6 +984,7 @@
       "code": "Código de su segundo factor",
       "recentLogin": "Inicia sesión con un solo letrero: la restauración necesita un login de la mayoría {{minutes}} hace unos minutos. Sal y vuelve a entrar si es necesario.",
       "restoreNow": "Restaura ahora",
+      "restoreNowDisabled": "Escribe {{word}} en mayúsculas en el campo de arriba para activar este botón.",
       "another": "Elija otro archivo",
       "lastRestore": "Última restauración: {{date}} por {{name}}, de una copia de seguridad de {{backupDate}} (BuggyWuggy {{version}}).",
       "lastRestoreVerified_one": "Se verificaron los adjuntos existentes; se reemplazó {{count}} archivo dañado.",

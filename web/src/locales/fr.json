@@ -984,6 +984,7 @@
       "code": "Code de votre deuxième facteur",
       "recentLogin": "Vous vous connectez avec une connexion unique : la restauration a besoin d'une connexion au plus {{minutes}} il y a quelques minutes. Déconnectez-vous et revenez si nécessaire.",
       "restoreNow": "Restaurer maintenant",
+      "restoreNowDisabled": "Saisissez {{word}} en majuscules dans le champ ci-dessus pour activer ce bouton.",
       "another": "Choisissez un autre fichier",
       "lastRestore": "Dernière restauration : {{date}} par {{name}}, à partir d'une sauvegarde de {{backupDate}} (BuggyWuggy {{version}}.",
       "lastRestoreVerified_one": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichier endommagé a été remplacé.",

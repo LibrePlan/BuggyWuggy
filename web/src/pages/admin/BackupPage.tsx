@@ -27,6 +27,7 @@ import { CSRF_HEADER, csrfToken, del, post } from '../../api/client';
 import { useBackupStatus } from '../../api/queries';
 import i18n from '../../i18n';
 import type { BackupStatus, RestoreCheck } from '../../api/types';
+import { HelpHint } from '../../components/HelpHint';
 import { watchMaintenance } from '../../components/MaintenanceOverlay';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { ApiError, toApiError } from '../../lib/apiError';
@@ -295,6 +296,9 @@ function Restore({
               <Button type="submit" color="red" loading={starting} disabled={confirmation !== CONFIRMATION}>
                 {t('admin.backup.restoreNow')}
               </Button>
+              {confirmation !== CONFIRMATION && (
+                <HelpHint label={t('admin.backup.restoreNowDisabled', { word: CONFIRMATION })} />
+              )}
             </Group>
           </Stack>
         </form>

@@ -976,6 +976,7 @@
       "code": "Code van je tweede factor",
       "recentLogin": "Je logt in met single sign-on: voor het terugzetten moet je hooguit {{minutes}} minuten geleden ingelogd zijn. Log zo nodig uit en weer in.",
       "restoreNow": "Nu terugzetten",
+      "restoreNowDisabled": "Typ {{word}} in het veld hierboven, in hoofdletters, om deze knop te gebruiken.",
       "another": "Ander bestand kiezen",
       "lastRestore": "Laatste restore: {{date}} door {{name}}, uit een backup van {{backupDate}} (BuggyWuggy {{version}}).",
       "lastRestoreVerified_one": "Bestaande bijlagen zijn gecontroleerd; {{count}} beschadigd bestand is vervangen.",
