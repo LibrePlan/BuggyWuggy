@@ -1,6 +1,6 @@
 # Process templates: export and import as YAML
 
-Status: plan, decisions taken · Last updated: 2026-11-27 · See also: [plan-processes.md](plan-processes.md), [user-guide.md](user-guide.md) (*Processes*)
+Status: done (2026-11-27), merged into main (466a415, 2.0.23) · Last updated: 2026-11-27 · See also: [plan-processes.md](plan-processes.md), [user-guide.md](user-guide.md) (*Processes*)
 
 A process definition can be **exported** as a YAML file and **imported** again: into the same definition with changes (edited by hand, kept in git, reviewed by colleagues), as a new definition in another project, or on another installation. The file describes the shape of the process only. It holds no record ids, dates or other data that only means something in one database, so it can be read, edited and compared by people.
 

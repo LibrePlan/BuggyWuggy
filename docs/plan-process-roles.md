@@ -1,6 +1,6 @@
 # Plan: a project role as who does a process step
 
-Status: decided (2026-11-27), to be built. Follows [plan-process-templates.md](plan-process-templates.md),
+Status: done (2026-11-27), merged into main (7af381c, 2.0.28). Follows [plan-process-templates.md](plan-process-templates.md),
 decision 5. Branch: `plan/process-roles`.
 
 ## Why

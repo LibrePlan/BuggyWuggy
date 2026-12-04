@@ -1,6 +1,6 @@
 # Plan: an official container image
 
-Status: built (2026-12-03). Branch: `plan/container-image` (on top of `plan/s3-storage`). The
+Status: done, released in 3.4.0 (2026-12-04). Branch: `plan/container-image` (on top of `plan/s3-storage`). The
 small step after [plan-s3-storage.md](plan-s3-storage.md): with configuration from the
 environment and attachments in S3, BuggyWuggy runs on Kubernetes without a volume; what was
 missing is an image to run.

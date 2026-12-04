@@ -1,6 +1,6 @@
 # Release 2.0: order of work, branches and local CI
 
-Status: proposal · Last updated: 2026-11-26 · See also: [plan-time-tracking.md](plan-time-tracking.md), [plan-processes.md](plan-processes.md), [plan-test-runs.md](plan-test-runs.md)
+Status: done, released as 2.0.0 (2026-11-27) · Last updated: 2026-11-26 · See also: [plan-time-tracking.md](plan-time-tracking.md), [plan-processes.md](plan-processes.md), [plan-test-runs.md](plan-test-runs.md)
 
 How the plans for 2.0 are built one by one, on a separate development branch, each tested by hand on a local machine before anything is pushed to the server.
 

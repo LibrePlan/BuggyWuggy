@@ -1,6 +1,6 @@
 # Plan: changing an issue's type and parent
 
-Status: built (2026-12-04) on the branch; to be tried with the checklist.
+Status: done, released in 3.5.0 (2026-12-04).
 Branch: `plan/issue-hierarchy-edit`.
 
 ## Why

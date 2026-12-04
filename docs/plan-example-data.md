@@ -1,6 +1,6 @@
 # Plan: example projects for a new installation
 
-Status: built (2026-12-03), to be tried. Branch: `plan/example-data`. Ideas and the story:
+Status: done (2026-12-03), released in 3.3.0. Branch: `plan/example-data`. Ideas and the story:
 [initial-demo-data.md](initial-demo-data.md) (Dutch).
 
 ## Why

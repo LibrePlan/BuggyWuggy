@@ -1,6 +1,6 @@
 # Plan: attachments in S3-compatible storage
 
-Status: built (2026-12-03). Branch: `plan/s3-storage`. Step 2 of 4 towards running BuggyWuggy on
+Status: done, released in 3.4.0 (2026-12-04). Branch: `plan/s3-storage`. Step 2 of 4 towards running BuggyWuggy on
 Kubernetes and platforms without a persistent disk (see [plan-env-config.md](plan-env-config.md));
 background in GitHub issue #2.
 

@@ -1,6 +1,6 @@
 # Plan: configuration and secrets from the environment
 
-Status: built (2026-12-03), decisions of 2026-12-03 below. Branch: `plan/env-config`. Step 1 of 4 towards running
+Status: done, released in 3.3.0; decisions of 2026-12-03 below. Branch: `plan/env-config`. Step 1 of 4 towards running
 BuggyWuggy on Kubernetes and platforms without a persistent disk; background in GitHub issue #2.
 
 ## Why

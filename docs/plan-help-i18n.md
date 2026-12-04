@@ -1,6 +1,6 @@
 # Plan: the help guides in the user's language
 
-Status: decided and built (2026-12-03), to be tried. Follows [plan-i18n.md](plan-i18n.md), section *Next*.
+Status: done, released in 3.3.0 (2026-12-04). Follows [plan-i18n.md](plan-i18n.md), section *Next*.
 Branch: `plan/help-i18n`.
 
 ## Why

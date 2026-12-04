@@ -1,6 +1,6 @@
 # Plan: Administration → Storage
 
-Status: decided (2026-12-04), to be built. Branch: `plan/storage-admin` (on top of
+Status: done, released in 3.4.0 (2026-12-04). Branch: `plan/storage-admin` (on top of
 `plan/container-image`). Step 3 of 4 (see [plan-env-config.md](plan-env-config.md) and
 [plan-s3-storage.md](plan-s3-storage.md)).
 
