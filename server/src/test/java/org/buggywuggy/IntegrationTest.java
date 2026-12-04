@@ -37,6 +37,7 @@ public abstract class IntegrationTest {
     void resetUsers() {
         jdbc.update("delete from spring_session");
         jdbc.update("delete from project");
+        jdbc.update("delete from example_data");
         jdbc.update("delete from user_account");
         jdbc.update("delete from user_group where name not in ('administrators', 'users')");
         // The global permissions as V9__seed_defaults.sql and V200__ai_read.sql grant them: a test
@@ -98,7 +99,7 @@ public abstract class IntegrationTest {
         ApiClient client = client();
         var setup = client.post("/api/v1/setup/admin", """
                 {"setupToken": "%s", "username": "%s", "displayName": "Administrator",
-                 "email": "admin@example.org", "password": "%s"}"""
+                 "email": "admin@example.org", "password": "%s", "examples": false}"""
                 .formatted(SETUP_TOKEN, ADMIN, ADMIN_PASSWORD));
         assertThat(setup.status()).as(setup.toString()).isEqualTo(201);
         assertThat(client.login(ADMIN, ADMIN_PASSWORD).status()).isEqualTo(200);

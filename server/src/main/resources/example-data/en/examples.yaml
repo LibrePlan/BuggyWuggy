@@ -1,0 +1,334 @@
+# The example projects of a new installation (docs/plan-example-data.md).
+#
+# A translation (example-data/<language>/examples.yaml) has exactly the same structure: the same
+# people, projects and story actions with the same keys and values, except the texts
+# (name, description, summary, text, subject, action, expected, note). TranslationsTest checks it.
+#
+# "at": days before today and the time of day, in the installation's time zone (UTC).
+# "by": the username of an example person, or "admin" for the administrator who adds them.
+format: buggywuggy-examples
+version: 1
+
+people:
+  - { username: ex.robin, name: Robin Smit, email: robin@example.org, roles: [Developers] }
+  - { username: ex.tess, name: Tess de Boer, email: tess@example.org, roles: [Developers, Testers] }
+  - { username: ex.daan, name: Daan Visser, email: daan@example.org, roles: [Developers] }
+  - { username: ex.bas, name: Bas Mulder, email: bas@example.org, roles: [Developers] }
+  - { username: ex.hanna, name: Hanna Bakker, email: hanna@example.org, roles: [Developers] }
+  - { username: ex.ivo, name: Ivo Jansen, email: ivo@example.org, roles: [Developers] }
+  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers, Budget managers] }
+  - { username: ex.alex, name: Alex de Wit, email: alex@example.org, roles: [Developers] }
+  - { username: ex.pim, name: Pim Kok, email: pim@example.org, roles: [Developers] }
+  - { username: ex.mila, name: Mila Dekker, email: mila@example.org, roles: [Developers] }
+  - { username: ex.eva, name: Eva Smits, email: eva@example.org, roles: [Developers] }
+
+projects:
+  - key: EX
+    name: Example project
+    description: >-
+      An example: a customer reports by e-mail that the confirmation of the contact form does
+      not arrive. Robin answers from support, Tess reproduces it, Daan fixes it. Remove the
+      example projects under Administration → Import.
+  - key: TEST
+    name: Example with tests
+    description: >-
+      Test cases for the contact form, and their runs on the release candidate. One failed:
+      it is the problem of EX-1.
+  - key: PROC
+    name: Example with processes
+    description: >-
+      Processes with steps side by side: the onboarding of a new employee, the purchase of
+      their laptop (rejected by the budget manager), the release of the contact form with the
+      hand-over to marketing, and a website update that is finished.
+
+story:
+  # --- The customer's mail and the first answers ------------------------------------------
+  - mail:
+      ref: contact
+      project: EX
+      at: -10d 09:20
+      from: { email: sam@example.com, name: Sam Peters }
+      subject: No confirmation e-mail after sending the contact form
+      text: |-
+        Hello,
+
+        This morning I filled in the contact form. The website said my message was sent, but I
+        did not get a confirmation e-mail. Did my request arrive?
+
+        Kind regards,
+        Sam Peters
+  - update: { issue: contact, at: -10d 09:45, by: ex.robin, type: Bug, priority: High, assignee: ex.robin }
+  - comment:
+      issue: contact
+      at: -10d 10:05
+      by: ex.robin
+      time: 15m
+      external: true
+      text: |-
+        Hi Sam, your request has arrived. Thank you for letting us know. Could you tell us at
+        about what time you sent the form, and whether the confirmation is perhaps in your spam
+        folder?
+  - reply:
+      issue: contact
+      at: -10d 10:40
+      from: { email: sam@example.com, name: Sam Peters }
+      text: |-
+        At about 9:15. I checked my spam folder: there is nothing there either.
+
+  # --- Other work in the example project ----------------------------------------------------
+  - issue:
+      ref: keyboard
+      project: EX
+      at: -9d 08:50
+      by: ex.daan
+      type: Task
+      summary: Make the navigation usable with the keyboard
+      description: >-
+        All menu items must be reachable with Tab, in a logical order, and the item that has
+        the focus must be clearly visible.
+  - issue:
+      ref: tab-order
+      project: EX
+      at: -8d 10:30
+      by: ex.daan
+      type: Sub-task
+      parent: keyboard
+      summary: Fix the tab order of the main menu
+  - issue:
+      ref: focus
+      project: EX
+      at: -8d 10:31
+      by: ex.daan
+      type: Sub-task
+      parent: keyboard
+      summary: Show a visible focus outline
+  - issue:
+      ref: opening-hours
+      project: EX
+      at: -9d 11:00
+      by: ex.eva
+      type: Task
+      assignee: ex.eva
+      summary: Update the opening hours
+      description: The opening hours change from next month; the contact page and the footer show them.
+
+  # --- Tests on the release candidate --------------------------------------------------------
+  - test-case:
+      ref: valid
+      project: TEST
+      at: -12d 14:00
+      by: ex.tess
+      name: Valid submission
+      description: The contact form with all required fields filled in correctly.
+      steps:
+        - action: Fill in all required fields with valid values and send the form.
+          expected: A confirmation appears on the screen.
+        - action: Look in the mailbox of the address you entered.
+          expected: Exactly one confirmation e-mail has arrived.
+  - test-case:
+      ref: invalid-mail
+      project: TEST
+      at: -12d 14:20
+      by: ex.tess
+      name: Invalid e-mail address
+      steps:
+        - action: Enter `name@` as e-mail address and try to send the form.
+          expected: The field shows an error and the form is not sent.
+  - test-case:
+      ref: keyboard-test
+      project: TEST
+      at: -12d 14:40
+      by: ex.tess
+      name: Keyboard operation
+      steps:
+        - action: Go through the form with Tab and send it with Enter.
+          expected: All fields can be reached, the focus stays visible and the order is logical.
+  - test-case:
+      ref: retest
+      project: TEST
+      at: -12d 15:00
+      by: ex.tess
+      name: Confirmation e-mail after the fix
+      steps:
+        - action: Send the form on the demo environment with a test address.
+          expected: Exactly one confirmation e-mail arrives at that address.
+  - test-run: { ref: run-valid, project: TEST, case: valid, at: -9d 13:00, by: ex.tess, assignee: ex.tess, summary: Valid submission on release candidate 2.4 }
+  - result: { run: run-valid, step: 1, result: PASSED, at: -9d 13:10, by: ex.tess }
+  - result:
+      run: run-valid
+      step: 2
+      result: FAILED
+      at: -9d 13:30
+      by: ex.tess
+      note: No e-mail after 15 minutes, also not in the spam folder. See EX-1.
+  - link: { issue: run-valid, to: contact, type: Relates, at: -9d 13:32, by: ex.tess }
+  - test-run: { ref: run-invalid, project: TEST, case: invalid-mail, at: -9d 13:40, by: ex.tess, assignee: ex.tess, summary: Invalid e-mail address on release candidate 2.4 }
+  - result: { run: run-invalid, step: 1, result: PASSED, at: -9d 13:45, by: ex.tess }
+  - test-run: { ref: run-keyboard, project: TEST, case: keyboard-test, at: -9d 13:50, by: ex.tess, summary: Keyboard operation on release candidate 2.4 }
+
+  # --- The problem is reproduced --------------------------------------------------------------
+  - comment:
+      issue: contact
+      at: -9d 14:00
+      by: ex.tess
+      time: 1h30m
+      text: |-
+        Reproduced with a test address. The submission is stored and the page shows a
+        confirmation, but no e-mail arrives. See the failed test run in *Example with tests*.
+  - comment:
+      issue: contact
+      at: -9d 14:30
+      by: ex.robin
+      time: 10m
+      external: true
+      text: |-
+        Thank you, Sam. We were able to reproduce the problem. You do not need to fill in the
+        form again. We will let you know as soon as the confirmation e-mail works again.
+  - update: { issue: contact, at: -9d 15:00, by: ex.daan, assignee: ex.daan }
+  - transition: { issue: contact, at: -9d 15:05, by: ex.daan, to: IN_PROGRESS }
+  - issue:
+      ref: mail-text
+      project: EX
+      at: -8d 10:00
+      by: ex.robin
+      type: Task
+      summary: Check the text of the confirmation e-mail
+      description: |-
+        While the e-mail is being fixed, let's make its text clearer. A draft:
+
+        > Thank you for your message. We have received it and will answer within two working
+        > days. You do not need to send it again.
+
+        Is this all right?
+  - link: { issue: mail-text, to: contact, type: Relates, at: -8d 10:02, by: ex.robin }
+  - comment:
+      issue: opening-hours
+      at: -6d 16:10
+      by: ex.eva
+      time: 45m
+      text: Changed on the contact page, the footer and the opening hours page; checked on the live site.
+  - transition: { issue: opening-hours, at: -6d 16:12, by: ex.eva, to: DONE, resolution: Done }
+
+  # --- Processes ------------------------------------------------------------------------------
+  # Roles: Tess is the only Tester and Lotte the only Budget manager in the example projects, so
+  # a role step goes to them without a question at the start. Durations only where the deadline
+  # has not passed today, or the step is done: an overdue step would escalate, with mail.
+  - test-case:
+      ref: retest-proc
+      project: PROC
+      at: -14d 08:50
+      by: ex.tess
+      name: Confirmation e-mail after the fix
+      steps:
+        - action: Send the form on the demo environment with a test address.
+          expected: Exactly one confirmation e-mail arrives at that address.
+  - process:
+      ref: onboarding
+      project: PROC
+      at: -14d 09:00
+      by: admin
+      name: New employee
+      description: Everything that has to happen before and in the first week of a new employee.
+      steps:
+        - { key: start-date, summary: Confirm the start date and the buddy, assignee: ex.hanna, duration: 2d }
+        - { key: accounts, summary: Create the accounts, assignee: ex.ivo, after: [start-date], duration: 3d, description: 'E-mail, network login and access to the systems on the list.' }
+        - { key: laptop, summary: Prepare the laptop, assignee: ex.ivo, after: [accounts], duration: 14d }
+        - { key: workplace, summary: 'Arrange a desk, badge and keys', assignee: ex.bas, after: [start-date], duration: 14d }
+        - { key: first-day, summary: Plan the first working day, assignee: ex.lotte, after: [laptop, workplace], description: 'Introductions and a short introduction to the product.' }
+        - { key: access, summary: Log in and check the access, assignee: ex.alex, after: [first-day] }
+        - { key: first-week, summary: Evaluate the first week, assignee: ex.lotte, after: [access], description: 'Open points get an owner and a follow-up date.' }
+  - process:
+      ref: purchase
+      project: PROC
+      at: -14d 09:10
+      by: admin
+      name: Purchase request
+      description: Buying something, from a quote to delivery. Put what and why in the description.
+      steps:
+        - { key: quote, summary: Get a quote, assignee: initiator }
+        - { key: budget, summary: Approve the budget, assignee: { role: Budget managers }, after: [quote] }
+        - { key: order, summary: Place the order, assignee: ex.ivo, after: [budget] }
+        - { key: receive, summary: Receive and check the delivery, assignee: initiator, after: [order] }
+  - process:
+      ref: release
+      project: PROC
+      at: -14d 09:30
+      by: admin
+      name: Release and hand-over to marketing
+      description: From the contents of a release to its announcement.
+      steps:
+        - { key: scope, summary: Record the contents of the release, assignee: initiator }
+        - { key: acceptance, summary: Run the acceptance tests, assignee: { role: Testers }, after: [scope] }
+        - { key: packages, summary: Build and record the release packages, assignee: ex.daan, after: [acceptance] }
+        - { key: demo-install, summary: Install the candidate on the demo servers, assignee: ex.bas, after: [packages] }
+        - { key: release-notes, summary: Write the release notes, assignee: ex.pim, after: [packages], description: 'Main changes, known limitations and the demo addresses.' }
+        - { key: demo-check, summary: Check installation and customer dialogue on demo, assignee: { role: Testers }, after: [demo-install], test: retest-proc }
+        - { key: approve, summary: Approve the release, assignee: initiator, after: [demo-check, release-notes] }
+        - { key: announcement, summary: Write the announcement, assignee: ex.mila, after: [approve] }
+        - { key: demo-script, summary: Update the demo script and screenshots, assignee: ex.pim, after: [approve] }
+        - { key: publish, summary: Publish the announcement, assignee: ex.mila, after: [announcement, demo-script], description: 'Plan the publication and record the published links.' }
+  - process:
+      ref: website
+      project: PROC
+      at: -14d 10:00
+      by: admin
+      name: Website update
+      description: A change to the website, reviewed before it goes live.
+      steps:
+        - { key: prepare, summary: Prepare the change, assignee: initiator }
+        - { key: review, summary: Review the text, assignee: ex.robin, after: [prepare], duration: 2d }
+        - { key: translate, summary: Update the English page, assignee: ex.hanna, after: [prepare], duration: 3d }
+        - { key: flyer, summary: Update the printed flyer, assignee: initiator, after: [prepare] }
+        - { key: publish, summary: Publish and check the live page, assignee: ex.bas, after: [review, translate] }
+
+  # Alex: after the start date, two branches (accounts → laptop, and the workplace) meet at
+  # the first working day. The laptop waits for the purchase below.
+  - start: { ref: alex, project: PROC, process: onboarding, at: -12d 08:30, by: ex.hanna, summary: Start of new employee Alex }
+  - step: { run: alex, key: start-date, at: -11d 11:30, by: ex.hanna, time: 30m, text: 'Alex starts on Monday; Robin is the buddy.' }
+  - step: { run: alex, key: accounts, at: -10d 14:00, by: ex.ivo, time: 2h, text: 'Accounts made; Alex gets the password on the first day.' }
+  - step: { run: alex, key: workplace, at: -6d 15:00, by: ex.bas, time: 1h30m, text: 'Desk next to Robin; badge and keys are at the reception.' }
+
+  # The laptop: the budget manager rejects the quote, so the purchase is escalated to Ivo.
+  - start: { ref: laptop-purchase, project: PROC, process: purchase, at: -10d 15:30, by: ex.ivo, summary: Laptop for Alex }
+  - step: { run: laptop-purchase, key: quote, at: -10d 16:00, by: ex.ivo, time: 45m, text: 'Quote for a developer laptop: 2,450 euro.' }
+  - step: { run: laptop-purchase, key: budget, at: -8d 11:00, by: ex.lotte, time: 20m, resolution: "Won't Fix", text: 'Too expensive for this role. Please ask a quote for the standard model.' }
+
+  # The release: acceptance rejected because of EX-1, reopened by the initiator, then accepted.
+  # Demo installation and release notes run side by side; approval waits for both.
+  - start: { ref: release-run, project: PROC, process: release, at: -11d 09:00, by: admin, summary: Release and demonstrate the contact form }
+  - step: { run: release-run, key: scope, at: -11d 10:00, by: admin, time: 1h, text: 'The list of changes and open issues is attached to the release notes.' }
+  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, time: 4h, resolution: "Won't Fix", text: 'Not accepted: the confirmation e-mail is missing (EX-1).' }
+  - comment: { issue: release-run, at: -9d 16:20, by: admin, text: 'We release with EX-1 as a known issue; the retest on demo checks the fix before approval.' }
+  - reopen: { run: release-run, key: acceptance, at: -9d 16:21, by: admin }
+  - step: { run: release-run, key: acceptance, at: -9d 16:45, by: ex.tess, time: 15m, text: 'Accepted, with EX-1 as a known issue.' }
+  - step: { run: release-run, key: packages, at: -7d 11:00, by: ex.daan, time: 3h, text: 'Release candidate 2.4.0-rc2: packages and build result are attached.' }
+  - step: { run: release-run, key: release-notes, at: -6d 10:00, by: ex.pim, time: 2h, text: 'Draft release notes are attached; EX-1 is listed under known limitations.' }
+  - step: { run: release-run, key: demo-install, at: -5d 14:00, by: ex.bas, time: 1h30m, text: 'Installed on demo-1 and demo-2; version 2.4.0-rc2.' }
+
+  # The website update: review and translation side by side, the flyer skipped; finished.
+  - start: { ref: hours-run, project: PROC, process: website, at: -8d 09:30, by: ex.eva, summary: Publish the new opening hours }
+  - step: { run: hours-run, key: prepare, at: -8d 10:00, by: ex.eva, time: 1h, text: 'The new opening hours are ready in the editor.' }
+  - skip: { run: hours-run, key: flyer, at: -8d 10:05, by: ex.eva, reason: 'No new flyers this season.' }
+  - step: { run: hours-run, key: review, at: -7d 09:15, by: ex.robin, time: 30m, text: 'Checked the text and the times; fine.' }
+  - step: { run: hours-run, key: translate, at: -7d 14:00, by: ex.hanna, time: 45m, text: 'The English page has the new times too.' }
+  - step: { run: hours-run, key: publish, at: -6d 16:20, by: ex.bas, time: 30m, text: 'Published and checked on the live page; see EX-3.' }
+
+  # --- Budgets and time -------------------------------------------------------------------------
+  # Lotte is the budget manager. EX: a budget, time optional. TEST: time required with every
+  # comment, so only people with a cost rate (Tess, Daan, the administrator) can comment there.
+  # PROC: no budget; the time on the steps is booked without cost.
+  - budget: { project: EX, amount: 2500, at: -14d 08:00, by: ex.lotte }
+  - rate: { project: EX, user: ex.robin, rate: 65, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.tess, rate: 75, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.daan, rate: 90, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.eva, rate: 60, at: -14d 08:01, by: ex.lotte }
+  - budget: { project: TEST, amount: 1200, time-required: true, at: -14d 08:05, by: ex.lotte }
+  - rate: { project: TEST, user: ex.tess, rate: 75, at: -14d 08:06, by: ex.lotte }
+  - rate: { project: TEST, user: ex.daan, rate: 90, at: -14d 08:06, by: ex.lotte }
+  - rate: { project: TEST, user: admin, rate: 80, at: -14d 08:06, by: ex.lotte }
+  - comment: { issue: contact, at: -8d 16:30, by: ex.daan, time: 3h, text: 'Found the cause: the mail job stops at a sender address the mail server does not accept. The submission itself is stored.' }
+  - comment: { issue: contact, at: -7d 11:30, by: ex.daan, time: 4h30m, text: 'Fix ready: the confirmation uses the verified sender address, and a failed send is retried and logged.' }
+  - comment: { issue: contact, at: -4d 10:15, by: ex.daan, time: 1h, text: 'On demo-1 and demo-2 with 2.4.0-rc3; ready for the retest.' }
+  - comment: { issue: keyboard, at: -8d 11:00, by: ex.daan, time: 2h, text: 'Tab order of the main menu analysed: the language switch comes before the logo.' }
+  - comment: { issue: run-valid, at: -9d 13:35, by: ex.tess, time: 1h, text: 'Run on release candidate 2.4: step 1 passed, step 2 failed (no e-mail, see EX-1).' }
+  - comment: { issue: run-invalid, at: -9d 13:46, by: ex.tess, time: 20m, text: 'Passed; the error text is clear.' }

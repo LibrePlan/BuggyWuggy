@@ -46,7 +46,9 @@
     "token": "Setup token",
     "tokenHelp": "Printed in the server log at startup (or set with BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Create administrator",
-    "done": "The administrator has been created. You can log in now."
+    "done": "The administrator has been created. You can log in now.",
+    "examples": "Add example projects",
+    "examplesHelp": "Three small projects (EX, TEST and PROC) that show issues, a customer conversation by e-mail, tests and processes. You can remove them later under Administration → Import."
   },
   "login": {
     "title": "Log in",
@@ -672,6 +674,15 @@
       }
     },
     "import": "Import",
+    "examples": {
+      "title": "Example projects",
+      "description": "Three small projects (EX, TEST and PROC) with one story: a customer's e-mail, a failed test and a release process. No e-mail is sent.",
+      "present": "The example projects {{projects}} are present. Removing them deletes their issues and the example people.",
+      "add": "Add example projects",
+      "remove": "Remove example projects",
+      "removeConfirm": "Remove the projects {{projects}} with all their issues, and the example people? This cannot be undone.",
+      "keysTaken": "The project keys {{keys}} are already in use by other projects."
+    },
     "importer": {
       "intro": "Copy the issues of another issue tracker into BuggyWuggy, with their comments, attachments and history. Original authors and dates are kept; nobody is notified by e-mail.",
       "help": "How importing works",
@@ -923,7 +934,20 @@
       "intro": "A backup holds all data of BuggyWuggy: the database and the attachment files. Use it to move BuggyWuggy to another server, to make a test copy, or to go back after a mistake. For regular backups, use pg_dump and a copy of the data directory (see the installation guide).",
       "backupTitle": "Backup data",
       "backupText": "Downloads a zip file with the database and all attachments, made while BuggyWuggy keeps running. It holds every password hash, e-mail address and restricted issue: keep it as safe as the server itself.",
-      "backupSecrets": "The keys in the data directory's secrets folder are not in the backup. On this server, a restore keeps everyone's second-factor login and the webhook secrets; on another server they are reset, unless you copy that folder too.",
+      "backupSecrets": "The keys for secrets in the database (second-factor login, webhooks, AI server) are not in the backup. On this server, a restore keeps everyone's second-factor login and the webhook secrets; on another server they are reset, unless it has the same keys.",
+      "keysTitle": "Keys for secrets",
+      "keysHelp": "Keep these keys safe, separately from the backups. Without them, the secrets they encrypt cannot be read; BuggyWuggy then does not start. See \"Keys for secrets\" in the installation guide.",
+      "keyName": {
+        "two-factor": "Second-factor login",
+        "webhook": "Webhooks",
+        "ai-server": "AI server"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Environment variable",
+        "FILE": "File (…_FILE)",
+        "DIRECTORY": "Secrets folder",
+        "NONE": "Missing"
+      },
       "backup": "Backup data",
       "restoreTitle": "Restore data",
       "restoreText": "Replaces all data and attachments of this BuggyWuggy with those of a backup. The zip is checked first; nothing changes until you confirm.",

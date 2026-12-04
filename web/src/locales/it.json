@@ -46,7 +46,9 @@
     "token": "Token di configurazione",
     "tokenHelp": "Stampato nel registro server all'avvio (o impostato con BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Crea amministratore",
-    "done": "L'amministratore è stato creato. Ora puoi accedere."
+    "done": "L'amministratore è stato creato. Ora puoi accedere.",
+    "examples": "Aggiungi progetti di esempio",
+    "examplesHelp": "Tre piccoli progetti (EX, TEST e PROC) che mostrano segnalazioni, una conversazione con un cliente via e-mail, test e processi. Puoi rimuoverli in seguito in Amministrazione → Importazioni."
   },
   "login": {
     "title": "Accedi",
@@ -680,6 +682,15 @@
       }
     },
     "import": "Importazioni",
+    "examples": {
+      "title": "Progetti di esempio",
+      "description": "Tre piccoli progetti (EX, TEST e PROC) con un'unica storia: l'e-mail di un cliente, un test fallito e un processo di rilascio. Non viene inviata alcuna e-mail.",
+      "present": "I progetti di esempio {{projects}} sono presenti. Rimuovendoli si eliminano le loro segnalazioni e le persone di esempio.",
+      "add": "Aggiungi progetti di esempio",
+      "remove": "Rimuovi progetti di esempio",
+      "removeConfirm": "Rimuovere i progetti {{projects}} con tutte le loro segnalazioni e le persone di esempio? L'operazione non può essere annullata.",
+      "keysTaken": "Le chiavi di progetto {{keys}} sono già usate da altri progetti."
+    },
     "importer": {
       "intro": "Copiare i problemi di un altro tracker di emissione in BuggyWuggy, con i loro commenti, allegati e storia. Gli autori e le date originali sono mantenute; nessuno viene notificato via e-mail.",
       "help": "Come funziona l’importazione",
@@ -931,7 +942,20 @@
       "intro": "Un backup contiene tutti i dati di BuggyWuggy: il database e i file di allegato. Utilizzare per spostare BuggyWuggy in un altro server, per fare una copia di prova, o per tornare indietro dopo un errore. Per i backup regolari, utilizzare pg_dump e una copia della directory dati (vedere la guida di installazione).",
       "backupTitle": "Dati di backup",
       "backupText": "Scarica un file zip con il database e tutti gli allegati, fatto mentre BuggyWuggy continua a funzionare. Contiene ogni hash password, indirizzo e-mail e problema ristretto: tenerlo al sicuro come il server stesso.",
-      "backupSecrets": "Le chiavi nella cartella dei segreti della directory di dati non sono nel backup. Su questo server, un ripristino mantiene il login di tutti i secondi fattori e i segreti webhook; su un altro server vengono ripristinati, a meno che non si copia anche quella cartella.",
+      "backupSecrets": "Le chiavi dei segreti nel database (accesso con secondo fattore, webhook, server di IA) non sono nel backup. Su questo server un ripristino mantiene l'accesso con secondo fattore di tutti e i segreti dei webhook; su un altro server vengono reimpostati, a meno che non abbia le stesse chiavi.",
+      "keysTitle": "Chiavi dei segreti",
+      "keysHelp": "Conserva queste chiavi in un luogo sicuro, separate dai backup. Senza di esse i segreti che cifrano non sono leggibili e BuggyWuggy non si avvia. Vedi «Chiavi dei segreti» nella guida all'installazione.",
+      "keyName": {
+        "two-factor": "Accesso con secondo fattore",
+        "webhook": "Webhook",
+        "ai-server": "Server di IA"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Variabile d'ambiente",
+        "FILE": "File (…_FILE)",
+        "DIRECTORY": "Cartella dei segreti",
+        "NONE": "Mancante"
+      },
       "backup": "Dati di backup",
       "restoreTitle": "Ripristinare i dati",
       "restoreText": "Sostituisce tutti i dati e gli allegati di questo BuggyWuggy con quelli di un backup. La zip viene controllata prima; nulla cambia fino a quando non si conferma.",

@@ -14,7 +14,9 @@
 #   RUNNER_TEMP       directory for the server's data and log (default target/ci-tmp)
 set -euo pipefail
 
-cd "$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)"
+# The repository of this script, from its own place: not with git rev-parse, which in a hook of
+# a worktree (GIT_DIR set) answers the current directory.
+cd "$(dirname "$(readlink -f "$0")")/../.."
 export BUGGYWUGGY_PORT=${BUGGYWUGGY_PORT:-18081}
 export BUGGYWUGGY_DB_USER=${BUGGYWUGGY_DB_USER:-buggywuggy}
 export BUGGYWUGGY_DB_PASSWORD=${BUGGYWUGGY_DB_PASSWORD:-buggywuggy}

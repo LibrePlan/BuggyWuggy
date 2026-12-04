@@ -10,7 +10,7 @@ class SetupIntegrationTest extends IntegrationTest {
 
     private static final String SETUP_BODY = """
             {"setupToken": "%s", "username": "root", "displayName": "Root",
-             "email": "root@example.org", "password": "a-long-enough-password"}""";
+             "email": "root@example.org", "password": "a-long-enough-password", "examples": false}""";
 
     @Test
     void freshInstallationRequiresSetup() {

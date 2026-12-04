@@ -1,0 +1,332 @@
+# Los proyectos de ejemplo de una nueva instalación, en español. Same structure as example-data/en/examples.yaml;
+# only the texts differ (TranslationsTest).
+format: buggywuggy-examples
+version: 1
+
+people:
+  - username: "ex.robin"
+    name: "Robin Smit"
+    email: "robin@example.org"
+    roles: ["Developers"]
+  - username: "ex.tess"
+    name: "Tess de Boer"
+    email: "tess@example.org"
+    roles: ["Developers", "Testers"]
+  - username: "ex.daan"
+    name: "Daan Visser"
+    email: "daan@example.org"
+    roles: ["Developers"]
+  - username: "ex.bas"
+    name: "Bas Mulder"
+    email: "bas@example.org"
+    roles: ["Developers"]
+  - username: "ex.hanna"
+    name: "Hanna Bakker"
+    email: "hanna@example.org"
+    roles: ["Developers"]
+  - username: "ex.ivo"
+    name: "Ivo Jansen"
+    email: "ivo@example.org"
+    roles: ["Developers"]
+  - username: "ex.lotte"
+    name: "Lotte Meijer"
+    email: "lotte@example.org"
+    roles: ["Developers", "Budget managers"]
+  - username: "ex.alex"
+    name: "Alex de Wit"
+    email: "alex@example.org"
+    roles: ["Developers"]
+  - username: "ex.pim"
+    name: "Pim Kok"
+    email: "pim@example.org"
+    roles: ["Developers"]
+  - username: "ex.mila"
+    name: "Mila Dekker"
+    email: "mila@example.org"
+    roles: ["Developers"]
+  - username: "ex.eva"
+    name: "Eva Smits"
+    email: "eva@example.org"
+    roles: ["Developers"]
+
+projects:
+  - key: "EX"
+    name: "Proyecto de ejemplo"
+    description: "Un ejemplo: alguien avisa por correo de que no le llega la confirmación del formulario de contacto. Robin responde desde soporte, Tess lo reproduce y Daan lo corrige. Elimina los proyectos de ejemplo en Administración → Importación."
+  - key: "TEST"
+    name: "Ejemplo con pruebas"
+    description: "Casos de prueba para el formulario de contacto y sus ejecuciones en la versión candidata. Uno falló: es el problema de EX-1."
+  - key: "PROC"
+    name: "Ejemplo con procesos"
+    description: "Procesos con pasos en paralelo: la incorporación de una nueva persona al equipo, la compra de su portátil (rechazada al aprobar el presupuesto), la publicación del formulario de contacto con el traspaso a marketing y una actualización del sitio web ya terminada."
+
+story:
+  - mail:
+      ref: "contact"
+      project: "EX"
+      at: "-10d 09:20"
+      from: { email: "sam@example.com", name: "Sam Peters" }
+      subject: "No llega el correo de confirmación después de enviar el formulario de contacto"
+      text: |-
+        Hola:
+
+        Esta mañana rellené el formulario de contacto. La web decía que mi mensaje se había enviado,
+        pero no he recibido ningún correo de confirmación. ¿Ha llegado mi solicitud?
+
+        Un saludo,
+        Sam Peters
+  - update: { issue: "contact", at: "-10d 09:45", by: "ex.robin", type: "Bug", priority: "High", assignee: "ex.robin" }
+  - comment: { issue: "contact", at: "-10d 10:05", by: "ex.robin", time: "15m", external: true, text: "Hola, Sam: tu solicitud ha llegado. Gracias por avisarnos. ¿Podrías decirnos a qué hora aproximadamente enviaste el formulario y si la confirmación está quizá en tu carpeta de spam?" }
+  - reply:
+      issue: "contact"
+      at: "-10d 10:40"
+      from: { email: "sam@example.com", name: "Sam Peters" }
+      text: "Hacia las 9:15. He mirado la carpeta de spam y tampoco hay nada."
+  - issue: { ref: "keyboard", project: "EX", at: "-9d 08:50", by: "ex.daan", type: "Task", summary: "Hacer que la navegación se pueda usar con el teclado", description: "Todos los elementos del menú deben poder alcanzarse con Tab, en un orden lógico, y el elemento que tiene el foco debe verse con claridad." }
+  - issue: { ref: "tab-order", project: "EX", at: "-8d 10:30", by: "ex.daan", type: "Sub-task", parent: "keyboard", summary: "Corregir el orden de tabulación del menú principal" }
+  - issue: { ref: "focus", project: "EX", at: "-8d 10:31", by: "ex.daan", type: "Sub-task", parent: "keyboard", summary: "Mostrar un contorno de foco visible" }
+  - issue: { ref: "opening-hours", project: "EX", at: "-9d 11:00", by: "ex.eva", type: "Task", assignee: "ex.eva", summary: "Actualizar el horario de atención", description: "El horario cambia a partir del mes que viene; la página de contacto y el pie de página lo muestran." }
+  - test-case:
+      ref: "valid"
+      project: "TEST"
+      at: "-12d 14:00"
+      by: "ex.tess"
+      name: "Envío válido"
+      description: "El formulario de contacto con todos los campos obligatorios bien rellenados."
+      steps:
+        - action: "Rellena todos los campos obligatorios con valores válidos y envía el formulario."
+          expected: "Aparece una confirmación en la pantalla."
+        - action: "Mira en el buzón de la dirección que has introducido."
+          expected: "Ha llegado exactamente un correo de confirmación."
+  - test-case:
+      ref: "invalid-mail"
+      project: "TEST"
+      at: "-12d 14:20"
+      by: "ex.tess"
+      name: "Dirección de correo no válida"
+      steps:
+        - action: "Introduce `nombre@` como dirección de correo e intenta enviar el formulario."
+          expected: "El campo muestra un error y el formulario no se envía."
+  - test-case:
+      ref: "keyboard-test"
+      project: "TEST"
+      at: "-12d 14:40"
+      by: "ex.tess"
+      name: "Manejo con el teclado"
+      steps:
+        - action: "Recorre el formulario con Tab y envíalo con Intro."
+          expected: "Se puede llegar a todos los campos, el foco sigue visible y el orden es lógico."
+  - test-case:
+      ref: "retest"
+      project: "TEST"
+      at: "-12d 15:00"
+      by: "ex.tess"
+      name: "Correo de confirmación después de la corrección"
+      steps:
+        - action: "Envía el formulario en el entorno de demostración con una dirección de prueba."
+          expected: "A esa dirección llega exactamente un correo de confirmación."
+  - test-run: { ref: "run-valid", project: "TEST", case: "valid", at: "-9d 13:00", by: "ex.tess", assignee: "ex.tess", summary: "Envío válido en la versión candidata 2.4" }
+  - result: { run: "run-valid", step: 1, result: "PASSED", at: "-9d 13:10", by: "ex.tess" }
+  - result: { run: "run-valid", step: 2, result: "FAILED", at: "-9d 13:30", by: "ex.tess", note: "Ningún correo después de 15 minutos, tampoco en la carpeta de spam. Ver EX-1." }
+  - link: { issue: "run-valid", to: "contact", type: "Relates", at: "-9d 13:32", by: "ex.tess" }
+  - test-run: { ref: "run-invalid", project: "TEST", case: "invalid-mail", at: "-9d 13:40", by: "ex.tess", assignee: "ex.tess", summary: "Dirección de correo no válida en la versión candidata 2.4" }
+  - result: { run: "run-invalid", step: 1, result: "PASSED", at: "-9d 13:45", by: "ex.tess" }
+  - test-run: { ref: "run-keyboard", project: "TEST", case: "keyboard-test", at: "-9d 13:50", by: "ex.tess", summary: "Manejo con el teclado en la versión candidata 2.4" }
+  - comment: { issue: "contact", at: "-9d 14:00", by: "ex.tess", time: "1h30m", text: "Reproducido con una dirección de prueba. El envío se guarda y la página muestra una confirmación, pero no llega ningún correo. Ver la ejecución de prueba fallida en *Ejemplo con pruebas*." }
+  - comment: { issue: "contact", at: "-9d 14:30", by: "ex.robin", time: "10m", external: true, text: "Gracias, Sam. Hemos podido reproducir el problema. No hace falta que vuelvas a rellenar el formulario. Te avisaremos en cuanto el correo de confirmación vuelva a funcionar." }
+  - update: { issue: "contact", at: "-9d 15:00", by: "ex.daan", assignee: "ex.daan" }
+  - transition: { issue: "contact", at: "-9d 15:05", by: "ex.daan", to: "IN_PROGRESS" }
+  - issue: { ref: "mail-text", project: "EX", at: "-8d 10:00", by: "ex.robin", type: "Task", summary: "Revisar el texto del correo de confirmación", description: "Ya que se está arreglando el correo, aprovechemos para que su texto sea más claro. Un borrador:\n\n> Gracias por tu mensaje. Lo hemos recibido y te responderemos en un plazo de dos días\n> laborables. No hace falta que lo vuelvas a enviar.\n\n¿Te parece bien?" }
+  - link: { issue: "mail-text", to: "contact", type: "Relates", at: "-8d 10:02", by: "ex.robin" }
+  - comment: { issue: "opening-hours", at: "-6d 16:10", by: "ex.eva", time: "45m", text: "Cambiado en la página de contacto, en el pie de página y en la página del horario; comprobado en el sitio en producción." }
+  - transition: { issue: "opening-hours", at: "-6d 16:12", by: "ex.eva", to: "DONE", resolution: "Done" }
+  - test-case:
+      ref: "retest-proc"
+      project: "PROC"
+      at: "-14d 08:50"
+      by: "ex.tess"
+      name: "Correo de confirmación después de la corrección"
+      steps:
+        - action: "Envía el formulario en el entorno de demostración con una dirección de prueba."
+          expected: "A esa dirección llega exactamente un correo de confirmación."
+  - process:
+      ref: "onboarding"
+      project: "PROC"
+      at: "-14d 09:00"
+      by: "admin"
+      name: "Nueva incorporación"
+      description: "Todo lo que hay que hacer antes y durante la primera semana de una nueva incorporación."
+      steps:
+        - key: "start-date"
+          summary: "Confirmar la fecha de inicio y la persona de referencia"
+          assignee: "ex.hanna"
+          duration: "2d"
+        - key: "accounts"
+          summary: "Crear las cuentas"
+          assignee: "ex.ivo"
+          after: ["start-date"]
+          duration: "3d"
+          description: "Correo, acceso a la red y acceso a los sistemas de la lista."
+        - key: "laptop"
+          summary: "Preparar el portátil"
+          assignee: "ex.ivo"
+          after: ["accounts"]
+          duration: "14d"
+        - key: "workplace"
+          summary: "Organizar un puesto de trabajo, una tarjeta de acceso y las llaves"
+          assignee: "ex.bas"
+          after: ["start-date"]
+          duration: "14d"
+        - key: "first-day"
+          summary: "Planificar el primer día de trabajo"
+          assignee: "ex.lotte"
+          after: ["laptop", "workplace"]
+          description: "Presentaciones y una breve introducción al producto."
+        - key: "access"
+          summary: "Iniciar sesión y comprobar los accesos"
+          assignee: "ex.alex"
+          after: ["first-day"]
+        - key: "first-week"
+          summary: "Evaluar la primera semana"
+          assignee: "ex.lotte"
+          after: ["access"]
+          description: "Los puntos abiertos reciben una persona responsable y una fecha de seguimiento."
+  - process:
+      ref: "purchase"
+      project: "PROC"
+      at: "-14d 09:10"
+      by: "admin"
+      name: "Solicitud de compra"
+      description: "Comprar algo, del presupuesto a la entrega. Indica qué y por qué en la descripción."
+      steps:
+        - key: "quote"
+          summary: "Pedir un presupuesto"
+          assignee: "initiator"
+        - key: "budget"
+          summary: "Aprobar el gasto"
+          assignee: { role: "Budget managers" }
+          after: ["quote"]
+        - key: "order"
+          summary: "Hacer el pedido"
+          assignee: "ex.ivo"
+          after: ["budget"]
+        - key: "receive"
+          summary: "Recibir y comprobar la entrega"
+          assignee: "initiator"
+          after: ["order"]
+  - process:
+      ref: "release"
+      project: "PROC"
+      at: "-14d 09:30"
+      by: "admin"
+      name: "Publicación y traspaso a marketing"
+      description: "Del contenido de una versión a su anuncio."
+      steps:
+        - key: "scope"
+          summary: "Registrar el contenido de la versión"
+          assignee: "initiator"
+        - key: "acceptance"
+          summary: "Ejecutar las pruebas de aceptación"
+          assignee: { role: "Testers" }
+          after: ["scope"]
+        - key: "packages"
+          summary: "Generar y registrar los paquetes de la versión"
+          assignee: "ex.daan"
+          after: ["acceptance"]
+        - key: "demo-install"
+          summary: "Instalar la versión candidata en los servidores de demostración"
+          assignee: "ex.bas"
+          after: ["packages"]
+        - key: "release-notes"
+          summary: "Escribir las notas de la versión"
+          assignee: "ex.pim"
+          after: ["packages"]
+          description: "Cambios principales, limitaciones conocidas y las direcciones de la demostración."
+        - key: "demo-check"
+          summary: "Comprobar la instalación y el diálogo con el cliente en la demostración"
+          assignee: { role: "Testers" }
+          after: ["demo-install"]
+          test: "retest-proc"
+        - key: "approve"
+          summary: "Aprobar la versión"
+          assignee: "initiator"
+          after: ["demo-check", "release-notes"]
+        - key: "announcement"
+          summary: "Escribir el anuncio"
+          assignee: "ex.mila"
+          after: ["approve"]
+        - key: "demo-script"
+          summary: "Actualizar el guion de la demostración y las capturas de pantalla"
+          assignee: "ex.pim"
+          after: ["approve"]
+        - key: "publish"
+          summary: "Publicar el anuncio"
+          assignee: "ex.mila"
+          after: ["announcement", "demo-script"]
+          description: "Planificar la publicación y registrar los enlaces publicados."
+  - process:
+      ref: "website"
+      project: "PROC"
+      at: "-14d 10:00"
+      by: "admin"
+      name: "Actualización del sitio web"
+      description: "Un cambio en el sitio web, revisado antes de publicarse."
+      steps:
+        - key: "prepare"
+          summary: "Preparar el cambio"
+          assignee: "initiator"
+        - key: "review"
+          summary: "Revisar el texto"
+          assignee: "ex.robin"
+          after: ["prepare"]
+          duration: "2d"
+        - key: "translate"
+          summary: "Actualizar la página en inglés"
+          assignee: "ex.hanna"
+          after: ["prepare"]
+          duration: "3d"
+        - key: "flyer"
+          summary: "Actualizar el folleto impreso"
+          assignee: "initiator"
+          after: ["prepare"]
+        - key: "publish"
+          summary: "Publicar y comprobar la página en producción"
+          assignee: "ex.bas"
+          after: ["review", "translate"]
+  - start: { ref: "alex", project: "PROC", process: "onboarding", at: "-12d 08:30", by: "ex.hanna", summary: "Incorporación de Alex" }
+  - step: { run: "alex", key: "start-date", at: "-11d 11:30", by: "ex.hanna", time: "30m", text: "Alex empieza el lunes; Robin será la persona de referencia." }
+  - step: { run: "alex", key: "accounts", at: "-10d 14:00", by: "ex.ivo", time: "2h", text: "Cuentas creadas; Alex recibirá la contraseña el primer día." }
+  - step: { run: "alex", key: "workplace", at: "-6d 15:00", by: "ex.bas", time: "1h30m", text: "Puesto junto a Robin; la tarjeta y las llaves están en recepción." }
+  - start: { ref: "laptop-purchase", project: "PROC", process: "purchase", at: "-10d 15:30", by: "ex.ivo", summary: "Portátil para Alex" }
+  - step: { run: "laptop-purchase", key: "quote", at: "-10d 16:00", by: "ex.ivo", time: "45m", text: "Presupuesto de un portátil para desarrollo: 2450 euros." }
+  - step: { run: "laptop-purchase", key: "budget", at: "-8d 11:00", by: "ex.lotte", time: "20m", resolution: "Won't Fix", text: "Demasiado caro para este puesto. Pide un presupuesto del modelo estándar, por favor." }
+  - start: { ref: "release-run", project: "PROC", process: "release", at: "-11d 09:00", by: "admin", summary: "Publicar y presentar el formulario de contacto" }
+  - step: { run: "release-run", key: "scope", at: "-11d 10:00", by: "admin", time: "1h", text: "La lista de cambios e incidencias abiertas está adjunta a las notas de la versión." }
+  - step: { run: "release-run", key: "acceptance", at: "-9d 16:00", by: "ex.tess", time: "4h", resolution: "Won't Fix", text: "No aceptado: falta el correo de confirmación (EX-1)." }
+  - comment: { issue: "release-run", at: "-9d 16:20", by: "admin", text: "Publicamos con EX-1 como problema conocido; la nueva prueba en la demostración comprueba la corrección antes de la aprobación." }
+  - reopen: { run: "release-run", key: "acceptance", at: "-9d 16:21", by: "admin" }
+  - step: { run: "release-run", key: "acceptance", at: "-9d 16:45", by: "ex.tess", time: "15m", text: "Aceptado, con EX-1 como problema conocido." }
+  - step: { run: "release-run", key: "packages", at: "-7d 11:00", by: "ex.daan", time: "3h", text: "Versión candidata 2.4.0-rc2: los paquetes y el resultado de la compilación están adjuntos." }
+  - step: { run: "release-run", key: "release-notes", at: "-6d 10:00", by: "ex.pim", time: "2h", text: "El borrador de las notas de la versión está adjunto; EX-1 aparece entre las limitaciones conocidas." }
+  - step: { run: "release-run", key: "demo-install", at: "-5d 14:00", by: "ex.bas", time: "1h30m", text: "Instalado en demo-1 y demo-2; versión 2.4.0-rc2." }
+  - start: { ref: "hours-run", project: "PROC", process: "website", at: "-8d 09:30", by: "ex.eva", summary: "Publicar el nuevo horario de atención" }
+  - step: { run: "hours-run", key: "prepare", at: "-8d 10:00", by: "ex.eva", time: "1h", text: "El nuevo horario está listo en el editor." }
+  - skip: { run: "hours-run", key: "flyer", at: "-8d 10:05", by: "ex.eva", reason: "Esta temporada no hay folletos nuevos." }
+  - step: { run: "hours-run", key: "review", at: "-7d 09:15", by: "ex.robin", time: "30m", text: "Texto y horas comprobados; todo bien." }
+  - step: { run: "hours-run", key: "translate", at: "-7d 14:00", by: "ex.hanna", time: "45m", text: "La página en inglés también tiene el nuevo horario." }
+  - step: { run: "hours-run", key: "publish", at: "-6d 16:20", by: "ex.bas", time: "30m", text: "Publicado y comprobado en la página en producción; ver EX-3." }
+  - budget: { project: "EX", amount: 2500, at: "-14d 08:00", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.robin", rate: 65, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.tess", rate: 75, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.daan", rate: 90, at: "-14d 08:01", by: "ex.lotte" }
+  - rate: { project: "EX", user: "ex.eva", rate: 60, at: "-14d 08:01", by: "ex.lotte" }
+  - budget: { project: "TEST", amount: 1200, time-required: true, at: "-14d 08:05", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "ex.tess", rate: 75, at: "-14d 08:06", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "ex.daan", rate: 90, at: "-14d 08:06", by: "ex.lotte" }
+  - rate: { project: "TEST", user: "admin", rate: 80, at: "-14d 08:06", by: "ex.lotte" }
+  - comment: { issue: "contact", at: "-8d 16:30", by: "ex.daan", time: "3h", text: "Causa encontrada: la tarea de correo se detiene con una dirección de remitente que el servidor de correo no acepta. El envío del formulario sí se guarda." }
+  - comment: { issue: "contact", at: "-7d 11:30", by: "ex.daan", time: "4h30m", text: "Corrección lista: la confirmación usa la dirección de remitente verificada, y un envío fallido se reintenta y se registra." }
+  - comment: { issue: "contact", at: "-4d 10:15", by: "ex.daan", time: "1h", text: "En demo-1 y demo-2 con 2.4.0-rc3; listo para la nueva prueba." }
+  - comment: { issue: "keyboard", at: "-8d 11:00", by: "ex.daan", time: "2h", text: "Orden de tabulación del menú principal analizado: el selector de idioma va antes del logotipo." }
+  - comment: { issue: "run-valid", at: "-9d 13:35", by: "ex.tess", time: "1h", text: "Ejecutado en la versión candidata 2.4: paso 1 superado, paso 2 fallido (sin correo, ver EX-1)." }
+  - comment: { issue: "run-invalid", at: "-9d 13:46", by: "ex.tess", time: "20m", text: "Superado; el mensaje de error es claro." }

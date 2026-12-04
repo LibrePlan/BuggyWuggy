@@ -31,7 +31,7 @@ class SsoTwoFactorIntegrationTest extends IntegrationTest {
     void singleSignOnNeedsNoSecondFactorButAPasswordStillDoes() {
         var setup = client().post("/api/v1/setup/admin", """
                 {"setupToken": "%s", "username": "%s", "displayName": "Administrator",
-                 "email": "admin@example.org", "password": "%s"}"""
+                 "email": "admin@example.org", "password": "%s", "examples": false}"""
                 .formatted(SETUP_TOKEN, ADMIN, ADMIN_PASSWORD));
         assertThat(setup.status()).isEqualTo(201);
         assertThat(client().login(ADMIN, ADMIN_PASSWORD).<String>json("$.step")).isEqualTo("TWO_FACTOR_ENROLLMENT");

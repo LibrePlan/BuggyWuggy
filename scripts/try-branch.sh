@@ -9,6 +9,8 @@
 #                                          (default HEAD)
 #   scripts/try-branch.sh --working-tree   server/target/buggywuggy.jar as built in this
 #                                          checkout, for quick rounds while building
+#   scripts/try-branch.sh restart          restarts the server, keeping database and data
+#                                          directory; passes the caller's BUGGYWUGGY_* variables
 #   scripts/try-branch.sh stop             stops the server and the database
 #
 # Every start begins with an empty database (PostgreSQL in Docker on 127.0.0.1:55433) and
@@ -23,8 +25,9 @@
 # own passwords. The copy stays in the throwaway database of this script.
 set -euo pipefail
 
-# The repository of this script, wherever it is started from.
-root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
+# The repository of this script, wherever it is started from. From the script's own place: git
+# rev-parse would answer the current directory in a hook of a worktree (GIT_DIR set).
+root=$(readlink -f "$(dirname "$(readlink -f "$0")")/..")
 cd "$root"
 PORT=18080
 DB_PORT=55433
@@ -46,6 +49,43 @@ stop() {
     fi
     docker rm -f "$DB_CONTAINER" > /dev/null 2>&1 || true
 }
+
+# Starts the jar in $BW_TRY_DIR on the database of this script and waits until it answers.
+# Variables of the caller (such as BUGGYWUGGY_TWO_FACTOR_KEY) reach the server, except those
+# set here.
+start_server() {
+    (
+        export BUGGYWUGGY_PORT=$PORT BUGGYWUGGY_CONFIG_GENERATE=false BUGGYWUGGY_SETUP_TOKEN=$SETUP_TOKEN
+        export BUGGYWUGGY_DATA_DIR=$BW_TRY_DIR/data
+        export BUGGYWUGGY_DB_URL=jdbc:postgresql://127.0.0.1:$DB_PORT/buggywuggy
+        export BUGGYWUGGY_DB_USER=buggywuggy BUGGYWUGGY_DB_PASSWORD=buggywuggy
+        cd "$BW_TRY_DIR"
+        nohup java -jar buggywuggy.jar > server.log 2>&1 &
+        echo $! > server.pid
+    )
+    for i in $(seq 1 90); do
+        curl -fsS -o /dev/null "$BW_URL/actuator/health" 2> /dev/null && return 0
+        if ! kill -0 "$(cat "$BW_TRY_DIR/server.pid")" 2> /dev/null || [[ $i == 90 ]]; then
+            tail -n 40 "$BW_TRY_DIR/server.log"
+            echo "The server did not start; log: $BW_TRY_DIR/server.log" >&2
+            return 1
+        fi
+        sleep 1
+    done
+}
+
+if [[ ${1:-} == restart ]]; then
+    # The same jar, database and data directory; the caller's variables (see start_server).
+    [[ -f $BW_TRY_DIR/buggywuggy.jar ]] || { echo "error: nothing to restart: start the script first" >&2; exit 1; }
+    if [[ -f $BW_TRY_DIR/server.pid ]]; then
+        kill "$(cat "$BW_TRY_DIR/server.pid")" 2> /dev/null || true
+        for i in $(seq 1 30); do kill -0 "$(cat "$BW_TRY_DIR/server.pid")" 2> /dev/null || break; sleep 1; done
+    fi
+    echo "Restarting BuggyWuggy on $BW_URL ..."
+    start_server || exit 1
+    echo "Started."
+    exit 0
+fi
 
 if [[ ${1:-} == stop ]]; then
     stop
@@ -98,27 +138,17 @@ if [[ -n ${BW_TRY_DUMP:-} ]]; then
     echo "Restoring $BW_TRY_DUMP ..."
     sleep 2
     docker exec "$DB_CONTAINER" pg_restore --no-owner --no-privileges -U buggywuggy -d buggywuggy /dump
+    # The copy's secrets were encrypted with keys this throwaway data directory does not have:
+    # remove them and the recorded fingerprints, or BuggyWuggy refuses to start (SecretKeyCheck).
+    docker exec "$DB_CONTAINER" psql -q -U buggywuggy -d buggywuggy -v ON_ERROR_STOP=1 -c "
+        delete from application_setting where key in ('secrets.keys', 'ai-server.api-key');
+        delete from user_recovery_code;
+        delete from user_two_factor;
+        update webhook set active = false, secret_encrypted = ''::bytea;"
 fi
 
 echo "Starting BuggyWuggy on $BW_URL ($what) ..."
-(
-    export BUGGYWUGGY_PORT=$PORT BUGGYWUGGY_CONFIG_GENERATE=false BUGGYWUGGY_SETUP_TOKEN=$SETUP_TOKEN
-    export BUGGYWUGGY_DATA_DIR=$BW_TRY_DIR/data
-    export BUGGYWUGGY_DB_URL=jdbc:postgresql://127.0.0.1:$DB_PORT/buggywuggy
-    export BUGGYWUGGY_DB_USER=buggywuggy BUGGYWUGGY_DB_PASSWORD=buggywuggy
-    cd "$BW_TRY_DIR"
-    nohup java -jar buggywuggy.jar > server.log 2>&1 &
-    echo $! > server.pid
-)
-for i in $(seq 1 90); do
-    curl -fsS -o /dev/null "$BW_URL/actuator/health" 2> /dev/null && break
-    if ! kill -0 "$(cat "$BW_TRY_DIR/server.pid")" 2> /dev/null || [[ $i == 90 ]]; then
-        tail -n 40 "$BW_TRY_DIR/server.log"
-        echo "The server did not start; log: $BW_TRY_DIR/server.log" >&2
-        exit 1
-    fi
-    sleep 1
-done
+start_server || exit 1
 
 if [[ -n ${BW_TRY_DUMP:-} ]]; then
     # Nothing of the copy may reach the outside world; and an administrator to log in with.

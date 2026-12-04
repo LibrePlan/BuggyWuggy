@@ -23,6 +23,10 @@ class TwoFactorKeyTest {
     void createsAPrivateKeyFileOnFirstUseAndKeepsUsingIt() throws Exception {
         TwoFactorKey key = new TwoFactorKey(dataDir);
         assertThat(key.file()).doesNotExist();
+        // Only SecretKeyCheck creates a key, at start-up.
+        assertThatThrownBy(() -> key.encrypt(new byte[1], "x")).hasMessageContaining("There is no key");
+        assertThat(key.createIfMissing()).isTrue();
+        assertThat(key.createIfMissing()).isFalse();
 
         byte[] encrypted = key.encrypt(new byte[] {1, 2, 3}, "user:1");
         assertThat(key.file()).hasSize(32);
@@ -40,6 +44,7 @@ class TwoFactorKeyTest {
     @Test
     void encryptsWithAFreshNonceAndBindsTheContext() {
         TwoFactorKey key = new TwoFactorKey(dataDir);
+        key.createIfMissing();
         byte[] first = key.encrypt(new byte[] {1, 2, 3}, "user:1");
         assertThat(key.encrypt(new byte[] {1, 2, 3}, "user:1")).isNotEqualTo(first);
 

@@ -44,6 +44,7 @@ import org.buggywuggy.backup.BackupDtos.SecretOutcome;
 import org.buggywuggy.backup.BackupDtos.StartRestoreRequest;
 import org.buggywuggy.backup.BackupDtos.Summary;
 import org.buggywuggy.backup.Maintenance.Phase;
+import org.buggywuggy.common.SecretKeyCheck;
 import org.buggywuggy.demo.DemoMode;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.security.twofactor.TwoFactorService;
@@ -549,6 +550,18 @@ public class RestoreService {
                 s.execute("update webhook set active = false, secret_encrypted = ''::bytea");
                 log.warn("Restore: the backup has another webhook key; webhooks were switched off without secret");
             }
+            // Older backups did not record the AI server key: then its secret is kept.
+            if (theirs.containsKey("ai-server") && !current.get("ai-server").equals(theirs.get("ai-server"))) {
+                s.execute("delete from application_setting where key = 'ai-server.api-key'");
+                log.warn("Restore: the backup has another AI server key; the AI server's API key was removed");
+            }
+        }
+        try (PreparedStatement s = c.prepareStatement("""
+                insert into application_setting (key, value) values ('%s', cast(? as jsonb))
+                on conflict (key) do update set value = excluded.value""".formatted(SecretKeyCheck.SETTING))) {
+            // The keys of this installation, not those the backup recorded (SecretKeyCheck).
+            s.setString(1, json.writeValueAsString(current));
+            s.executeUpdate();
         }
         try (PreparedStatement s = c.prepareStatement("""
                 insert into application_setting (key, value) values ('backup.last-restore', cast(? as jsonb))
@@ -585,7 +598,7 @@ public class RestoreService {
             throw new IllegalStateException(e);
         }
         return new BackupDtos.BackupStatusResponse(lastRestore(), password, twoFactor.isEnrolled(user.id()),
-                (int) RECENT_LOGIN.toMinutes());
+                (int) RECENT_LOGIN.toMinutes(), backups.keySources());
     }
 
     /** When the last restore was, from {@code application_setting}; null when never. */

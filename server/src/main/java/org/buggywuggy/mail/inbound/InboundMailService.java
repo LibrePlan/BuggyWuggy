@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.buggywuggy.common.PlainText;
@@ -87,6 +88,31 @@ public class InboundMailService {
         this.events = events;
         this.codes = codes;
         this.clock = clock;
+    }
+
+    /** The mailbox that the example data's mails come from (docs/plan-example-data.md). */
+    public static final String EXAMPLE_MAILBOX = "example";
+    /** The host of {@link #EXAMPLE_MAILBOX}: never contacted. */
+    public static final String EXAMPLE_HOST = "example.invalid";
+
+    /**
+     * A mail of the example data, handled as if it arrived in the mailbox {@link #EXAMPLE_MAILBOX}
+     * for {@code project}: a new issue, or, with {@code inReplyTo}, an answer to that external
+     * comment. The mail is not read from or answered to any server.
+     */
+    public Outcome example(String project, String issueType, String sender, String senderName, String subject,
+            String text, String messageId, String inReplyTo) {
+        Mailbox box = new Mailbox(EXAMPLE_MAILBOX, EXAMPLE_HOST, 993, InboundMailProperties.Security.SSL,
+                "support", null, "INBOX", project, issueType, InboundMailProperties.Accept.ANYONE, "Processed",
+                "Spam", null, org.springframework.util.unit.DataSize.ofMegabytes(10), java.time.Duration.ofSeconds(30));
+        Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        headers.put("Message-ID", messageId);
+        if (inReplyTo != null) {
+            headers.put("In-Reply-To", inReplyTo);
+            headers.put("References", inReplyTo);
+        }
+        return handle(box, new IncomingMail(messageId, sender, senderName, subject, clock.instant(), headers, text,
+                List.of(), List.of()));
     }
 
     @Transactional

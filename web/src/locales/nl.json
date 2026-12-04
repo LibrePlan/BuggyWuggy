@@ -46,7 +46,9 @@
     "token": "Installatietoken",
     "tokenHelp": "Staat bij het starten in het serverlog (of stel het in met BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Beheerder aanmaken",
-    "done": "De beheerder is aangemaakt. Je kunt nu inloggen."
+    "done": "De beheerder is aangemaakt. Je kunt nu inloggen.",
+    "examples": "Voorbeeldprojecten toevoegen",
+    "examplesHelp": "Drie kleine projecten (EX, TEST en PROC) die issues, een klantgesprek per e-mail, tests en processen laten zien. Je kunt ze later verwijderen onder Beheer → Importeren."
   },
   "login": {
     "title": "Inloggen",
@@ -672,6 +674,15 @@
       }
     },
     "import": "Importeren",
+    "examples": {
+      "title": "Voorbeeldprojecten",
+      "description": "Drie kleine projecten (EX, TEST en PROC) met één verhaal: de e-mail van een klant, een mislukte test en een releaseproces. Er wordt geen e-mail verstuurd.",
+      "present": "De voorbeeldprojecten {{projects}} zijn aanwezig. Verwijderen wist hun issues en de voorbeeldpersonen.",
+      "add": "Voorbeeldprojecten toevoegen",
+      "remove": "Voorbeeldprojecten verwijderen",
+      "removeConfirm": "De projecten {{projects}} met al hun issues en de voorbeeldpersonen verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "keysTaken": "De projectsleutels {{keys}} zijn al in gebruik door andere projecten."
+    },
     "importer": {
       "intro": "Kopieer de issues van een andere issuetracker naar BuggyWuggy, met hun reacties, bijlagen en geschiedenis. De oorspronkelijke auteurs en datums blijven behouden; niemand krijgt een e-mail.",
       "help": "Hoe importeren werkt",
@@ -923,7 +934,20 @@
       "intro": "Een backup bevat alle gegevens van BuggyWuggy: de database en de bijlagen. Gebruik hem om BuggyWuggy naar een andere server te verhuizen, om een testkopie te maken, of om terug te gaan na een vergissing. Gebruik voor regelmatige backups pg_dump en een kopie van de datamap (zie de installatiehandleiding).",
       "backupTitle": "Backup van de gegevens",
       "backupText": "Downloadt een zipbestand met de database en alle bijlagen, gemaakt terwijl BuggyWuggy blijft draaien. Het bevat elke wachtwoordhash, elk e-mailadres en elk afgeschermd issue: bewaar het even veilig als de server zelf.",
-      "backupSecrets": "De sleutels in de map secrets van de datamap zitten niet in de backup. Op deze server houdt een restore ieders tweestapsverificatie en de geheimen van de webhooks; op een andere server worden ze gereset, tenzij je die map ook kopieert.",
+      "backupSecrets": "De sleutels voor geheimen in de database (tweestapsverificatie, webhooks, AI-server) zitten niet in de backup. Op deze server houdt een restore ieders tweestapsverificatie en de geheimen van de webhooks; op een andere server worden ze gereset, tenzij die dezelfde sleutels heeft.",
+      "keysTitle": "Sleutels voor geheimen",
+      "keysHelp": "Bewaar deze sleutels veilig, los van de backups. Zonder sleutel zijn de geheimen die hij versleutelt onleesbaar; BuggyWuggy start dan niet. Zie „Sleutels voor geheimen” in de installatiehandleiding.",
+      "keyName": {
+        "two-factor": "Tweestapsverificatie",
+        "webhook": "Webhooks",
+        "ai-server": "AI-server"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Environment variable",
+        "FILE": "Bestand (…_FILE)",
+        "DIRECTORY": "Map secrets",
+        "NONE": "Ontbreekt"
+      },
       "backup": "Backup maken",
       "restoreTitle": "Gegevens terugzetten",
       "restoreText": "Vervangt alle gegevens en bijlagen van deze BuggyWuggy door die van een backup. Eerst wordt de zip gecontroleerd; er verandert niets tot je bevestigt.",

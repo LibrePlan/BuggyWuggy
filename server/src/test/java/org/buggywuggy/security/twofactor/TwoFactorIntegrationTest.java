@@ -29,7 +29,7 @@ class TwoFactorIntegrationTest extends IntegrationTest {
     private Enrolled setupAdmin() {
         var setup = client().post("/api/v1/setup/admin", """
                 {"setupToken": "%s", "username": "%s", "displayName": "Administrator",
-                 "email": "admin@example.org", "password": "%s"}"""
+                 "email": "admin@example.org", "password": "%s", "examples": false}"""
                 .formatted(SETUP_TOKEN, ADMIN, ADMIN_PASSWORD));
         assertThat(setup.status()).as(setup.toString()).isEqualTo(201);
         return enroll(ADMIN, ADMIN_PASSWORD);
@@ -63,7 +63,7 @@ class TwoFactorIntegrationTest extends IntegrationTest {
     void enrollmentWizardShowsAQrCodeAndChecksACode() {
         var setup = client().post("/api/v1/setup/admin", """
                 {"setupToken": "%s", "username": "%s", "displayName": "Administrator",
-                 "email": "admin@example.org", "password": "%s"}"""
+                 "email": "admin@example.org", "password": "%s", "examples": false}"""
                 .formatted(SETUP_TOKEN, ADMIN, ADMIN_PASSWORD));
         assertThat(setup.status()).isEqualTo(201);
 

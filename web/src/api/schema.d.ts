@@ -1460,6 +1460,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exampleProjects"];
+        put?: never;
+        post: operations["addExampleProjects"];
+        delete: operations["removeExampleProjects"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ai/test": {
         parameters: {
             query?: never;
@@ -3247,6 +3263,7 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            examples?: boolean | null;
         };
         UserResponse: {
             /** Format: int64 */
@@ -4209,6 +4226,11 @@ export interface components {
             memberCount: number;
             builtIn: boolean;
         };
+        ExampleProjectsResponse: {
+            present: boolean;
+            projects: string[];
+            keysTaken: string[];
+        };
         AiServerTestRequest: {
             url?: string;
             apiKey?: string | null;
@@ -4882,6 +4904,13 @@ export interface components {
             codeRequired: boolean;
             /** Format: int32 */
             recentLoginMinutes: number;
+            keys: components["schemas"]["KeySource"][];
+        };
+        KeySource: {
+            name: string;
+            /** @enum {string} */
+            source: "ENVIRONMENT" | "FILE" | "DIRECTORY" | "NONE";
+            where: string;
         };
     };
     responses: never;
@@ -8058,6 +8087,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GroupResponse"];
+                };
+            };
+        };
+    };
+    exampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
+                };
+            };
+        };
+    };
+    addExampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
+                };
+            };
+        };
+    };
+    removeExampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExampleProjectsResponse"];
                 };
             };
         };

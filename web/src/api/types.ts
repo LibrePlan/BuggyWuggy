@@ -114,6 +114,7 @@ export type KeywordInfo = Schemas['KeywordInfo'];
 export type IssueOrigin = Schemas['IssueOrigin'];
 export type RemoteLink = Schemas['RemoteLink'];
 export type ImportJob = Schemas['JobResponse'];
+export type ExampleProjects = Schemas['ExampleProjectsResponse'];
 export type ImportLogLine = Schemas['LogLine'];
 export type ImportConnection = Schemas['ConnectionResponse'];
 export type ImportRepository = Schemas['RepositoryInfo'];

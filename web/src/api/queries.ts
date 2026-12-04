@@ -28,6 +28,7 @@ import type {
   AttachmentSettings,
   CommentResponse,
   FilterResponse,
+  ExampleProjects,
   ImportJob,
   FailedMail,
   AccessResponse,
@@ -158,6 +159,7 @@ export const keys = {
   mailTemplates: ['admin', 'mail', 'templates'] as const,
   mailTemplate: (key: string, language: string) => ['admin', 'mail', 'templates', key, language] as const,
   importJobs: ['admin', 'import', 'jobs'] as const,
+  exampleProjects: ['admin', 'examples'] as const,
   importJob: (id: number) => ['admin', 'import', 'jobs', id] as const,
   search: (query: IssueQuery, page: number, size: number) => ['search', query, page, size] as const,
   allSearches: ['search'] as const,
@@ -866,5 +868,13 @@ export function useProcess(issueKey: string, enabled = true) {
     queryKey: keys.process(issueKey),
     queryFn: () => get<ProcessView>(`/api/v1/issues/${seg(issueKey)}/process`),
     enabled,
+  });
+}
+
+/** The example projects of a new installation (docs/plan-example-data.md). */
+export function useExampleProjects() {
+  return useQuery({
+    queryKey: keys.exampleProjects,
+    queryFn: () => get<ExampleProjects>('/api/v1/admin/examples'),
   });
 }

@@ -25,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { CSRF_HEADER, csrfToken, del, post } from '../../api/client';
 import { useBackupStatus } from '../../api/queries';
 import i18n from '../../i18n';
-import type { RestoreCheck } from '../../api/types';
+import type { BackupStatus, RestoreCheck } from '../../api/types';
 import { watchMaintenance } from '../../components/MaintenanceOverlay';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { ApiError, toApiError } from '../../lib/apiError';
@@ -60,6 +60,7 @@ export function BackupPage() {
                 {t('admin.backup.backup')}
               </Button>
             </Group>
+            <KeySources keys={status.data.keys} />
           </Stack>
         </Paper>
         <Paper withBorder p="md">
@@ -77,6 +78,40 @@ export function BackupPage() {
           })}
         </Text>
       )}
+    </Stack>
+  );
+}
+
+/** Where each key for secrets comes from (docs/plan-env-config.md); never the key itself. */
+function KeySources({ keys }: { keys: BackupStatus['keys'] }) {
+  const { t } = useTranslation();
+  return (
+    <Stack gap={4}>
+      <Text size="sm" fw={500}>
+        {t('admin.backup.keysTitle')}
+      </Text>
+      <Table fz="sm" verticalSpacing={4} aria-label={t('admin.backup.keysTitle')}>
+        <Table.Tbody>
+          {keys.map((k) => (
+            <Table.Tr key={k.name}>
+              <Table.Td>{t(`admin.backup.keyName.${k.name}`)}</Table.Td>
+              <Table.Td>
+                <Badge variant="light" color={k.source === 'DIRECTORY' ? 'gray' : 'blue'}>
+                  {t(`admin.backup.keySource.${k.source}`)}
+                </Badge>
+              </Table.Td>
+              <Table.Td>
+                <Text size="xs" c="dimmed" ff="monospace" style={{ wordBreak: 'break-all' }}>
+                  {k.where}
+                </Text>
+              </Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+      <Text size="xs" c="dimmed">
+        {t('admin.backup.keysHelp')}
+      </Text>
     </Stack>
   );
 }

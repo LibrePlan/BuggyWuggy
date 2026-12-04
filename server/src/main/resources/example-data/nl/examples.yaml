@@ -1,0 +1,318 @@
+# De voorbeeldprojecten van een nieuwe installatie, in het Nederlands. Zelfde opbouw als
+# example-data/en/examples.yaml; alleen de teksten verschillen (TranslationsTest).
+format: buggywuggy-examples
+version: 1
+
+people:
+  - { username: ex.robin, name: Robin Smit, email: robin@example.org, roles: [Developers] }
+  - { username: ex.tess, name: Tess de Boer, email: tess@example.org, roles: [Developers, Testers] }
+  - { username: ex.daan, name: Daan Visser, email: daan@example.org, roles: [Developers] }
+  - { username: ex.bas, name: Bas Mulder, email: bas@example.org, roles: [Developers] }
+  - { username: ex.hanna, name: Hanna Bakker, email: hanna@example.org, roles: [Developers] }
+  - { username: ex.ivo, name: Ivo Jansen, email: ivo@example.org, roles: [Developers] }
+  - { username: ex.lotte, name: Lotte Meijer, email: lotte@example.org, roles: [Developers, Budget managers] }
+  - { username: ex.alex, name: Alex de Wit, email: alex@example.org, roles: [Developers] }
+  - { username: ex.pim, name: Pim Kok, email: pim@example.org, roles: [Developers] }
+  - { username: ex.mila, name: Mila Dekker, email: mila@example.org, roles: [Developers] }
+  - { username: ex.eva, name: Eva Smits, email: eva@example.org, roles: [Developers] }
+
+projects:
+  - key: EX
+    name: Voorbeeldproject
+    description: >-
+      Een voorbeeld: een klant meldt per e-mail dat de bevestiging van het contactformulier
+      uitblijft. Robin antwoordt vanuit support, Tess reproduceert het, Daan lost het op. Verwijder
+      de voorbeeldprojecten onder Beheer → Importeren.
+  - key: TEST
+    name: Voorbeeld met tests
+    description: >-
+      Testcases voor het contactformulier en hun uitvoeringen op de kandidaatversie. Eén is
+      mislukt: dat is het probleem van EX-1.
+  - key: PROC
+    name: Voorbeeld met processen
+    description: >-
+      Processen met stappen naast elkaar: de onboarding van een nieuwe medewerker, de aankoop
+      van een laptop (afgewezen door de budgetbeheerder), de vrijgave van het contactformulier
+      met de overdracht aan marketing, en een afgeronde website-update.
+
+story:
+  # --- De mail van de klant en de eerste antwoorden ----------------------------------------
+  - mail:
+      ref: contact
+      project: EX
+      at: -10d 09:20
+      from: { email: sam@example.com, name: Sam Peters }
+      subject: Geen bevestigingsmail na inzending contactformulier
+      text: |-
+        Hallo,
+
+        Ik heb vanochtend het contactformulier ingevuld. De website zei dat het bericht was
+        verzonden, maar ik heb geen bevestigingsmail gekregen. Is mijn aanvraag aangekomen?
+
+        Met vriendelijke groet,
+        Sam Peters
+  - update: { issue: contact, at: -10d 09:45, by: ex.robin, type: Bug, priority: High, assignee: ex.robin }
+  - comment:
+      issue: contact
+      at: -10d 10:05
+      by: ex.robin
+      time: 15m
+      external: true
+      text: |-
+        Hoi Sam, je aanvraag is binnen. Bedankt voor je melding. Wil je laten weten hoe laat je
+        het formulier ongeveer hebt verstuurd en of de bevestiging misschien in je spammap staat?
+  - reply:
+      issue: contact
+      at: -10d 10:40
+      from: { email: sam@example.com, name: Sam Peters }
+      text: |-
+        Rond 09.15 uur. Ik heb mijn spammap gecontroleerd. Daar staat ook niets.
+
+  # --- Ander werk in het voorbeeldproject ----------------------------------------------------
+  - issue:
+      ref: keyboard
+      project: EX
+      at: -9d 08:50
+      by: ex.daan
+      type: Task
+      summary: Maak de navigatie toegankelijk met het toetsenbord
+      description: >-
+        Alle menu-items moeten met Tab bereikbaar zijn, in een logische volgorde, en het item met
+        de focus moet duidelijk zichtbaar zijn.
+  - issue:
+      ref: tab-order
+      project: EX
+      at: -8d 10:30
+      by: ex.daan
+      type: Sub-task
+      parent: keyboard
+      summary: Corrigeer de tabvolgorde van het hoofdmenu
+  - issue:
+      ref: focus
+      project: EX
+      at: -8d 10:31
+      by: ex.daan
+      type: Sub-task
+      parent: keyboard
+      summary: Toon een zichtbare focusmarkering
+  - issue:
+      ref: opening-hours
+      project: EX
+      at: -9d 11:00
+      by: ex.eva
+      type: Task
+      assignee: ex.eva
+      summary: Werk de openingstijden bij
+      description: De openingstijden veranderen vanaf volgende maand; de contactpagina en de footer tonen ze.
+
+  # --- Tests op de kandidaatversie -------------------------------------------------------------
+  - test-case:
+      ref: valid
+      project: TEST
+      at: -12d 14:00
+      by: ex.tess
+      name: Geldige inzending
+      description: Het contactformulier met alle verplichte velden correct ingevuld.
+      steps:
+        - action: Vul alle verplichte velden geldig in en verstuur het formulier.
+          expected: Er verschijnt een bevestiging op het scherm.
+        - action: Kijk in de mailbox van het ingevulde adres.
+          expected: Er is precies één bevestigingsmail aangekomen.
+  - test-case:
+      ref: invalid-mail
+      project: TEST
+      at: -12d 14:20
+      by: ex.tess
+      name: Ongeldig e-mailadres
+      steps:
+        - action: Vul `naam@` in als e-mailadres en probeer het formulier te versturen.
+          expected: Het veld toont een foutmelding en het formulier wordt niet verzonden.
+  - test-case:
+      ref: keyboard-test
+      project: TEST
+      at: -12d 14:40
+      by: ex.tess
+      name: Bediening met het toetsenbord
+      steps:
+        - action: Doorloop het formulier met Tab en verstuur het met Enter.
+          expected: Alle velden zijn bereikbaar, de focus blijft zichtbaar en de volgorde is logisch.
+  - test-case:
+      ref: retest
+      project: TEST
+      at: -12d 15:00
+      by: ex.tess
+      name: Bevestigingsmail na de oplossing
+      steps:
+        - action: Verstuur het formulier op de demo-omgeving met een testadres.
+          expected: Op dat adres komt precies één bevestigingsmail aan.
+  - test-run: { ref: run-valid, project: TEST, case: valid, at: -9d 13:00, by: ex.tess, assignee: ex.tess, summary: Geldige inzending op kandidaatversie 2.4 }
+  - result: { run: run-valid, step: 1, result: PASSED, at: -9d 13:10, by: ex.tess }
+  - result:
+      run: run-valid
+      step: 2
+      result: FAILED
+      at: -9d 13:30
+      by: ex.tess
+      note: Na 15 minuten geen mail, ook niet in de spammap. Zie EX-1.
+  - link: { issue: run-valid, to: contact, type: Relates, at: -9d 13:32, by: ex.tess }
+  - test-run: { ref: run-invalid, project: TEST, case: invalid-mail, at: -9d 13:40, by: ex.tess, assignee: ex.tess, summary: Ongeldig e-mailadres op kandidaatversie 2.4 }
+  - result: { run: run-invalid, step: 1, result: PASSED, at: -9d 13:45, by: ex.tess }
+  - test-run: { ref: run-keyboard, project: TEST, case: keyboard-test, at: -9d 13:50, by: ex.tess, summary: Bediening met het toetsenbord op kandidaatversie 2.4 }
+
+  # --- Het probleem is gereproduceerd ---------------------------------------------------------
+  - comment:
+      issue: contact
+      at: -9d 14:00
+      by: ex.tess
+      time: 1h30m
+      text: |-
+        Gereproduceerd met een testadres. De inzending wordt opgeslagen en de pagina toont een
+        bevestiging. Er komt geen mail aan. Zie de mislukte testuitvoering in *Voorbeeld met tests*.
+  - comment:
+      issue: contact
+      at: -9d 14:30
+      by: ex.robin
+      time: 10m
+      external: true
+      text: |-
+        Dank je, Sam. We hebben het probleem kunnen reproduceren. Je hoeft het formulier niet
+        opnieuw in te vullen. We laten het weten zodra de bevestigingsmail weer werkt.
+  - update: { issue: contact, at: -9d 15:00, by: ex.daan, assignee: ex.daan }
+  - transition: { issue: contact, at: -9d 15:05, by: ex.daan, to: IN_PROGRESS }
+  - issue:
+      ref: mail-text
+      project: EX
+      at: -8d 10:00
+      by: ex.robin
+      type: Task
+      summary: Controleer de tekst van de bevestigingsmail
+      description: |-
+        Nu de mail toch wordt gerepareerd, maken we de tekst meteen duidelijker. Een concept:
+
+        > Bedankt voor je bericht. We hebben het ontvangen en antwoorden binnen twee werkdagen.
+        > Je hoeft het niet opnieuw te versturen.
+
+        Is dit goed zo?
+  - link: { issue: mail-text, to: contact, type: Relates, at: -8d 10:02, by: ex.robin }
+  - comment:
+      issue: opening-hours
+      at: -6d 16:10
+      by: ex.eva
+      time: 45m
+      text: Aangepast op de contactpagina, in de footer en op de pagina met openingstijden; gecontroleerd op de live site.
+  - transition: { issue: opening-hours, at: -6d 16:12, by: ex.eva, to: DONE, resolution: Done }
+
+  # --- Processen ---------------------------------------------------------------------------------
+  - test-case:
+      ref: retest-proc
+      project: PROC
+      at: -14d 08:50
+      by: ex.tess
+      name: Bevestigingsmail na de oplossing
+      steps:
+        - action: Verstuur het formulier op de demo-omgeving met een testadres.
+          expected: Op dat adres komt precies één bevestigingsmail aan.
+  - process:
+      ref: onboarding
+      project: PROC
+      at: -14d 09:00
+      by: admin
+      name: Nieuwe medewerker
+      description: Alles wat er voor en in de eerste week van een nieuwe medewerker moet gebeuren.
+      steps:
+        - { key: start-date, summary: Startdatum en begeleider bevestigen, assignee: ex.hanna, duration: 2d }
+        - { key: accounts, summary: Accounts aanmaken, assignee: ex.ivo, after: [start-date], duration: 3d, description: 'E-mail, netwerklogin en toegang tot de systemen op de lijst.' }
+        - { key: laptop, summary: Laptop klaarmaken, assignee: ex.ivo, after: [accounts], duration: 14d }
+        - { key: workplace, summary: 'Bureau, pas en sleutels regelen', assignee: ex.bas, after: [start-date], duration: 14d }
+        - { key: first-day, summary: Eerste werkdag plannen, assignee: ex.lotte, after: [laptop, workplace], description: 'Kennismakingen en een korte productintroductie.' }
+        - { key: access, summary: Inloggen en de toegang controleren, assignee: ex.alex, after: [first-day] }
+        - { key: first-week, summary: Eerste week evalueren, assignee: ex.lotte, after: [access], description: 'Open punten krijgen een eigenaar en een vervolgdatum.' }
+  - process:
+      ref: purchase
+      project: PROC
+      at: -14d 09:10
+      by: admin
+      name: Aanvraag voor een aankoop
+      description: Iets kopen, van offerte tot levering. Zet wat en waarom in de omschrijving.
+      steps:
+        - { key: quote, summary: Offerte opvragen, assignee: initiator }
+        - { key: budget, summary: Budget goedkeuren, assignee: { role: Budget managers }, after: [quote] }
+        - { key: order, summary: Bestelling plaatsen, assignee: ex.ivo, after: [budget] }
+        - { key: receive, summary: Levering ontvangen en controleren, assignee: initiator, after: [order] }
+  - process:
+      ref: release
+      project: PROC
+      at: -14d 09:30
+      by: admin
+      name: Vrijgave en overdracht aan marketing
+      description: Van de inhoud van een release tot de aankondiging ervan.
+      steps:
+        - { key: scope, summary: Release-inhoud vastleggen, assignee: initiator }
+        - { key: acceptance, summary: Acceptatietests uitvoeren, assignee: { role: Testers }, after: [scope] }
+        - { key: packages, summary: Releasepackages bouwen en vastleggen, assignee: ex.daan, after: [acceptance] }
+        - { key: demo-install, summary: Kandidaatversie op de demoservers installeren, assignee: ex.bas, after: [packages] }
+        - { key: release-notes, summary: Release notes schrijven, assignee: ex.pim, after: [packages], description: 'Belangrijkste wijzigingen, bekende beperkingen en de demo-adressen.' }
+        - { key: demo-check, summary: Installatie en klantdialoog op demo controleren, assignee: { role: Testers }, after: [demo-install], test: retest-proc }
+        - { key: approve, summary: Vrijgave goedkeuren, assignee: initiator, after: [demo-check, release-notes] }
+        - { key: announcement, summary: Aankondiging schrijven, assignee: ex.mila, after: [approve] }
+        - { key: demo-script, summary: Demoscript en screenshots bijwerken, assignee: ex.pim, after: [approve] }
+        - { key: publish, summary: Aankondiging publiceren, assignee: ex.mila, after: [announcement, demo-script], description: 'Plan de publicatie en leg de gepubliceerde links vast.' }
+  - process:
+      ref: website
+      project: PROC
+      at: -14d 10:00
+      by: admin
+      name: Website-update
+      description: Een wijziging van de website, beoordeeld voordat die live gaat.
+      steps:
+        - { key: prepare, summary: Wijziging voorbereiden, assignee: initiator }
+        - { key: review, summary: Tekst beoordelen, assignee: ex.robin, after: [prepare], duration: 2d }
+        - { key: translate, summary: Engelse pagina bijwerken, assignee: ex.hanna, after: [prepare], duration: 3d }
+        - { key: flyer, summary: Gedrukte folder bijwerken, assignee: initiator, after: [prepare] }
+        - { key: publish, summary: Publiceren en de live pagina controleren, assignee: ex.bas, after: [review, translate] }
+
+  - start: { ref: alex, project: PROC, process: onboarding, at: -12d 08:30, by: ex.hanna, summary: Start van nieuwe medewerker Alex }
+  - step: { run: alex, key: start-date, at: -11d 11:30, by: ex.hanna, time: 30m, text: 'Alex begint maandag; Robin is de begeleider.' }
+  - step: { run: alex, key: accounts, at: -10d 14:00, by: ex.ivo, time: 2h, text: 'Accounts aangemaakt; Alex krijgt het wachtwoord op de eerste dag.' }
+  - step: { run: alex, key: workplace, at: -6d 15:00, by: ex.bas, time: 1h30m, text: 'Bureau naast Robin; pas en sleutels liggen bij de receptie.' }
+
+  - start: { ref: laptop-purchase, project: PROC, process: purchase, at: -10d 15:30, by: ex.ivo, summary: Laptop voor Alex }
+  - step: { run: laptop-purchase, key: quote, at: -10d 16:00, by: ex.ivo, time: 45m, text: 'Offerte voor een ontwikkellaptop: 2.450 euro.' }
+  - step: { run: laptop-purchase, key: budget, at: -8d 11:00, by: ex.lotte, time: 20m, resolution: "Won't Fix", text: 'Te duur voor deze functie. Vraag een offerte voor het standaardmodel.' }
+
+  - start: { ref: release-run, project: PROC, process: release, at: -11d 09:00, by: admin, summary: Contactformulier vrijgeven en demonstreren }
+  - step: { run: release-run, key: scope, at: -11d 10:00, by: admin, time: 1h, text: 'De lijst met wijzigingen en openstaande issues staat bij de release notes.' }
+  - step: { run: release-run, key: acceptance, at: -9d 16:00, by: ex.tess, time: 4h, resolution: "Won't Fix", text: 'Niet geaccepteerd: de bevestigingsmail ontbreekt (EX-1).' }
+  - comment: { issue: release-run, at: -9d 16:20, by: admin, text: 'We geven vrij met EX-1 als bekend probleem; de hertest op demo controleert de oplossing vóór de goedkeuring.' }
+  - reopen: { run: release-run, key: acceptance, at: -9d 16:21, by: admin }
+  - step: { run: release-run, key: acceptance, at: -9d 16:45, by: ex.tess, time: 15m, text: 'Geaccepteerd, met EX-1 als bekend probleem.' }
+  - step: { run: release-run, key: packages, at: -7d 11:00, by: ex.daan, time: 3h, text: 'Kandidaatversie 2.4.0-rc2: packages en buildresultaat staan erbij.' }
+  - step: { run: release-run, key: release-notes, at: -6d 10:00, by: ex.pim, time: 2h, text: 'Concept-release notes staan erbij; EX-1 staat onder de bekende beperkingen.' }
+  - step: { run: release-run, key: demo-install, at: -5d 14:00, by: ex.bas, time: 1h30m, text: 'Geïnstalleerd op demo-1 en demo-2; versie 2.4.0-rc2.' }
+
+  - start: { ref: hours-run, project: PROC, process: website, at: -8d 09:30, by: ex.eva, summary: Publiceer de aangepaste openingstijden }
+  - step: { run: hours-run, key: prepare, at: -8d 10:00, by: ex.eva, time: 1h, text: 'De nieuwe openingstijden staan klaar in de editor.' }
+  - skip: { run: hours-run, key: flyer, at: -8d 10:05, by: ex.eva, reason: 'Dit seizoen geen nieuwe folders.' }
+  - step: { run: hours-run, key: review, at: -7d 09:15, by: ex.robin, time: 30m, text: 'Tekst en tijden gecontroleerd; akkoord.' }
+  - step: { run: hours-run, key: translate, at: -7d 14:00, by: ex.hanna, time: 45m, text: 'De Engelse pagina heeft de nieuwe tijden ook.' }
+  - step: { run: hours-run, key: publish, at: -6d 16:20, by: ex.bas, time: 30m, text: 'Gepubliceerd en gecontroleerd op de live pagina; zie EX-3.' }
+
+  # --- Budgets and time -------------------------------------------------------------------------
+  # Lotte is the budget manager. EX: a budget, time optional. TEST: time required with every
+  # comment, so only people with a cost rate (Tess, Daan, the administrator) can comment there.
+  # PROC: no budget; the time on the steps is booked without cost.
+  - budget: { project: EX, amount: 2500, at: -14d 08:00, by: ex.lotte }
+  - rate: { project: EX, user: ex.robin, rate: 65, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.tess, rate: 75, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.daan, rate: 90, at: -14d 08:01, by: ex.lotte }
+  - rate: { project: EX, user: ex.eva, rate: 60, at: -14d 08:01, by: ex.lotte }
+  - budget: { project: TEST, amount: 1200, time-required: true, at: -14d 08:05, by: ex.lotte }
+  - rate: { project: TEST, user: ex.tess, rate: 75, at: -14d 08:06, by: ex.lotte }
+  - rate: { project: TEST, user: ex.daan, rate: 90, at: -14d 08:06, by: ex.lotte }
+  - rate: { project: TEST, user: admin, rate: 80, at: -14d 08:06, by: ex.lotte }
+  - comment: { issue: contact, at: -8d 16:30, by: ex.daan, time: 3h, text: 'Oorzaak gevonden: de mailtaak stopt bij een afzenderadres dat de mailserver niet accepteert. De inzending zelf wordt wel opgeslagen.' }
+  - comment: { issue: contact, at: -7d 11:30, by: ex.daan, time: 4h30m, text: 'Oplossing klaar: de bevestiging gebruikt het geverifieerde afzenderadres, en een mislukte verzending wordt opnieuw geprobeerd en gelogd.' }
+  - comment: { issue: contact, at: -4d 10:15, by: ex.daan, time: 1h, text: 'Op demo-1 en demo-2 met 2.4.0-rc3; klaar voor de hertest.' }
+  - comment: { issue: keyboard, at: -8d 11:00, by: ex.daan, time: 2h, text: 'Tabvolgorde van het hoofdmenu geanalyseerd: de taalkeuze komt vóór het logo.' }
+  - comment: { issue: run-valid, at: -9d 13:35, by: ex.tess, time: 1h, text: 'Uitgevoerd op kandidaatversie 2.4: stap 1 geslaagd, stap 2 mislukt (geen mail, zie EX-1).' }
+  - comment: { issue: run-invalid, at: -9d 13:46, by: ex.tess, time: 20m, text: 'Geslaagd; de foutmelding is duidelijk.' }

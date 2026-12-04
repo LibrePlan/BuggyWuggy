@@ -5,8 +5,9 @@
 ## parent keys, e.g. "buggywuggy:" and "  mail:"), keep the indentation, and restart
 ## BuggyWuggy. Lines starting with "##" are explanations.
 ##
-## Each setting can also be given as an environment variable (shown in brackets). Set each
-## setting in one place only: either here or as an environment variable.
+## Each setting can also be given as an environment variable (shown in brackets), or as the
+## same name with _FILE: the path of a file with the value, e.g. BUGGYWUGGY_DB_PASSWORD_FILE.
+## Set each setting in one place only: either here or as an environment variable.
 ##
 ## The file can contain passwords: make it readable only for the BuggyWuggy service, e.g.
 ##   chmod 640 application.yml && chown root:buggywuggy application.yml
@@ -50,6 +51,16 @@
 ##  Directory for attachment files; use an absolute path in production, e.g.
 ##  /var/lib/buggywuggy. Back it up together with the database [BUGGYWUGGY_DATA_DIR]
 #  data-dir: data
+#  secrets:
+##   Create a missing key for secrets (data-dir/secrets/*.key) when that loses nothing, i.e.
+##   on a new installation. Set to false where the disk is not kept (Kubernetes) and give the
+##   keys as BUGGYWUGGY_TWO_FACTOR_KEY, BUGGYWUGGY_WEBHOOK_KEY and BUGGYWUGGY_AI_SERVER_KEY (or
+##   with _FILE); see "Keys for secrets" in docs/installation.md [BUGGYWUGGY_SECRETS_GENERATE]
+#    generate: true
+#  config:
+##   Write this template on the first start when there is no configuration file; mainly
+##   useful as an environment variable, e.g. false in containers [BUGGYWUGGY_CONFIG_GENERATE]
+#    generate: true
 ##  The address users open BuggyWuggy at; links in e-mails point here [BUGGYWUGGY_BASE_URL]
 #  base-url: http://localhost:8080
 ##  Where users get the source code (AGPL section 13), shown under Help → About. Point it at
@@ -79,8 +90,8 @@
 #    two-factor:
 ##     Every user logs in with a code from an authenticator app (TOTP) besides the password.
 ##     Users without it set up get a setup wizard at their next login; logins from before it
-##     was switched on end. The secrets are encrypted with data-dir/secrets/two-factor.key
-##     [BUGGYWUGGY_TWO_FACTOR]
+##     was switched on end. The secrets are encrypted with the two-factor key (see secrets
+##     above) [BUGGYWUGGY_TWO_FACTOR]
 #      enabled: false
 ##     The name authenticator apps show with the code [BUGGYWUGGY_TWO_FACTOR_ISSUER]
 #      issuer: BuggyWuggy

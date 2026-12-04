@@ -46,7 +46,9 @@
     "token": "Jeton de configuration",
     "tokenHelp": "Imprimé dans le journal du serveur au démarrage (ou défini avec BUGGYWUGGY_SETUP_TOKEN).",
     "submit": "Créer un administrateur",
-    "done": "L'administrateur a été créé. Vous pouvez vous connecter maintenant."
+    "done": "L'administrateur a été créé. Vous pouvez vous connecter maintenant.",
+    "examples": "Ajouter des projets d'exemple",
+    "examplesHelp": "Trois petits projets (EX, TEST et PROC) qui montrent des tickets, un échange par e-mail avec un client, des tests et des processus. Vous pourrez les supprimer plus tard dans Administration → Importation."
   },
   "login": {
     "title": "Se connecter",
@@ -680,6 +682,15 @@
       }
     },
     "import": "Importation",
+    "examples": {
+      "title": "Projets d'exemple",
+      "description": "Trois petits projets (EX, TEST et PROC) avec une seule histoire : l'e-mail d'un client, un test échoué et un processus de publication. Aucun e-mail n'est envoyé.",
+      "present": "Les projets d'exemple {{projects}} sont présents. Les supprimer efface leurs tickets et les personnes d'exemple.",
+      "add": "Ajouter les projets d'exemple",
+      "remove": "Supprimer les projets d'exemple",
+      "removeConfirm": "Supprimer les projets {{projects}} avec tous leurs tickets, ainsi que les personnes d'exemple ? Cette action est irréversible.",
+      "keysTaken": "Les clés de projet {{keys}} sont déjà utilisées par d'autres projets."
+    },
     "importer": {
       "intro": "Copiez les numéros d'un autre traqueur de questions dans BuggyWuggy, avec leurs commentaires, pièces jointes et historique. Les auteurs originaux et les dates sont conservés; personne n'est averti par courriel.",
       "help": "Fonctionnement de l’import",
@@ -931,7 +942,20 @@
       "intro": "Une sauvegarde contient toutes les données de BuggyWuggy : la base de données et les fichiers joints. Utilisez-le pour déplacer BuggyWuggy vers un autre serveur, pour faire une copie de test, ou pour revenir après une erreur. Pour les sauvegardes régulières, utilisez pg_dump et une copie du répertoire de données (voir le guide d'installation).",
       "backupTitle": "Données de sauvegarde",
       "backupText": "Téléchargez un fichier zip avec la base de données et toutes les pièces jointes, faites pendant que BuggyWuggy continue à fonctionner. Il détient chaque mot de passe hash, adresse e-mail et problème restreint : gardez-le aussi sûr que le serveur lui-même.",
-      "backupSecrets": "Les clés du dossier secrets du répertoire de données ne sont pas dans la sauvegarde. Sur ce serveur, une restauration conserve la connexion de chacun de second facteur et les secrets de webhook; sur un autre serveur, ils sont réinitialisés, à moins que vous ne copiez ce dossier aussi.",
+      "backupSecrets": "Les clés des secrets de la base de données (connexion à second facteur, webhooks, serveur d'IA) ne sont pas dans la sauvegarde. Sur ce serveur, une restauration conserve la connexion à second facteur de chacun et les secrets des webhooks ; sur un autre serveur, ils sont réinitialisés, sauf s'il a les mêmes clés.",
+      "keysTitle": "Clés des secrets",
+      "keysHelp": "Conservez ces clés en lieu sûr, séparément des sauvegardes. Sans elles, les secrets qu'elles chiffrent sont illisibles ; BuggyWuggy ne démarre alors pas. Voir « Clés des secrets » dans le guide d'installation.",
+      "keyName": {
+        "two-factor": "Connexion à second facteur",
+        "webhook": "Webhooks",
+        "ai-server": "Serveur d'IA"
+      },
+      "keySource": {
+        "ENVIRONMENT": "Variable d'environnement",
+        "FILE": "Fichier (…_FILE)",
+        "DIRECTORY": "Dossier secrets",
+        "NONE": "Absente"
+      },
       "backup": "Données de sauvegarde",
       "restoreTitle": "Restaurer les données",
       "restoreText": "Remplace toutes les données et pièces jointes de ce BuggyWuggy par celles d'une sauvegarde. La fermeture éclair est cochée en premier; rien ne change jusqu'à ce que vous confirmiez.",
