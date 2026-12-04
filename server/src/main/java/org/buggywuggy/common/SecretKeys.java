@@ -34,8 +34,17 @@ public final class SecretKeys {
     /** Where a key was found. */
     public enum Source { ENVIRONMENT, FILE, DIRECTORY, NONE }
 
-    /** One key: its file name without ".key", its variable, and what it encrypts (for messages). */
-    public record Key(String name, String variable, String purpose) {
+    /**
+     * One key: its file name without ".key", its variable, and what it encrypts (for messages).
+     * An optional key may be missing when nothing was encrypted with it: what needs it is then
+     * not available (the storage key, added after the others: installations that do not
+     * generate keys keep starting without it).
+     */
+    public record Key(String name, String variable, String purpose, boolean optional) {
+
+        public Key(String name, String variable, String purpose) {
+            this(name, variable, purpose, false);
+        }
 
         public String fileVariable() {
             return variable + "_FILE";
@@ -45,7 +54,8 @@ public final class SecretKeys {
     public static final Key TWO_FACTOR = new Key("two-factor", "BUGGYWUGGY_TWO_FACTOR_KEY", "two-factor");
     public static final Key WEBHOOK = new Key("webhook", "BUGGYWUGGY_WEBHOOK_KEY", "webhook");
     public static final Key AI_SERVER = new Key("ai-server", "BUGGYWUGGY_AI_SERVER_KEY", "AI server");
-    public static final List<Key> ALL = List.of(TWO_FACTOR, WEBHOOK, AI_SERVER);
+    public static final Key STORAGE = new Key("storage", "BUGGYWUGGY_STORAGE_KEY", "storage", true);
+    public static final List<Key> ALL = List.of(TWO_FACTOR, WEBHOOK, AI_SERVER, STORAGE);
 
     /** A key and where it came from; {@code bytes} null with {@link Source#NONE}. */
     public record Resolved(Source source, String where, byte[] bytes) {

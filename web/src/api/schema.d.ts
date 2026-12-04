@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/storage/s3": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateStorageS3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/resolutions/{id}": {
         parameters: {
             query?: never;
@@ -1086,6 +1102,54 @@ export interface paths {
         get: operations["list_6"];
         put?: never;
         post: operations["create_6"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/storage/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testStorage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/storage/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startStorageJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/storage/jobs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelStorageJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2500,6 +2564,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["storageStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/storage/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["storageJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/restore/{id}": {
         parameters: {
             query?: never;
@@ -2831,6 +2927,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["unlinkSso"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/storage/s3/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteStorageS3Secret"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3176,6 +3288,77 @@ export interface components {
             currency: string;
             /** Format: int32 */
             hoursPerDay: number;
+        };
+        StorageS3Request: {
+            bucket?: string | null;
+            prefix?: string | null;
+            endpoint?: string | null;
+            region?: string | null;
+            pathStyleAccess?: boolean | null;
+            accessKeyId?: string | null;
+            secretAccessKey?: string | null;
+        };
+        StorageJob: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "CHECK" | "MOVE" | "REMOVE_OLD";
+            /** @enum {string} */
+            source: "FILE" | "S3";
+            /** @enum {string|null} */
+            target: "FILE" | "S3" | null;
+            /** @enum {string} */
+            status: "RUNNING" | "DONE" | "FAILED" | "CANCELLED" | "INTERRUPTED";
+            verifyChecksums: boolean;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            skipped: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int64 */
+            bytes: number;
+            message: string | null;
+            startedBy: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
+        StorageS3Status: {
+            bucket: string | null;
+            prefix: string;
+            endpoint: string | null;
+            region: string | null;
+            pathStyleAccess: boolean;
+            accessKeyId: string | null;
+            secretSet: boolean;
+            origins: {
+                [key: string]: "ENVIRONMENT" | "CONFIG_FILE" | "PAGE" | "DEFAULT";
+            };
+        };
+        StorageStatus: {
+            /** @enum {string} */
+            active: "FILE" | "S3";
+            activeLocation: string;
+            /** @enum {string|null} */
+            previous: "FILE" | "S3" | null;
+            previousLocation: string | null;
+            typeFixed: boolean;
+            /** @enum {string} */
+            typeOrigin: "ENVIRONMENT" | "CONFIG_FILE" | "PAGE" | "DEFAULT";
+            fileLocation: string;
+            /** Format: int64 */
+            fileFreeBytes: number | null;
+            s3: components["schemas"]["StorageS3Status"];
+            storageKeyAvailable: boolean;
+            /** Format: int64 */
+            attachmentCount: number;
+            /** Format: int64 */
+            attachmentBytes: number;
+            job: components["schemas"]["StorageJob"] | null;
         };
         ResolutionSettingsRequest: {
             successful: boolean;
@@ -3931,6 +4114,42 @@ export interface components {
             password?: string;
             systemAdmin?: boolean;
         };
+        StorageTestRequest: {
+            /** @enum {string} */
+            type?: "FILE" | "S3";
+            s3?: components["schemas"]["StorageS3Request"] | null;
+        };
+        StorageTestResult: {
+            ok: boolean;
+            location: string;
+            steps: components["schemas"]["StorageTestStep"][];
+        };
+        StorageTestStep: {
+            /** @enum {string} */
+            step: "CONNECT" | "WRITE" | "READ" | "DELETE";
+            ok: boolean;
+            /** Format: int64 */
+            millis: number;
+            error: string | null;
+        };
+        StartStorageJobRequest: {
+            /** @enum {string} */
+            kind: "CHECK" | "MOVE" | "REMOVE_OLD";
+            verifyChecksums?: boolean;
+        };
+        StorageJobResponse: {
+            job: components["schemas"]["StorageJob"];
+            problems: components["schemas"]["StorageProblem"][];
+        };
+        StorageProblem: {
+            /** Format: int64 */
+            attachmentId: number;
+            issueKey: string;
+            fileName: string;
+            /** @enum {string} */
+            kind: "MISSING" | "SIZE" | "CHECKSUM" | "COPY";
+            detail: string | null;
+        };
         Problem: {
             code: string;
             message: string;
@@ -3975,6 +4194,7 @@ export interface components {
             confirmation?: string;
             password?: string;
             code?: string;
+            verifyAttachments?: boolean | null;
         };
         SaveAsProcessTemplateRequest: {
             projectKey: string;
@@ -5696,6 +5916,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TimeTrackingSettingsResponse"];
+                };
+            };
+        };
+    };
+    updateStorageS3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageS3Request"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageStatus"];
                 };
             };
         };
@@ -7467,6 +7711,76 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    testStorage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageTestResult"];
+                };
+            };
+        };
+    };
+    startStorageJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartStorageJobRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageJobResponse"];
+                };
+            };
+        };
+    };
+    cancelStorageJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageJobResponse"];
                 };
             };
         };
@@ -9951,6 +10265,48 @@ export interface operations {
             };
         };
     };
+    storageStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageStatus"];
+                };
+            };
+        };
+    };
+    storageJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageJobResponse"];
+                };
+            };
+        };
+    };
     get_10: {
         parameters: {
             query?: never;
@@ -10408,6 +10764,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    deleteStorageS3Secret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageStatus"];
+                };
             };
         };
     };

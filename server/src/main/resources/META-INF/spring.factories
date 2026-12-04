@@ -1,4 +1,5 @@
 org.springframework.boot.EnvironmentPostProcessor=\
 org.buggywuggy.common.FileVariables
 org.springframework.boot.diagnostics.FailureAnalyzer=\
-org.buggywuggy.common.SecretKeyFailureAnalyzer
+org.buggywuggy.common.SecretKeyFailureAnalyzer,\
+org.buggywuggy.attachment.AttachmentStorageFailureAnalyzer

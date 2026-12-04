@@ -16,6 +16,7 @@ import { AdminLayout } from './pages/admin/AdminLayout';
 import { AdminUserPage } from './pages/admin/AdminUserPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { BackupPage } from './pages/admin/BackupPage';
+import { StoragePage } from './pages/admin/StoragePage';
 import { ProcessTemplatesPage } from './pages/admin/ProcessTemplatesPage';
 import { GlobalPermissionsPage } from './pages/admin/GlobalPermissionsPage';
 import { PermissionSchemePage } from './pages/admin/PermissionSchemePage';
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
               { path: 'import/trac', element: <RepositoryImportPage key="trac" kind="trac" /> },
               { path: 'import/jobs/:jobId', element: <ImportJobPage /> },
               { path: 'process-templates', element: <ProcessTemplatesPage /> },
+              { path: 'storage', element: <StoragePage /> },
               { path: 'backup', element: <BackupPage /> },
               { path: 'webhooks', element: <WebhooksPage /> },
               { path: 'webhooks/new', element: <WebhookPage /> },

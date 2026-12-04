@@ -71,6 +71,19 @@ phases() {
     done
 }
 
+# Warns about translations that are outdated against the English files in a checkout
+# (scripts/translation-status.sh): the languages with "outdated" in a column, or nothing.
+# A warning only; the build does not fail on it.
+translation_warnings() {
+    local dir=$1 lines
+    [[ -x $dir/scripts/translation-status.sh ]] || return 0
+    lines=$("$dir/scripts/translation-status.sh" 2> /dev/null | awk 'NR == 1 || /outdated/') || return 0
+    [[ $(wc -l <<< "$lines") -gt 1 ]] || return 0
+    echo "WARNING: outdated translations in this commit:"
+    sed 's/^/  /' <<< "$lines"
+    echo "  Details: scripts/translation-status.sh, scripts/help-translation-status.sh <language>"
+}
+
 step() {
     echo "[$(date +%T)] $*"
 }
@@ -98,6 +111,9 @@ cmd_run() {
     # The Node.js that an earlier build downloaded: saves a download, does not change the build.
     [[ -d $root/web/node ]] && cp -a "$root/web/node" "$work/web/"
 
+    local translations
+    translations=$(translation_warnings "$work")
+
     started=$(date +%s)
     echo "Local CI for ${sha:0:10} ($(git -C "$root" log -1 --format=%s "$sha"))"
     echo "Log: $out/build.log"
@@ -118,6 +134,7 @@ cmd_run() {
         done
         grep -E "Tests run:.*(Failures: [1-9]|Errors: [1-9])|\[ERROR\]|::error::|FAIL" "$out/build.log" | head -n 30 >&2 || true
         echo >&2
+        [[ -n $translations ]] && echo "$translations" >&2 && echo >&2
         echo "FAILED after $(( $(date +%s) - started ))s: ${sha:0:10}. Log: $out/build.log, reports: $out/reports/" >&2
         exit 1
     fi
@@ -127,6 +144,7 @@ cmd_run() {
     cp "$work/server/target/classes/META-INF/sbom/application.cdx.json" \
        "$work/web/target/classes/META-INF/sbom/web.cdx.json" "$out/sbom/" 2> /dev/null || true
     date -Iseconds > "$marks/$sha"
+    [[ -n $translations ]] && echo "$translations" && echo
     echo "PASSED after $(( $(date +%s) - started ))s: ${sha:0:10}. Jar: $out/buggywuggy.jar"
     echo "Try it: scripts/try-branch.sh"
 }

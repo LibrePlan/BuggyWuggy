@@ -7,6 +7,8 @@ package org.buggywuggy.attachment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,17 +19,46 @@ import org.buggywuggy.ApiClient;
 import org.buggywuggy.ApiClient.FilePart;
 import org.buggywuggy.issue.IssueTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 
+/**
+ * Attachments through the API, stored on disk; {@code S3AttachmentIntegrationTest} runs the
+ * same tests with attachments in object storage.
+ */
 @SuppressWarnings("unchecked")
 class AttachmentIntegrationTest extends IssueTestSupport {
 
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 1, 2, 3};
     private static final byte[] HTML = "<script>alert('x')</script>".getBytes(StandardCharsets.UTF_8);
 
-    private Path fileOf(long attachmentId) {
-        String key = jdbc.queryForObject("select storage_key from attachment where id = ?", String.class,
-                attachmentId);
-        return Path.of("target/test-data/attachments", key.substring(0, 2), key);
+    @Autowired
+    BlobStore blobs;
+
+    private String storageKey(long attachmentId) {
+        return jdbc.queryForObject("select storage_key from attachment where id = ?", String.class, attachmentId);
+    }
+
+    /** The stored file of an attachment. */
+    private Resource blobOf(long attachmentId) {
+        return blobs.get(storageKey(attachmentId));
+    }
+
+    private boolean stored(String storageKey) {
+        return blobs.get(storageKey).exists();
+    }
+
+    private static byte[] read(Resource blob) throws IOException {
+        try (InputStream in = blob.getInputStream()) {
+            return in.readAllBytes();
+        }
+    }
+
+    /** How many files the attachment store holds. */
+    protected long storedFiles() throws IOException {
+        try (var files = Files.walk(Path.of("target/test-data/attachments"))) {
+            return files.filter(Files::isRegularFile).count();
+        }
     }
 
     private static long id(ApiClient.Response response, int index) {
@@ -50,7 +81,7 @@ class AttachmentIntegrationTest extends IssueTestSupport {
         long png = id(uploaded, 0);
         long html = id(uploaded, 1);
 
-        assertThat(Files.readAllBytes(fileOf(png))).isEqualTo(PNG);
+        assertThat(read(blobOf(png))).isEqualTo(PNG);
         assertThat(jdbc.queryForObject("select sha256 from attachment where id = ?", String.class, png))
                 .isEqualTo(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(PNG)));
         assertThat((List<String>) admin.get("/api/v1/issues/" + key + "/attachments").json("$[*].fileName"))
@@ -71,9 +102,9 @@ class AttachmentIntegrationTest extends IssueTestSupport {
         assertThat((List<String>) admin.get("/api/v1/issues/" + key + "/history")
                 .json("$[*].items[?(@.field == 'attachment')].toText")).containsExactly("screenshot.png", "page.html");
 
-        Path file = fileOf(html);
+        String file = storageKey(html);
         assertThat(admin.delete("/api/v1/issues/" + key + "/attachments/" + html).status()).isEqualTo(204);
-        assertThat(file).doesNotExist();
+        assertThat(stored(file)).isFalse();
         assertThat(admin.download("/api/v1/attachments/" + html + "/content").status()).isEqualTo(404);
         assertThat((List<String>) admin.get("/api/v1/issues/" + key + "/history")
                 .json("$[*].items[?(@.field == 'attachment' && @.fromText != null)].fromText")).containsExactly("page.html");
@@ -118,17 +149,17 @@ class AttachmentIntegrationTest extends IssueTestSupport {
         long parentFile = id(admin.upload("/api/v1/issues/" + parent + "/attachments", List.of(file)), 0);
         long childFile = id(admin.upload("/api/v1/issues/" + child + "/attachments", List.of(file)), 0);
         long otherFile = id(admin.upload("/api/v1/issues/" + other + "/attachments", List.of(file)), 0);
-        Path parentPath = fileOf(parentFile);
-        Path childPath = fileOf(childFile);
-        Path otherPath = fileOf(otherFile);
+        String parentBlob = storageKey(parentFile);
+        String childBlob = storageKey(childFile);
+        String otherBlob = storageKey(otherFile);
 
         assertThat(admin.delete("/api/v1/issues/" + parent).status()).isEqualTo(204);
-        assertThat(parentPath).doesNotExist();
-        assertThat(childPath).doesNotExist();
-        assertThat(otherPath).exists();
+        assertThat(stored(parentBlob)).isFalse();
+        assertThat(stored(childBlob)).isFalse();
+        assertThat(stored(otherBlob)).isTrue();
 
         assertThat(admin.delete("/api/v1/projects/BUG").status()).isEqualTo(204);
-        assertThat(otherPath).doesNotExist();
+        assertThat(stored(otherBlob)).isFalse();
     }
 
     @Test
@@ -161,15 +192,10 @@ class AttachmentIntegrationTest extends IssueTestSupport {
         createProject(admin, "BUG", "Bug Tracker");
         String key = createIssue(admin, "BUG", "Task", "Archived later");
         admin.patch("/api/v1/projects/BUG", "{\"archived\": true}");
-        long before;
-        try (var files = Files.walk(Path.of("target/test-data/attachments"))) {
-            before = files.filter(Files::isRegularFile).count();
-        }
+        long before = storedFiles();
         var response = admin.upload("/api/v1/issues/" + key + "/attachments",
                 List.of(new FilePart("late.txt", "text/plain", "x".getBytes(StandardCharsets.UTF_8))));
         assertThat(response.status()).isEqualTo(409);
-        try (var files = Files.walk(Path.of("target/test-data/attachments"))) {
-            assertThat(files.filter(Files::isRegularFile).count()).isEqualTo(before);
-        }
+        assertThat(storedFiles()).isEqualTo(before);
     }
 }

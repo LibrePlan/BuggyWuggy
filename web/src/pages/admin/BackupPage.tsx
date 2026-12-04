@@ -6,6 +6,7 @@ import {
   Alert,
   Badge,
   Button,
+  Checkbox,
   FileButton,
   Group,
   List,
@@ -26,6 +27,7 @@ import { CSRF_HEADER, csrfToken, del, post } from '../../api/client';
 import { useBackupStatus } from '../../api/queries';
 import i18n from '../../i18n';
 import type { BackupStatus, RestoreCheck } from '../../api/types';
+import { HelpHint } from '../../components/HelpHint';
 import { watchMaintenance } from '../../components/MaintenanceOverlay';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { ApiError, toApiError } from '../../lib/apiError';
@@ -76,6 +78,8 @@ export function BackupPage() {
             backupDate: formatDateTime(last.backupCreatedAt, i18n.language),
             version: last.backupVersion,
           })}
+          {last.attachmentsRepaired !== undefined &&
+            ' ' + t('admin.backup.lastRestoreVerified', { count: Number(last.attachmentsRepaired) })}
         </Text>
       )}
     </Stack>
@@ -131,6 +135,7 @@ function Restore({
   const [confirmation, setConfirmation] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
+  const [verifyAttachments, setVerifyAttachments] = useState(false);
   const [starting, setStarting] = useState(false);
 
   const upload = async (file: File | null) => {
@@ -156,7 +161,7 @@ function Restore({
     if (!check) return;
     setStarting(true);
     try {
-      await post(`/api/v1/admin/restore/${check.id}/start`, { confirmation, password, code });
+      await post(`/api/v1/admin/restore/${check.id}/start`, { confirmation, password, code, verifyAttachments });
       watchMaintenance();
     } catch (e) {
       notifyError(e);
@@ -252,6 +257,12 @@ function Restore({
             <Alert color="red" icon={<IconAlertTriangle />}>
               {t('admin.backup.warning')}
             </Alert>
+            <Checkbox
+              label={t('admin.backup.verifyAttachments')}
+              description={t('admin.backup.verifyAttachmentsHelp')}
+              checked={verifyAttachments}
+              onChange={(e) => setVerifyAttachments(e.currentTarget.checked)}
+            />
             <TextInput
               label={t('admin.backup.confirmLabel', { word: CONFIRMATION })}
               value={confirmation}
@@ -285,6 +296,9 @@ function Restore({
               <Button type="submit" color="red" loading={starting} disabled={confirmation !== CONFIRMATION}>
                 {t('admin.backup.restoreNow')}
               </Button>
+              {confirmation !== CONFIRMATION && (
+                <HelpHint label={t('admin.backup.restoreNowDisabled', { word: CONFIRMATION })} />
+              )}
             </Group>
           </Stack>
         </form>

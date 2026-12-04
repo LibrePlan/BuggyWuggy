@@ -48,8 +48,9 @@
 #
 ## --- BuggyWuggy -------------------------------------------------------------------------
 #buggywuggy:
-##  Directory for attachment files; use an absolute path in production, e.g.
-##  /var/lib/buggywuggy. Back it up together with the database [BUGGYWUGGY_DATA_DIR]
+##  Directory for attachment files (unless they are stored in S3) and the keys in secrets/;
+##  use an absolute path in production, e.g. /var/lib/buggywuggy. Back it up together with
+##  the database [BUGGYWUGGY_DATA_DIR]
 #  data-dir: data
 #  secrets:
 ##   Create a missing key for secrets (data-dir/secrets/*.key) when that loses nothing, i.e.
@@ -61,6 +62,37 @@
 ##   Write this template on the first start when there is no configuration file; mainly
 ##   useful as an environment variable, e.g. false in containers [BUGGYWUGGY_CONFIG_GENERATE]
 #    generate: true
+#
+#  attachment-storage:
+##   Where attachment files are stored: "file" (in data-dir/attachments) or "s3" (in a bucket
+##   of an S3-compatible object store: AWS S3, Garage, MinIO, Ceph, ...)
+##   [BUGGYWUGGY_ATTACHMENT_STORAGE]
+#    type: file
+#    s3:
+##     The bucket; it must exist [BUGGYWUGGY_S3_BUCKET]
+#      bucket: ""
+##     Put in front of every object name, so the bucket can hold other things too; may be
+##     empty [BUGGYWUGGY_S3_PREFIX]
+#      prefix: attachments/
+##     The address of an S3-compatible store, e.g. https://s3.example.org; empty means AWS S3,
+##     or AWS_ENDPOINT_URL_S3 when that is set [BUGGYWUGGY_S3_ENDPOINT]
+#      endpoint: ""
+##     The region; empty means AWS_REGION or the AWS profile, otherwise us-east-1
+##     [BUGGYWUGGY_S3_REGION]
+#      region: ""
+##     Address the bucket as endpoint/bucket rather than bucket.endpoint; most self-hosted
+##     stores need true [BUGGYWUGGY_S3_PATH_STYLE_ACCESS]
+#      path-style-access: false
+##     The access key; empty means the AWS SDK's default credentials (AWS_ACCESS_KEY_ID and
+##     AWS_SECRET_ACCESS_KEY, the AWS profile, an instance role) [BUGGYWUGGY_S3_ACCESS_KEY_ID]
+#      access-key-id: ""
+##     The secret of the access key; better given as a file with
+##     BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE [BUGGYWUGGY_S3_SECRET_ACCESS_KEY]
+#      secret-access-key: ""
+#  backup:
+##   With attachments in S3: the prefix in the same bucket where an uploaded backup waits until
+##   it is restored [BUGGYWUGGY_S3_RESTORE_PREFIX]
+#    s3-prefix: restore/
 ##  The address users open BuggyWuggy at; links in e-mails point here [BUGGYWUGGY_BASE_URL]
 #  base-url: http://localhost:8080
 ##  Where users get the source code (AGPL section 13), shown under Help → About. Point it at

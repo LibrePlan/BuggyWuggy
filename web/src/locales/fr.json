@@ -974,7 +974,8 @@
       "keyName": {
         "two-factor": "Connexion à second facteur",
         "webhook": "Webhooks",
-        "ai-server": "Serveur d'IA"
+        "ai-server": "Serveur d'IA",
+        "storage": "Stockage (secret S3)"
       },
       "keySource": {
         "ENVIRONMENT": "Variable d'environnement",
@@ -1005,13 +1006,19 @@
       "webhooksKept": "Kept: la sauvegarde a été faite avec la clé de ce serveur.",
       "webhooksReset": "Réinitialisez : la sauvegarde a une autre clé. {{count}} les webhooks sont désactivés ; donnez à chacun un nouveau secret et allumez-le.",
       "warning": "Restaurer supprime toutes les données et pièces jointes actuelles de BuggyWuggy, et enregistre tout le monde, vous aussi. Pendant qu'il fonctionne, BuggyWuggy ne peut pas être utilisé.",
+      "verifyAttachments": "Vérifier les pièces jointes existantes avec SHA-256",
+      "verifyAttachmentsHelp": "Lit aussi chaque pièce jointe déjà stockée et la compare à la sauvegarde, afin de remplacer un fichier endommagé sans changement de taille. La restauration prend alors plus de temps, surtout avec S3.",
       "confirmLabel": "Type {{word}} à confirmer",
       "password": "Votre mot de passe",
       "code": "Code de votre deuxième facteur",
       "recentLogin": "Vous vous connectez avec une connexion unique : la restauration a besoin d'une connexion au plus {{minutes}} il y a quelques minutes. Déconnectez-vous et revenez si nécessaire.",
       "restoreNow": "Restaurer maintenant",
+      "restoreNowDisabled": "Saisissez {{word}} en majuscules dans le champ ci-dessus pour activer ce bouton.",
       "another": "Choisissez un autre fichier",
-      "lastRestore": "Dernière restauration : {{date}} par {{name}}, à partir d'une sauvegarde de {{backupDate}} (BuggyWuggy {{version}}."
+      "lastRestore": "Dernière restauration : {{date}} par {{name}}, à partir d'une sauvegarde de {{backupDate}} (BuggyWuggy {{version}}.",
+      "lastRestoreVerified_one": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichier endommagé a été remplacé.",
+      "lastRestoreVerified_many": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichiers endommagés ont été remplacés.",
+      "lastRestoreVerified_other": "Les pièces jointes existantes ont été vérifiées ; {{count}} fichiers endommagés ont été remplacés."
     }
   },
   "settings": {
@@ -1953,6 +1960,97 @@
     "dbHelp": "Permettre également le compte dans pg_hba.conf, uniquement à partir de l'adresse du serveur AI.",
     "indexProgress": "Index: {{done}} des émissions {{total}} chargées",
     "indexError": "Erreur : {{error}}"
+  },
+  "storage": {
+    "tab": "Stockage",
+    "intro": "Où les pièces jointes sont stockées : dans le répertoire de données, ou dans un stockage objet compatible S3. Testez la connexion, modifiez les paramètres S3, déplacez les pièces jointes de l’un à l’autre et vérifiez-les.",
+    "whereTitle": "Où sont les pièces jointes",
+    "type": {
+      "FILE": "Répertoire de données",
+      "S3": "Stockage objet S3"
+    },
+    "attachments": "Pièces jointes : {{n}} ({{size}})",
+    "free": "espace libre : {{size}}",
+    "previous": "Des copies d’avant le dernier déplacement restent dans {{location}}. Elles ne sont plus utilisées ; supprimez-les après avoir vérifié les pièces jointes.",
+    "removeOld": "Supprimer les anciennes copies",
+    "testTitle": "Tester la connexion",
+    "testHelp": "Écrit un petit fichier, le relit et le supprime, avec les paramètres enregistrés.",
+    "testFile": "Tester le répertoire de données",
+    "testS3": "Tester S3",
+    "testForm": "Tester ces paramètres",
+    "step": {
+      "CONNECT": "Connexion",
+      "WRITE": "Écriture",
+      "READ": "Lecture",
+      "DELETE": "Suppression"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "Le stockage fonctionne : {{location}}",
+    "testFailed": "Le stockage ne fonctionne pas : {{location}}",
+    "s3Title": "Paramètres S3",
+    "s3Help": "Pour des pièces jointes dans un stockage objet compatible S3, comme AWS S3, Garage, MinIO ou Ceph. Les paramètres donnés par une variable d’environnement ou dans le fichier de configuration l’emportent et ne peuvent pas être modifiés ici.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Préfixe",
+      "endpoint": "Point de terminaison",
+      "region": "Région",
+      "pathStyleAccess": "Adressage par chemin (path-style)",
+      "accessKeyId": "ID de clé d’accès",
+      "secretAccessKey": "Clé d’accès secrète"
+    },
+    "prefixHelp": "Placé devant chaque nom d’objet, p. ex. attachments/. Peut être vide.",
+    "endpointHelp": "L’adresse du service. Vide : AWS S3.",
+    "regionHelp": "Vide : la valeur par défaut du SDK AWS. Beaucoup de services auto-hébergés acceptent n’importe quelle région.",
+    "pathStyleHelp": "Adresser le bucket comme endpoint/bucket ; la plupart des services auto-hébergés en ont besoin.",
+    "secretStored": "Un secret est enregistré (chiffré). Laissez vide pour le conserver.",
+    "removeSecret": "Supprimer le secret",
+    "origin": {
+      "ENVIRONMENT": "Défini par la variable d’environnement {{variable}} ; modifiez-le là.",
+      "CONFIG_FILE": "Défini dans le fichier de configuration ; modifiez-le là."
+    },
+    "noKey": "Il n’y a pas de clé pour les secrets de stockage (BUGGYWUGGY_STORAGE_KEY), le secret ne peut donc pas être enregistré ici. Donnez-le avec BUGGYWUGGY_S3_SECRET_ACCESS_KEY, ou ajoutez la clé (voir Keys for secrets dans le guide d’installation).",
+    "noBucket": "Remplissez et enregistrez d’abord les paramètres S3.",
+    "saveHelp": "L’enregistrement teste d’abord les paramètres : des paramètres qui ne fonctionnent pas ne sont pas enregistrés.",
+    "moveTitle": "Déplacer les pièces jointes",
+    "moveHelp": "Copie chaque pièce jointe vers l’autre stockage et vérifie chaque copie, pendant que BuggyWuggy continue de fonctionner. Quand tout est copié, l’autre stockage est utilisé désormais. Les anciennes copies restent jusqu’à ce que vous les supprimiez, ce qui permet de revenir en arrière.",
+    "moveWhat": "{{n}} pièces jointes ({{size}}) seront copiées vers : {{target}}.",
+    "moveTo": {
+      "S3": "Déplacer vers S3",
+      "FILE": "Déplacer vers le répertoire de données"
+    },
+    "moveFixed": "Le type de stockage est défini dans l’environnement ou le fichier de configuration (BUGGYWUGGY_ATTACHMENT_STORAGE), les pièces jointes ne peuvent donc pas être déplacées ici.",
+    "moveByHand": "Déplacer les pièces jointes à la main (guide d’installation)",
+    "jobRunning": "Une autre tâche de stockage est en cours.",
+    "checkTitle": "Vérifier les pièces jointes",
+    "checkHelp": "Vérifie que chaque pièce jointe est dans le stockage avec la bonne taille. Ne modifie rien.",
+    "verify": "Comparer aussi les sommes de contrôle SHA-256 (lit chaque fichier : plus lent)",
+    "check": "Vérifier",
+    "kind": {
+      "CHECK": "Vérification des pièces jointes",
+      "MOVE": "Déplacement des pièces jointes",
+      "REMOVE_OLD": "Suppression des anciennes copies"
+    },
+    "status": {
+      "RUNNING": "En cours",
+      "DONE": "Terminé",
+      "FAILED": "Échec",
+      "CANCELLED": "Annulé",
+      "INTERRUPTED": "Interrompu"
+    },
+    "startedBy": "Démarré le {{at}} par {{user}}",
+    "progress": "{{handled}} sur {{total}} : {{done}} faits, {{skipped}} déjà présents, {{failed}} problèmes",
+    "cancel": "Annuler",
+    "col": {
+      "issue": "Ticket",
+      "file": "Fichier",
+      "problem": "Problème"
+    },
+    "problem": {
+      "MISSING": "Manquant",
+      "SIZE": "Mauvaise taille",
+      "CHECKSUM": "Mauvaise somme de contrôle",
+      "COPY": "Échec de la copie"
+    }
   },
   "ai": {
     "button": "AI",

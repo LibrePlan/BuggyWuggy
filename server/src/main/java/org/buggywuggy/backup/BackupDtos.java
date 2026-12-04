@@ -39,8 +39,17 @@ public final class BackupDtos {
             @ApiNullable Summary summary) {
     }
 
-    /** {@code confirmation} must be "RESTORE"; {@code password} and {@code code} as far as the user has them. */
-    public record StartRestoreRequest(String confirmation, String password, String code) {
+    /**
+     * {@code confirmation} must be "RESTORE"; {@code password} and {@code code} as far as the user
+     * has them. {@code verifyAttachments}: also compare the SHA-256 of attachments that are already
+     * stored with the backup's, and replace damaged ones (slower: every such file is read).
+     */
+    public record StartRestoreRequest(String confirmation, String password, String code,
+            @ApiNullable Boolean verifyAttachments) {
+
+        public boolean verify() {
+            return Boolean.TRUE.equals(verifyAttachments);
+        }
     }
 
     /**

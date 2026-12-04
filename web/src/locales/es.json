@@ -974,7 +974,8 @@
       "keyName": {
         "two-factor": "Segundo factor de acceso",
         "webhook": "Webhooks",
-        "ai-server": "Servidor de IA"
+        "ai-server": "Servidor de IA",
+        "storage": "Almacenamiento (secreto de S3)"
       },
       "keySource": {
         "ENVIRONMENT": "Variable de entorno",
@@ -1005,13 +1006,19 @@
       "webhooksKept": "Kept: la copia de seguridad fue hecha con la llave de este servidor.",
       "webhooksReset": "Reiniciar: la copia de seguridad tiene otra clave. {{count}} webhooks se apagan; dar a cada uno un nuevo secreto y encenderlo.",
       "warning": "Restaurar elimina todos los datos y archivos adjuntos actuales de BuggyWuggy, y registra a todos, usted también. Mientras se ejecuta, BuggyWuggy no se puede utilizar.",
+      "verifyAttachments": "Verificar los adjuntos existentes con SHA-256",
+      "verifyAttachmentsHelp": "También lee cada adjunto ya almacenado y lo compara con la copia de seguridad, de modo que se reemplaza un archivo dañado que no cambió de tamaño. La restauración tarda más, sobre todo con S3.",
       "confirmLabel": "Tipo {{word}} para confirmar",
       "password": "Su contraseña",
       "code": "Código de su segundo factor",
       "recentLogin": "Inicia sesión con un solo letrero: la restauración necesita un login de la mayoría {{minutes}} hace unos minutos. Sal y vuelve a entrar si es necesario.",
       "restoreNow": "Restaura ahora",
+      "restoreNowDisabled": "Escribe {{word}} en mayúsculas en el campo de arriba para activar este botón.",
       "another": "Elija otro archivo",
-      "lastRestore": "Última restauración: {{date}} por {{name}}, de una copia de seguridad de {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Última restauración: {{date}} por {{name}}, de una copia de seguridad de {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Se verificaron los adjuntos existentes; se reemplazó {{count}} archivo dañado.",
+      "lastRestoreVerified_many": "Se verificaron los adjuntos existentes; se reemplazaron {{count}} archivos dañados.",
+      "lastRestoreVerified_other": "Se verificaron los adjuntos existentes; se reemplazaron {{count}} archivos dañados."
     }
   },
   "settings": {
@@ -1953,6 +1960,97 @@
     "dbHelp": "También permite la cuenta en pg_hba.conf, sólo desde la dirección del servidor AI.",
     "indexProgress": "Índice: {{done}} de {{total}} cuestiones cargadas",
     "indexError": "Error: {{error}}"
+  },
+  "storage": {
+    "tab": "Almacenamiento",
+    "intro": "Dónde se guardan los adjuntos: en el directorio de datos o en un almacenamiento de objetos compatible con S3. Prueba la conexión, cambia la configuración de S3, mueve los adjuntos de uno a otro y compruébalos.",
+    "whereTitle": "Dónde están los adjuntos",
+    "type": {
+      "FILE": "Directorio de datos",
+      "S3": "Almacenamiento de objetos S3"
+    },
+    "attachments": "Adjuntos: {{n}} ({{size}})",
+    "free": "espacio libre: {{size}}",
+    "previous": "Quedan copias antiguas de antes del último traslado en {{location}}. Ya no se usan; elimínalas después de comprobar los adjuntos.",
+    "removeOld": "Eliminar las copias antiguas",
+    "testTitle": "Probar la conexión",
+    "testHelp": "Escribe un archivo pequeño, lo vuelve a leer y lo elimina, con la configuración guardada.",
+    "testFile": "Probar el directorio de datos",
+    "testS3": "Probar S3",
+    "testForm": "Probar esta configuración",
+    "step": {
+      "CONNECT": "Conectar",
+      "WRITE": "Escribir",
+      "READ": "Leer",
+      "DELETE": "Eliminar"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "El almacenamiento funciona: {{location}}",
+    "testFailed": "El almacenamiento no funciona: {{location}}",
+    "s3Title": "Configuración de S3",
+    "s3Help": "Para adjuntos en un almacenamiento de objetos compatible con S3, como AWS S3, Garage, MinIO o Ceph. La configuración dada por una variable de entorno o en el archivo de configuración tiene prioridad y no se puede cambiar aquí.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Prefijo",
+      "endpoint": "Endpoint",
+      "region": "Región",
+      "pathStyleAccess": "Direccionamiento por ruta (path-style)",
+      "accessKeyId": "ID de clave de acceso",
+      "secretAccessKey": "Clave de acceso secreta"
+    },
+    "prefixHelp": "Se antepone a cada nombre de objeto, p. ej. attachments/. Puede estar vacío.",
+    "endpointHelp": "La dirección del servicio. Vacío: AWS S3.",
+    "regionHelp": "Vacío: el valor por defecto del SDK de AWS. Muchos servicios autoalojados aceptan cualquier región.",
+    "pathStyleHelp": "Dirigirse al bucket como endpoint/bucket; la mayoría de los servicios autoalojados lo necesitan.",
+    "secretStored": "Hay un secreto guardado (cifrado). Déjalo vacío para conservarlo.",
+    "removeSecret": "Eliminar el secreto",
+    "origin": {
+      "ENVIRONMENT": "Definido por la variable de entorno {{variable}}; cámbialo allí.",
+      "CONFIG_FILE": "Definido en el archivo de configuración; cámbialo allí."
+    },
+    "noKey": "No hay clave para los secretos de almacenamiento (BUGGYWUGGY_STORAGE_KEY), así que el secreto no se puede guardar aquí. Indícalo con BUGGYWUGGY_S3_SECRET_ACCESS_KEY o añade la clave (consulta Keys for secrets en la guía de instalación).",
+    "noBucket": "Primero rellena y guarda la configuración de S3.",
+    "saveHelp": "Al guardar se prueba primero la configuración: la que no funciona no se guarda.",
+    "moveTitle": "Mover los adjuntos",
+    "moveHelp": "Copia cada adjunto al otro almacenamiento y comprueba cada copia, mientras BuggyWuggy sigue funcionando. Cuando todo está copiado, a partir de entonces se usa el otro almacenamiento. Las copias antiguas permanecen hasta que las elimines, así que puedes volver atrás.",
+    "moveWhat": "Se copiarán {{n}} adjuntos ({{size}}) a: {{target}}.",
+    "moveTo": {
+      "S3": "Mover a S3",
+      "FILE": "Mover al directorio de datos"
+    },
+    "moveFixed": "El tipo de almacenamiento está definido en el entorno o en el archivo de configuración (BUGGYWUGGY_ATTACHMENT_STORAGE), así que los adjuntos no se pueden mover aquí.",
+    "moveByHand": "Mover los adjuntos a mano (guía de instalación)",
+    "jobRunning": "Hay otra tarea de almacenamiento en marcha.",
+    "checkTitle": "Comprobar los adjuntos",
+    "checkHelp": "Comprueba que cada adjunto está en el almacenamiento con el tamaño correcto. No cambia nada.",
+    "verify": "Comparar también las sumas de comprobación SHA-256 (lee cada archivo: más lento)",
+    "check": "Comprobar",
+    "kind": {
+      "CHECK": "Comprobación de los adjuntos",
+      "MOVE": "Traslado de los adjuntos",
+      "REMOVE_OLD": "Eliminación de las copias antiguas"
+    },
+    "status": {
+      "RUNNING": "En curso",
+      "DONE": "Terminado",
+      "FAILED": "Fallido",
+      "CANCELLED": "Cancelado",
+      "INTERRUPTED": "Interrumpido"
+    },
+    "startedBy": "Iniciado el {{at}} por {{user}}",
+    "progress": "{{handled}} de {{total}}: {{done}} hechos, {{skipped}} ya estaban, {{failed}} problemas",
+    "cancel": "Cancelar",
+    "col": {
+      "issue": "Incidencia",
+      "file": "Archivo",
+      "problem": "Problema"
+    },
+    "problem": {
+      "MISSING": "Falta",
+      "SIZE": "Tamaño incorrecto",
+      "CHECKSUM": "Suma de comprobación incorrecta",
+      "COPY": "Error al copiar"
+    }
   },
   "ai": {
     "button": "AI",

@@ -95,6 +95,11 @@ class BackupRestorePerformanceTest extends IntegrationTest {
         Instant deleting = Instant.now();
         jdbc.update("delete from comment where id % 2 = 0");
         assertThat(Duration.between(deleting, Instant.now())).isLessThan(Duration.ofSeconds(60));
+        // The restore keeps the attachments that are still there: without their files, it streams
+        // all of them from the zip into the store.
+        for (String key : jdbc.queryForList("select storage_key from attachment", String.class)) {
+            Files.delete(dataDir.resolve("attachments").resolve(key.substring(0, 2)).resolve(key));
+        }
 
         sampler = new Sampler();
         t0 = Instant.now();

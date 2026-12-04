@@ -27,7 +27,7 @@ import java.util.function.Function;
  * database (docs/plan-env-config.md).
  *
  * <pre>
- * secrets generate --out DIR          two-factor.key, webhook.key, ai-server.key in DIR
+ * secrets generate --out DIR          two-factor.key, webhook.key, ai-server.key, storage.key in DIR
  * secrets generate --format env       BUGGYWUGGY_..._KEY=... lines
  * secrets export --format env         the keys in use (variables, _FILE, data-dir/secrets/)
  * secrets export --out DIR            the same as key files
@@ -80,7 +80,9 @@ public final class SecretsCommand {
                 List<String> missing = new ArrayList<>();
                 for (SecretKeys.Key key : SecretKeys.ALL) {
                     SecretKeys.Resolved r = SecretKeys.resolve(key, variables, dataDir);
-                    if (r.bytes() == null) {
+                    if (r.bytes() == null && key.optional()) {
+                        err.println("No key for " + key.purpose() + " secrets; skipped (it is optional).");
+                    } else if (r.bytes() == null) {
                         missing.add(key.name() + " (looked in " + key.variable() + ", " + key.fileVariable()
                                 + " and " + r.where() + ")");
                     } else {

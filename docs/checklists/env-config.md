@@ -75,6 +75,6 @@ data=target/try/data
       Kubernetes*, `BUGGYWUGGY_SECRETS_GENERATE` and `_FILE` in the configuration table, and the
       two troubleshooting entries. The links to `docs/kubernetes/…` open the repository.
 - [ ] Optional, with a local cluster (kind, minikube, k3d): build the image from
-      `docs/kubernetes/Dockerfile`, follow *Running on Kubernetes* with a PostgreSQL in the
+      `container/Dockerfile` (`scripts/build-image.sh`), follow *Running on Kubernetes* with a PostgreSQL in the
       cluster, log in, add an attachment, delete the pod: the new pod starts with the same keys
       and the attachment is still there.

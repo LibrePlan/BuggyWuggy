@@ -29,7 +29,7 @@ class DocumentedVariablesTest {
     @Test
     void everyVariableIsInATableOfTheInstallationGuide() throws IOException {
         Set<String> variables = new TreeSet<>();
-        Matcher m = Pattern.compile("\\$\\{(BUGGYWUGGY_[A-Z_]+)").matcher(resource("/application.yml"));
+        Matcher m = Pattern.compile("\\$\\{(BUGGYWUGGY_[A-Z0-9_]+)").matcher(resource("/application.yml"));
         while (m.find()) {
             variables.add(m.group(1));
         }
@@ -37,7 +37,7 @@ class DocumentedVariablesTest {
 
         Set<String> documented = new TreeSet<>();
         resource("/help/installation.md").lines().filter(l -> l.startsWith("|")).forEach(line -> {
-            Matcher v = Pattern.compile("`(BUGGYWUGGY_[A-Z_]+)`").matcher(line);
+            Matcher v = Pattern.compile("`(BUGGYWUGGY_[A-Z0-9_]+)`").matcher(line);
             while (v.find()) {
                 documented.add(v.group(1));
             }
