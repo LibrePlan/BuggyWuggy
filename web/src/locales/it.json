@@ -948,7 +948,8 @@
       "keyName": {
         "two-factor": "Accesso con secondo fattore",
         "webhook": "Webhook",
-        "ai-server": "Server di IA"
+        "ai-server": "Server di IA",
+        "storage": "Archiviazione (segreto S3)"
       },
       "keySource": {
         "ENVIRONMENT": "Variabile d'ambiente",
@@ -979,13 +980,19 @@
       "webhooksKept": "Kept: il backup è stato fatto con la chiave di questo server.",
       "webhooksReset": "Reset: il backup ha un'altra chiave. {{count}} webhooks sono spenti; dare a ciascuno un nuovo segreto e accenderlo.",
       "warning": "Ripristino cancella tutti i dati attuali e gli allegati di BuggyWuggy, e registra tutti fuori, anche voi. Mentre funziona, BuggyWuggy non può essere utilizzato.",
+      "verifyAttachments": "Verifica gli allegati esistenti con SHA-256",
+      "verifyAttachmentsHelp": "Legge anche ogni allegato già memorizzato e lo confronta con il backup, così un file danneggiato senza cambiare dimensione viene sostituito. Il ripristino richiede più tempo, soprattutto con S3.",
       "confirmLabel": "Digitare {{word}} per confermare",
       "password": "La tua password",
       "code": "Codice del tuo secondo fattore",
       "recentLogin": "Si accede con singolo segno-on: il ripristino ha bisogno di un login al massimo {{minutes}} minuti fa. Accedi e rientra, se necessario.",
       "restoreNow": "Ripristina ora",
+      "restoreNowDisabled": "Digita {{word}} in maiuscolo nel campo qui sopra per attivare questo pulsante.",
       "another": "Scegli un altro file",
-      "lastRestore": "Ultimo ripristino: {{date}} entro {{name}}, da un backup di {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Ultimo ripristino: {{date}} entro {{name}}, da un backup di {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Gli allegati esistenti sono stati verificati; {{count}} file danneggiato è stato sostituito.",
+      "lastRestoreVerified_many": "Gli allegati esistenti sono stati verificati; {{count}} file danneggiati sono stati sostituiti.",
+      "lastRestoreVerified_other": "Gli allegati esistenti sono stati verificati; {{count}} file danneggiati sono stati sostituiti."
     }
   },
   "settings": {
@@ -1927,6 +1934,97 @@
     "dbHelp": "Permettere anche l'account in pg_hba.conf, solo dall'indirizzo del server AI.",
     "indexProgress": "Indice: {{done}} di {{total}} numeri caricati",
     "indexError": "Errore: {{error}}"
+  },
+  "storage": {
+    "tab": "Archiviazione",
+    "intro": "Dove sono conservati gli allegati: nella cartella dei dati o in un archivio di oggetti compatibile con S3. Prova la connessione, modifica le impostazioni S3, sposta gli allegati dall’uno all’altro e controllali.",
+    "whereTitle": "Dove sono gli allegati",
+    "type": {
+      "FILE": "Cartella dei dati",
+      "S3": "Archivio di oggetti S3"
+    },
+    "attachments": "Allegati: {{n}} ({{size}})",
+    "free": "spazio libero: {{size}}",
+    "previous": "Copie precedenti all’ultimo spostamento restano in {{location}}. Non vengono più usate; rimuovile dopo aver controllato gli allegati.",
+    "removeOld": "Rimuovi le vecchie copie",
+    "testTitle": "Prova la connessione",
+    "testHelp": "Scrive un piccolo file, lo rilegge e lo elimina, con le impostazioni salvate.",
+    "testFile": "Prova la cartella dei dati",
+    "testS3": "Prova S3",
+    "testForm": "Prova queste impostazioni",
+    "step": {
+      "CONNECT": "Connessione",
+      "WRITE": "Scrittura",
+      "READ": "Lettura",
+      "DELETE": "Eliminazione"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "L’archiviazione funziona: {{location}}",
+    "testFailed": "L’archiviazione non funziona: {{location}}",
+    "s3Title": "Impostazioni S3",
+    "s3Help": "Per allegati in un archivio di oggetti compatibile con S3, come AWS S3, Garage, MinIO o Ceph. Le impostazioni date da una variabile d’ambiente o nel file di configurazione hanno la precedenza e non si possono modificare qui.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Prefisso",
+      "endpoint": "Endpoint",
+      "region": "Regione",
+      "pathStyleAccess": "Indirizzamento per percorso (path-style)",
+      "accessKeyId": "ID chiave di accesso",
+      "secretAccessKey": "Chiave di accesso segreta"
+    },
+    "prefixHelp": "Messo davanti a ogni nome di oggetto, ad es. attachments/. Può essere vuoto.",
+    "endpointHelp": "L’indirizzo del servizio. Vuoto: AWS S3.",
+    "regionHelp": "Vuoto: il valore predefinito dell’SDK AWS. Molti servizi self-hosted accettano qualsiasi regione.",
+    "pathStyleHelp": "Indirizza il bucket come endpoint/bucket; la maggior parte dei servizi self-hosted ne ha bisogno.",
+    "secretStored": "Un segreto è salvato (cifrato). Lascia vuoto per mantenerlo.",
+    "removeSecret": "Rimuovi il segreto",
+    "origin": {
+      "ENVIRONMENT": "Impostato dalla variabile d’ambiente {{variable}}; modificalo lì.",
+      "CONFIG_FILE": "Impostato nel file di configurazione; modificalo lì."
+    },
+    "noKey": "Non c’è una chiave per i segreti di archiviazione (BUGGYWUGGY_STORAGE_KEY), quindi il segreto non può essere salvato qui. Indicalo con BUGGYWUGGY_S3_SECRET_ACCESS_KEY, oppure aggiungi la chiave (vedi Keys for secrets nella guida di installazione).",
+    "noBucket": "Compila e salva prima le impostazioni S3.",
+    "saveHelp": "Il salvataggio prova prima le impostazioni: quelle che non funzionano non vengono salvate.",
+    "moveTitle": "Sposta gli allegati",
+    "moveHelp": "Copia ogni allegato nell’altro archivio e controlla ogni copia, mentre BuggyWuggy continua a funzionare. Quando tutto è copiato, da quel momento si usa l’altro archivio. Le vecchie copie restano finché non le rimuovi, così puoi tornare indietro.",
+    "moveWhat": "{{n}} allegati ({{size}}) saranno copiati in: {{target}}.",
+    "moveTo": {
+      "S3": "Sposta in S3",
+      "FILE": "Sposta nella cartella dei dati"
+    },
+    "moveFixed": "Il tipo di archiviazione è impostato nell’ambiente o nel file di configurazione (BUGGYWUGGY_ATTACHMENT_STORAGE), quindi gli allegati non si possono spostare qui.",
+    "moveByHand": "Spostare gli allegati a mano (guida di installazione)",
+    "jobRunning": "È in corso un’altra attività di archiviazione.",
+    "checkTitle": "Controlla gli allegati",
+    "checkHelp": "Controlla che ogni allegato sia nell’archivio con la dimensione giusta. Non modifica nulla.",
+    "verify": "Confronta anche i checksum SHA-256 (legge ogni file: più lento)",
+    "check": "Controlla",
+    "kind": {
+      "CHECK": "Controllo degli allegati",
+      "MOVE": "Spostamento degli allegati",
+      "REMOVE_OLD": "Rimozione delle vecchie copie"
+    },
+    "status": {
+      "RUNNING": "In corso",
+      "DONE": "Completato",
+      "FAILED": "Non riuscito",
+      "CANCELLED": "Annullato",
+      "INTERRUPTED": "Interrotto"
+    },
+    "startedBy": "Avviato il {{at}} da {{user}}",
+    "progress": "{{handled}} di {{total}}: {{done}} fatti, {{skipped}} già presenti, {{failed}} problemi",
+    "cancel": "Annulla",
+    "col": {
+      "issue": "Issue",
+      "file": "File",
+      "problem": "Problema"
+    },
+    "problem": {
+      "MISSING": "Mancante",
+      "SIZE": "Dimensione errata",
+      "CHECKSUM": "Checksum errato",
+      "COPY": "Copia non riuscita"
+    }
   },
   "ai": {
     "button": "AI",

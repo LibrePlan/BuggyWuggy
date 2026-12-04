@@ -948,7 +948,8 @@
       "keyName": {
         "two-factor": "Login com segundo fator",
         "webhook": "Webhooks",
-        "ai-server": "Servidor de IA"
+        "ai-server": "Servidor de IA",
+        "storage": "Armazenamento (segredo S3)"
       },
       "keySource": {
         "ENVIRONMENT": "Variável de ambiente",
@@ -979,13 +980,19 @@
       "webhooksKept": "Mantido: o backup foi feito com a chave deste servidor.",
       "webhooksReset": "Reset: o backup tem outra chave. {{count}} webhooks são desligados; dar a cada um um novo segredo e ligá-lo.",
       "warning": "Restaurar apaga todos os dados e anexos atuais de BuggyWuggy, e registra todos para fora, você também. Enquanto corre, BuggyWuggy não pode ser usado.",
+      "verifyAttachments": "Verificar os anexos existentes com SHA-256",
+      "verifyAttachmentsHelp": "Também lê cada anexo já armazenado e o compara com o backup, para substituir um arquivo danificado que não mudou de tamanho. A restauração demora mais, principalmente com S3.",
       "confirmLabel": "Tipo {{word}} para confirmar",
       "password": "Sua senha",
       "code": "Código do segundo fator",
       "recentLogin": "Você faz login com single sign-on: a restauração precisa de um login de no máximo {{minutes}} minutos atrás. Sair e entrar novamente, se necessário.",
       "restoreNow": "Restaurar agora",
+      "restoreNowDisabled": "Escreva {{word}} em maiúsculas no campo acima para ativar este botão.",
       "another": "Escolha outro arquivo",
-      "lastRestore": "Última restauração: {{date}} por {{name}}, de um backup de {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Última restauração: {{date}} por {{name}}, de um backup de {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Os anexos existentes foram verificados; {{count}} arquivo danificado foi substituído.",
+      "lastRestoreVerified_many": "Os anexos existentes foram verificados; {{count}} arquivos danificados foram substituídos.",
+      "lastRestoreVerified_other": "Os anexos existentes foram verificados; {{count}} arquivos danificados foram substituídos."
     }
   },
   "settings": {
@@ -1927,6 +1934,97 @@
     "dbHelp": "Permitir também a conta em pg_hba.conf, apenas a partir do endereço do servidor de IA.",
     "indexProgress": "Índice: {{done}} de {{total}} números carregados",
     "indexError": "Erro: {{error}}"
+  },
+  "storage": {
+    "tab": "Armazenamento",
+    "intro": "Onde os anexos são guardados: no diretório de dados ou num armazenamento de objetos compatível com S3. Teste a ligação, altere as definições de S3, mova os anexos de um para o outro e verifique-os.",
+    "whereTitle": "Onde estão os anexos",
+    "type": {
+      "FILE": "Diretório de dados",
+      "S3": "Armazenamento de objetos S3"
+    },
+    "attachments": "Anexos: {{n}} ({{size}})",
+    "free": "espaço livre: {{size}}",
+    "previous": "Ficaram cópias antigas de antes da última mudança em {{location}}. Já não são usadas; remova-as depois de verificar os anexos.",
+    "removeOld": "Remover as cópias antigas",
+    "testTitle": "Testar a ligação",
+    "testHelp": "Escreve um ficheiro pequeno, lê-o de volta e elimina-o, com as definições guardadas.",
+    "testFile": "Testar o diretório de dados",
+    "testS3": "Testar S3",
+    "testForm": "Testar estas definições",
+    "step": {
+      "CONNECT": "Ligar",
+      "WRITE": "Escrever",
+      "READ": "Ler",
+      "DELETE": "Eliminar"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "O armazenamento funciona: {{location}}",
+    "testFailed": "O armazenamento não funciona: {{location}}",
+    "s3Title": "Definições de S3",
+    "s3Help": "Para anexos num armazenamento de objetos compatível com S3, como AWS S3, Garage, MinIO ou Ceph. As definições dadas por uma variável de ambiente ou no ficheiro de configuração têm prioridade e não podem ser alteradas aqui.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Prefixo",
+      "endpoint": "Endpoint",
+      "region": "Região",
+      "pathStyleAccess": "Endereçamento por caminho (path-style)",
+      "accessKeyId": "ID da chave de acesso",
+      "secretAccessKey": "Chave de acesso secreta"
+    },
+    "prefixHelp": "Colocado antes de cada nome de objeto, p. ex. attachments/. Pode ficar vazio.",
+    "endpointHelp": "O endereço do serviço. Vazio: AWS S3.",
+    "regionHelp": "Vazio: a predefinição do SDK da AWS. Muitos serviços auto-alojados aceitam qualquer região.",
+    "pathStyleHelp": "Endereçar o bucket como endpoint/bucket; a maioria dos serviços auto-alojados precisa disto.",
+    "secretStored": "Há um segredo guardado (cifrado). Deixe vazio para o manter.",
+    "removeSecret": "Remover o segredo",
+    "origin": {
+      "ENVIRONMENT": "Definido pela variável de ambiente {{variable}}; altere-o lá.",
+      "CONFIG_FILE": "Definido no ficheiro de configuração; altere-o lá."
+    },
+    "noKey": "Não há chave para os segredos de armazenamento (BUGGYWUGGY_STORAGE_KEY), por isso o segredo não pode ser guardado aqui. Indique-o com BUGGYWUGGY_S3_SECRET_ACCESS_KEY, ou adicione a chave (veja Keys for secrets no guia de instalação).",
+    "noBucket": "Preencha e guarde primeiro as definições de S3.",
+    "saveHelp": "Ao guardar, as definições são testadas primeiro: definições que não funcionam não são guardadas.",
+    "moveTitle": "Mover os anexos",
+    "moveHelp": "Copia cada anexo para o outro armazenamento e verifica cada cópia, enquanto o BuggyWuggy continua a funcionar. Quando tudo estiver copiado, passa a ser usado o outro armazenamento. As cópias antigas ficam até as remover, para poder voltar atrás.",
+    "moveWhat": "{{n}} anexos ({{size}}) serão copiados para: {{target}}.",
+    "moveTo": {
+      "S3": "Mover para S3",
+      "FILE": "Mover para o diretório de dados"
+    },
+    "moveFixed": "O tipo de armazenamento está definido no ambiente ou no ficheiro de configuração (BUGGYWUGGY_ATTACHMENT_STORAGE), por isso os anexos não podem ser movidos aqui.",
+    "moveByHand": "Mover os anexos à mão (guia de instalação)",
+    "jobRunning": "Está a decorrer outra tarefa de armazenamento.",
+    "checkTitle": "Verificar os anexos",
+    "checkHelp": "Verifica se cada anexo está no armazenamento com o tamanho certo. Não altera nada.",
+    "verify": "Comparar também as somas de verificação SHA-256 (lê cada ficheiro: mais lento)",
+    "check": "Verificar",
+    "kind": {
+      "CHECK": "Verificação dos anexos",
+      "MOVE": "Mudança dos anexos",
+      "REMOVE_OLD": "Remoção das cópias antigas"
+    },
+    "status": {
+      "RUNNING": "Em curso",
+      "DONE": "Concluído",
+      "FAILED": "Falhou",
+      "CANCELLED": "Cancelado",
+      "INTERRUPTED": "Interrompido"
+    },
+    "startedBy": "Iniciado a {{at}} por {{user}}",
+    "progress": "{{handled}} de {{total}}: {{done}} feitos, {{skipped}} já existiam, {{failed}} problemas",
+    "cancel": "Cancelar",
+    "col": {
+      "issue": "Pedido",
+      "file": "Ficheiro",
+      "problem": "Problema"
+    },
+    "problem": {
+      "MISSING": "Em falta",
+      "SIZE": "Tamanho errado",
+      "CHECKSUM": "Soma de verificação errada",
+      "COPY": "Falha ao copiar"
+    }
   },
   "ai": {
     "button": "IA",

@@ -36,7 +36,8 @@ public class SecretKeyCheck {
     private static final Map<String, String> ENCRYPTED = Map.of(
             SecretKeys.TWO_FACTOR.name(), "select exists (select 1 from user_two_factor)",
             SecretKeys.WEBHOOK.name(), "select exists (select 1 from webhook where length(secret_encrypted) > 0)",
-            SecretKeys.AI_SERVER.name(), "select exists (select 1 from application_setting where key = 'ai-server.api-key')");
+            SecretKeys.AI_SERVER.name(), "select exists (select 1 from application_setting where key = 'ai-server.api-key')",
+            SecretKeys.STORAGE.name(), "select exists (select 1 from application_setting where key = 'storage.s3.secret')");
 
     private final List<SecretKeyFile> keys;
     private final NamedParameterJdbcTemplate jdbc;
@@ -66,6 +67,11 @@ public class SecretKeyCheck {
                             + " The secrets in the database were encrypted with it; with a new key they"
                             + " would be lost. Restore the key (from a backup of " + key.file().getParent()
                             + " or of the Kubernetes Secret).");
+                    continue;
+                }
+                if (!generate && spec.optional()) {
+                    log.info("There is no key for {} secrets; what needs it is not available. {}", spec.purpose(),
+                            where(key));
                     continue;
                 }
                 if (!generate) {
@@ -104,7 +110,10 @@ public class SecretKeyCheck {
     public void recordCurrent() {
         Map<String, String> current = new LinkedHashMap<>();
         for (SecretKeyFile key : keys) {
-            current.put(key.spec().name(), key.fingerprint());
+            String fingerprint = key.fingerprintIfPresent();
+            if (fingerprint != null) {
+                current.put(key.spec().name(), fingerprint);
+            }
         }
         record(current);
     }

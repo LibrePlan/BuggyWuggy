@@ -17,6 +17,8 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
    - [Downloading a release](#downloading-a-release)
    - [Building from source](#building-from-source)
 5. [Configuration](#configuration)
+   - [Attachment storage](#attachment-storage)
+     - [Moving attachments by hand](#moving-attachments-by-hand)
    - [E-mail](#e-mail)
    - [Issues from e-mail](#issues-from-e-mail)
    - [Two-factor login](#two-factor-login)
@@ -26,8 +28,10 @@ This guide explains how to install, configure, run, back up and upgrade a BuggyW
 7. [First-time setup](#first-time-setup)
 8. [Running as a service (systemd)](#running-as-a-service-systemd)
 9. [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
-10. [Running on Kubernetes](#running-on-kubernetes)
+10. [Running in a container](#running-in-a-container)
+    - [Running on Kubernetes](#running-on-kubernetes)
 11. [Administration](#administration)
+    - [Storage](#storage)
     - [Languages](#languages)
     - [Importing from other trackers](#importing-from-other-trackers)
     - [Example projects](#example-projects)
@@ -147,14 +151,15 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | How long an idle login stays valid, e.g. `30m`, `8h`, `7d`. |
 | `BUGGYWUGGY_SECURE_COOKIES` | `false` | Set to `true` when users reach BuggyWuggy over HTTPS (recommended). The session cookie is then only sent over HTTPS. |
 | `BUGGYWUGGY_SETUP_TOKEN` | *(random, written to the log)* | Fixed token for first-time setup. Useful for automated installations. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files and, unless they are given otherwise, the [keys for secrets](#keys-for-secrets). It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relative to the working directory) | Directory for attachment files (unless they are [stored in S3](#attachment-storage)), uploaded backups and, unless they are given otherwise, the [keys for secrets](#keys-for-secrets). It is created if needed and must be writable by BuggyWuggy. Use an absolute path in production, e.g. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | Where attachment files are stored: `file` (in the data directory) or `s3` (in S3-compatible object storage); see [Attachment storage](#attachment-storage). |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Largest file that can be attached, e.g. `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Largest total size of the files in one upload. |
 | `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Where users get the source code, shown under Help → About. The AGPL requires offering the source of the version you run: point it at your own repository if you changed BuggyWuggy. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | With single sign-on: who may log in with a password (`all`, `system-admins`, `none`); see [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: every user logs in with a code from an authenticator app besides the password; see [Two-factor login](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | The name authenticator apps show with the code, e.g. `BuggyWuggy ACME` when users have several installations. |
-| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(the files in `<data directory>/secrets/`)* | The keys for secrets in the database, in Base64; see [Keys for secrets](#keys-for-secrets). |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY`, `BUGGYWUGGY_STORAGE_KEY` | *(the files in `<data directory>/secrets/`)* | The keys for secrets in the database, in Base64; see [Keys for secrets](#keys-for-secrets). |
 | `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Create a missing key for secrets when that loses nothing (a new installation). Set to `false` where the disk is not kept, e.g. on [Kubernetes](#running-on-kubernetes); BuggyWuggy then does not start without the keys. |
 | `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Write a [configuration file template](#configuration-file) on the first start when there is none. Set to `false` in containers. |
 | `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download the xkcd comic of the donation text on the login page once from imgs.xkcd.com (see [Donation](#donation)). `false`: BuggyWuggy never contacts xkcd.com, and the login page shows only the comic's attribution. |
@@ -241,6 +246,104 @@ The file contains passwords: make it readable only for root and the `buggywuggy`
 
 **TaskWarrior urgency.** The coefficients of the urgency calculation are set under
 `buggywuggy.taskwarrior.urgency`; see [TaskWarrior urgency](taskwarrior.md#configuration).
+
+### Attachment storage
+
+By default, attached files are stored in the data directory, under `attachments/`. They can
+be stored in a bucket of an S3-compatible object store instead: AWS S3, or another service
+with the S3 API, self-hosted or not (the tests run against
+[Garage](https://garagehq.deuxfleurs.fr)). Use object storage when the server has no
+persistent disk of its own (a container platform), or to keep large attachments off the
+server's disk. The database stays in PostgreSQL either way.
+
+| Setting | Environment variable | Default | Description |
+|---|---|---|---|
+| `buggywuggy.attachment-storage.type` | `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | `file`: in `<data directory>/attachments/`. `s3`: in the bucket below. |
+| `buggywuggy.attachment-storage.s3.bucket` | `BUGGYWUGGY_S3_BUCKET` | *(none)* | The bucket. It must exist; BuggyWuggy does not create it. |
+| `buggywuggy.attachment-storage.s3.prefix` | `BUGGYWUGGY_S3_PREFIX` | `attachments/` | Put in front of every object name, so the bucket can hold other things too. May be empty. |
+| `buggywuggy.attachment-storage.s3.endpoint` | `BUGGYWUGGY_S3_ENDPOINT` | *(AWS S3)* | The address of an S3-compatible service, e.g. `https://s3.example.org`. |
+| `buggywuggy.attachment-storage.s3.region` | `BUGGYWUGGY_S3_REGION` | *(see below)* | The region, e.g. `eu-central-1`. Self-hosted services usually have a fixed name, such as `garage` for Garage. |
+| `buggywuggy.attachment-storage.s3.path-style-access` | `BUGGYWUGGY_S3_PATH_STYLE_ACCESS` | `false` | `true`: address the bucket as `<endpoint>/<bucket>` instead of `<bucket>.<endpoint>`. Most self-hosted services need `true`. |
+| `buggywuggy.attachment-storage.s3.access-key-id` | `BUGGYWUGGY_S3_ACCESS_KEY_ID` | *(see below)* | The access key. |
+| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(see below)* | The secret of the access key. Better given as a file with `BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE` (see [Configuration](#configuration)). |
+| `buggywuggy.backup.s3-prefix` | `BUGGYWUGGY_S3_RESTORE_PREFIX` | `restore/` | Where an uploaded backup waits until it is restored, in the same bucket; see [From the web interface](#from-the-web-interface). |
+
+Settings that are left empty fall back to the defaults of the AWS SDK, so the standard AWS
+environment variables work as well: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`,
+`AWS_REGION`, and `AWS_ENDPOINT_URL_S3` (or `AWS_ENDPOINT_URL`) for the endpoint. Without
+credentials in the settings or the environment, the SDK also tries the AWS profile
+(`~/.aws/credentials`) and the role of an EC2 instance, ECS task or EKS pod. Without a region
+anywhere, `us-east-1` is used.
+
+For AWS S3, with the credentials of an instance role:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: acme-buggywuggy
+      region: eu-central-1
+```
+
+For a self-hosted service:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: buggywuggy
+      endpoint: https://s3.example.org
+      region: garage
+      path-style-access: true
+      access-key-id: the-access-key-id
+      secret-access-key: the-secret-access-key
+```
+
+BuggyWuggy checks at startup that it can reach the bucket with these settings, and stops with
+a message that says what is wrong when it cannot (no such bucket, access denied, wrong region).
+
+**From the web interface.** The S3 settings can also be entered under
+**Administration → Storage**, and the attachments moved there from the data directory (and
+back) while BuggyWuggy keeps running; see [Storage](#storage). A setting given in the
+configuration file or as an environment variable wins over the page, and when
+`buggywuggy.attachment-storage.type` (`BUGGYWUGGY_ATTACHMENT_STORAGE`) is set, the page does not
+move the attachments: then move them [by hand](#moving-attachments-by-hand).
+
+**The bucket.** Keep it private: BuggyWuggy serves every file itself, after checking that the
+user may see the issue. The access key needs these permissions on the bucket (in AWS IAM
+terms): `s3:ListBucket` (for the check at startup; without it a missing file reads as "access
+denied" rather than "not found"), and `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and
+`s3:AbortMultipartUpload` on the objects under the prefix. Files larger than 8 MB are uploaded
+in parts; when an upload breaks off, BuggyWuggy aborts it, but a lifecycle rule that removes
+incomplete multipart uploads after a day or so is a good safeguard against leftovers after a
+crash.
+
+**The data directory is still needed** with object storage, for the
+[keys for secrets](#keys-for-secrets) in `secrets/` unless they are given as variables, and as
+a cache. On a platform without a persistent disk, give the keys as variables (see
+[Running on Kubernetes](#running-on-kubernetes)).
+
+#### Moving attachments by hand
+
+When the storage type is set in the configuration file or the environment (as on Kubernetes),
+or to move to another bucket: the objects have the same names as the files under
+`<data directory>/attachments/` (`<prefix><xx>/<key>`), so a copy is all it takes. Stop
+BuggyWuggy, copy the files, switch the setting and start it again, for example:
+
+```sh
+sudo systemctl stop buggywuggy
+aws s3 sync /var/lib/buggywuggy/attachments/ s3://acme-buggywuggy/attachments/
+# set BUGGYWUGGY_ATTACHMENT_STORAGE=s3 and the bucket settings, then:
+sudo systemctl start buggywuggy
+```
+
+Add `--endpoint-url https://s3.example.org` for a service other than AWS S3 (`rclone sync`
+works as well). Moving back works the same way, in the other direction. Then run **Check the
+attachments** under **Administration → Storage**: it lists every attachment that is missing in
+the new place. Alternatively, make a [backup](#from-the-web-interface) before switching and
+restore it afterwards.
 
 ### E-mail
 
@@ -409,6 +512,7 @@ such as a backup, does not give them away. Each kind has its own key of 32 rando
 | Two-factor | The secrets of [two-factor login](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
 | Webhook | The secrets that sign [webhook](#webhooks) calls | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
 | AI server | The API key of the AI server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+| Storage | The S3 secret set under [Administration → Storage](#storage) | `BUGGYWUGGY_STORAGE_KEY` | `storage.key` |
 
 BuggyWuggy takes each key from the first of these places that has it:
 
@@ -423,7 +527,11 @@ shows where each key comes from, never the key itself.
 
 **A new installation** gets its keys in `<data directory>/secrets/` at the first start,
 readable only for the BuggyWuggy user. With `BUGGYWUGGY_SECRETS_GENERATE=false` it does not:
-then the keys must be given, and BuggyWuggy does not start without them.
+then the keys must be given, and BuggyWuggy does not start without them. The storage key is
+the exception: it came later, so without it BuggyWuggy starts anyway (an installation that
+upgrades with three keys keeps working), and only the S3 secret cannot be set on the
+**Administration → Storage** page; give the secret as `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then, or
+add the key.
 
 **A missing or changed key stops BuggyWuggy.** BuggyWuggy records a fingerprint (SHA-256) of
 each key in the database. When a key is later missing or different, or when the database holds
@@ -441,7 +549,8 @@ delete from application_setting where key = 'secrets.keys';
 
 (for the webhook key: `update webhook set active = false, secret_encrypted = ''::bytea;` and
 give each webhook a new secret; for the AI server key: `delete from application_setting where
-key = 'ai-server.api-key';` and enter the API key again).
+key = 'ai-server.api-key';` and enter the API key again; for the storage key: `delete from
+application_setting where key = 'storage.s3.secret';` and enter the S3 secret again).
 
 **Generating the keys** without starting BuggyWuggy, e.g. for Kubernetes:
 
@@ -450,7 +559,7 @@ java -jar buggywuggy.jar secrets generate --out bw-secrets/
 java -jar buggywuggy.jar secrets generate --format env
 ```
 
-The first writes `two-factor.key`, `webhook.key` and `ai-server.key` into `bw-secrets/`
+The first writes `two-factor.key`, `webhook.key`, `ai-server.key` and `storage.key` into `bw-secrets/`
 (never overwriting a file); the second prints `BUGGYWUGGY_TWO_FACTOR_KEY=…` lines instead.
 
 **Moving an installation** to another place, such as Kubernetes, without losing second-factor
@@ -604,7 +713,50 @@ or older, check that it does the same.
 BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
 it under a sub-path such as `https://example.org/bugs/` is not supported yet.
 
-## Running on Kubernetes
+## Running in a container
+
+Every release is published as a container image for amd64 and arm64:
+
+```sh
+docker pull ghcr.io/libreplan/buggywuggy:3.2
+```
+
+| Tag | Points to |
+|---|---|
+| `3.2.7` | Exactly that release. Use this for production, and change it on purpose to upgrade. |
+| `3.2` | The newest release of 3.2: bug fixes only. |
+| `3` | The newest release of 3. |
+| `latest` | The newest release. |
+
+The image holds the jar of the release (`/opt/buggywuggy/buggywuggy.jar`) on Eclipse Temurin
+25 (JRE), runs as an unprivileged user (uid 10001, group 0), listens on port 8080, and keeps its
+data in `/var/lib/buggywuggy` (`BUGGYWUGGY_DATA_DIR`, a volume). It writes no configuration
+template: configure it with [environment variables](#configuration), and passwords with
+`_FILE` from a mounted secret. The Java heap is at most 75% of the container's memory limit.
+Its source is [`container/Dockerfile`](../container/Dockerfile); `scripts/build-image.sh`
+builds the same image from a jar of your own.
+
+A quick start with Docker, with PostgreSQL in another container:
+
+```sh
+docker network create buggywuggy
+docker run -d --name buggywuggy-db --network buggywuggy \
+    -e POSTGRES_DB=buggywuggy -e POSTGRES_USER=buggywuggy -e POSTGRES_PASSWORD=choose-a-password \
+    -v buggywuggy-db:/var/lib/postgresql/data postgres:16
+docker run -d --name buggywuggy --network buggywuggy -p 8080:8080 \
+    -e BUGGYWUGGY_DB_URL=jdbc:postgresql://buggywuggy-db:5432/buggywuggy \
+    -e BUGGYWUGGY_DB_PASSWORD=choose-a-password \
+    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.2
+docker logs -f buggywuggy
+```
+
+The log shows the setup token for the [first-time setup](#first-time-setup) at
+`http://localhost:8080`. The volume `buggywuggy-data` holds the attachments and the
+[keys for secrets](#keys-for-secrets): keep it, and back it up with the database. Commands of
+BuggyWuggy run in the image as well, for example
+`docker run --rm ghcr.io/libreplan/buggywuggy:3.2 secrets generate --format env`.
+
+### Running on Kubernetes
 
 BuggyWuggy runs in a container like any Java service. On Kubernetes, and on other platforms
 where the disk of a container is lost at a restart, mind where its state is:
@@ -614,23 +766,20 @@ where the disk of a container is lost at a restart, mind where its state is:
 | The database | A PostgreSQL outside the pod (a managed database or an operator), see [Requirements](#requirements). |
 | Settings | Environment variables from a ConfigMap; passwords from a Secret with [`_FILE`](#configuration). |
 | [Keys for secrets](#keys-for-secrets) | A Secret, made once with `secrets generate`. **Not** created by BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
-| Attachments, uploaded backups to restore | The data directory, on a PersistentVolumeClaim. |
-| Temporary files | `/tmp`, an `emptyDir`. |
+| Attachments, uploaded backups to restore | A bucket in [S3-compatible object storage](#attachment-storage) (recommended), or the data directory on a PersistentVolumeClaim. |
+| Temporary files | `/tmp`, an `emptyDir`; with S3 it holds the working copy of a backup during a restore. |
 
-The repository has an example: [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml)
-(ConfigMap, PersistentVolumeClaim, Deployment, Service and Ingress), and
-[`docs/kubernetes/Dockerfile`](kubernetes/Dockerfile) for the image.
+The repository has two examples, with ConfigMap, Deployment, Service and Ingress:
 
-**1. The image.** There is no published image yet. Build one from a release: put
-`buggywuggy.jar` next to the `Dockerfile` and run
+- [`docs/kubernetes/buggywuggy-s3.yaml`](kubernetes/buggywuggy-s3.yaml): attachments in a
+  bucket, **no volume**: the pod keeps nothing that a restart may not lose;
+- [`docs/kubernetes/buggywuggy.yaml`](kubernetes/buggywuggy.yaml): attachments on a
+  PersistentVolumeClaim, when there is no object storage.
 
-```sh
-docker build -t registry.example.org/buggywuggy:3.2.3 .
-docker push registry.example.org/buggywuggy:3.2.3
-```
-
-The image runs as an unprivileged user (uid 10001) with the data directory
-`/var/lib/buggywuggy`, and writes no configuration template.
+**1. The image.** The examples use `ghcr.io/libreplan/buggywuggy` (see
+[Running in a container](#running-in-a-container)) with a release tag such as `3.2.7`: set the
+release you want, and change it to upgrade. With your own registry, build and push the image
+with `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.2.7`.
 
 **2. The database.** Create the database and its user as in
 [Preparing the database](#preparing-the-database), including the `pg_trgm` extension, and put
@@ -651,16 +800,27 @@ Moving an existing installation: use `secrets export --out bw-secrets/` on the o
 instead (see [Keys for secrets](#keys-for-secrets)), and move the data with a
 [backup and restore from the web interface](#from-the-web-interface).
 
-**4. Apply** the example after changing the image, the host name (`bugs.example.org`), the
-address of the database and the size of the volume:
+**4. The bucket** (with `buggywuggy-s3.yaml`). Create a bucket and an access key that may read,
+write, delete and list in it, and put the secret of the key in a Secret:
 
 ```sh
-kubectl apply -f buggywuggy.yaml
+kubectl create secret generic buggywuggy-s3 --from-literal=secret-access-key='the-secret'
+```
+
+Attachments go under `attachments/` and uploaded backups under `restore/` in the bucket; see
+[Attachment storage](#attachment-storage) for the settings, also for AWS with a role of the pod
+instead of a key.
+
+**5. Apply** the example after changing the image, the host name (`bugs.example.org`), the
+address of the database, and the S3 settings or the size of the volume:
+
+```sh
+kubectl apply -f buggywuggy-s3.yaml
 kubectl logs deployment/buggywuggy -f
 ```
 
-The pod gets the keys and the database password as files (`BUGGYWUGGY_…_FILE`), so they are
-not in its environment. The startup probe gives the database migrations of an upgrade up to
+The pod gets the keys and the passwords as files (`BUGGYWUGGY_…_FILE`), so they are not in its
+environment. The startup probe gives the database migrations of an upgrade up to
 ten minutes. The log shows the setup token for the [first-time setup](#first-time-setup);
 or set `BUGGYWUGGY_SETUP_TOKEN` (from a Secret) for an automated installation.
 
@@ -669,19 +829,30 @@ or set `BUGGYWUGGY_SETUP_TOKEN` (from a Secret) for an automated installation.
 can be reached through the Ingress alone, and check that the Ingress controller replaces
 `X-Forwarded-For` instead of adding to what the client sent (ingress-nginx does so unless
 `use-forwarded-headers` is on); see [HTTPS with a reverse proxy](#https-with-a-reverse-proxy).
-`proxy-body-size` lets large backups through for a restore.
+`proxy-body-size` lets large backups through for a restore; `/tmp` needs room for the largest
+backup (`sizeLimit` in the example).
 
-**One replica.** Run one pod, with the `Recreate` strategy: the volume is `ReadWriteOnce`, and
-a restore (its upload and its progress) is handled by the pod that received it. Sessions,
-mails and scheduled jobs are in the database, so a restarted pod continues where the previous
-one stopped.
+**One replica.** Run one pod, with the `Recreate` strategy. A restore puts only the pod that
+runs it into maintenance: a second pod would go on answering, and writing, during the restore.
+With a volume, `ReadWriteOnce` allows one pod anyway. Sessions, mails, scheduled jobs and (with
+S3) attachments and uploaded backups are outside the pod, so a restarted pod continues where the
+previous one stopped.
 
 **Upgrading** is changing the image tag. The new pod migrates the database at start-up; make a
 database backup first, as in [Upgrading](#upgrading).
 
-**Backups.** Back up the database with your PostgreSQL tooling and the volume with your
-volume snapshots, or download a complete backup under **Administration → Backup**. Keep the
-Secret with the keys apart from them.
+**Changing settings.** BuggyWuggy reads the ConfigMap and the Secrets at start-up only: after
+`kubectl apply` of a changed ConfigMap or Secret, start a new pod with
+`kubectl rollout restart deployment/buggywuggy`. (A changed image or Deployment starts a new pod
+by itself.)
+
+**The bucket at start-up.** With S3, BuggyWuggy checks the bucket when it starts and does not
+start without it: object storage that runs in the same cluster on a volume of one node (as
+local-path does) keeps BuggyWuggy down while that node is away.
+
+**Backups.** Back up the database with your PostgreSQL tooling, and the bucket (versioning or
+replication of the object storage) or the volume (snapshots); or download a complete backup
+under **Administration → Backup**. Keep the Secret with the keys apart from them.
 
 ## Administration
 
@@ -721,9 +892,57 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
 - **Webhooks**: post what happens to issues to another program; see [Webhooks](#webhooks).
 - **Process templates**: the library offered under *From template…* in every project; see
   [Process templates](#process-templates).
+- **Storage**: where the attachments are; test the connection, the S3 settings, move the
+  attachments between the data directory and S3, and check them; see [Storage](#storage).
 - **Backup**: download a complete backup, or restore one; see
   [From the web interface](#from-the-web-interface).
 - **Donation**: support the project; see [Donation](#donation).
+
+### Storage
+
+**Administration → Storage** shows where the attachments are (the data directory or S3
+object storage), how many there are and their size, and the free space on disk.
+
+**Test the connection** writes a small file, reads it back and deletes it, with the saved
+settings, and shows each step with its time, or the error as the storage gave it (no such
+bucket, access denied, wrong region).
+
+**S3 settings.** Bucket, prefix, endpoint, region, path-style access, access key and its
+secret, as in [Attachment storage](#attachment-storage). Saving tests them first: settings that
+do not work are not saved. The secret is stored encrypted with the storage
+[key for secrets](#keys-for-secrets) and never shown again; without that key the secret cannot
+be stored here (give it as `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then). A setting given in the
+configuration file or as an environment variable is shown but cannot be changed, with a "?"
+that says where it comes from. While the attachments, or old copies of them, are in S3, the
+bucket cannot be changed to one that does not have them.
+
+**Moving the attachments** from the data directory to S3, or back:
+
+1. Fill in and save the S3 settings (for a move to S3), and test them.
+2. Click **Move to S3** (or **Move to the data directory**). A background job copies every
+   attachment and checks each copy with its SHA-256 checksum; BuggyWuggy keeps running, and
+   attachments added or deleted meanwhile are taken along. The page shows the progress; the job
+   can be cancelled, and continues by itself after a restart.
+3. When everything is copied, BuggyWuggy switches to the other storage in one step: new
+   attachments go there, and reading falls back to the old storage for anything not found.
+4. The old copies stay. Run **Check the attachments** and then **Remove the old copies**. Until
+   you do, **Move** back copies only what was added since.
+
+An attachment that is missing, or whose copy has another checksum (the original is damaged),
+stops the move before the switch; the page lists them with their issue. Nothing is switched
+then, and you can fix them and move again: what was copied already is skipped.
+
+Not possible during a restore or an import, and a restore waits for a move. When the storage
+type is set in the configuration file or the environment (`BUGGYWUGGY_ATTACHMENT_STORAGE`, as on
+Kubernetes), the page does not move: see [Moving attachments by hand](#moving-attachments-by-hand).
+
+**Check the attachments** compares every attachment of the database with the storage: present
+and of the right size, and with **Also compare the SHA-256 checksums** also the contents (reads
+every file, so slower). It changes nothing; the page lists what is wrong.
+
+**A restore keeps the storage settings** of the installation it restores on, never those of
+the backup: a test installation restored from a production backup does not start writing into
+the production bucket. The attachments of the backup are stored in the current storage.
 
 ### Languages
 
@@ -1389,7 +1608,8 @@ BuggyWuggy keeps its data in two places, and a complete backup contains both:
 - the **data directory** (`BUGGYWUGGY_DATA_DIR`): the attached files, and the
   [keys for secrets](#keys-for-secrets) in `secrets/` (unless you give them as variables). Its
   `cache` directory need not be backed up: BuggyWuggy downloads its contents again when they
-  are missing.
+  are missing. With [attachments in object storage](#attachment-storage), the attached files
+  are in the bucket instead.
 
 The keys protect the secrets in the database: keep backups of the `secrets` directory (or of
 the variables or Secret that hold the keys) apart from the database backups where you can,
@@ -1429,6 +1649,14 @@ rsync -a --delete /var/lib/buggywuggy/ /backup/buggywuggy-files/
 Restore the files to the data directory before starting BuggyWuggy, owned by the
 `buggywuggy` user. Files that are in the copy but no longer in the database do no harm.
 
+With [attachments in object storage](#attachment-storage), back up the bucket (or the part
+under the prefix) the same way, after the database: switch on versioning of the bucket, or
+copy it to another bucket or to disk. Objects too are only ever added or deleted:
+
+```sh
+aws s3 sync s3://acme-buggywuggy/attachments/ /backup/buggywuggy-files/
+```
+
 Test your restore procedure regularly.
 
 ### From the web interface
@@ -1447,7 +1675,7 @@ For scheduled backups, keep using `pg_dump` and a copy of the data directory as 
   SHA-256 hash of each [key for secrets](#keys-for-secrets) (not the keys themselves). A download
   that broke off has no manifest and cannot be restored.
 
-Below the button, *Keys for secrets* lists the three keys (second-factor login, webhooks, AI
+Below the button, *Keys for secrets* lists the four keys (second-factor login, webhooks, AI
 server) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
 with the variable or file. The keys themselves are never shown and are not in the backup: keep
 them safe separately.
@@ -1477,17 +1705,34 @@ To confirm, type `RESTORE` and your password (and the code of your second factor
 one; administrators who log in with single sign-on only must have logged in at most 15 minutes
 ago). During the restore every page shows its progress and the API answers 503; background jobs
 pause. BuggyWuggy loads the backup into a separate schema `bw_restore` first, upgrades it there,
-unpacks the attachments next to the current ones, and then replaces all data in one transaction.
-If anything fails, the data stays as it was. Mails, notifications and webhook calls that were
-still waiting in the backup are not sent. Afterwards everyone is logged out, and logs in with the
-accounts of the backup.
+stores the backup's attachments next to the current ones (skipping those it already has), and
+then replaces all data in one transaction. Only after that does it delete the attachments that
+only the replaced data had. If anything fails, the data and the attachments stay as they were. Mails,
+notifications and webhook calls that were still waiting in the backup are not sent. Afterwards
+everyone is logged out, and logs in with the accounts of the backup.
+
+**Verify existing attachments with SHA-256.** An attachment that is already stored with the
+size of the backup's file counts as that file: its name is a random key that is never used
+for other contents. A file that was damaged without changing its size (a failing disk, a
+half-overwritten block) would thus stay damaged. Tick *Verify existing attachments with SHA-256*
+to read every such file, compare it with the checksum in the backup and replace a damaged one
+with the backup's copy. The restore then takes longer: all attachments are read once, from the
+bucket with [S3](#attachment-storage). The last restore on the page says how many files were
+replaced.
+
+**Where the upload waits.** The uploaded zip is kept in `<data directory>/restore/` until the
+restore starts or you choose another file. With [attachments in S3](#attachment-storage) it is
+stored in the bucket as well, under `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), with a working
+copy in the temporary directory: on a platform without a persistent disk no volume is needed
+for it. A new upload removes the previous one.
 
 Requirements:
 
 - the database user may create a schema in the database (it is the owner, as in
   [Preparing the database](#preparing-the-database)); the check says so when it may not;
-- free disk space in the data directory for the uploaded zip and the attachments, which are
-  unpacked next to the current ones;
+- free disk space for the uploaded zip (in the data directory, or with S3 in the temporary
+  directory) and, when attachments are stored in the data directory, for the attachments of the
+  backup, which are stored next to the current ones;
 - a reverse proxy that lets the upload of the zip through: the templates in
   [docs/reverse-proxy](reverse-proxy/) allow any size and an hour for `/api/v1/admin/restore`
   only. Update your own proxy configuration the same way.
@@ -1601,6 +1846,8 @@ and tested, not deployed.
 | URL | Purpose |
 |---|---|
 | `/actuator/health` | Returns `{"status":"UP"}` when the application and its database are healthy. Use it for load balancers and monitoring. |
+| `/actuator/health/liveness` | `UP` while the application itself runs, also when the database is down: for a liveness probe, so a database outage does not restart it. |
+| `/actuator/health/readiness` | `UP` when the application has started and its database answers: for a readiness probe. |
 | `/actuator/info` | Basic application information. |
 | `/api/docs` | Interactive API documentation. |
 | `/api/openapi` | The OpenAPI description of the REST API, for generating API clients. |
@@ -1627,6 +1874,11 @@ lost.
 **"There is no key … BUGGYWUGGY_SECRETS_GENERATE is false".**
 A new installation without keys: generate them with `java -jar buggywuggy.jar secrets generate`
 and give them as described in [Keys for secrets](#keys-for-secrets).
+
+**On Kubernetes: "Invalid value '${BUGGYWUGGY_PORT:8080}' for configuration property 'server.port'".**
+Kubernetes gives every pod variables for each Service in its namespace; for a Service named
+`buggywuggy` one of them is `BUGGYWUGGY_PORT=tcp://…`, which BuggyWuggy reads as its port. Set
+`enableServiceLinks: false` in the pod spec, as the [examples](#running-on-kubernetes) do.
 
 **No e-mails arrive.**
 Open **Administration → E-mail**. If it says that sending mail is not configured, set

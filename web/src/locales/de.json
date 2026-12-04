@@ -940,7 +940,8 @@
       "keyName": {
         "two-factor": "Zweitfaktor-Anmeldung",
         "webhook": "Webhooks",
-        "ai-server": "KI-Server"
+        "ai-server": "KI-Server",
+        "storage": "Speicher (S3-Geheimnis)"
       },
       "keySource": {
         "ENVIRONMENT": "Umgebungsvariable",
@@ -971,13 +972,18 @@
       "webhooksKept": "Gepflegt: Das Backup wurde mit dem Schlüssel dieses Servers erstellt.",
       "webhooksReset": "Reset: Das Backup hat einen anderen Schlüssel. {{count}} Webhooks sind ausgeschaltet; geben Sie jedem ein neues Geheimnis und schalten Sie es ein.",
       "warning": "Das Wiederherstellen löscht alle aktuellen Daten und Anhänge von BuggyWuggy und protokolliert alle, auch Sie. Während es läuft, kann BuggyWuggy nicht verwendet werden.",
+      "verifyAttachments": "Vorhandene Anhänge mit SHA-256 prüfen",
+      "verifyAttachmentsHelp": "Liest auch jeden bereits gespeicherten Anhang und vergleicht ihn mit dem Backup, sodass eine Datei ersetzt wird, die beschädigt ist, ohne ihre Größe zu ändern. Die Wiederherstellung dauert dann länger, besonders mit S3.",
       "confirmLabel": "Typ {{word}} zur Bestätigung",
       "password": "Dein Passwort",
       "code": "Code Ihres zweiten Faktors",
       "recentLogin": "Sie melden sich mit Single Sign-on an: Die Wiederherstellung benötigt ein Login von höchstens {{minutes}} Minuten.",
       "restoreNow": "Jetzt wiederherstellen",
+      "restoreNowDisabled": "Geben Sie {{word}} in Großbuchstaben in das Feld oben ein, um diese Schaltfläche zu aktivieren.",
       "another": "Wählen Sie eine andere Datei",
-      "lastRestore": "Letzte Wiederherstellung: {{date}} durch {{name}}, aus einem Backup von {{backupDate}} (BuggyWuggy {{version}})."
+      "lastRestore": "Letzte Wiederherstellung: {{date}} durch {{name}}, aus einem Backup von {{backupDate}} (BuggyWuggy {{version}}).",
+      "lastRestoreVerified_one": "Vorhandene Anhänge wurden geprüft; {{count}} beschädigte Datei wurde ersetzt.",
+      "lastRestoreVerified_other": "Vorhandene Anhänge wurden geprüft; {{count}} beschädigte Dateien wurden ersetzt."
     }
   },
   "settings": {
@@ -1911,6 +1917,97 @@
     "dbHelp": "Erlauben Sie auch das Konto in pg_hba.conf, nur von der Adresse des KI-Servers.",
     "indexProgress": "Index: {{done}} von {{total}} Vorgängen geladen",
     "indexError": "Fehler: {{error}}"
+  },
+  "storage": {
+    "tab": "Speicher",
+    "intro": "Wo die Anhänge gespeichert werden: im Datenverzeichnis oder in S3-kompatiblem Objektspeicher. Testen Sie die Verbindung, ändern Sie die S3-Einstellungen, verschieben Sie die Anhänge vom einen zum anderen und prüfen Sie sie.",
+    "whereTitle": "Wo die Anhänge liegen",
+    "type": {
+      "FILE": "Datenverzeichnis",
+      "S3": "S3-Objektspeicher"
+    },
+    "attachments": "Anhänge: {{n}} ({{size}})",
+    "free": "freier Speicher: {{size}}",
+    "previous": "Alte Kopien von vor dem letzten Verschieben liegen noch in {{location}}. Sie werden nicht mehr verwendet; entfernen Sie sie, nachdem Sie die Anhänge geprüft haben.",
+    "removeOld": "Alte Kopien entfernen",
+    "testTitle": "Verbindung testen",
+    "testHelp": "Schreibt eine kleine Datei, liest sie zurück und löscht sie, mit den gespeicherten Einstellungen.",
+    "testFile": "Datenverzeichnis testen",
+    "testS3": "S3 testen",
+    "testForm": "Diese Einstellungen testen",
+    "step": {
+      "CONNECT": "Verbinden",
+      "WRITE": "Schreiben",
+      "READ": "Lesen",
+      "DELETE": "Löschen"
+    },
+    "stepResult": "{{step}} ({{ms}} ms)",
+    "testOk": "Der Speicher funktioniert: {{location}}",
+    "testFailed": "Der Speicher funktioniert nicht: {{location}}",
+    "s3Title": "S3-Einstellungen",
+    "s3Help": "Für Anhänge in S3-kompatiblem Objektspeicher wie AWS S3, Garage, MinIO oder Ceph. Einstellungen aus einer Umgebungsvariablen oder der Konfigurationsdatei haben Vorrang und können hier nicht geändert werden.",
+    "field": {
+      "bucket": "Bucket",
+      "prefix": "Präfix",
+      "endpoint": "Endpunkt",
+      "region": "Region",
+      "pathStyleAccess": "Pfad-Adressierung (path-style)",
+      "accessKeyId": "Access-Key-ID",
+      "secretAccessKey": "Secret Access Key"
+    },
+    "prefixHelp": "Wird jedem Objektnamen vorangestellt, z. B. attachments/. Darf leer sein.",
+    "endpointHelp": "Die Adresse des Dienstes. Leer: AWS S3.",
+    "regionHelp": "Leer: die Vorgabe des AWS SDK. Viele selbst betriebene Dienste akzeptieren jede Region.",
+    "pathStyleHelp": "Den Bucket als endpunkt/bucket ansprechen; die meisten selbst betriebenen Dienste brauchen das.",
+    "secretStored": "Ein Geheimnis ist gespeichert (verschlüsselt). Leer lassen, um es zu behalten.",
+    "removeSecret": "Geheimnis entfernen",
+    "origin": {
+      "ENVIRONMENT": "Gesetzt durch die Umgebungsvariable {{variable}}; dort ändern.",
+      "CONFIG_FILE": "In der Konfigurationsdatei gesetzt; dort ändern."
+    },
+    "noKey": "Es gibt keinen Schlüssel für Speichergeheimnisse (BUGGYWUGGY_STORAGE_KEY), daher kann das Geheimnis hier nicht gespeichert werden. Geben Sie es als BUGGYWUGGY_S3_SECRET_ACCESS_KEY an oder fügen Sie den Schlüssel hinzu (siehe Keys for secrets in der Installationsanleitung).",
+    "noBucket": "Füllen Sie zuerst die S3-Einstellungen aus und speichern Sie sie.",
+    "saveHelp": "Beim Speichern werden die Einstellungen zuerst getestet: Einstellungen, die nicht funktionieren, werden nicht gespeichert.",
+    "moveTitle": "Anhänge verschieben",
+    "moveHelp": "Kopiert jeden Anhang in den anderen Speicher und prüft jede Kopie, während BuggyWuggy weiterläuft. Wenn alles kopiert ist, wird ab dann der andere Speicher verwendet. Die alten Kopien bleiben, bis Sie sie entfernen, sodass Sie zurückverschieben können.",
+    "moveWhat": "{{n}} Anhänge ({{size}}) werden kopiert nach: {{target}}.",
+    "moveTo": {
+      "S3": "Nach S3 verschieben",
+      "FILE": "In das Datenverzeichnis verschieben"
+    },
+    "moveFixed": "Der Speichertyp ist in der Umgebung oder der Konfigurationsdatei festgelegt (BUGGYWUGGY_ATTACHMENT_STORAGE), daher können die Anhänge hier nicht verschoben werden.",
+    "moveByHand": "Anhänge von Hand verschieben (Installationsanleitung)",
+    "jobRunning": "Eine andere Speicheraufgabe läuft.",
+    "checkTitle": "Anhänge prüfen",
+    "checkHelp": "Prüft, ob jeder Anhang mit der richtigen Größe im Speicher liegt. Ändert nichts.",
+    "verify": "Auch die SHA-256-Prüfsummen vergleichen (liest jede Datei: langsamer)",
+    "check": "Prüfen",
+    "kind": {
+      "CHECK": "Prüfung der Anhänge",
+      "MOVE": "Verschieben der Anhänge",
+      "REMOVE_OLD": "Entfernen der alten Kopien"
+    },
+    "status": {
+      "RUNNING": "Läuft",
+      "DONE": "Fertig",
+      "FAILED": "Fehlgeschlagen",
+      "CANCELLED": "Abgebrochen",
+      "INTERRUPTED": "Unterbrochen"
+    },
+    "startedBy": "Gestartet {{at}} von {{user}}",
+    "progress": "{{handled}} von {{total}}: {{done}} erledigt, {{skipped}} schon vorhanden, {{failed}} Probleme",
+    "cancel": "Abbrechen",
+    "col": {
+      "issue": "Vorgang",
+      "file": "Datei",
+      "problem": "Problem"
+    },
+    "problem": {
+      "MISSING": "Fehlt",
+      "SIZE": "Falsche Größe",
+      "CHECKSUM": "Falsche Prüfsumme",
+      "COPY": "Kopieren fehlgeschlagen"
+    }
   },
   "ai": {
     "button": "A",
