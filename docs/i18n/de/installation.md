@@ -690,33 +690,33 @@ Prioritäten und Projektrollen, werden nicht übersetzt: sie werden so angezeigt
 Eine neue Übersetzung wird als Dateien hinzugefügt, ohne den Code zu ändern; siehe
 [BuggyWuggy übersetzen](../../translating.md).
 
-### Mail templates {#mail-templates}
+### E-Mail-Vorlagen {#mail-templates}
 
-Every mail BuggyWuggy sends has a template per language, which administrators can change on
-**Administration → E-mail**: issue created, updated, assigned, status changed, comment added,
-attachment added, issue deleted, the test mail, and three for processes: *Your turn*, *Process
-escalated* and *Process completed* (with the keywords `{{process.name}}`, `{{process.key}}`,
-`{{process.url}}` and `{{process.reason}}`). BuggyWuggy comes with templates in English
-and Dutch. Users get mails in the language of their profile; when that language is not
-enabled, or has no template, the default language is used.
+Jede E-Mail, die BuggyWuggy sendet, hat eine Vorlage pro Sprache, die Administratoren unter
+**Verwaltung → E-Mail** ändern können: Vorgang erstellt, aktualisiert, zugewiesen, Status geändert, Anmerkungen hinzugefügt,
+Anlage hinzugefügt, Vorgang gelöscht, die Test-E-Mail und drei für Prozesse: *Ihr Zugriff*, *Prozess
+angestiegen* und *Prozess abgeschlossen* (mit den Schlüsselwörtern `{{process.name}}`, `{{process.key}}`,
+`{{process.url}}` und `{{process.reason}}`). BuggyWuggy kommt mit Vorlagen in Englisch
+und Niederländisch. Nutzer erhalten E-Mails in der Sprache ihres Profils; wenn diese Sprache nicht
+aktiviert ist, oder keine Vorlage hat, wird die Standardsprache verwendet.
 
-A template has a subject and a body in HTML. **Keywords** between double braces, such as
-`{{issue.key}}` or `{{recipient.name}}`, are replaced by information about the issue and the
-recipient. The box next to the editor lists the keywords of the template with an
-explanation, in your own language (choose it in your profile); click one to insert it.
+Eine Vorlage hat ein Betreff- und einen Textkörper in HTML. **Schlüsselwörter** zwischen doppelten Klammern, wie
+`{{issue.key}}` oder `{{recipient.name}}`, werden durch Informationen über den Vorgang und den
+Empfänger ersetzt. Das Feld neben dem Editor listet die Schlüsselwörter der Vorlage mit einer
+Erklärung in Ihrer eigenen Sprache auf (wählen Sie diese in Ihrem Profil aus); klicken Sie auf eines, um es einzufügen.
 
-- Values of keywords are inserted as text: HTML in an issue summary is shown, never executed.
-- *Block* keywords, such as `{{changes}}` (a table of what changed) and `{{comments}}`, insert
-  ready-made HTML and can only be used in the body.
-- Unknown keywords and unclosed braces are reported with their line number when you save.
-- Scripts, forms, event handlers and style sheets are removed from the HTML; use `style`
-  attributes for layout. The plain-text part of the mail is made from the HTML automatically.
-- **Preview** shows the mail with sample data, **Send test to me** sends it to your own
-  address, and **Reset to default** brings back the built-in template.
+- Werte von Schlüsselwörtern werden als Text eingefügt: HTML in einer Zusammenfassung eines Vorgangs wird angezeigt, nie ausgeführt.
+- *Block*-Schlüsselwörter, wie `{{changes}}` (eine Tabelle, was geändert wurde) und `{{comments}}`, fügen
+  fertiges HTML ein und können nur im Textkörper verwendet werden.
+- Unbekannte Schlüsselwörter und nicht geschlossene Klammern werden mit ihrer Zeilennummer gemeldet, wenn Sie speichern.
+- Skripte, Formulare, Ereignisbehandler und Stylesheets werden aus dem HTML entfernt; verwenden Sie `style`
+  Attribute für die Formatierung. Der Textteil der E-Mail wird automatisch aus dem HTML erstellt.
+- **Vorschau** zeigt die E-Mail mit Beispiel-Daten an, **Test an mich senden** sendet sie an Ihre eigene
+  Adresse, und **Zurücksetzen auf Standard** ruft die integrierte Vorlage wieder herauf.
 
-Several changes by one person to one issue within about a minute are sent as one mail. Its
-template is chosen by the most important change: a new issue, then a comment, a status
-change, an assignment, and otherwise *issue updated*.
+Mehrere Änderungen durch eine Person an einem Vorgang innerhalb von etwa einer Minute werden als eine E-Mail gesendet. Ihre
+Vorlage wird von der wichtigsten Änderung bestimmt: ein neuer Vorgang, dann ein Kommentar, ein Status-
+wechsel, eine Zuweisung, und andernfalls *Vorgang aktualisiert*.
 
 ### Prozessvorlagen {#process-templates}
 

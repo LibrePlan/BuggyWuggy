@@ -704,33 +704,33 @@ BuggyWuggy доступний на **англійській** та **нідер�
 Новий переклад додається як файли, без змін коду; див.
 [Переклад BuggyWuggy](../../translating.md).
 
-### Mail templates {#mail-templates}
+### Шаблони електронної пошти {#mail-templates}
 
-Every mail BuggyWuggy sends has a template per language, which administrators can change on
-**Administration → E-mail**: issue created, updated, assigned, status changed, comment added,
-attachment added, issue deleted, the test mail, and three for processes: *Your turn*, *Process
-escalated* and *Process completed* (with the keywords `{{process.name}}`, `{{process.key}}`,
-`{{process.url}}` and `{{process.reason}}`). BuggyWuggy comes with templates in English
-and Dutch. Users get mails in the language of their profile; when that language is not
-enabled, or has no template, the default language is used.
+Кожна електронна пошта, яку відправляє BuggyWuggy, має шаблон на кожній мові, який адміністратори можуть змінювати на
+**Адміністрування → Електронна пошта**: завдання створене, оновлене, призначене, статус змінений, додано коментар,
+додано прилад, завдання видалено, тестова пошта, і три шаблони для процесів: *Ваш черговий крок*, *Процес
+підвищено* і *Процес завершено* (з ключовими словами `{{process.name}}`, `{{process.key}}`,
+`{{process.url}}` і `{{process.reason}}`). BuggyWuggy поставляється з шаблонами на англійській
+і нідерландській мові. Користувачі отримують пошти на мові свого профілю; коли ця мова не
+ввімкнена, або не має шаблону, використовується мова за замовчуванням.
 
-A template has a subject and a body in HTML. **Keywords** between double braces, such as
-`{{issue.key}}` or `{{recipient.name}}`, are replaced by information about the issue and the
-recipient. The box next to the editor lists the keywords of the template with an
-explanation, in your own language (choose it in your profile); click one to insert it.
+Шаблон має тему і тіло в HTML. **Ключові слова** між подвійними дужками, такими як
+`{{issue.key}}` або `{{recipient.name}}`, замінюються інформацією про завдання і
+отримувача. Прямокутник поруч з редактором перелічує ключові слова шаблону з поясненням,
+на вашій мові (оберіть її в профілі); натисніть одне, щоб вставити його.
 
-- Values of keywords are inserted as text: HTML in an issue summary is shown, never executed.
-- *Block* keywords, such as `{{changes}}` (a table of what changed) and `{{comments}}`, insert
-  ready-made HTML and can only be used in the body.
-- Unknown keywords and unclosed braces are reported with their line number when you save.
-- Scripts, forms, event handlers and style sheets are removed from the HTML; use `style`
-  attributes for layout. The plain-text part of the mail is made from the HTML automatically.
-- **Preview** shows the mail with sample data, **Send test to me** sends it to your own
-  address, and **Reset to default** brings back the built-in template.
+- Значення ключових слів вставляються як текст: HTML у анотації завдання відображається, ніколи не виконується.
+- *Блок* ключових слів, таких як `{{changes}}` (таблиця того, що змінилося) і `{{comments}}`, вставляють
+  готовий HTML і можуть використовуватися лише в тілі.
+- Невідомі ключові слова і незакриті дужки звітуватимуться з номером рядка, коли ви зберігаєте.
+- Скрипти, форми, обробники подій і таблиці стилів видаляються з HTML; використовуйте `style`
+  атрибути для макету. Текстова частина електронної пошти створюється автоматично з HTML.
+- **Рецензія** показує пошту з прикладними даними, **Надіслати тест на мене** відправляє її на вашу
+  адресу, а **За замовчуванням** повертає вбудований шаблон.
 
-Several changes by one person to one issue within about a minute are sent as one mail. Its
-template is chosen by the most important change: a new issue, then a comment, a status
-change, an assignment, and otherwise *issue updated*.
+Кілька змін одним особою до одного завдання протягом приблизно хвилини відправляються як одна пошта. Її
+шаблон вибирається найважливішою зміною: нове завдання, потім коментар, зміна статусу,
+призначення, і інакше *загальне оновлення завдання*.
 
 ### Шаблони процесів {#process-templates}
 

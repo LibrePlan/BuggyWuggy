@@ -640,22 +640,21 @@ Un campo desconocido (un error de escritura como `afer`) es un problema, no se i
 archivos mayores de 1 MB, más de un documento, anclajes y alias YAML, y etiquetas como
 `!!java…`.
 
-### Process templates {#process-templates}
+### Plantillas de proceso {#process-templates}
 
-**From template…** next to **New process** opens the **library**: examples that come with
-BuggyWuggy (*New employee*, *Employee leaving*, *Release*, *Change request*, *Purchase request*)
-in the language of your profile, and the templates your administrators added. Choosing one opens
-the import dialog with the template, so you can check it and change it before importing. The
-examples give steps to *whoever starts the process*, to a project role (*Release* and *Change
-request*: *Developers*, *Testers*, *Process owners*; *Purchase request*: *Budget managers*) or
-leave them *chosen at the start*, so they work in every project right away: a role that nobody
-has yet is asked at the start. *New employee* and *Employee leaving* ask at the start, as that
-work fits no standard role. Roles are found by name: when your installation renamed one, the
-check reports it. After the import the definition stands on its own: changing the template
-later does not change it.
+**De la plantilla...** junto a **Nuevo proceso** abre la **biblioteca**: ejemplos que vienen con
+BuggyWuggy (*Nuevo empleado*, *Empleado que se va*, *Lanzamiento*, *Solicitud de cambio*, *Solicitud de compra*)
+en el idioma de su perfil, y las plantillas que los administradores han añadido. Elegir una abre
+el diálogo de importación con la plantilla, así que puede revisarla y cambiarla antes de importarla. Los
+ejemplos dan pasos a *quien inicia el proceso*, a una función del proyecto (*Lanzamiento* y *Solicitud de cambio*: *Desarrolladores*, *Prueba*, *Propietarios del proceso*; *Solicitud de compra*: *Administradores de presupuesto*) o
+dejarlos *elegidos al inicio*, así que funcionan en cada proyecto desde el principio: un rol que nadie
+tiene aún se le pregunta al inicio. *Nuevo empleado* y *Empleado que se va* preguntan al inicio, ya que ese
+trabajo no encaja en ningún rol estándar. Los roles se encuentran por nombre: cuando su instalación renombró uno, la
+verificación lo reporta. Después de la importación, la definición se mantiene por sí misma: cambiar la plantilla
+más tarde no la cambia.
 
-Administrators manage the library in **Administration → Process templates**; see the
-[Installation Guide](installation.md#process-templates).
+Los administradores gestionan la biblioteca en **Administración → Plantillas de proceso**; consulte la
+[Guía de instalación](installation.md#process-templates).
 
 ## Búsqueda de incidencias {#searching-for-issues}
 
