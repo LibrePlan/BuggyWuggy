@@ -1,4 +1,4 @@
-<!-- source: installation.md c379d2ee05bf8cba5220f0587f0db05e9b48bdc2 machine -->
+<!-- source: installation.md d702e7814cd5b20346e5a5b3d25e477034523790 machine -->
 # Installatiehandleiding van BuggyWuggy {#buggywuggy-installation-guide}
 
 Deze handleiding legt uit hoe je een BuggyWuggy-server kunt installeren, configureren, draaien, back-uppen en upgraden.
@@ -16,25 +16,28 @@ Deze handleiding legt uit hoe je een BuggyWuggy-server kunt installeren, configu
 3. [De database voorbereiden](#preparing-the-database)
 4. [BuggyWuggy verkrijgen](#getting-buggywuggy)
    - [Een release downloaden](#downloading-a-release)
-   - [Vanuit de bron bouwen](#building-from-source)
+   - [Bouwen vanuit de bron](#building-from-source)
 5. [Configuratie](#configuration)
    - [E-mail](#e-mail)
    - [Issues via e-mail](#issues-from-e-mail)
    - [Tweestapsverificatie](#two-factor-login)
+   - [Sleutels voor geheimen](#keys-for-secrets)
    - [Single sign-on](#single-sign-on)
-6. [BuggyWuggy draaien](#running-buggywuggy)
+6. [BuggyWuggy uitvoeren](#running-buggywuggy)
 7. [Eerste keer instellen](#first-time-setup)
-8. [Als service draaien (systemd)](#running-as-a-service-systemd)
+8. [Als service uitvoeren (systemd)](#running-as-a-service-systemd)
 9. [HTTPS met een reverse proxy](#https-with-a-reverse-proxy)
-10. [Beheer](#administration)
+10. [Op Kubernetes uitvoeren](#running-on-kubernetes)
+11. [Beheer](#administration)
     - [Talen](#languages)
     - [Importeren van andere trackers](#importing-from-other-trackers)
+    - [Voorbeeldprojecten](#example-projects)
     - [Donatie](#donation)
-11. [Back-up en herstel](#backup-and-restore)
-12. [Upgraden](#upgrading)
+12. [Back-up en herstel](#backup-and-restore)
+13. [Upgraden](#upgrading)
     - [Automatische implementatie op een testserver](#automatic-deployment-to-a-test-server)
-13. [Monitorering](#monitoring)
-14. [Probleemoplossing](#troubleshooting)
+14. [Monitoreren](#monitoring)
+15. [Probleemoplossing](#troubleshooting)
 
 ## Overzicht {#overview}
 
@@ -138,26 +141,40 @@ BuggyWuggy wordt geconfigureerd met omgevingsvariabelen of een [configuratiebest
 | `BUGGYWUGGY_DB_URL` | `jdbc:postgresql://localhost:5432/buggywuggy` | JDBC-URL van de database. |
 | `BUGGYWUGGY_DB_USER` | `buggywuggy` | Databasegebruiker. |
 | `BUGGYWUGGY_DB_PASSWORD` | `buggywuggy` | Database-wachtwoord. **Stel dit altijd in in productie.** |
-| `BUGGYWUGGY_PORT` | `8080` | HTTP-poort waarop de applicatie luistert. |
+| `BUGGYWUGGY_PORT` | `8080` | HTTP-poort waarop de toepassing luistert. |
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | Hoe lang een inactieve login geldig blijft, bijvoorbeeld `30m`, `8h`, `7d`. |
-| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Stel dit in op `true` wanneer gebruikers BuggyWuggy bereiken via HTTPS (aangeraden). De sessie-cookie wordt dan alleen over HTTPS verzonden. |
+| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Stel dit in op `true` wanneer gebruikers BuggyWuggy bereiken via HTTPS (aanbevolen). De sessie-cookie wordt dan alleen over HTTPS verzonden. |
 | `BUGGYWUGGY_SETUP_TOKEN` | *(willekeurig, geschreven naar de log)* | Vaste token voor de eerste keer installeren. Handig voor automatische installaties. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relatief ten opzichte van de werkmap) | Map voor bijlagenbestanden. Deze wordt aangemaakt als nodig en moet schrijfbaar zijn door BuggyWuggy. Gebruik een absolute pad in productie, bijvoorbeeld `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relatief ten opzichte van de werkmap) | Map voor bijlagenbestanden en, tenzij anders opgegeven, de [sleutels voor geheimen](#keys-for-secrets). Deze wordt aangemaakt als nodig en moet schrijfbaar zijn voor BuggyWuggy. Gebruik een absolute pad in productie, bijvoorbeeld `/var/lib/buggywuggy`. |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Grootste bestand dat kan worden bijgevoegd, bijvoorbeeld `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Grootste totale grootte van de bestanden in één upload. |
 | `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Waar gebruikers de broncode van krijgen, weergegeven onder Help → Over. De AGPL vereist het bieden van de broncode van de versie die je draait: richt het naar je eigen opslagplaats als je BuggyWuggy hebt aangepast. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | Bij single sign-on: wie mag inloggen met een wachtwoord (`all`, `system-admins`, `none`); zie [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: elke gebruiker logt in met een code van een authenticatorapp naast het wachtwoord; zie [Tweestapsverificatie](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | De naam die authenticatorapps tonen met de code, bijvoorbeeld `BuggyWuggy ACME` wanneer gebruikers meerdere installaties hebben. |
-| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download het xkcd-comic van de donatie tekst op de inlogpagina één keer van imgs.xkcd.com (zie [Donatie](#donation)). `false`: BuggyWuggy contacteert nooit xkcd.com, en de inlogpagina toont alleen de toewijzing van het comic. |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(de bestanden in `<data directory>/secrets/`)* | De sleutels voor geheimen in de database, in Base64; zie [Sleutels voor geheimen](#keys-for-secrets). |
+| `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Maak een ontbrekende sleutel voor geheimen aan wanneer dat niets kost (een nieuwe installatie). Stel dit in op `false` waar de schijf niet wordt behouden, bijvoorbeeld op [Kubernetes](#running-on-kubernetes); BuggyWuggy start dan niet zonder de sleutels. |
+| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Schrijf een [configuratiebestandssjabloon](#configuration-file) bij de eerste start als er geen is. Stel dit in op `false` in containers. |
+| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download de xkcd-comic van de donatie-tekst op de inlogpagina één keer van imgs.xkcd.com (zie [Donatie](#donation)). `false`: BuggyWuggy contacteert xkcd.com nooit, en de inlogpagina toont alleen de toewijzing van de comic. |
 
-Omdat BuggyWuggy een Spring Boot applicatie is, kan elke standaard Spring Boot instelling ook worden gegeven als een omgevingsvariabele. Een die handig is achter een reverse proxy:
+**Waarden uit bestanden (`_FILE`).** Elke `BUGGYWUGGY_…` variabele kan ook worden gegeven als hetzelfde
+naam met `_FILE`: het pad naar een bestand dat de waarde bevat, zoals een gemount Kubernetes of
+Docker geheim. Bijvoorbeeld `BUGGYWUGGY_DB_PASSWORD_FILE=/run/secrets/db-password`. Één regel
+break aan het einde van het bestand wordt genegeerd. Dit houdt wachtwoorden buiten de omgeving van de
+proces en buiten `docker inspect`. Wanneer zowel `BUGGYWUGGY_X` en `BUGGYWUGGY_X_FILE` zijn ingesteld,
+wordt `BUGGYWUGGY_X` gebruikt en de log waarschuwt; een `_FILE` dat niet gelezen kan worden stopt BuggyWuggy bij
+start-up. (Spring Boot's eigen `spring.config.import=configtree:/run/secrets/` werkt ook.)
 
-| Variabele | Aangeraden waarde | Beschrijving |
+Omdat BuggyWuggy een Spring Boot-toepassing is, kan elke standaard Spring Boot-instelling ook worden
+gegeven als een omgevingsvariabele. Een die nuttig is achter een reverse proxy:
+
+| Variabele | Aanbevolen waarde | Beschrijving |
 |---|---|---|
-| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertrouw de `X-Forwarded-*` headers van je reverse proxy, zodat de applicatie weet van de oorspronkelijke schema (HTTPS) en host. Stel dit alleen in als BuggyWuggy **alleen** via de proxy bereikt kan worden. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertrouw de `X-Forwarded-*` headers van je reverse proxy, zodat de toepassing weet van de oorspronkelijke schema (HTTPS) en host. Stel dit alleen in als BuggyWuggy **alleen** via de proxy bereikt kan worden. |
 
-Inlogbescherming is ingebouwd: na 5 mislukte inlogpogingen voor hetzelfde gebruikersnaam vanaf hetzelfde adres, worden verdere pogingen 15 minuten geblokkeerd, evenals alle inlogpogingen vanaf een adres met 50 mislukte pogingen voor elke gebruikersnaam (instellingen `buggywuggy.security.login-throttle.*`).
+Inlogbescherming is ingebouwd: na 5 mislukte inlogpogingen voor hetzelfde gebruikersnaam vanaf het
+zelfde adres, worden verdere pogingen 15 minuten geweigerd, evenals alle inlogpogingen vanaf een
+adres met 50 mislukte pogingen voor elke gebruikersnaam (instellingen `buggywuggy.security.login-throttle.*`).
 Achter een reverse proxy hangt dit af van de proxy die het echte adres van de client doorgeeft; zie
 [HTTPS met een reverse proxy](#https-with-a-reverse-proxy).
 
@@ -348,7 +365,7 @@ Authenticator of Microsoft Authenticator. Het geldt voor alle gebruikers, inclus
   in in plaats van een code van de app, wanneer de telefoon niet ter hand is. Ze worden alleen
   dan getoond; BuggyWuggy bewaart alleen hun hashes.
 - **Aanzetten** eindigt elke login gemaakt zonder tweede factor: gebruikers loggen opnieuw in, en
-  gaan via de wizard. Uitzetten houdt de tweede factor van de gebruikers; ze worden opnieuw gebruikt
+  gaan via de wizard. Uitzetten houdt de tweede factoren van de gebruikers; ze worden opnieuw gebruikt
   wanneer het weer wordt aangezet.
 - **Verloren telefoon.** Een beheerder opent de gebruiker onder **Beheer → Gebruikers** en
   klikt op **Tweestapsverificatie resetten**. Dit verwijdert het geheim en de herstelcodes en logt
@@ -357,20 +374,82 @@ Authenticator of Microsoft Authenticator. Het geldt voor alle gebruikers, inclus
   beide telefoon en herstelcodes heeft verloren, verwijder dan de tweede factor in de database:
   `delete from user_two_factor where user_id = (select id from user_account where username = 'admin');`
   (en hetzelfde voor `user_recovery_code`).
-- **Klok.** De codes hangen af van de tijd: houd de klok van de server gesynchroniseerd (NTP, bijvoorbeeld
+- **Klok.** De codes zijn afhankelijk van de tijd: houd de klok van de server gesynchroniseerd (NTP, bijvoorbeeld
   `timedatectl set-ntp true`). Codes van 30 seconden voor of na worden ook geaccepteerd; elke
   code werkt slechts één keer.
-- **Verkeerde codes** tellen als mislukte logins (zie de loginbescherming hierboven): na 5, moet de gebruiker
-  15 minuten wachten en opnieuw beginnen met het wachtwoord. Een login wacht maximaal 5 minuten
+- **Verkeerde codes** tellen als mislukte inlogpogingen (zie de inlogbescherming hierboven): na 5, moet de gebruiker
+  15 minuten wachten en opnieuw beginnen met het wachtwoord. Een inlogpoging wacht maximaal 5 minuten
   op de code.
-- **De sleutel.** De geheimen worden versleuteld opgeslagen in de database (AES-256-GCM). De sleutel is
-  `<data directory>/secrets/two-factor.key`, aangemaakt bij de eerste installatie, en leesbaar alleen voor
-  de BuggyWuggy gebruiker. Back-up het (zie [Back-up en herstel](#backup-and-restore)); zonder
-  het moet elke gebruiker tweestapsverificatie opnieuw instellen, na een beheerder reset heeft.
+- **De sleutel.** De geheimen worden versleuteld opgeslagen in de database (AES-256-GCM), met de
+  tweestapsverificatiesleutel; zie [Sleutels voor geheimen](#keys-for-secrets). Back-up het; zonder het moet elke gebruiker
+  tweestapsverificatie opnieuw instellen, na een beheerder die hun heeft gereset.
 - **Scripts en de REST API** loggen in zoals de webinterface (`POST /api/v1/auth/login`, dan
   `POST /api/v1/auth/two-factor` met `{"code": "123456"}`), dus met tweestapsverificatie aan,
   onbeheerde scripts kunnen niet inloggen.
-- **Single sign-on** inloggen vraagt niet om deze tweede factor; dwing MFA aan de identiteitsprovider in plaats daarvan.
+- **Single sign-on** inlogpogingen vragen niet om deze tweede factor; dwing MFA aan de identiteitsprovider in plaats daarvan.
+
+### Sleutels voor geheimen {#keys-for-secrets}
+
+Sommige geheimen worden versleuteld opgeslagen in de database (AES-256-GCM), zodat een kopie van de database,
+zoals een back-up, ze niet blootgeeft. Elke soort heeft zijn eigen sleutel van 32 willekeurige bytes:
+
+| Sleutel | Versleutelt | Variabele | Bestand in `<data directory>/secrets/` |
+|---|---|---|---|
+| Tweestapsverificatie | De geheimen van [tweestapsverificatie](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
+| Webhook | De geheimen die [webhook](#webhooks) oproepen ondertekenen | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
+| AI-server | De API-sleutel van de AI-server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+
+BuggyWuggy haalt elke sleutel op van de eerste van deze locaties die de sleutel heeft:
+
+1. de variabele, met de sleutel in Base64 (44 tekens);
+2. de variabele met `_FILE`, bijvoorbeeld `BUGGYWUGGY_TWO_FACTOR_KEY_FILE`: het pad naar een bestand met
+   de sleutel, ofwel de 32 bytes zelf of Base64 tekst;
+3. het bestand in `<data directory>/secrets/`.
+
+Een waarde die is ingesteld maar niet bruikbaar is (geen Base64, niet 32 bytes, een onleesbaar bestand) stopt
+BuggyWuggy bij het opstarten; het valt nooit terug op de volgende locatie. **Beheer → Back-up**
+toont waar elke sleutel vandaan komt, nooit de sleutel zelf.
+
+**Een nieuwe installatie** krijgt zijn sleutels in `<data directory>/secrets/` bij de eerste start,
+leesbaar alleen voor de BuggyWuggy-gebruiker. Met `BUGGYWUGGY_SECRETS_GENERATE=false` gebeurt dat niet:
+dan moeten de sleutels worden opgegeven, en BuggyWuggy start niet zonder ze.
+
+**Een ontbrekende of gewijzigde sleutel stopt BuggyWuggy.** BuggyWuggy registreert een vingerafdruk (SHA-256) van
+elke sleutel in de database. Wanneer een sleutel later ontbreekt of anders is, of wanneer de database geheimen bevat maar de sleutel die ze versleutelde is verdwenen, stopt BuggyWuggy niet starten, en de log zegt
+welke sleutel en waar het heeft gekeken. Het maakt nooit een nieuwe sleutel in dat geval: de geheimen die
+versleuteld zijn met de oude sleutel zouden verloren gaan. Geef de oorspronkelijke sleutel terug (uit een back-up van de `secrets`
+map of van de Kubernetes Secret). Alleen wanneer het echt verloren is: verwijder de geheimen die het versleutelde en de opgeslagen vingerafdruk, en start opnieuw, bijvoorbeeld voor de tweestapsverificatiesleutel:
+
+```sql
+delete from user_recovery_code;
+delete from user_two_factor;
+delete from application_setting where key = 'secrets.keys';
+```
+
+(voor de webhook-sleutel: `update webhook set active = false, secret_encrypted = ''::bytea;` en
+geef elke webhook een nieuw geheim; voor de AI-serversleutel: `delete from application_setting where
+key = 'ai-server.api-key';` en voer de API-sleutel opnieuw in).
+
+**Genereren van de sleutels** zonder BuggyWuggy te starten, bijvoorbeeld voor Kubernetes:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+java -jar buggywuggy.jar secrets generate --format env
+```
+
+De eerste schrijft `two-factor.key`, `webhook.key` en `ai-server.key` in `bw-secrets/`
+(altijd zonder een bestand te overschrijven); de tweede drukt `BUGGYWUGGY_TWO_FACTOR_KEY=…` regels af in plaats daarvan.
+
+**Verplaatsen van een installatie** naar een ander plek, zoals Kubernetes, zonder tweestapsverificatie
+inloggen, webhook-geheimen en de AI-servers API-sleutel te verliezen: op de oude server, als de BuggyWuggy-gebruiker
+en met zijn omgeving, druk de sleutels af die hij nu gebruikt:
+
+```sh
+java -jar buggywuggy.jar secrets export --format env --data-dir /var/lib/buggywuggy
+java -jar buggywuggy.jar secrets export --out bw-secrets/ --data-dir /var/lib/buggywuggy
+```
+
+Houd de sleutels apart van de database-back-ups, leesbaar alleen voor wie BuggyWuggy beheert.
 
 ### Single sign-on {#single-sign-on}
 
@@ -414,11 +493,15 @@ Een nieuwe installatie heeft geen gebruikers. De eerste beheerder wordt aangemaa
 
 2. Open BuggyWuggy in de browser. Het toont de **Welkom bij BuggyWuggy** pagina.
 3. Voer het setup token, een gebruikersnaam, je volledige naam, een e-mailadres en een wachtwoord in van
-   minimaal 12 tekens.
-4. Kies **Beheerder aanmaken** en log in met het nieuwe account.
+   minstens 12 tekens.
+4. Laat **Voorbeeldprojecten toevoegen** aanstaan om drie kleine voorbeeldprojecten (`EX`, `TEST` en
+   `PROC`) in de taal van de pagina te krijgen: een klant e-mail, tests en processen, gedateerd over
+   de afgelopen twee weken, met voorbeeldpersonen die niet kunnen inloggen. Er wordt geen e-mail verzonden voor hen. Je
+   kunt ze verwijderen, of later toevoegen onder **Beheer → Importeren → Voorbeeldprojecten**.
+5. Kies **Beheerder aanmaken** en log in met het nieuwe account.
 
 Deze eerste account is een *systeembeheerder* en lid van de groepen `administrators` en
-`users`. Na de installatie kan het token niet meer worden gebruikt.
+`users`. Na de installatie kan het token niet langer worden gebruikt.
 
 ## Uitvoeren als service (systemd) {#running-as-a-service-systemd}
 
@@ -503,6 +586,85 @@ of ouder hebt gebruikt, controleer dan of het hetzelfde doet.
 
 BuggyWuggy moet worden geleverd op de hoofdlocatie van een hostnaam (`https://bugs.example.org/`). Het leveren
 onder een subpad zoals `https://example.org/bugs/` wordt nog niet ondersteund.
+
+## Uitvoeren op Kubernetes {#running-on-kubernetes}
+
+BuggyWuggy draait in een container, net als elke Java-service. Op Kubernetes, en op andere platforms
+waarbij de schijf van een container verloren gaat bij een herstart, let op waar zijn staat is:
+
+| Wat | Waar op Kubernetes |
+|---|---|
+| De database | Een PostgreSQL buiten de pod (een beheerde database of een operator), zie [Vereisten](#requirements). |
+| Instellingen | Omgevingsvariabelen van een ConfigMap; wachtwoorden van een Secret met [`_FILE`](#configuration). |
+| [Sleutels voor geheimen](#keys-for-secrets) | Een Secret, gemaakt één keer met `secrets generate`. **Niet** aangemaakt door BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
+| Bijlagen, geüploade back-ups om te herstellen | De data-directory, op een PersistentVolumeClaim. |
+| Tijdelijke bestanden | `/tmp`, een `emptyDir`. |
+
+Het opslagplaats heeft een voorbeeld: [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml)
+(ConfigMap, PersistentVolumeClaim, Deployment, Service en Ingress), en
+[`docs/kubernetes/Dockerfile`](../../kubernetes/Dockerfile) voor de afbeelding.
+
+**1. De afbeelding.** Er is nog geen gepubliceerde afbeelding. Bouw er één vanuit een release: plaats
+`buggywuggy.jar` naast de `Dockerfile` en voer uit
+
+```sh
+docker build -t registry.example.org/buggywuggy:3.2.3 .
+docker push registry.example.org/buggywuggy:3.2.3
+```
+
+De afbeelding draait als een onbevoegde gebruiker (uid 10001) met de data-directory
+`/var/lib/buggywuggy`, en schrijft geen configuratiesjabloon.
+
+**2. De database.** Maak de database en de gebruiker aan zoals beschreven in
+[Bereid de database voor](#preparing-the-database), inclusief de `pg_trgm` extensie, en plaats
+het wachtwoord in een Secret:
+
+```sh
+kubectl create secret generic buggywuggy-db --from-literal=password='choose-a-strong-password'
+```
+
+**3. De sleutels.** Genereer ze één keer, bewaar een kopie op een veilige plek, en plaats ze in een Secret:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
+```
+
+Een bestaande installatie verplaatsen: gebruik `secrets export --out bw-secrets/` op de oude server
+in plaats daarvan (zie [Sleutels voor geheimen](#keys-for-secrets)), en verplaats de data met een
+[back-up en herstel via de webinterface](#from-the-web-interface).
+
+**4. Toepassen** het voorbeeld na het wijzigen van de afbeelding, de hostnaam (`bugs.example.org`), de
+adres van de database en de grootte van het volume:
+
+```sh
+kubectl apply -f buggywuggy.yaml
+kubectl logs deployment/buggywuggy -f
+```
+
+De pod krijgt de sleutels en het wachtwoord van de database als bestanden (`BUGGYWUGGY_…_FILE`), dus ze zijn
+niet in zijn omgeving. De startproef geeft de database migraties van een upgrade tot
+tien minuten. De log toont het setup-token voor de [eerste keer instellen](#first-time-setup);
+of stel `BUGGYWUGGY_SETUP_TOKEN` (vanuit een Secret) in voor een geautomatiseerde installatie.
+
+**Achter de Ingress.** Het voorbeeld stelt `SERVER_FORWARD_HEADERS_STRATEGY=framework` en
+`BUGGYWUGGY_SECURE_COOKIES=true` in; de Ingress beëindigt HTTPS. Doe dit alleen als BuggyWuggy
+via de Ingress alleen bereikbaar is, en controleer dat de Ingress-controller `X-Forwarded-For` vervangt
+in plaats van toevoegt aan wat de client heeft gestuurd (ingress-nginx doet dit tenzij
+`use-forwarded-headers` is aan) ; zie [HTTPS met een reverse proxy](#https-with-a-reverse-proxy).
+`proxy-body-size` laat grote back-ups door voor een herstel.
+
+**Één replica.** Voer één pod uit, met de `Recreate` strategie: de volume is `ReadWriteOnce`, en
+een herstel (zijn upload en zijn voortgang) wordt verwerkt door de pod die het heeft ontvangen. Sessies,
+mails en geplande taken zijn in de database, dus een herstarte pod gaat verder waar de vorige
+is gestopt.
+
+**Upgraden** is het veranderen van het afbeeldingsteken. De nieuwe pod migreert de database bij het opstarten; maak eerst een
+database back-up, zoals beschreven in [Upgraden](#upgrading).
+
+**Back-ups.** Back-up de database met je PostgreSQL-tools en het volume met je
+volume snapshots, of download een volledige back-up onder **Beheer → Back-up**. Bewaar de
+Secret met de sleutels apart van deze.
 
 ## Beheer {#administration}
 
@@ -986,6 +1148,21 @@ verwijderd project worden als niet geïmporteerd beschouwd.
 
 **Het toegangstoken wordt nooit opgeslagen**: niet in de database en niet in de log. BuggyWuggy houdt het in het geheugen voor 24 uur, dus **Opnieuw uitvoeren** werkt zonder het te hoeven typen; na een opnieuw opstarten wordt het opnieuw gevraagd.
 
+### Voorbeeldprojecten {#example-projects}
+
+De instellingenpagina voegt drie voorbeeldprojecten toe, tenzij je **Voorbeeldprojecten toevoegen** uitschakelt:
+*Voorbeeldproject* (`EX`), *Voorbeeld met tests* (`TEST`) en *Voorbeeld met processen* (`PROC`).
+Ze vertellen één verhaal over de afgelopen twee weken: een klant mailt dat de contactformulierbevestiging niet aankomt, een test herhaalt het en blokkeert een release, en een proces onboarding een nieuwe medewerker. De teksten zijn in de taal van de instellingenpagina (Engels, Nederlands,
+Duits, Frans, Spaans, Italiaans, Portugees of Oekraïens; andere talen krijgen Engels).
+
+De voorbeeldpersonen (`ex.robin`, `ex.tess`, … en de klant Sam Peters) kunnen niet inloggen: ze
+hebben geen wachtwoord. Geen e-mail of webhook is verzonden voor iets in de voorbeelden.
+
+Bij **Beheer → Importeren → Voorbeeldprojecten** verwijder je ze: de drie projecten met
+alle hun issues, en de voorbeeldpersonen (een persoon die nog ergens anders wordt gebruikt wordt in plaats daarvan gedeactiveerd).
+Je kunt ze weer toevoegen daar, zolang geen ander project de sleutels `EX`, `TEST`
+of `PROC` gebruikt.
+
 ### Donatie {#donation}
 
 BuggyWuggy is gratis software, maar het ontwikkelen en ondersteunen ervan kost tijd. Organisaties kunnen
@@ -1136,13 +1313,14 @@ Wijzigingen aan projectrollen zijn direct van kracht; gebruikers hoeven niet opn
 BuggyWuggy bewaart zijn gegevens op twee plaatsen, en een volledige back-up bevat beide:
 
 - de **PostgreSQL-database**: alles behalve de inhoud van bijlagen;
-- de **data-map** (`BUGGYWUGGY_DATA_DIR`): de bijlagen, en met
-  [tweestapsverificatie](#two-factor-login) de sleutel `secrets/two-factor.key`. Zijn `cache`
-  map hoeft niet gedeback-upped te worden: BuggyWuggy downloadt de inhoud opnieuw wanneer deze
+- de **data-map** (`BUGGYWUGGY_DATA_DIR`): de bijlagen, en de
+  [sleutels voor geheimen](#keys-for-secrets) in `secrets/` (tenzij je ze geeft als variabelen). De
+  `cache`-map hoeft niet gedeback-upped te worden: BuggyWuggy downloadt de inhoud opnieuw wanneer deze
   ontbreekt.
 
-De sleutel van tweestapsverificatie beschermt de geheimen in de database: houd back-ups van de
-`secrets` map apart van de database-back-ups waar je kunt, en alleen leesbaar voor root.
+De sleutels beschermen de geheimen in de database: bewaar back-ups van de `secrets`-map (of van
+de variabelen of Secret die de sleutels bevatten) apart van de database-back-ups waar je dat kan,
+en alleen leesbaar voor root.
 
 ### Database {#database}
 
@@ -1180,30 +1358,36 @@ Herstel de bestanden naar de data-map voor het starten van BuggyWuggy, eigendom 
 
 Test je herstelprocedures regelmatig.
 
-### Vanuit de webinterface {#from-the-web-interface}
+### Vanaf de webinterface {#from-the-web-interface}
 
 **Beheer → Backup** maakt en herstelt een volledige backup zonder shell-toegang: om BuggyWuggy naar een andere server te verplaatsen, om een testkopie van productie te maken of om terug te gaan na een fout. Voor geplande back-ups, gebruik dan `pg_dump` en een kopie van de data-directory zoals hierboven beschreven.
 
 **Backup van de gegevens** downloadt `buggywuggy-<host>-<date>.zip` terwijl BuggyWuggy doorgaat met het draaien. Het bevat:
 
-- `database/<table>.copy`: elke tabel, gelezen in één consistente snapshot, in het `COPY` formaat van PostgreSQL; BuggyWuggy heeft geen `pg_dump` nodig voor dit deel. Login-sessies worden uitgesloten.
+- `database/<table>.copy`: elke tabel, gelezen in één consistente snapshot, in het `COPY` formaat van PostgreSQL; BuggyWuggy heeft geen `pg_dump` nodig voor dit bestand. Inlogsessies worden uitgesloten.
 - `attachments/`: elke bijlage van die snapshot.
-- `manifest.json`, geschreven als laatste: de versie van BuggyWuggy en van de database, of het een demo-installatie is, wie de backup heeft gemaakt en wanneer, een SHA-256 checksum van elk ander bestand, en een SHA-256 hash van elk sleutel in `secrets/` (niet de sleutels zelf). Een download die onderbroken is, heeft geen manifest en kan niet worden hersteld.
+- `manifest.json`, geschreven als laatste: de versie van BuggyWuggy en van de database, of het een demo-installatie is, wie de backup heeft gemaakt en wanneer, een SHA-256 checksum van elk ander bestand, en een SHA-256 hash van elk [sleutel voor geheimen](#keys-for-secrets) (niet de sleutels zelf). Een download die onderbroken is, heeft geen manifest en kan niet worden hersteld.
 
-Het zip-bestand bevat elke wachtwoordhash, e-mailadres en afgeschermd issue: houd het net zo veilig als de server.
+Onder de knop, *Sleutels voor geheimen* lijst de drie sleutels (tweestapsverificatie, webhooks, AI-server) en waar elk vandaan komt: *Omgevingsvariabele*, *Bestand (…_FILE)* of *Geheimenmap*, met de variabele of het bestand. De sleutels zelf worden nooit getoond en zijn niet in de backup: bewaar ze apart.
 
-**Gegevens terugzetten** vraagt om zo'n zip en controleert alles ervan voor dat er iets verandert: het formaat, elke checksum, dat de backup niet van een nieuwere BuggyWuggy is (een backup van een oudere versie wordt geüpgraded via normale migraties), dat een demo-backup naar een demo-installatie gaat en een normale naar een normale installatie, en dat er genoeg schijfruimte is. De pagina zegt dan wat de backup bevat en wat er met tweestapsverificatie en webhooks gebeurt:
+Het zip-bestand bevat elke wachtwoordhash, e-mailadres en afgeschermd issue: bewaar het net zo veilig als de server.
 
-- **Dezelfde `secrets/` sleutels** (altijd wanneer je de backup herstelt op de server die de backup heeft gemaakt): iedereen behoudt hun tweestapsverificatie, en webhooks behouden hun geheimen. Beide zijn zoals ze waren op het moment van de backup.
-- **Andere sleutels** (een andere server): tweestapsverificatie wordt gereset (gebruikers stellen het opnieuw in bij hun volgende login) en webhooks worden uitgeschakeld zonder geheim. Om dit te voorkomen, kopieer de `secrets` directory van de oude server naar de nieuwe, met BuggyWuggy gestopt, voor het herstellen.
+**Gegevens terugzetten** vraagt om zo'n zip en controleert alles ervan voor het eerste veranderingen toepast: het formaat, elke checksum, dat de backup niet van een nieuwere BuggyWuggy is (een backup van een oudere versie wordt bijgewerkt via de normale migraties), dat een demo-backup naar een demo-installatie gaat en een normale naar een normale installatie, en dat er genoeg schijfruimte is. De pagina zegt dan wat de backup bevat en wat er met tweestapsverificatie en webhooks gebeurt:
 
-Om te bevestigen, typ `RESTORE` en je wachtwoord (en de code van je tweede factor als je die hebt; beheerders die inloggen met single sign-on moeten binnen de laatste 15 minuten zijn ingelogd). Tijdens het herstellen toont elke pagina zijn voortgang en antwoordt de API met 503; achtergrondtaken pauzeren. BuggyWuggy laadt de backup eerst in een aparte schema `bw_restore`, upgrade het daar, ont-pakt de bijlagen naast de huidige, en vervangt dan alle gegevens in één transactie. Als iets misgaat, blijven de gegevens zoals ze waren. Mails, meldingen en webhook-aanroepen die nog steeds in de backup lagen, worden niet verzonden. Daarna wordt iedereen uitgelogd, en logt iedereen in met de accounts van de backup.
+- **Dezelfde sleutels** (altijd wanneer je herstelt op de server die de backup heeft gemaakt): iedereen behoudt hun tweestapsverificatie, webhooks behouden hun geheimen, en de AI-server behoudt zijn API-sleutel. Alles is zoals het was op het moment van de backup.
+- **Andere sleutels** (een andere server): tweestapsverificatie wordt gereset (gebruikers stellen het opnieuw in bij hun volgende inlogging), webhooks worden uitgeschakeld zonder geheim, en de API-sleutel van de AI-server wordt verwijderd (voer het opnieuw in onder **Beheer → AI-server**; back-ups van BuggyWuggy 3.2.3 en ouder registreren deze sleutel niet, en dan blijft de API-sleutel behouden). Om dit te voorkomen, geef de nieuwe server de sleutels van de oude server al voor het herstellen, met BuggyWuggy gestopt: kopieer de `secrets` directory, of gebruik `secrets export` (zie [Sleutels voor geheimen](#keys-for-secrets)).
+
+Na een herstel blijft BuggyWuggy zijn eigen sleutels controleren bij het opstarten, niet die van de backup.
+
+Om te bevestigen, typ `RESTORE` en je wachtwoord (en de code van je tweede factor als je die hebt; beheerders die inloggen met single sign-on moeten maximaal 15 minuten geleden zijn ingelogd). Tijdens het herstellen toont elke pagina zijn voortgang en antwoordt de API 503; achtergrondtaken pauzeren. BuggyWuggy laadt eerst de backup in een aparte schema `bw_restore`, upgrade het daar, ontgrendelt de bijlagen naast de huidige, en vervangt dan alle gegevens in één transactie. Als iets misgaat, blijven de gegevens zoals ze waren. Mails, meldingen en webhook-aanroepen die nog steeds in de backup lagen, worden niet verzonden. Daarna wordt iedereen uitgelogd, en logt iedereen in met de accounts van de backup.
 
 Vereisten:
 
-- de databasegebruiker mag een schema in de database aanmaken (hij is de eigenaar, zoals in [Database voorbereiden](#preparing-the-database)); de check zegt dit als het niet mag;
-- vrije schijfruimte in de data-directory voor het geüploade zip-bestand en de bijlagen, die naast de huidige worden ont-pakt;
-- een reverse proxy die het uploaden van het zip-bestand toestaat: de templates in [docs/reverse-proxy](../../reverse-proxy/) staan elk formaat toe en een uur voor `/api/v1/admin/restore` alleen. Pas je eigen proxyconfiguratie op dezelfde manier aan.
+- de databasegebruiker mag een schema in de database aanmaken (hij is de eigenaar, zoals in [Database voorbereiden](#preparing-the-database)); de controle zegt dit wanneer het niet mag;
+- vrije schijfruimte in de data-directory voor het geüploade zip-bestand en de bijlagen, die naast de huidige worden ontgrendeld;
+- een reverse proxy die het uploaden van het zip-bestand toestaat: de templates in
+  [docs/reverse-proxy](../../reverse-proxy/) toestaan elke grootte en een uur voor `/api/v1/admin/restore`
+  alleen. Werk je eigen proxyconfiguratie op dezelfde manier bij.
 
 Alleen beheerders (*BuggyWuggy beheren*) kunnen een backup maken of herstellen. De laatste herstel wordt op de pagina getoond en geschreven naar de serverlog.
 
@@ -1307,59 +1491,79 @@ De toepassing logt naar standaarduitvoer. Met systemd kun je het bekijken met `j
 
 ## Probleemoplossing {#troubleshooting}
 
-**De toepassing start niet: "Connection refused" of "password authentication failed".**  
-Controleer `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` en `BUGGYWUGGY_DB_PASSWORD`, en controleer of  
+**De toepassing start niet: "Connection refused" of "password authentication failed".**
+Controleer `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` en `BUGGYWUGGY_DB_PASSWORD`, en controleer of
 PostgreSQL verbindingen accepteert vanaf deze host (`pg_hba.conf`).
 
-**"permission denied to create extension pg_trgm".**  
-Schakel de extensie één keer in als supergebruiker (zie [Preparing the database](#preparing-the-database))  
+**"permission denied to create extension pg_trgm".**
+Schakel de extensie één keer in als supergebruiker (zie [Preparing the database](#preparing-the-database))
 en start opnieuw.
 
-**Er komen geen e-mails aan.**  
-Open **Beheer → E-mail**. Als het zegt dat het versturen van e-mails niet is ingesteld, stel  
-`buggywuggy.mail.host` in en herstart. Anders gebruik **Testmail versturen**: een foutbericht van de  
-e-mailserver wordt direct weergegeven. E-mails die meerdere keren zijn mislukt, worden met hun foutmelding gelijst  
-en kunnen opnieuw worden verzonden. Controleer ook of gebruikers een e-mailadres hebben, of ze de meldingen  
+**"BuggyWuggy start niet: een sleutel voor geheimen in de database ontbreekt of is verkeerd".**
+Een sleutel die geheimen in de database versleutelde, is verdwenen, of een andere sleutel is gegeven (bijvoorbeeld
+na een verplaatsing naar nieuwe hardware of naar Kubernetes, of een verloren gegevensmap). Geef de oorspronkelijke sleutel
+terug; het bericht noemt de variabele en het bestand waarin het gezocht heeft. Laat BuggyWuggy geen
+nieuwe aanmaken: zie [Keys for secrets](#keys-for-secrets), ook voor wat je moet doen als de sleutel echt
+verloren is.
+
+**"Er is geen sleutel … BUGGYWUGGY_SECRETS_GENERATE is false".**
+Een nieuwe installatie zonder sleutels: genereer ze met `java -jar buggywuggy.jar secrets generate`
+en geef ze zoals beschreven in [Keys for secrets](#keys-for-secrets).
+
+**Er komen geen e-mails aan.**
+Open **Beheer → E-mail**. Als het zegt dat het verzenden van e-mails niet is ingesteld, stel
+`buggywuggy.mail.host` in en herstart. Anders gebruik **Testmail versturen**: een foutbericht van de
+e-mailserver wordt direct weergegeven. E-mails die meerdere keren zijn mislukt, worden met hun fout vermeld
+en kunnen opnieuw worden verzonden. Controleer ook of gebruikers een e-mailadres hebben, of ze de meldingen
 uit hun profiel hebben uitgeschakeld, en onthoud dat e-mails worden gecombineerd en na een minuut stilte worden verzonden.
 
-**Het logbestand zegt "a template could not be written".**  
-BuggyWuggy heeft geen configuratiebestand gevonden en kan er geen aanmaken op de locatie in het bericht.  
-Dit is onschadelijk: het start met de ingebouwde standaardwaarden en de omgevingsvariabelen. Maak  
-het bestand zelf aan met `java -jar buggywuggy.jar config-template`, zie  
-[Configuratiebestand](#configuration-file).
+**De log zegt "a template could not be written".**
+BuggyWuggy vond geen configuratiebestand en kan er geen aanmaken op de locatie in het bericht.
+Dit is onschadelijk: het start met de ingebouwde standaardwaarden en de omgevingsvariabelen. Maak
+het bestand zelf aan met `java -jar buggywuggy.jar config-template`, zie
+[Configuration file](#configuration-file).
 
-**Mijn wijzigingen in het configuratiebestand hebben geen effect.**  
-Controleer op **Beheer → E-mail** welk configuratiebestand wordt gebruikt, dat je de `#`  
-voor de instelling hebt verwijderd *en* voor de sleutels erboven, dat de inspringing onveranderd is,  
-en dat je BuggyWuggy hebt herstart. Controleer ook of de instelling niet ook is ingesteld als een omgevingsvariabele  
+**Mijn wijzigingen in het configuratiebestand hebben geen effect.**
+Controleer op **Beheer → E-mail** welk configuratiebestand wordt gebruikt, dat je de `#`
+voor de instelling hebt verwijderd *en* voor de sleutels erboven, dat de inspringing onveranderd is,
+en dat je BuggyWuggy hebt herstart. Controleer ook of de instelling niet ook is ingesteld als een omgevingsvariabele
 (voor systemd in `/etc/buggywuggy/buggywuggy.env`).
 
-**Een import mislukt met "The server refused the access token" of "may not read".**  
-Het token is verkeerd, verlopen of heeft geen leesrechten voor opslagplaatsen of issues. Maak een nieuw token aan in  
-Forgejo onder *Instellingen → Toepassingen*, op GitHub onder *Instellingen → Ontwikkelaarsinstellingen*, of in  
-GitLab onder *Voorkeuren → Toegangstokens* (scope `read_api`). Voor Jira Cloud, voer het  
-e-mailadres van het account in dat het API-token bezit; voor een Jira persoonlijk toegangstoken, laat het gebruikersnaam leeg. Redmine negeert API-sleutels, en gebruikersnamen en wachtwoorden, totdat een beheerder *REST web service inschakelt* (*Beheer → Instellingen → API*). Trac antwoordt "No XML-RPC interface" wanneer het TracXMLRPC plugin ontbreekt of uitgeschakeld is, en "may not read" wanneer de  
-gebruiker geen XML_RPC rechten heeft. Voor een  
-privé-opslagplaats moet de  
-gebruiker van het token de opslagplaats kunnen zien; voor een GitHub organisatie die dat vereist, moet het token ook worden goedgekeurd (of geautoriseerd met SSO) door de organisatie.
+**Een import mislukt met "The server refused the access token" of "may not read".**
+De token is verkeerd, verlopen of mist leesrechten voor opslagplaatsen of issues. Maak een nieuwe aan in
+Forgejo onder *Instellingen → Toepassingen*, op GitHub onder *Instellingen → Developer settings*, of in
+GitLab onder *Voorkeuren → Access tokens* (scope `read_api`). Voor Jira Cloud, voer het
+e-mailadres van het account in dat het API-token bezit; voor een Jira persoonlijk toegangstoken, laat het gebruikersnaam leeg. Redmine negeert API-sleutels, en gebruikersnaam en wachtwoord, totdat een beheerder *Enable REST web service* inschakelt (*Beheer → Instellingen → API*). Trac antwoordt "No XML-RPC
+interface" wanneer het TracXMLRPC plugin ontbreekt of uitgeschakeld is, en "may not read" wanneer de
+gebruiker de XML_RPC rechten mist. Voor een
+privé-opslagplaats moet de
+token gebruiker in staat zijn om de opslagplaats te zien; voor een GitHub organisatie die dat vereist, moet de
+token ook goedgekeurd zijn (of geautoriseerd met SSO) door de organisatie.
 
-**Een import lijkt vast te zitten.**  
-Kijk naar de statusregel: het wacht waarschijnlijk op de rate limit van de bron, en zegt tot wanneer. Imports van GitHub wachten maximaal een uur per keer. Het logbestand op de importpagina, of  
+**Een import lijkt vast te zitten.**
+Kijk naar de statusregel: het wacht waarschijnlijk op de rate limit van de bron, en zegt tot wanneer.
+Imports van GitHub wachten maximaal een uur per keer. De log op de importpagina, of
 `journalctl -u buggywuggy`, laat zien wat het laatst heeft gedaan.
 
-**Bijlagen van een GitHub-import zijn niet gekopieerd.**  
-GitHub geeft alleen de bestanden van privé-opslagplaatsen door aan een ingelogde browser. De teksten behouden  
-de links naar de originele bestanden; het logbestand lijst elk bestand dat niet is gekopieerd.
+**Bijlagen van een GitHub import zijn niet gekopieerd.**
+GitHub geeft alleen de bestanden van privé-opslagplaatsen door aan een ingelogde browser. De teksten behouden
+de links naar de originele bestanden; de log vermeldt elk bestand dat niet is gekopieerd.
 
-**Een import is "Interrupted".**  
-BuggyWuggy is gestopt terwijl de import liep. Gebruik **Opnieuw uitvoeren**: wat al is geïmporteerd, wordt overgeslagen.
+**Een import is "Interrupted".**
+BuggyWuggy is gestopt terwijl de import liep. Gebruik **Opnieuw uitvoeren**: wat al is geïmporteerd, wordt
+overgeslagen.
 
-**Ik heb het setup-token verloren.**  
-Herstart BuggyWuggy. Zolang er geen beheerder is aangemaakt, wordt bij elke start een nieuw token geschreven naar het  
-logbestand. Alternatief stel `BUGGYWUGGY_SETUP_TOKEN` in.
+**Ik heb de setup token verloren.**
+Herstart BuggyWuggy. Zolang er geen beheerder is aangemaakt, wordt bij elke start een nieuwe token geschreven naar de
+log. Alternatief stel `BUGGYWUGGY_SETUP_TOKEN` in.
 
-**Inloggen werkt, maar elke wijziging mislukt met "403 Forbidden".**  
-De browser moet de `XSRF-TOKEN` cookie terugsturen als header. Dit mislukt wanneer een proxy cookies of headers verwijdert, of wanneer BuggyWuggy via verschillende hostnamen wordt bereikt. Zorg ervoor dat gebruikers altijd één URL gebruiken, en dat de proxy cookies onveranderd doorgeeft.
+**Inloggen werkt, maar elke wijziging mislukt met "403 Forbidden".**
+De browser moet de `XSRF-TOKEN` cookie terugsturen als header. Dit mislukt wanneer een proxy cookies of headers verwijdert,
+of wanneer BuggyWuggy via verschillende hostnamen wordt bereikt. Zorg ervoor dat gebruikers altijd één URL gebruiken,
+en dat de proxy cookies onveranderd doorgeeft.
 
-**Gebruikers worden direct uitgelogd achter HTTPS, of kunnen niet inloggen over plain HTTP.**  
+**Gebruikers worden direct uitgelogd achter HTTPS, of kunnen niet inloggen over plain HTTP.**
 `BUGGYWUGGY_SECURE_COOKIES=true` werkt alleen over HTTPS. Gebruik `false` voor testinstallaties over plain-HTTP.
+
+**"Te veel mislukte inlogpogingen".**
+Wacht 15 minuten, of laat een beheerder het wachtwoord resetten.

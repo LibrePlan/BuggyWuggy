@@ -1,4 +1,4 @@
-<!-- source: installation.md c379d2ee05bf8cba5220f0587f0db05e9b48bdc2 machine -->
+<!-- source: installation.md d702e7814cd5b20346e5a5b3d25e477034523790 machine -->
 # Guida all'installazione di BuggyWuggy {#buggywuggy-installation-guide}
 
 Questa guida spiega come installare, configurare, eseguire, creare un backup e aggiornare un server BuggyWuggy.
@@ -16,25 +16,28 @@ Questa guida spiega come installare, configurare, eseguire, creare un backup e a
 3. [Preparazione del database](#preparing-the-database)
 4. [Ottenere BuggyWuggy](#getting-buggywuggy)
    - [Scaricare una versione](#downloading-a-release)
-   - [Costruisci da fonte](#building-from-source)
+   - [Costruire da origine](#building-from-source)
 5. [Configurazione](#configuration)
    - [E-mail](#e-mail)
    - [Segnalazioni da e-mail](#issues-from-e-mail)
    - [Autenticazione a due fattori](#two-factor-login)
+   - [Chiavi per segreti](#keys-for-secrets)
    - [Segnale singolo](#single-sign-on)
 6. [Esecuzione di BuggyWuggy](#running-buggywuggy)
 7. [Configurazione iniziale](#first-time-setup)
 8. [Esecuzione come servizio (systemd)](#running-as-a-service-systemd)
 9. [HTTPS con un proxy inverso](#https-with-a-reverse-proxy)
-10. [Amministrazione](#administration)
+10. [Esecuzione su Kubernetes](#running-on-kubernetes)
+11. [Amministrazione](#administration)
     - [Lingue](#languages)
     - [Importare da altri tracker](#importing-from-other-trackers)
+    - [Progetti di esempio](#example-projects)
     - [Donazione](#donation)
-11. [Backup e ripristino](#backup-and-restore)
-12. [Aggiornamento](#upgrading)
+12. [Backup e ripristino](#backup-and-restore)
+13. [Aggiornamento](#upgrading)
     - [Distribuzione automatica su un server di test](#automatic-deployment-to-a-test-server)
-13. [Monitoraggio](#monitoring)
-14. [Risoluzione dei problemi](#troubleshooting)
+14. [Monitoraggio](#monitoring)
+15. [Risoluzione dei problemi](#troubleshooting)
 
 ## Panoramica {#overview}
 
@@ -139,26 +142,31 @@ BuggyWuggy è configurata con le variabili ambiente o un [file di configurazione
 | `BUGGYWUGGY_DB_USER` | `buggywuggy` | Utente del database. |
 | `BUGGYWUGGY_DB_PASSWORD` | `buggywuggy` | Password del database. **Impostala sempre in produzione.** |
 | `BUGGYWUGGY_PORT` | `8080` | Porta HTTP su cui l'applicazione ascolta. |
-| `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | Quanto tempo rimane valida un'identità inattiva, ad esempio `30m`, `8h`, `7d`. |
-| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Imposta su `true` quando gli utenti raggiungono BuggyWuggy tramite HTTPS (consigliato). Il cookie di sessione verrà inviato solo tramite HTTPS. |
-| `BUGGYWUGGY_SETUP_TOKEN` | *(random, scritto nel log)* | Token fisso per la prima configurazione. Utile per installazioni automatizzate. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relativo alla directory di lavoro) | Directory per i file allegati. Viene creata se necessaria e deve essere scrivibile da BuggyWuggy. Utilizza un percorso assoluto in produzione, ad esempio `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | Quanto tempo rimane valida una sessione di login inattiva, ad esempio `30m`, `8h`, `7d`. |
+| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Imposta su `true` quando gli utenti raggiungono BuggyWuggy tramite HTTPS (consigliato). La cookie di sessione viene inviata solo tramite HTTPS. |
+| `BUGGYWUGGY_SETUP_TOKEN` | *(random, scritto nei log)* | Token fisso per la prima configurazione. Utile per installazioni automatizzate. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relativo alla directory di lavoro) | Directory per i file allegati e, se non specificato diversamente, le [chiavi per i segreti](#keys-for-secrets). Viene creata se necessario e deve essere scrivibile da BuggyWuggy. Usa un percorso assoluto in produzione, ad esempio `/var/lib/buggywuggy`. |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | File più grande che può essere allegato, ad esempio `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Dimensione totale massima dei file in un'unica upload. |
-| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Dove gli utenti possono ottenere il codice sorgente, mostrato sotto Aiuto → Informazioni. L'AGPL richiede di offrire il codice della versione che stai utilizzando: puntalo al tuo repository se hai modificato BuggyWuggy. |
+| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Dove gli utenti ottengono il codice sorgente, mostrato sotto Aiuto → Informazioni. L'AGPL richiede di offrire il codice della versione che si esegue: puntalo al tuo repository se hai modificato BuggyWuggy. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | Con l'autenticazione unica: chi può accedere con una password (`all`, `system-admins`, `none`); vedi [Autenticazione unica](#single-sign-on). |
-| `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: ogni utente si autentica con un codice da un'app di autenticazione oltre alla password; vedi [Autenticazione a due fattori](#two-factor-login). |
-| `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | Il nome che le app di autenticazione mostrano con il codice, ad esempio `BuggyWuggy ACME` quando gli utenti hanno diverse installazioni. |
-| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Scarica il fumetto xkcd del testo della donazione sulla pagina di accesso una volta da imgs.xkcd.com (vedi [Donazione](#donation)). `false`: BuggyWuggy non contatta mai xkcd.com, e la pagina di accesso mostra solo l'attribuzione del fumetto. |
+| `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: ogni utente si autentica con un codice da un'applicazione autenticatore oltre alla password; vedi [Autenticazione a due fattori](#two-factor-login). |
+| `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | Il nome che le app autenticatore mostrano con il codice, ad esempio `BuggyWuggy ACME` quando gli utenti hanno diverse installazioni. |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(i file in `<data directory>/secrets/`)* | Le chiavi per i segreti nel database, in Base64; vedi [Chiavi per i segreti](#keys-for-secrets). |
+| `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Crea una chiave mancante per i segreti quando non si perde nulla (nuova installazione). Imposta su `false` dove il disco non è conservato, ad esempio su [Kubernetes](#running-on-kubernetes); BuggyWuggy non avvia senza le chiavi. |
+| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Scrivi un [modello del file di configurazione](#configuration-file) alla prima avvio quando non esiste. Imposta su `false` nei contenitori. |
+| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Scarica il fumetto xkcd del testo della donazione sulla pagina di login una volta da imgs.xkcd.com (vedi [Donazione](#donation)). `false`: BuggyWuggy non contatta mai xkcd.com, e la pagina di login mostra solo l'attribuzione del fumetto. |
 
-Poiché BuggyWuggy è un'applicazione Spring Boot, qualsiasi impostazione standard di Spring Boot può essere fornita anche come variabile ambiente. Una che è utile dietro un proxy inverso:
+**Valori da file (`_FILE`).** Ogni variabile `BUGGYWUGGY_…` può essere anche fornita con lo stesso nome con `_FILE`: il percorso di un file che contiene il valore, ad esempio un segreto montato Kubernetes o Docker. Ad esempio `BUGGYWUGGY_DB_PASSWORD_FILE=/run/secrets/db-password`. Una riga di interruzione alla fine del file viene ignorata. Questo mantiene le password fuori dall'ambiente del processo e fuori da `docker inspect`. Quando entrambi `BUGGYWUGGY_X` e `BUGGYWUGGY_X_FILE` sono impostati, `BUGGYWUGGY_X` è usato e il log avvisa; un `_FILE` che non può essere letto blocca BuggyWuggy all'avvio. (Funziona anche la propria `spring.config.import=configtree:/run/secrets/` di Spring Boot.)
+
+Poiché BuggyWuggy è un'applicazione Spring Boot, qualsiasi impostazione standard di Spring Boot può essere fornita anche come variabile ambiente. Una utile dietro un proxy inverso:
 
 | Variabile | Valore consigliato | Descrizione |
 |---|---|---|
-| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Fidati degli header `X-Forwarded-*` del tuo proxy inverso, in modo che l'applicazione conosca lo schema originale (HTTPS) e l'host. Imposta questa opzione solo quando BuggyWuggy può essere raggiunta **solo** tramite il proxy. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Fidati delle intestazioni `X-Forwarded-*` del tuo proxy inverso, in modo che l'applicazione sappia lo schema originale (HTTPS) e l'host. Imposta questo solo quando BuggyWuggy può essere raggiunta **solo** tramite il proxy. |
 
-La protezione del login è integrata: dopo 5 tentativi di login falliti per lo stesso nome utente dallo stesso indirizzo, i tentativi successivi vengono rifiutati per 15 minuti, così come tutti i login da un indirizzo con 50 tentativi falliti per qualsiasi nome utente (impostazioni `buggywuggy.security.login-throttle.*`).
-Dietro un proxy inverso, questo dipende dal fatto che il proxy passi l'indirizzo reale del client; vedi
+La protezione del login è integrata: dopo 5 tentativi di login falliti per lo stesso nome utente da un indirizzo, ulteriori tentativi vengono rifiutati per 15 minuti, così come tutti i login da un indirizzo con 50 tentativi falliti per qualsiasi nome utente (impostazioni `buggywuggy.security.login-throttle.*`).
+Dietro un proxy inverso dipende dal proxy che passa l'indirizzo reale del client; vedi
 [HTTPS con un proxy inverso](#https-with-a-reverse-proxy).
 
 ### File di configurazione {#configuration-file}
@@ -338,7 +346,7 @@ journalctl -u buggywuggy | grep "Inbound mail"
 
 Con `BUGGYWUGGY_TWO_FACTOR=true` (o `buggywuggy.security.two-factor.enabled: true` nel
 file di configurazione) ogni utente effettua l'accesso con un secondo fattore: dopo la password, un codice di 6 cifre
-da un'applicazione autenticatore sul loro telefono (TOTP, RFC 6238), come Aegis, FreeOTP, Google
+da un'app per l'autenticazione sul loro telefono (TOTP, RFC 6238), come Aegis, FreeOTP, Google
 Authenticator o Microsoft Authenticator. Si applica a tutti gli utenti, inclusi gli amministratori.
 
 - **Impostazione.** Un utente che non ha ancora un secondo fattore passa attraverso un wizard subito dopo la
@@ -346,12 +354,12 @@ Authenticator o Microsoft Authenticator. Si applica a tutti gli utenti, inclusi 
   verificare che funziona, e salva i 10 **codici di recupero**. Ogni codice di recupero effettua l'accesso una volta
   al posto di un codice dall'app, quando il telefono non è disponibile. Vengono visualizzati solo
   in quel momento; BuggyWuggy conserva solo i loro hash.
-- **Attivare** chiude ogni accesso effettuato senza un secondo fattore: gli utenti effettuano nuovamente l'accesso, e
+- **Attivare** termina ogni accesso effettuato senza un secondo fattore: gli utenti effettuano nuovamente l'accesso, e
   passano attraverso il wizard. Disattivarlo di nuovo mantiene i secondi fattori degli utenti; vengono utilizzati
   nuovamente quando viene riattivato.
 - **Telefono perso.** Un amministratore apre l'utente sotto **Amministrazione → Utenti** e
-  clicca **Reset autenticazione a due fattori**. Questo rimuove il segreto e i codici di recupero e disconnette
-  l'utente ovunque; l'accesso successivo riavvia il wizard. Solo gli amministratori di sistema possono resettarlo per un amministratore di sistema. Quando l'ultimo amministratore di sistema ha perso entrambi il telefono e i codici di recupero, rimuovi il secondo fattore nel database:
+  clicca **Reset login a due fattori**. Questo elimina il segreto e i codici di recupero e disconnette
+  l'utente ovunque; l'accesso successivo riavvia il wizard. Solo gli amministratori di sistema possono reimpostarlo per un amministratore di sistema. Quando l'ultimo amministratore di sistema ha perso entrambi il telefono e i codici di recupero, rimuovi il secondo fattore nel database:
   `delete from user_two_factor where user_id = (select id from user_account where username = 'admin');`
   (e lo stesso per `user_recovery_code`).
 - **Orologio.** I codici dipendono dall'orario: mantieni l'orologio del server sincronizzato (NTP, ad esempio
@@ -360,14 +368,78 @@ Authenticator o Microsoft Authenticator. Si applica a tutti gli utenti, inclusi 
 - **Codici errati** contano come accessi falliti (vedi la protezione degli accessi sopra): dopo 5, l'utente
   deve attendere 15 minuti e ricominciare con la password. Un accesso attende al massimo 5 minuti
   per il codice.
-- **La chiave.** I segreti vengono conservati crittografati nel database (AES-256-GCM). La chiave è
-  `<data directory>/secrets/two-factor.key`, creata durante la prima configurazione, leggibile solo per
-  l'utente BuggyWuggy. Fai un backup (vedi [Backup e ripristino](#backup-and-restore)); senza
-  essa ogni utente deve reimpostare nuovamente l'autenticazione a due fattori, dopo che un amministratore ha resettato i loro.
+- **La chiave.** I segreti vengono archiviati crittografati nel database (AES-256-GCM), con la
+  chiave a due fattori; vedi [Chiavi per i segreti](#keys-for-secrets). Fai un backup; senza di essa ogni utente
+  deve reimpostare nuovamente l'autenticazione a due fattori, dopo che un amministratore ha reimpostato le sue.
 - **Script e l'API REST** effettuano l'accesso come l'interfaccia web (`POST /api/v1/auth/login`, quindi
   `POST /api/v1/auth/two-factor` con `{"code": "123456"}`), quindi con l'autenticazione a due fattori attiva,
   gli script non supervisionati non possono effettuare l'accesso.
-- **Single sign-on** non chiede questo secondo fattore; imporre MFA presso il provider di identità invece.
+- **Login Single sign-on** non chiedono questo secondo fattore; imporre MFA presso il provider di identità invece.
+
+### Chiavi per i segreti {#keys-for-secrets}
+
+Alcuni segreti vengono conservati crittografati nel database (AES-256-GCM), in modo che una copia del database,
+come un backup, non li rivelerebbe. Ogni tipo ha la propria chiave di 32 byte casuali:
+
+| Chiave | Crittografa | Variabile | File in `<data directory>/secrets/` |
+|---|---|---|---|
+| Autenticazione a due fattori | I segreti dell'[autenticazione a due fattori](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
+| Webhook | I segreti che firmano le chiamate [webhook](#webhooks) | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
+| Server AI | La chiave API del server AI | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+
+BuggyWuggy preleva ogni chiave dal primo di questi luoghi che la contiene:
+
+1. la variabile, con la chiave in Base64 (44 caratteri);
+2. la variabile con `_FILE`, ad esempio `BUGGYWUGGY_TWO_FACTOR_KEY_FILE`: il percorso di un file con
+   la chiave, che può essere i 32 byte stessi o testo in Base64;
+3. il file in `<data directory>/secrets/`.
+
+Un valore che è impostato ma non utilizzabile (nessun Base64, non 32 byte, un file non leggibile) blocca
+BuggyWuggy all'avvio; non torna mai al luogo successivo. **Amministrazione → Backup**
+mostra da dove proviene ogni chiave, mai la chiave stessa.
+
+**Una nuova installazione** ottiene le sue chiavi in `<data directory>/secrets/` al primo avvio,
+leggibili solo per l'utente BuggyWuggy. Con `BUGGYWUGGY_SECRETS_GENERATE=false` non lo fa:
+in quel caso le chiavi devono essere fornite, e BuggyWuggy non avvia senza di esse.
+
+**Una chiave mancante o modificata blocca BuggyWuggy.** BuggyWuggy registra un'impronta digitale (SHA-256) di
+ogni chiave nel database. Quando una chiave è successivamente mancante o diversa, o quando il database contiene
+segreti ma la chiave che li ha crittografati è sparita, BuggyWuggy non avvia, e il log indica
+quali chiavi e dove ha cercato. Mai genera una nuova chiave in quel caso: i segreti crittografati
+con l'antica sarebbero persi. Reinstaura la chiave originale (da un backup della cartella `secrets`
+o del Kubernetes Secret). Solo quando è veramente persa: rimuovi i segreti che ha crittografato e l'impronta digitale registrata, e ricomincia, ad esempio per la chiave di autenticazione a due fattori:
+
+```sql
+delete from user_recovery_code;
+delete from user_two_factor;
+delete from application_setting where key = 'secrets.keys';
+```
+
+(per la chiave webhook: `update webhook set active = false, secret_encrypted = ''::bytea;` e
+assegna a ogni webhook un nuovo segreto; per la chiave del server AI: `delete from application_setting where
+key = 'ai-server.api-key';` e reinserisci la chiave API).
+
+**Generare le chiavi** senza avviare BuggyWuggy, ad esempio per Kubernetes:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+java -jar buggywuggy.jar secrets generate --format env
+```
+
+La prima scrive `two-factor.key`, `webhook.key` e `ai-server.key` in `bw-secrets/`
+(mai sovrascrivendo un file); la seconda stampa `BUGGYWUGGY_TWO_FACTOR_KEY=…` righe invece.
+
+**Spostare un'installazione** in un altro luogo, ad esempio Kubernetes, senza perdere le autenticazioni a due fattori,
+i segreti webhook e la chiave API del server AI: sull'antico server, come utente BuggyWuggy
+e con il suo ambiente, stampa le chiavi che utilizza ora:
+
+```sh
+java -jar buggywuggy.jar secrets export --format env --data-dir /var/lib/buggywuggy
+java -jar buggywuggy.jar secrets export --out bw-secrets/ --data-dir /var/lib/buggywuggy
+```
+
+Tieni le chiavi separate dai backup del database, leggibili solo da chi gestisce
+BuggyWuggy.
 
 ### Single sign-on {#single-sign-on}
 
@@ -411,7 +483,8 @@ Una nuova installazione non ha utenti. L'amministratore iniziale viene creato co
 
 2. Apri BuggyWuggy nel browser. Mostra la pagina **Benvenuti a BuggyWuggy**.
 3. Inserisci il token di configurazione, un nome utente, il tuo nome completo, un indirizzo e-mail e una password di almeno 12 caratteri.
-4. Scegli **Crea amministratore** e accedi con il nuovo account.
+4. Lascia attivo **Aggiungi progetti di esempio** per ottenere tre piccoli progetti di esempio (`EX`, `TEST` e `PROC`) nella lingua della pagina: un'e-mail del cliente, test e processi, datati negli ultimi due settimane, con esempi di persone che non possono accedere. Non viene inviata alcuna e-mail per loro. Puoi rimuoverli o aggiungerli in seguito, sotto **Amministrazione → Importazioni → Progetti di esempio**.
+5. Scegli **Crea amministratore** e accedi con il nuovo account.
 
 Questo primo account è un *amministratore di sistema* e membro dei gruppi `administrators` e `users`. Dopo la configurazione, il token non può più essere utilizzato.
 
@@ -498,6 +571,83 @@ or older, check that it does the same.
 
 BuggyWuggy must be served at the root of a host name (`https://bugs.example.org/`). Serving
 it under a sub-path such as `https://example.org/bugs/` is not supported yet.
+
+## Esecuzione su Kubernetes {#running-on-kubernetes}
+
+BuggyWuggy funziona in un container come qualsiasi servizio Java. Su Kubernetes, e su altre piattaforme
+dove il disco di un container viene perso al riavvio, tieni presente dove si trova il suo stato:
+
+| Cosa | Dove su Kubernetes |
+|---|---|
+| Il database | Un PostgreSQL esterno al pod (un database gestito o un operatore), vedi [Requisiti](#requirements). |
+| Impostazioni | Variabili d'ambiente da un ConfigMap; password da un Secret con [`_FILE`](#configuration). |
+| [Chiavi per i segreti](#keys-for-secrets) | Un Secret, creato una volta con `secrets generate`. **Non** creato da BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
+| Allegati, backup caricati per il ripristino | La directory dei dati, su un PersistentVolumeClaim. |
+| File temporanei | `/tmp`, un `emptyDir`. |
+
+Il repository ha un esempio: [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml)
+(ConfigMap, PersistentVolumeClaim, Deployment, Service e Ingress), e
+[`docs/kubernetes/Dockerfile`](../../kubernetes/Dockerfile) per l'immagine.
+
+**1. L'immagine.** Non esiste ancora un'immagine pubblicata. Costruiscine una da un rilascio: metti
+`buggywuggy.jar` accanto a `Dockerfile` e esegui
+
+```sh
+docker build -t registry.example.org/buggywuggy:3.2.3 .
+docker push registry.example.org/buggywuggy:3.2.3
+```
+
+L'immagine funziona come un utente non privilegiato (uid 10001) con la directory dei dati
+`/var/lib/buggywuggy`, e non scrive alcun modello di configurazione.
+
+**2. Il database.** Crea il database e il suo utente come in
+[Preparazione del database](#preparing-the-database), incluso l'estensione `pg_trgm`, e metti
+la password in un Secret:
+
+```sh
+kubectl create secret generic buggywuggy-db --from-literal=password='choose-a-strong-password'
+```
+
+**3. Le chiavi.** Generalele una volta, conserva una copia in un posto sicuro, e mettile in un Secret:
+
+```sh
+java -jar buggywuggy.jar secrets generate --out bw-secrets/
+kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
+```
+
+Trasferire un'installazione esistente: usa `secrets export --out bw-secrets/` sul vecchio server
+invece (vedi [Chiavi per i segreti](#keys-for-secrets)), e trasferisci i dati con un
+[backup e ripristino dall'interfaccia web](#from-the-web-interface).
+
+**4. Applica** l'esempio dopo aver modificato l'immagine, il nome host (`bugs.example.org`), l'indirizzo del database e la dimensione del volume:
+
+```sh
+kubectl apply -f buggywuggy.yaml
+kubectl logs deployment/buggywuggy -f
+```
+
+Il pod riceve le chiavi e la password del database come file (`BUGGYWUGGY_…_FILE`), quindi non sono nell'ambiente. La probe di avvio fornisce le migrazioni del database per un aggiornamento fino a
+dieci minuti. Il log mostra il token di configurazione per l' [impostazione iniziale](#first-time-setup);
+o imposta `BUGGYWUGGY_SETUP_TOKEN` (da un Secret) per un'installazione automatica.
+
+**Dietro l'Ingress.** L'esempio imposta `SERVER_FORWARD_HEADERS_STRATEGY=framework` e
+`BUGGYWUGGY_SECURE_COOKIES=true`; l'Ingress termina HTTPS. Esegui questa operazione solo quando BuggyWuggy
+può essere raggiunta attraverso l'Ingress da solo, e verifica che il controller dell'Ingress sostituisca
+`X-Forwarded-For` invece di aggiungere a ciò che il client ha inviato (ingress-nginx lo fa a meno che
+`use-forwarded-headers` non sia attivo); vedi [HTTPS con un proxy inverso](#https-with-a-reverse-proxy).
+`proxy-body-size` permette backup di grandi dimensioni per il ripristino.
+
+**Un'istanza.** Esegui un solo pod, con la strategia `Recreate`: il volume è `ReadWriteOnce`, e
+un ripristino (il suo caricamento e il suo progresso) è gestito dal pod che lo ha ricevuto. Sessioni,
+mail e lavori programmati sono nel database, quindi un pod riavviato riprende dove l'ultimo
+si era fermato.
+
+**Aggiornamento** è cambiare l'etichetta dell'immagine. Il nuovo pod migra il database all'avvio; fai prima un
+backup del database, come in [Aggiornamento](#upgrading).
+
+**Backup.** Fai il backup del database con gli strumenti PostgreSQL e del volume con i tuoi
+snapshot del volume, o scarica un backup completo sotto **Amministrazione → Backup**. Conserva il
+Secret con le chiavi separate da essi.
 
 ## Amministrazione {#administration}
 
@@ -983,6 +1133,16 @@ progetto eliminato vengono considerate non importate.
 
 **L'accesso token non viene mai memorizzato**: non nel database e non nel registro. BuggyWuggy lo mantiene in memoria per 24 ore, quindi **Correre di nuovo** funziona senza doverlo digitare nuovamente; dopo un riavvio ti verrà richiesto nuovamente.
 
+### Progetti di esempio {#example-projects}
+
+La pagina di configurazione aggiunge tre progetti di esempio, a meno che non disattivi **Aggiungi progetti di esempio**:
+*Progetto di esempio* (`EX`), *Esempio con test* (`TEST`) e *Esempio con processi* (`PROC`).
+Raccontano una storia negli ultimi due settimane: un cliente invia una mail che indica che la conferma del modulo di contatto non arriva, un test la riproduce e blocca un rilascio, e un processo onboarding di un nuovo dipendente. I testi sono nella lingua della pagina di configurazione (inglese, olandese, tedesco, francese, spagnolo, italiano, portoghese o ucraino; per altre lingue viene utilizzato l'inglese).
+
+Le persone di esempio (`ex.robin`, `ex.tess`, … e il cliente Sam Peters) non possono accedere: non hanno una password. Non è stata inviata alcuna e-mail o webhook per nulla negli esempi.
+
+Sotto **Amministrazione → Importazioni → Progetti di esempio** puoi rimuoverli: i tre progetti con tutte le loro segnalazioni, e le persone di esempio (una persona che è ancora utilizzata altrove viene disattivata invece). Puoi aggiungerli nuovamente lì, fintanto che nessun altro progetto utilizza le chiavi `EX`, `TEST` o `PROC`.
+
 ### Donazione {#donation}
 
 BuggyWuggy è un software open source, ma svilupparlo e supportarlo richiede tempo. Le organizzazioni possono supportarlo con un contributo annuale opzionale: una donazione, fatturata annualmente, che include un *codice di donazione* valido per quell'anno. Sotto il modulo di accesso, **Supporta lo sviluppo continuo di BuggyWuggy** indica se questa installazione supporta il progetto:
@@ -1135,12 +1295,13 @@ Le modifiche ai ruoli del progetto entrano in vigore immediatamente; gli utenti 
 BuggyWuggy conserva i propri dati in due luoghi, e un backup completo include entrambi:
 
 - il **database PostgreSQL**: tutto tranne il contenuto dei file allegati;
-- la **directory dati** (`BUGGYWUGGY_DATA_DIR`): i file allegati, e con
-  [autenticazione a due fattori](#two-factor-login) la chiave `secrets/two-factor.key`. La sua `cache`
-  directory non deve essere copiata: BuggyWuggy scarica nuovamente il suo contenuto quando manca.
+- la **directory dati** (`BUGGYWUGGY_DATA_DIR`): i file allegati e le
+  [chiavi per i segreti](#keys-for-secrets) in `secrets/` (a meno che non vengano fornite come variabili). La
+  directory `cache` non deve essere copiata: BuggyWuggy scarica nuovamente il suo contenuto quando manca.
 
-La chiave dell'autenticazione a due fattori protegge i segreti nel database: conserva i backup della
-`secrets` directory separatamente dai backup del database dove puoi, e leggibili solo da root.
+Le chiavi proteggono i segreti nel database: conserva i backup della directory `secrets` (o delle
+variabili o Secret che contengono le chiavi) separatamente dai backup del database, dove puoi,
+e leggibili solo da root.
 
 ### Database {#database}
 
@@ -1181,48 +1342,56 @@ Testa regolarmente il tuo procedimento di ripristino.
 ### Dalla interfaccia web {#from-the-web-interface}
 
 **Amministrazione → Backup** crea e ripristina un backup completo senza accesso al shell: per spostare
-BuggyWuggy su un altro server, per creare una copia di test della produzione o per tornare indietro dopo un errore.
+BuggyWuggy su un altro server, per creare una copia di test della produzione, o per tornare indietro dopo un errore.
 Per i backup programmatori, continua a usare `pg_dump` e una copia della directory dei dati come sopra.
 
-**Dati di backup** scarica `buggywuggy-<host>-<date>.zip` mentre BuggyWuggy continua a funzionare. Contiene:
+**Backup data** scarica `buggywuggy-<host>-<date>.zip` mentre BuggyWuggy continua a funzionare. Contiene:
 
 - `database/<table>.copy`: ogni tabella, letta in uno snapshot coerente, nel formato `COPY` di PostgreSQL;
   BuggyWuggy non ha bisogno di `pg_dump` per questo. Le sessioni di login vengono escluse.
 - `attachments/`: ogni file allegato di quel snapshot.
 - `manifest.json`, scritto per ultimo: la versione di BuggyWuggy e del database, se è un'installazione demo,
   chi ha creato il backup e quando, un checksum SHA-256 di ogni altro file, e un
-  hash SHA-256 di ogni chiave in `secrets/` (non le chiavi stesse). Un download che si è interrotto non
-  ha manifest e non può essere ripristinato.
+  hash SHA-256 di ogni [chiave per i segreti](#keys-for-secrets) (non le chiavi stesse). Un download
+  che si interrompe non ha manifest e non può essere ripristinato.
+
+Sotto il pulsante, *Chiavi per i segreti* elenca le tre chiavi (autenticazione a due fattori, webhook, server di IA)
+e da dove provengono ciascuna: *Variabile ambiente*, *File (…_FILE)* o *Cartella dei segreti*,
+con la variabile o il file. Le chiavi stesse non vengono mai mostrate e non sono nel backup: tienile al sicuro separatamente.
 
 Il file zip contiene ogni hash della password, indirizzo e-mail e segnalazione con accesso limitato: tienilo
 altrettanto sicuro del server.
 
-**Ripristina i dati** chiede un tale zip e controlla tutto prima che qualsiasi cambiamento avvenga: il formato,
+**Ripristina i dati** chiede un tale zip e controlla tutto prima che cambi qualcosa: il formato,
 ogni checksum, che il backup non sia di una versione più recente di BuggyWuggy (un backup di una versione
-più vecchia viene aggiornato dalle normali migrazioni), che un backup demo vada a un'installazione demo e uno
-normale a un'installazione normale, e che ci sia abbastanza spazio su disco. La pagina dice poi cosa
-contiene il backup e cosa succede all'autenticazione a due fattori e ai webhooks:
+più vecchia viene aggiornato dalle migrazioni normali), che un backup demo vada a un'installazione demo e uno
+normale a un'installazione normale, e che ci sia abbastanza spazio su disco. La pagina dice quindi cosa
+contiene il backup e cosa succede all'autenticazione a due fattori e ai webhook:
 
-- **Le stesse chiavi `secrets/`** (sempre quando ripristini sul server che ha creato il backup):
-  tutti mantengono l'autenticazione a due fattori, e i webhooks mantengono i loro segreti. Entrambi sono
-  come erano al momento del backup.
-- **Altre chiavi** (un altro server): l'autenticazione a due fattori viene reimpostata (gli utenti la
-  reimpostano al prossimo login) e i webhooks vengono disattivati senza un segreto. Per evitare questo,
-  copia la directory `secrets` del vecchio server nel nuovo, con BuggyWuggy fermo, prima del ripristino.
+- **Le stesse chiavi** (sempre quando ripristini sul server che ha creato il backup): tutti
+  mantengono la propria autenticazione a due fattori, i webhook mantengono i propri segreti, e il server di IA
+  mantiene la propria chiave API. Tutte sono come erano al momento del backup.
+- **Altre chiavi** (un altro server): l'autenticazione a due fattori viene reimpostata (gli utenti la reimpostano
+  al prossimo login), i webhook vengono disattivati senza un segreto, e la chiave API del server di IA
+  viene rimossa (inseriscila nuovamente sotto **Amministrazione → Server di IA**; i backup di BuggyWuggy 3.2.3
+  e versioni più vecchie non registrano questa chiave, e allora la chiave API viene conservata). Per evitare
+  questo, dà al nuovo server le chiavi dell'antico prima del ripristino, con BuggyWuggy fermo: copia la directory `secrets`,
+  o usa `secrets export` (vedi [Chiavi per i segreti](#keys-for-secrets)).
+
+Dopo un ripristino, BuggyWuggy continua a controllare le proprie chiavi all'avvio, non quelle del backup.
 
 Per confermare, digita `RESTORE` e la tua password (e il codice del tuo secondo fattore se ne hai
-uno; gli amministratori che si loggano con il singolo segnale devono aver effettuato l'accesso al massimo 15 minuti
-fa). Durante il ripristino ogni pagina mostra il suo progresso e l'API risponde 503; i lavori in background
-si sospendono. BuggyWuggy carica il backup in uno schema separato `bw_restore` prima, lo aggiorna lì,
-poi estrae gli allegati accanto a quelli correnti, e infine sostituisce tutti i dati in una transazione.
-Se qualcosa fallisce, i dati rimangono come erano. Le mail, le notifiche e le chiamate webhook che erano
-ancora in attesa nel backup non vengono inviate. Dopo, tutti vengono disconnessi e si riconnettono
-con gli account del backup.
+uno; gli amministratori che si loggano con single sign-on devono aver effettuato l'accesso al massimo 15 minuti fa).
+Durante il ripristino ogni pagina mostra il suo progresso e l'API risponde 503; i lavori in background si sospendono.
+BuggyWuggy carica il backup in uno schema separato `bw_restore`, lo aggiorna lì, estrae gli allegati accanto a quelli
+correnti, e poi sostituisce tutti i dati in una transazione. Se qualcosa fallisce, i dati rimangono come erano.
+Le mail, le notifiche e le chiamate webhook che erano ancora in attesa nel backup non vengono inviate.
+Dopo, tutti vengono disconnessi e si loggano con gli account del backup.
 
 Requisiti:
 
 - l'utente del database può creare uno schema nel database (è il proprietario, come in
-  [Preparare il database](#preparing-the-database)); il controllo lo dice quando non è possibile;
+  [Preparazione del database](#preparing-the-database)); il controllo lo dice quando non può;
 - spazio libero su disco nella directory dei dati per il zip caricato e gli allegati, che vengono
   estratti accanto ai correnti;
 - un proxy inverso che permette il caricamento del zip: i template in
@@ -1338,27 +1507,37 @@ L'applicazione registra su standard output. Con systemd, visualizzalo con `journ
 ## Risoluzione dei problemi {#troubleshooting}
 
 **L'applicazione non parte: "Connection refused" o "password authentication failed".**
-Controlla `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` e `BUGGYWUGGY_DB_PASSWORD`, e verifica che
+Controlla `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` e `BUGGYWUGGY_DB_PASSWORD`, e controlla che
 PostgreSQL accetti connessioni da questo host (`pg_hba.conf`).
 
 **"permission denied to create extension pg_trgm".**
 Abilita l'estensione una volta come superutente (vedi [Preparing the database](#preparing-the-database))
 e ripartire.
 
+**"BuggyWuggy non è partita: manca o è errata una chiave per i segreti nel database".**
+Una chiave che ha crittografato i segreti nel database è andata persa, o è stata fornita un'altra chiave (ad esempio
+dopo un trasferimento su nuovi hardware o su Kubernetes, o una directory dei dati persa). Reinstaura la chiave originale;
+il messaggio indica la variabile e il file che ha cercato. Non permettere a BuggyWuggy di crearne una
+nuova: vedi [Keys for secrets](#keys-for-secrets), anche per ciò da fare quando la chiave è veramente
+persa.
+
+**"Non esiste una chiave … BUGGYWUGGY_SECRETS_GENERATE è falso".**
+Un'installazione nuova senza chiavi: genera quelle con `java -jar buggywuggy.jar secrets generate`
+e forniscile come descritto in [Keys for secrets](#keys-for-secrets).
+
 **Non arrivano e-mail.**
-Apri **Amministrazione → E-mail**. Se dice che l'invio e-mail non è configurato, imposta
+Apri **Amministrazione → E-mail**. Se dice che l'invio delle e-mail non è configurato, imposta
 `buggywuggy.mail.host` e riavvia. Altrimenti usa **Invia e-mail di prova**: un messaggio di errore dal
-server e-mail è mostrato immediatamente. Le e-mail che hanno fallito ripetutamente sono elencate con il loro errore e
+server delle e-mail viene mostrato subito. Le e-mail che hanno fallito ripetutamente vengono elencate con il loro errore e
 possono essere inviate di nuovo. Controlla anche che gli utenti abbiano un indirizzo e-mail, non abbiano disattivato le notifiche
-nel loro profilo, e ricorda che le e-mail sono combinate e inviate dopo un minuto di inattività.
+nel loro profilo, e ricorda che le e-mail vengono unite e inviate dopo un minuto di inattività.
 
 **Il log dice "a template could not be written".**
-BuggyWuggy non ha trovato un file di configurazione e potrebbe non crearne uno nella posizione indicata nel messaggio.
-Questo non è un problema: parte con le impostazioni predefinite e le variabili d'ambiente. Crea
-il file da solo con `java -jar buggywuggy.jar config-template`, vedi
+BuggyWuggy non ha trovato un file di configurazione e non può crearne uno nella posizione indicata nel messaggio.
+Questo non è dannoso: parte con le impostazioni predefinite e le variabili d'ambiente. Crea tu stesso il file con `java -jar buggywuggy.jar config-template`, vedi
 [File di configurazione](#configuration-file).
 
-**Le mie modifiche al file di configurazione non hanno effetto.**
+**Le mie modifiche nel file di configurazione non hanno effetto.**
 Controlla su **Amministrazione → E-mail** quale file di configurazione viene utilizzato, che hai rimosso il `#`
 davanti all'impostazione *e* davanti alle chiavi sopra, che l'indentazione non è cambiata,
 e che hai riavviato BuggyWuggy. Controlla anche che l'impostazione non sia impostata come variabile d'ambiente
@@ -1367,32 +1546,34 @@ anche (per systemd in `/etc/buggywuggy/buggywuggy.env`).
 **Un import fallisce con "The server refused the access token" o "may not read".**
 Il token è errato, scaduto o manca l'accesso in lettura ai repository o alle segnalazioni. Crea uno nuovo in
 Forgejo sotto *Impostazioni → Applicazioni*, su GitHub sotto *Impostazioni → Developer settings*, o in
-GitLab sotto *Preferenze → Access tokens* (ambito `read_api`). Per Jira Cloud, inserisci l'indirizzo e-mail dell'account che possiede il token API; per un token di accesso personale di Jira, lascia vuoto l'username. Redmine ignora le chiavi API, e gli username e password, finché un amministratore non attiva
+GitLab sotto *Preferenze → Access tokens* (ambito `read_api`). Per Jira Cloud, inserisci
+l'indirizzo e-mail del conto che possiede il token API; per un token di accesso personale di Jira, lascia
+vuoto l'username. Redmine ignora le chiavi API, e gli username e password, finché un amministratore non attiva
 *Enable REST web service* (*Amministrazione → Impostazioni → API*). Trac risponde "No XML-RPC
-interface" quando il plugin TracXMLRPC è mancante o disattivato, e "may not read" quando l'utente non ha il permesso XML_RPC. Per un
-repository privato, l'utente del token deve essere in grado di vedere il repository; per un'organizzazione GitHub che lo richiede, il
-token deve essere anche approvato (o autorizzato con SSO) dall'organizzazione.
+interface" quando il plugin TracXMLRPC è mancante o disattivato, e "may not read" quando
+l'utente non ha il permesso XML_RPC. Per un
+repository privato l'utente del token deve poter vedere il repository; per un'organizzazione GitHub che lo richiede, il
+token deve essere approvato (o autorizzato con SSO) dall'organizzazione.
 
 **Un import sembra bloccarsi.**
-Guarda la riga di stato: probabilmente aspetta il limite di velocità del source, e dice fino a
-quando. Gli import di GitHub aspettano al massimo un'ora alla volta. Il log sulla pagina dell'import, o
+Guarda la riga di stato: probabilmente attende il limite di velocità del source, e dice fino a
+quando. Gli import di GitHub attendono al massimo un'ora alla volta. Il log sulla pagina dell'import, o
 `journalctl -u buggywuggy`, mostra cosa ha fatto l'ultima volta.
 
 **Gli allegati di un import da GitHub non sono stati copiati.**
 GitHub fornisce i file solo dei repository privati a un browser connesso. I testi mantengono i collegamenti ai file originali; il log elenca ogni file che non è stato copiato.
 
-**Un import è "Interruppo".**
-BuggyWuggy è stato fermato mentre l'import era in corso. Usa **Ripeti**: ciò che è già stato importato viene
-saltato.
+**Un import è "Interruppto".**
+BuggyWuggy è stato fermato mentre l'import era in corso. Usa **Ripeti**: ciò che è già stato importato viene saltato.
 
 **Ho perso il token di configurazione.**
 Riavvia BuggyWuggy. Finché non è stato creato un amministratore, un nuovo token viene scritto nel
 log ad ogni avvio. Oppure imposta `BUGGYWUGGY_SETUP_TOKEN`.
 
 **L'accesso funziona, ma ogni modifica fallisce con "403 Forbidden".**
-Il browser deve restituire il cookie `XSRF-TOKEN` come intestazione. Questo fallisce quando un proxy elimina i cookie o le intestazioni, o quando BuggyWuggy è raggiungibile tramite diversi nomi host. Assicurati che gli utenti usino sempre un URL, e che il proxy passi i cookie senza modifiche.
+Il browser deve inviare di nuovo il cookie `XSRF-TOKEN` come header. Questo fallisce quando un proxy elimina i cookie o gli header, o quando BuggyWuggy è raggiungibile tramite diversi nomi host. Assicurati che gli utenti usino sempre un URL, e che il proxy passi i cookie invariati.
 
-**Gli utenti vengono disconnessi immediatamente dietro HTTPS, o non possono accedere tramite HTTP normale.**
+**Gli utenti vengono disconnessi immediatamente dietro HTTPS, o non possono accedere su HTTP normale.**
 `BUGGYWUGGY_SECURE_COOKIES=true` funziona solo su HTTPS. Usa `false` per installazioni di test su HTTP normale.
 
 **"Too many failed login attempts".**
