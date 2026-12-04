@@ -1796,6 +1796,11 @@ lost.
 A new installation without keys: generate them with `java -jar buggywuggy.jar secrets generate`
 and give them as described in [Keys for secrets](#keys-for-secrets).
 
+**On Kubernetes: "Invalid value '${BUGGYWUGGY_PORT:8080}' for configuration property 'server.port'".**
+Kubernetes gives every pod variables for each Service in its namespace; for a Service named
+`buggywuggy` one of them is `BUGGYWUGGY_PORT=tcp://…`, which BuggyWuggy reads as its port. Set
+`enableServiceLinks: false` in the pod spec, as the [examples](#running-on-kubernetes) do.
+
 **No e-mails arrive.**
 Open **Administration → E-mail**. If it says that sending mail is not configured, set
 `buggywuggy.mail.host` and restart. Otherwise use **Send test mail**: an error message from the

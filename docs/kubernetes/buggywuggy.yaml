@@ -49,6 +49,9 @@ spec:
       labels:
         app: buggywuggy
     spec:
+      # No BUGGYWUGGY_PORT=tcp://… and the like from Kubernetes for the Service "buggywuggy":
+      # BUGGYWUGGY_PORT is the port setting of BuggyWuggy.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
