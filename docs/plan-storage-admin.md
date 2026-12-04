@@ -1,6 +1,6 @@
 # Plan: Administration → Storage
 
-Status: proposal (2026-12-03). Branch: to be made (`plan/storage-admin`, on top of
+Status: decided (2026-12-04), to be built. Branch: `plan/storage-admin` (on top of
 `plan/container-image`). Step 3 of 4 (see [plan-env-config.md](plan-env-config.md) and
 [plan-s3-storage.md](plan-s3-storage.md)).
 
@@ -130,16 +130,14 @@ All for administrators (*Administer BuggyWuggy*).
 - Try script: `scripts/seed/storage-admin.sh` (attachments on disk) with `scripts/try-garage.sh`
   for the target; checklist `docs/checklists/storage-admin.md`.
 
-## Open
+## Decided (2026-12-04)
 
-1. **A fourth key** (`BUGGYWUGGY_STORAGE_KEY`) for the S3 secret, or reuse one of the three?
-   Proposed: a fourth, so each kind of secret can be reset on its own.
-2. **Restore keeps the storage settings** of the current installation (proposed above), also
-   when the backup comes from the same installation. Agreed?
-3. **Store type fixed in the environment** (Kubernetes): how to move then? Proposed: the page
-   can still *copy* the attachments to the target given in the environment as
-   `BUGGYWUGGY_S3_*` while `BUGGYWUGGY_ATTACHMENT_STORAGE` is still `file`, and then tells the
-   administrator to set `BUGGYWUGGY_ATTACHMENT_STORAGE=s3` and restart. Or leave this to
-   `aws s3 sync` and the documentation.
-4. **Removing old copies**: only by hand (proposed), or automatically after some days?
-5. **Moving back** from S3 to disk: needed now, or only file → S3 for a start?
+1. A fourth key for secrets, **storage** (`BUGGYWUGGY_STORAGE_KEY`), for the S3 secret set on
+   this page.
+2. A restore keeps the storage settings of the installation it restores on, always.
+3. When the store type is fixed in the environment, the page does not move attachments: *Move*
+   is disabled with a "?", and installation.md documents the move by hand (copy with
+   `aws s3 sync` or `rclone` while BuggyWuggy is stopped, the object names are the file names;
+   then set `BUGGYWUGGY_ATTACHMENT_STORAGE=s3`, start, and run *Check the attachments*).
+4. Old copies are removed only by the administrator (*Remove the old copies*).
+5. Moving works both ways from the start: disk → S3 and S3 → disk.
