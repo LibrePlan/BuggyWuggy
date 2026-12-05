@@ -1,6 +1,6 @@
 # Plan: migrating a whole server, project by project
 
-Status: built (2026-12-05), for 3.7.0. Manual test: [checklists/server-import.md](checklists/server-import.md).
+Status: done, released in 3.7.0 (2026-12-05). Browser-tested against a throwaway MantisBT with 58 projects; checklist: [checklists/server-import.md](checklists/server-import.md).
 Branch: `plan/server-import`.
 
 ## Why
