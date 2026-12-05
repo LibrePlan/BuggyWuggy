@@ -52,19 +52,28 @@ public class LicensePricing {
     public record Country(String code, String name, String dialCode) {
     }
 
-    /** The price of a Big Mac in one country, in its own currency. */
-    record BigMac(String currency, BigDecimal localPrice, LocalDate date) {
+    /** The currency of the donations on Open Collective: what {@link Quote#donationAmount} is in. */
+    public static final String DONATION_CURRENCY = "EUR";
+
+    /**
+     * The price of a Big Mac in one country, in its own currency; {@code dollarExchange}: units of
+     * that currency per US dollar on the day of the survey (null when unknown).
+     */
+    record BigMac(String currency, BigDecimal localPrice, BigDecimal dollarExchange, LocalDate date) {
     }
 
     /**
      * A price for {@code users} users: {@code pricePerUserMonth} and {@code yearlyTotal} in
      * {@code currency}. {@code bigMacPrice} / {@code referenceBigMacPrice}: the Big Mac prices
-     * the price is based on (null when the factor is 1).
+     * the price is based on (null when the factor is 1). {@code donationAmount}: the yearly total
+     * in {@value #DONATION_CURRENCY}, what the donation on Open Collective is (it takes one
+     * currency): 7 € × the dollar price of a Big Mac in the country / the dollar price in the
+     * Netherlands, per user per month, with the exchange rates of the survey.
      */
     public record Quote(String countryCode, String countryName, String currency, String currencyName,
             BigDecimal pricePerUserMonth, int users, BigDecimal yearlyTotal, BigDecimal basePricePerUserEur,
             @ApiNullable BigDecimal bigMacPrice, @ApiNullable BigDecimal referenceBigMacPrice,
-            @ApiNullable LocalDate indexDate) {
+            @ApiNullable LocalDate indexDate, String donationCurrency, BigDecimal donationAmount) {
     }
 
     private final List<Country> countries;
@@ -95,11 +104,19 @@ public class LicensePricing {
         BigMac reference = index.get(REFERENCE);
         BigMac local = bigMacOf(country.code());
         if (reference == null || local == null) {
-            return quote(country, "EUR", PRICE_PER_USER_EUR, users, null, null, null);
+            return quote(country, "EUR", PRICE_PER_USER_EUR, users, null, null, null, PRICE_PER_USER_EUR);
         }
         BigDecimal price = PRICE_PER_USER_EUR.multiply(local.localPrice())
                 .divide(reference.localPrice(), 10, RoundingMode.HALF_UP);
-        return quote(country, local.currency(), price, users, local.localPrice(), reference.localPrice(), local.date());
+        BigDecimal eur = PRICE_PER_USER_EUR;
+        if (local.dollarExchange() != null && reference.dollarExchange() != null) {
+            BigDecimal localDollars = local.localPrice().divide(local.dollarExchange(), 10, RoundingMode.HALF_UP);
+            BigDecimal referenceDollars = reference.localPrice().divide(reference.dollarExchange(), 10,
+                    RoundingMode.HALF_UP);
+            eur = PRICE_PER_USER_EUR.multiply(localDollars).divide(referenceDollars, 10, RoundingMode.HALF_UP);
+        }
+        return quote(country, local.currency(), price, users, local.localPrice(), reference.localPrice(), local.date(),
+                eur);
     }
 
     private BigMac bigMacOf(String code) {
@@ -126,7 +143,7 @@ public class LicensePricing {
     }
 
     private static Quote quote(Country country, String currencyCode, BigDecimal price, int users,
-            BigDecimal bigMac, BigDecimal reference, LocalDate date) {
+            BigDecimal bigMac, BigDecimal reference, LocalDate date, BigDecimal eurPerUser) {
         int digits = 2;
         String name = currencyCode;
         try {
@@ -138,8 +155,11 @@ public class LicensePricing {
         }
         BigDecimal perUser = price.setScale(digits, RoundingMode.HALF_UP);
         BigDecimal yearly = perUser.multiply(BigDecimal.valueOf(users)).multiply(BigDecimal.valueOf(12));
+        // In euros the same per-user rounding, so a Dutch quote is 7.00 € per user in both.
+        BigDecimal donation = eurPerUser.setScale(2, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(users))
+                .multiply(BigDecimal.valueOf(12));
         return new Quote(country.code(), country.name(), currencyCode, name, perUser, users, yearly,
-                PRICE_PER_USER_EUR, bigMac, reference, date);
+                PRICE_PER_USER_EUR, bigMac, reference, date, DONATION_CURRENCY, donation);
     }
 
     private static List<Country> loadCountries(JsonMapper json) {
@@ -169,6 +189,7 @@ public class LicensePricing {
             int iso = header.indexOf("iso_a3");
             int currency = header.indexOf("currency_code");
             int price = header.indexOf("local_price");
+            int exchange = header.indexOf("dollar_ex");
             int date = header.indexOf("date");
             Map<String, BigMac> all = new HashMap<>();
             LocalDate newest = null;
@@ -177,7 +198,13 @@ public class LicensePricing {
                 if (fields.length != header.size() || fields[price].isBlank()) {
                     continue;
                 }
-                BigMac row = new BigMac(fields[currency], new BigDecimal(fields[price]), LocalDate.parse(fields[date]));
+                BigDecimal dollarExchange = exchange < 0 || fields[exchange].isBlank() ? null
+                        : new BigDecimal(fields[exchange]);
+                if (dollarExchange != null && dollarExchange.signum() <= 0) {
+                    dollarExchange = null;
+                }
+                BigMac row = new BigMac(fields[currency], new BigDecimal(fields[price]), dollarExchange,
+                        LocalDate.parse(fields[date]));
                 if (row.localPrice().signum() <= 0) {
                     continue;
                 }

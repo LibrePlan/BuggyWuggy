@@ -1199,8 +1199,8 @@
     "freedom": "BuggyWuggy is open source software: je mag het gebruiken, bestuderen, aanpassen en delen onder de GNU Affero General Public License. Die vrijheid betekent niet dat het maken ervan niets kost.",
     "people": "Aan BuggyWuggy werken echte mensen. Ze schrijven en beoordelen de code, lossen bugs op, beantwoorden vragen en houden het veilig en bij de tijd, vaak in hun eigen tijd.",
     "continuity": "Je donatie houdt het project gaande en maakt nieuwe functies mogelijk.",
-    "request": "Offerte aanvragen",
-    "loginAsAdmin": "Log in als beheerder van BuggyWuggy om de voorgestelde jaarlijkse bijdrage voor je organisatie te zien en een offerte aan te vragen.",
+    "request": "Doneren",
+    "loginAsAdmin": "Log in als beheerder van BuggyWuggy om de voorgestelde jaarlijkse bijdrage voor je organisatie te zien en te doneren via Open Collective.",
     "comicAlt": "xkcd 2347, Dependency: alle moderne digitale infrastructuur rust op een project dat een willekeurig iemand in Nebraska sinds 2003 ondankbaar onderhoudt.",
     "comicAttribution": "<work>“Dependency” (xkcd 2347)</work> door Randall Munroe, onder de licentie <license>CC BY-NC 2.5</license>.",
     "status": {
@@ -1210,7 +1210,8 @@
       },
       "active": {
         "title": "Actieve supporter",
-        "text": "Bedankt voor je steun aan BuggyWuggy! We houden van je."
+        "text": "Bedankt voor je steun aan BuggyWuggy! We houden van je.",
+        "supporter": "Bedankt, {{company}}, voor je steun aan BuggyWuggy! We houden van je."
       },
       "expired": {
         "title": "Steun verlopen",
@@ -1224,14 +1225,11 @@
     "thanks": "Bedankt voor je steun aan BuggyWuggy!",
     "validUntil": "De donatiecode is geldig tot {{date}}.",
     "attribution": "De prijzen zijn gebaseerd op de Big Mac-index van The Economist (brongegevens onder de licentie CC BY 4.0).",
-    "challenge": "Challenge:",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
     "requested": "Aangevraagd",
     "yearlyTotal": "Per jaar",
     "quotation": {
-      "title": "Offerte aanvragen",
-      "intro": "Kies je land en het aantal gebruikers om de voorgestelde jaarlijkse bijdrage te zien. Die volgt de kosten van levensonderhoud in je land, gemeten met de Big Mac-index. Verstuur de aanvraag, dan hoor je van ons met een factuur en een donatiecode.",
       "country": "Land",
       "countryPlaceholder": "Typ om te zoeken",
       "users": "Aantal gebruikers",
@@ -1239,26 +1237,19 @@
       "company": "Bedrijfsnaam",
       "contact": "Naam contactpersoon",
       "email": "E-mailadres contactpersoon",
-      "phone": "Telefoonnummer contactpersoon",
-      "send": "Offerteaanvraag per e-mail versturen"
+      "phone": "Telefoonnummer contactpersoon"
     },
     "quote": {
       "perUser": "{{price}} per gebruiker per maand",
       "yearly_one": "{{amount}} per jaar voor {{count}} gebruiker",
       "yearly_other": "{{amount}} per jaar voor {{count}} gebruikers",
       "calculation": "{{base}} per gebruiker per maand in Nederland × de prijs van een Big Mac in {{country}} ({{bigMac}}) / in Nederland ({{reference}}), Big Mac-index van {{date}}.",
-      "noIndex": "{{base}} per gebruiker per maand: de Big Mac-index heeft geen prijs voor dit land."
-    },
-    "sent": {
-      "title": "Offerteaanvraag verstuurd",
-      "text": "Je aanvraag is verstuurd naar {{to}}. Je krijgt een donatiecode voor de challenge hieronder.",
-      "queuedTitle": "BuggyWuggy kan nog geen mail versturen",
-      "queued": "De aanvraag wacht tot mail is ingesteld (Beheer → E-mail). Je kunt hem ook zelf versturen naar {{to}}:",
-      "mailto": "In je mailprogramma openen"
+      "noIndex": "{{base}} per gebruiker per maand: de Big Mac-index heeft geen prijs voor dit land.",
+      "donation": "Op Open Collective: {{amount}} per jaar"
     },
     "activate": {
       "title": "Donatiecode invullen",
-      "intro": "Vul de donatiecode in die je kreeg voor een van de challenges hieronder. De loginpagina toont deze installatie dan als actieve supporter tot de donatiecode verloopt.",
+      "intro": "Vul een donatiecode met de hand in, bijvoorbeeld als deze installatie de donatiesite niet kan bereiken. Codes van offerteaanvragen van voor Open Collective werken ook. Het loginscherm toont deze installatie dan als actieve supporter tot de donatiecode verloopt.",
       "code": "Donatiecode",
       "submit": "Activeren"
     },
@@ -1266,7 +1257,38 @@
     "unlicensedText": "Open source draait om vrijheid, niet om de prijs: BuggyWuggy ontwikkelen en ondersteunen kost tijd. Steun het project met een jaarlijkse donatie.",
     "expired": "De steun van deze BuggyWuggy-installatie is verlopen",
     "expiredText": "Verleng je jaarlijkse bijdrage om de ontwikkeling van BuggyWuggy te blijven steunen.",
-    "requestQuotation": "Offerte aanvragen"
+    "donate": "Doneren",
+    "supporter": "Ondersteund door {{company}}.",
+    "returned": {
+      "title": "Bedankt voor je donatie!",
+      "text": "Zodra de donatie betaald is, haalt BuggyWuggy de donatiecode zelf op; dat duurt meestal een paar minuten. Je hoeft niet op deze pagina te blijven."
+    },
+    "donation": {
+      "title": "Doneren via Open Collective",
+      "intro": "Kies je land en het aantal gebruikers om de voorgestelde jaarlijkse bijdrage te zien. Die volgt de kosten van levensonderhoud in je land, gemeten met de Big Mac-index. De donatie gaat naar het BuggyWuggy-collectief op Open Collective, dat publiceert wat er binnenkomt en waaraan het wordt besteed.",
+      "optional": "Optioneel: met een bedrijfsnaam bedankt het loginscherm van deze installatie je organisatie bij naam; contactgegevens helpen het project om je over de donatie te bereiken. Laat ze leeg om anoniem te doneren.",
+      "companyHelp": "Alleen getoond op het loginscherm van deze installatie.",
+      "emailInvalid": "Geen geldig e-mailadres",
+      "chooseCountry": "Kies eerst een land.",
+      "start": "Doneren via Open Collective",
+      "how": "De knop opent {{site}}, dat je doorstuurt naar Open Collective met het bedrag en een referentie van deze installatie. Daarna kom je hier terug, en BuggyWuggy haalt de donatiecode zelf op."
+    },
+    "requests": {
+      "title": "Gestarte donaties",
+      "intro": "BuggyWuggy zoekt de donatiecode van deze donaties zelf op, tot 30 dagen na de start, en voor het einde van een code naar de verlenging.",
+      "introNoFetch": "Deze installatie haalt geen donatiecodes op (BUGGYWUGGY_DONATION_CODE_FETCH): vul de code hieronder met de hand in.",
+      "reference": "Referentie",
+      "state": "Status",
+      "quotation": "Offerteaanvraag van voor Open Collective",
+      "notReturned": "Nog niet terug van Open Collective",
+      "returned": "Terug van Open Collective op {{date}}",
+      "lastFetch": "Laatst gecontroleerd op {{date}}: {{result}}",
+      "again": "Verder op Open Collective",
+      "codeLink": "Toon de code op de donatiesite",
+      "check": "Nu controleren",
+      "fetchOff": "Het ophalen van donatiecodes staat uit (BUGGYWUGGY_DONATION_CODE_FETCH=false).",
+      "manual": "Kan deze installatie het internet niet bereiken? Open na betaling op een andere computer {{site}}/codes/ gevolgd door de referentie, of mail de referentie naar {{to}}, en vul de code hieronder in."
+    }
   },
   "twoFactor": {
     "title": "Tweestapsverificatie instellen",
@@ -1295,25 +1317,19 @@
     "type": {
       "COMPLIMENT": "Compliment",
       "BUG": "Bugmelding",
-      "FEATURE": "Wens voor een functie",
-      "SERVICE": "Serviceaanvraag",
-      "TRAINING": "Trainingsaanvraag"
+      "FEATURE": "Wens voor een functie"
     },
     "subject": "Onderwerp",
     "subjectPlaceholder": {
       "COMPLIMENT": "Wat vind je goed?",
       "BUG": "Wat gaat er mis, in een paar woorden",
-      "FEATURE": "Wat zou je willen dat BuggyWuggy doet?",
-      "SERVICE": "Wat kunnen we voor je doen?",
-      "TRAINING": "Wat zou je willen leren?"
+      "FEATURE": "Wat zou je willen dat BuggyWuggy doet?"
     },
     "message": "Bericht",
     "messageHelp": {
       "COMPLIMENT": "Vertel wat goed voor je werkt: dan kunnen we het zo houden.",
       "BUG": "Wat deed je, wat verwachtte je, en wat gebeurde er in plaats daarvan? Stappen om het na te doen helpen het meest.",
-      "FEATURE": "Wat wil je bereiken, en waarom? Een beschrijving van het probleem helpt meer dan een oplossing.",
-      "SERVICE": "Waarmee heb je hulp nodig, zoals BuggyWuggy installeren, upgraden, migreren of configureren? Vertel over je situatie en wanneer je het nodig hebt.",
-      "TRAINING": "Voor wie is de training (gebruikers, beheerders), voor hoeveel mensen, en over welke onderwerpen? Zeg of je online of op locatie de voorkeur geeft."
+      "FEATURE": "Wat wil je bereiken, en waarom? Een beschrijving van het probleem helpt meer dan een oplossing."
     },
     "privacy": "Met je bericht mee gaan: je naam, gebruikersnaam en e-mailadres, het adres en de versie van deze BuggyWuggy, en de donatie van je organisatie.",
     "send": "Feedback versturen",
@@ -1337,7 +1353,8 @@
       "title": "Nog niet verstuurd",
       "text": "Deze BuggyWuggy kan nog geen e-mail versturen: je feedback staat in de wachtrij en gaat de deur uit zodra een beheerder e-mail instelt. Om hem nu te versturen, gebruik je eigen mailprogramma, naar {{to}}:",
       "mailto": "In je mailprogramma openen"
-    }
+    },
+    "supportHint": "Op zoek naar betaalde hulp bij installeren, migreren of training? Dat is geen feedback, zie"
   },
   "help": {
     "title": "Help bij BuggyWuggy",
@@ -1363,7 +1380,8 @@
     "untranslated": "nog niet vertaald, getoond in het Engels",
     "outdated": "vertaald van een oudere Engelse versie; de Engelse tekst kan meer zeggen",
     "readEnglish": "De Engelse versie lezen",
-    "machine": "machinaal vertaald en nog niet door een mens nagekeken; verbeteringen zijn welkom"
+    "machine": "machinaal vertaald en nog niet door een mens nagekeken; verbeteringen zijn welkom",
+    "support": "Support en training"
   },
   "about": {
     "tagline": "Open source, self-hosted issuetracker",
@@ -2067,5 +2085,41 @@
   },
   "language": {
     "menu": "Taal"
+  },
+  "support": {
+    "type": {
+      "SERVICE": "Serviceaanvraag",
+      "TRAINING": "Trainingsaanvraag"
+    },
+    "subjectPlaceholder": {
+      "SERVICE": "Wat kunnen we voor je doen?",
+      "TRAINING": "Wat zou je willen leren?"
+    },
+    "messageHelp": {
+      "SERVICE": "Waarmee heb je hulp nodig, zoals BuggyWuggy installeren, upgraden, migreren of configureren? Vertel over je situatie en wanneer je het nodig hebt.",
+      "TRAINING": "Voor wie is de training (gebruikers, beheerders), voor hoeveel mensen, en over welke onderwerpen? Zeg of je online of op locatie de voorkeur geeft."
+    },
+    "title": "Support en training",
+    "offeredBy": "Aangeboden door Coderial BV",
+    "intro": "Coderial BV, de commerciële partij achter BuggyWuggy, biedt betaalde diensten (BuggyWuggy installeren, upgraden, migreren en configureren) en training voor gebruikers en beheerders. Je aanvraag gaat naar {{to}}, met je naam en e-mailadres, zodat Coderial je kan antwoorden.",
+    "separate": "Dit staat los van donaties: elke gebruiker kan diensten en training aanvragen, of je organisatie nu doneert of niet.",
+    "demo": "Het gedeelde account van deze demo kan geen aanvragen versturen.",
+    "typeLabel": "Wat heb je nodig?",
+    "subject": "Onderwerp",
+    "message": "Bericht",
+    "organisation": "Organisatie",
+    "phone": "Telefoonnummer",
+    "privacy": "Meegestuurd met je aanvraag: je naam, gebruikersnaam en e-mailadres, en het adres en de versie van deze BuggyWuggy.",
+    "send": "Aanvraag versturen",
+    "sent": {
+      "title": "Aanvraag verstuurd",
+      "text": "Je aanvraag is naar {{to}} gegaan. Coderial BV neemt contact met je op."
+    },
+    "more": "Nog een aanvraag versturen",
+    "manual": {
+      "title": "Nog niet verstuurd",
+      "text": "Deze BuggyWuggy kan nog geen e-mail versturen: je aanvraag staat in de wachtrij en gaat weg zodra een beheerder e-mail instelt. Verstuur hem nu met je eigen mailprogramma, naar {{to}}:",
+      "mailto": "Openen in je mailprogramma"
+    }
   }
 }

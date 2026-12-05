@@ -1209,8 +1209,8 @@
     "freedom": "BuggyWuggy è un software libero. Libero come in libertà, non come gratuitamente: è possibile utilizzare, studiare, cambiare e condividerlo sotto la GNU Affero General Public License. Questa libertà non significa che non costi niente.",
     "people": "La gente reale lavora su BuggyWuggy. Scrivono e recensiscono il codice, correggono bug, rispondono alle domande e lo tengono sicuro e aggiornato, spesso nel proprio tempo.",
     "continuity": "La vostra donazione mantiene il progetto in corso e rende possibili nuove funzionalità.",
-    "request": "Richiedi una quotazione",
-    "loginAsAdmin": "Accedi come amministratore BuggyWuggy per visualizzare il contributo annuo consigliato per la tua organizzazione e richiedere una quotazione.",
+    "request": "Dona",
+    "loginAsAdmin": "Accedi come amministratore di BuggyWuggy per vedere il contributo annuale suggerito per la tua organizzazione e donare tramite Open Collective.",
     "comicAlt": "xkcd 2347, Dipendenza: tutta l'infrastruttura digitale moderna poggia su un progetto che alcune persone casuali in Nebraska è stato ingrato mantenendo dal 2003.",
     "comicAttribution": "<work> \"Dependency\" (xkcd 2347)</work> di Randall Munroe, sotto licenza <license>CC BY-NC 2.5</license>.",
     "status": {
@@ -1220,7 +1220,8 @@
       },
       "active": {
         "title": "Supporto attivo",
-        "text": "Grazie per aver sostenuto BuggyWuggy! Ti vogliamo bene."
+        "text": "Grazie per aver sostenuto BuggyWuggy! Ti vogliamo bene.",
+        "supporter": "Grazie, {{company}}, per sostenere BuggyWuggy! Ti vogliamo bene."
       },
       "expired": {
         "title": "Sostegno scaduto",
@@ -1234,14 +1235,11 @@
     "thanks": "Grazie per aver sostenuto BuggyWuggy!",
     "validUntil": "Il codice di donazione è valido fino a {{date}}.",
     "attribution": "I prezzi si basano sull'indice Big Mac di The Economist (dati delle risorse sotto licenza CC BY 4.0).",
-    "challenge": "Sfida:",
     "copy": "Copia",
     "copied": "Affrontato",
     "requested": "Richiesta",
     "yearlyTotal": "Per anno",
     "quotation": {
-      "title": "Richiedi una quotazione",
-      "intro": "Scegli il tuo paese e il numero di utenti per vedere il contributo annuale suggerito. Segue il costo della vita nel vostro paese, misurato dall'indice Big Mac. Inviate la richiesta e riceverete da noi una fattura e un codice di donazione.",
       "country": "Paese",
       "countryPlaceholder": "Tipo di ricerca",
       "users": "Numero di utenti",
@@ -1249,8 +1247,7 @@
       "company": "Nome della Società",
       "contact": "Nome del contatto",
       "email": "Contatto e-mail",
-      "phone": "Numero di telefono di contatto",
-      "send": "Invia richiesta di preventivo e-mail"
+      "phone": "Numero di telefono di contatto"
     },
     "quote": {
       "perUser": "{{price}} per utente al mese",
@@ -1258,18 +1255,12 @@
       "yearly_other": "{{amount}} all’anno per {{count}} utenti",
       "yearly_many": "{{amount}} all’anno per {{count}} utenti",
       "calculation": "{{base}} per utente al mese nei Paesi Bassi × il prezzo di un Big Mac in {{country}} ({{bigMac}}) / nei Paesi Bassi ({{reference}}), Big Mac indice di {{date}}.",
-      "noIndex": "{{base}} per utente al mese: l'indice Big Mac non ha prezzo per questo paese."
-    },
-    "sent": {
-      "title": "Richiesta preventivo inviata",
-      "text": "La vostra richiesta è stata inviata a {{to}}. Riceverai un codice di donazione per la sfida qui sotto.",
-      "queuedTitle": "BuggyWuggy non può ancora inviare la posta",
-      "queued": "La richiesta aspetta fino a quando la posta è configurata (amministrazione → E-mail). Puoi anche inviarlo a {{to}}:",
-      "mailto": "Aprilo nel tuo programma di posta"
+      "noIndex": "{{base}} per utente al mese: l'indice Big Mac non ha prezzo per questo paese.",
+      "donation": "Su Open Collective: {{amount}} all'anno"
     },
     "activate": {
       "title": "Inserisci il codice di donazione",
-      "intro": "Inserisci il codice di donazione che hai ricevuto per una delle sfide seguenti. La pagina di login mostra quindi questa installazione come supporter attivo fino alla scadenza del codice donazione.",
+      "intro": "Inserisci un codice di donazione a mano, ad esempio quando questa installazione non raggiunge il sito delle donazioni. Funzionano anche i codici delle richieste di preventivo di prima di Open Collective. La pagina di accesso mostra allora questa installazione come sostenitore attivo fino alla scadenza del codice di donazione.",
       "code": "Codice di donazione",
       "submit": "Attivare"
     },
@@ -1277,7 +1268,38 @@
     "unlicensedText": "Il software libero riguarda la libertà, non il prezzo: lo sviluppo e il supporto BuggyWuggy richiede tempo. Si prega di sostenere il progetto con una donazione annuale.",
     "expired": "Il supporto di questa installazione BuggyWuggy è scaduto",
     "expiredText": "Rinnova il tuo contributo annuale per continuare a sostenere lo sviluppo BuggyWuggy.",
-    "requestQuotation": "Richiedi una quotazione"
+    "donate": "Dona",
+    "supporter": "Sostenuto da {{company}}.",
+    "returned": {
+      "title": "Grazie per la tua donazione!",
+      "text": "Appena la donazione è pagata, BuggyWuggy recupera da solo il codice di donazione; di solito ci vogliono pochi minuti. Non devi restare su questa pagina."
+    },
+    "donation": {
+      "title": "Dona tramite Open Collective",
+      "intro": "Scegli il tuo paese e il numero di utenti per vedere il contributo annuale suggerito. Segue il costo della vita nel tuo paese, misurato con l'indice Big Mac. La donazione va al collettivo BuggyWuggy su Open Collective, che pubblica cosa entra e come viene speso.",
+      "optional": "Facoltativo: con il nome di un'azienda, la pagina di accesso di questa installazione ringrazia la tua organizzazione per nome; i dati di contatto aiutano il progetto a raggiungerti riguardo alla donazione. Lasciali vuoti per donare in forma anonima.",
+      "companyHelp": "Mostrato solo sulla pagina di accesso di questa installazione.",
+      "emailInvalid": "Indirizzo e-mail non valido",
+      "chooseCountry": "Scegli prima un paese.",
+      "start": "Dona tramite Open Collective",
+      "how": "Il pulsante apre {{site}}, che ti porta a Open Collective con l'importo e un riferimento di questa installazione. Dopo torni qui, e BuggyWuggy recupera da solo il codice di donazione."
+    },
+    "requests": {
+      "title": "Donazioni avviate",
+      "intro": "BuggyWuggy cerca da solo il codice di queste donazioni, per 30 giorni dopo l'avvio, e prima della scadenza di un codice per il suo rinnovo.",
+      "introNoFetch": "Questa installazione non recupera i codici di donazione (BUGGYWUGGY_DONATION_CODE_FETCH): inserisci il codice a mano qui sotto.",
+      "reference": "Riferimento",
+      "state": "Stato",
+      "quotation": "Richiesta di preventivo di prima di Open Collective",
+      "notReturned": "Non ancora tornato da Open Collective",
+      "returned": "Tornato da Open Collective il {{date}}",
+      "lastFetch": "Ultimo controllo il {{date}}: {{result}}",
+      "again": "Continua su Open Collective",
+      "codeLink": "Mostra il codice sul sito delle donazioni",
+      "check": "Controlla ora",
+      "fetchOff": "Il recupero dei codici di donazione è disattivato (BUGGYWUGGY_DONATION_CODE_FETCH=false).",
+      "manual": "Questa installazione non raggiunge internet? Dopo il pagamento apri su un altro computer {{site}}/codes/ seguito dal riferimento, oppure invia il riferimento a {{to}}, e inserisci il codice qui sotto."
+    }
   },
   "twoFactor": {
     "title": "Impostare il login di due fattori",
@@ -1306,25 +1328,19 @@
     "type": {
       "COMPLIMENT": "Complimenti",
       "BUG": "Rapporto di bug",
-      "FEATURE": "Richiesta caratteristica",
-      "SERVICE": "Richiesta di servizio",
-      "TRAINING": "Richiesta di formazione"
+      "FEATURE": "Richiesta caratteristica"
     },
     "subject": "Oggetto",
     "subjectPlaceholder": {
       "COMPLIMENT": "Cosa ti piace?",
       "BUG": "Che cosa va storto, in poche parole",
-      "FEATURE": "Cosa vorresti fare BuggyWuggy?",
-      "SERVICE": "Cosa possiamo fare per te?",
-      "TRAINING": "Cosa vorresti imparare?"
+      "FEATURE": "Cosa vorresti fare BuggyWuggy?"
     },
     "message": "Messaggio",
     "messageHelp": {
       "COMPLIMENT": "Dicci cosa funziona bene per te: ci aiuta a mantenerlo così.",
       "BUG": "Cos'hai fatto, cosa ti aspettavi, e cos'è successo invece? I passaggi per riprodurlo aiutano di più.",
-      "FEATURE": "Cosa vuoi ottenere, e perché? Una descrizione del problema aiuta più di una soluzione.",
-      "SERVICE": "Cosa ti serve aiuto, come l'installazione, l'aggiornamento, la migrazione o la configurazione BuggyWuggy? Raccontaci della tua situazione e quando ne hai bisogno.",
-      "TRAINING": "Chi è la formazione per (utenti, amministratori), quante persone, e quali argomenti? Di' se preferisci online o sul sito."
+      "FEATURE": "Cosa vuoi ottenere, e perché? Una descrizione del problema aiuta più di una soluzione."
     },
     "privacy": "Invia il tuo messaggio: nome, nome utente e indirizzo e-mail, indirizzo e versione di questo BuggyWuggy, e la donazione della tua organizzazione.",
     "send": "Invia feedback",
@@ -1348,7 +1364,8 @@
       "title": "Non ancora inviato",
       "text": "Questo BuggyWuggy non può ancora inviare e-mail: il tuo feedback è in coda e va fuori una volta che un amministratore configura e-mail. Per inviarlo ora, utilizzare il proprio programma di posta, a {{to}}:",
       "mailto": "Apri nel tuo programma di posta"
-    }
+    },
+    "supportHint": "Cerchi un aiuto a pagamento per installazione, migrazione o formazione? Non è feedback, vedi"
   },
   "help": {
     "title": "BuggyWuggy Aiuto",
@@ -1375,7 +1392,8 @@
     "untranslated": "non ancora tradotto, mostrato in inglese",
     "outdated": "tradotto da una versione inglese precedente; il testo inglese può dire di più",
     "readEnglish": "Leggi la versione inglese",
-    "machine": "tradotto automaticamente e non ancora controllato da una persona; le correzioni sono benvenute"
+    "machine": "tradotto automaticamente e non ancora controllato da una persona; le correzioni sono benvenute",
+    "support": "Supporto e formazione"
   },
   "about": {
     "tagline": "Open source, tracker di emissione self-hosted",
@@ -2084,5 +2102,41 @@
   },
   "language": {
     "menu": "Lingua"
+  },
+  "support": {
+    "type": {
+      "SERVICE": "Richiesta di servizio",
+      "TRAINING": "Richiesta di formazione"
+    },
+    "subjectPlaceholder": {
+      "SERVICE": "Cosa possiamo fare per te?",
+      "TRAINING": "Cosa vorresti imparare?"
+    },
+    "messageHelp": {
+      "SERVICE": "Cosa ti serve aiuto, come l'installazione, l'aggiornamento, la migrazione o la configurazione BuggyWuggy? Raccontaci della tua situazione e quando ne hai bisogno.",
+      "TRAINING": "Chi è la formazione per (utenti, amministratori), quante persone, e quali argomenti? Di' se preferisci online o sul sito."
+    },
+    "title": "Supporto e formazione",
+    "offeredBy": "Offerto da Coderial BV",
+    "intro": "Coderial BV, la parte commerciale dietro BuggyWuggy, offre servizi a pagamento (installare, aggiornare, migrare e configurare BuggyWuggy) e formazione per utenti e amministratori. La tua richiesta va a {{to}}, con il tuo nome e indirizzo e-mail, così Coderial può risponderti.",
+    "separate": "È separato dalle donazioni: ogni utente può chiedere servizi e formazione, che la tua organizzazione doni o no.",
+    "demo": "L'account condiviso di questa demo non può inviare richieste.",
+    "typeLabel": "Di cosa hai bisogno?",
+    "subject": "Oggetto",
+    "message": "Messaggio",
+    "organisation": "Organizzazione",
+    "phone": "Numero di telefono",
+    "privacy": "Inviato con la tua richiesta: il tuo nome, nome utente e indirizzo e-mail, e l'indirizzo e la versione di questo BuggyWuggy.",
+    "send": "Invia richiesta",
+    "sent": {
+      "title": "Richiesta inviata",
+      "text": "La tua richiesta è andata a {{to}}. Coderial BV ti contatterà."
+    },
+    "more": "Invia un'altra richiesta",
+    "manual": {
+      "title": "Non ancora inviato",
+      "text": "Questo BuggyWuggy non può ancora inviare e-mail: la tua richiesta è in coda e partirà appena un amministratore configura l'e-mail. Per inviarla ora, usa il tuo programma di posta, a {{to}}:",
+      "mailto": "Apri nel tuo programma di posta"
+    }
   }
 }

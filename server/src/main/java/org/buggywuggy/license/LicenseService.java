@@ -6,6 +6,7 @@
 package org.buggywuggy.license;
 
 import static org.buggywuggy.common.ApiException.badRequest;
+import static org.buggywuggy.common.ApiException.notFound;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -14,59 +15,63 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
-import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.buggywuggy.common.ApiNullable;
-import org.buggywuggy.common.BuildVersionController;
-import org.buggywuggy.common.BuildVersionController.BuildVersionResponse;
+import org.buggywuggy.language.LanguageService;
 import org.buggywuggy.license.LicensePricing.Quote;
 import org.buggywuggy.mail.HtmlMail;
-import org.buggywuggy.mail.MailAttachment;
 import org.buggywuggy.mail.MailOutbox;
 import org.buggywuggy.mail.MailTransport;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Annual donations that support the project (called licenses in the code and the database). An
- * administrator asks for a quotation: the request is mailed to {@link #SALES} with a new
- * challenge. The signed answer (a donation code, see {@link LicenseCode}) entered by the
- * administrator is valid until the date in the code; while one is valid, the login page shows
- * the installation as an active supporter. A month before it expires, {@link #SALES} is told so,
- * to discuss a renewal.
+ * Annual donations that support the project (called licenses in the code and the database),
+ * through Open Collective (docs/installation.md, "Donation"). An administrator starts a donation:
+ * BuggyWuggy stores a new secret challenge with its public reference ({@link LicenseCode#reference})
+ * and sends the browser to the donation site, which passes on to Open Collective with the
+ * reference as a tag. The signed answer (a donation code, see {@link LicenseCode}) is fetched from
+ * the donation site ({@link DonationSite}) or entered by hand; it is valid until the date in the
+ * code, and while one is valid, the login page shows the installation as an active supporter.
+ * Two weeks before it ends without a new code, the administrators are told so.
+ *
+ * <p>Everything about one donation is logged by {@value #LOG} with its reference, so that one
+ * search in the log tells the whole story.
  */
 @Service
 @Transactional
 public class LicenseService {
 
-    /** Where quotation requests and expiry reminders go. */
-    public static final String SALES = "sales@buggywuggy.org";
+    /** Where to mail the reference when the code does not arrive by itself (the manual route). */
+    public static final String DONATION_ADDRESS = "sales@buggywuggy.org";
 
-    /**
-     * Attached to every mail to {@link #SALES}: the request in a form a program can read
-     * (format {@value #FORMAT}, field "kind" is "quotation" or "renewal").
-     */
-    public static final String ATTACHMENT = "buggywuggy-donation.json";
-    public static final String FORMAT = "buggywuggy-donation/1";
+    /** The logger of the donation flow: INFO every step, DEBUG also the debug pages of the site. */
+    public static final String LOG = "org.buggywuggy.license.donation";
 
-    private static final Logger log = LoggerFactory.getLogger(LicenseService.class);
+    /** How long BuggyWuggy keeps fetching the code of a donation that was started. */
+    static final Duration FETCH_WINDOW = Duration.ofDays(30);
+
+    private static final Logger log = LoggerFactory.getLogger(LOG);
 
     /** Whether this installation supports the project, as the login page shows it. */
     public enum SupportStatus {
@@ -78,33 +83,44 @@ public class LicenseService {
         EXPIRED
     }
 
-    public record LicenseRequestSummary(String challenge, Instant createdAt, String companyName, String currency,
-            BigDecimal yearlyTotal, int users) {
+    /**
+     * A donation that was started, newest first. {@code reference} is null for a quotation
+     * request of before Open Collective; then {@code challenge} identifies it (it was mailed).
+     * {@code lastFetchResult}: what the last attempt to fetch the code gave.
+     */
+    public record DonationRequestSummary(@ApiNullable String reference, @ApiNullable String challenge,
+            Instant createdAt, @ApiNullable String companyName, int users, @ApiNullable String donationCurrency,
+            @ApiNullable BigDecimal donationAmount, @ApiNullable Instant returnedAt, @ApiNullable Instant lastFetchAt,
+            @ApiNullable String lastFetchResult, boolean fetching, @ApiNullable String startUrl) {
     }
 
     /**
-     * {@code validUntil}: the last day of the current license (null without one).
-     * {@code userCount}: active accounts, the default number of users of a quotation.
+     * {@code validUntil}: the last day of the current donation (null without one);
+     * {@code companyName}: as given with that donation. {@code userCount}: active accounts, the
+     * default number of users. {@code codeFetch}: whether BuggyWuggy fetches codes from
+     * {@code donationSite} itself.
      */
-    public record LicenseStatus(boolean licensed, @ApiNullable LocalDate validUntil, int userCount,
-            boolean mailConfigured, String salesAddress, List<LicenseRequestSummary> requests) {
+    public record LicenseStatus(boolean licensed, @ApiNullable LocalDate validUntil, @ApiNullable String companyName,
+            int userCount, boolean mailConfigured, String donationAddress, String donationSite, boolean codeFetch,
+            List<DonationRequestSummary> requests) {
     }
 
-    public record QuotationRequest(
+    /** Company, contact, e-mail and phone are optional: a donation may be anonymous. */
+    public record DonationRequest(
             @NotBlank @Size(max = 2) String country,
             @NotNull @Min(1) @Max(1_000_000) Integer users,
-            @NotBlank @Size(max = 200) String companyName,
-            @NotBlank @Size(max = 200) String contactName,
-            @NotBlank @Email @Size(max = 254) String contactEmail,
-            @Size(max = 50) String contactPhone) {
+            @ApiNullable @Size(max = 200) String companyName,
+            @ApiNullable @Size(max = 200) String contactName,
+            @ApiNullable @Email @Size(max = 254) String contactEmail,
+            @ApiNullable @Size(max = 50) String contactPhone) {
     }
 
-    /**
-     * The request as it was mailed ({@code subject}, {@code text}), so it can also be sent by
-     * hand when BuggyWuggy cannot send mail.
-     */
-    public record QuotationResponse(String challenge, Quote quote, boolean mailConfigured, String to, String subject,
-            String text) {
+    /** {@code startUrl}: where the browser goes to donate (the donation site, then Open Collective). */
+    public record DonationStart(String reference, String startUrl, Quote quote) {
+    }
+
+    /** The return from Open Collective: the reference and the query string as the browser got it. */
+    public record DonationReturn(@NotBlank @Size(max = 40) String reference, @ApiNullable @Size(max = 8000) String query) {
     }
 
     public record ActivateRequest(@NotBlank @Size(max = 200) String code) {
@@ -112,10 +128,13 @@ public class LicenseService {
 
     /**
      * The donation that is valid today, as proof in a feedback mail: the challenge and the
-     * signed donation code (verifiable with the public key), and who donated.
+     * signed donation code (verifiable with the public key), and who donated (may be null).
      */
-    public record Donor(String challenge, String code, LocalDate validUntil, String companyName) {
+    public record Donor(String challenge, String code, LocalDate validUntil, @ApiNullable String companyName) {
     }
+
+    /** What happened to a code: stored (new or longer valid), already known, or refused and why. */
+    public enum CodeOutcome { ACCEPTED, UNCHANGED, NOT_FOR_US, EXPIRED }
 
     private final NamedParameterJdbcTemplate jdbc;
     private final LicensePricing pricing;
@@ -124,12 +143,13 @@ public class LicenseService {
     private final MailTransport transport;
     private final Clock clock;
     private final String baseUrl;
-    private final BuildVersionController version;
-    private final JsonMapper json;
+    private final DonationProperties donation;
+    private final LanguageService languages;
+    private final MessageSource messages;
 
     public LicenseService(NamedParameterJdbcTemplate jdbc, LicensePricing pricing, LicenseCode codes,
             MailOutbox outbox, MailTransport transport, Clock clock, @Value("${buggywuggy.base-url}") String baseUrl,
-            BuildVersionController version, JsonMapper json) {
+            DonationProperties donation, LanguageService languages, MessageSource messages) {
         this.jdbc = jdbc;
         this.pricing = pricing;
         this.codes = codes;
@@ -137,8 +157,9 @@ public class LicenseService {
         this.transport = transport;
         this.clock = clock;
         this.baseUrl = baseUrl;
-        this.version = version;
-        this.json = json;
+        this.donation = donation;
+        this.languages = languages;
+        this.messages = messages;
     }
 
     private LocalDate today() {
@@ -169,6 +190,17 @@ public class LicenseService {
                 .stream().findFirst();
     }
 
+    /** The company of the donation that is valid today, when one was given (for the login page). */
+    @Transactional(readOnly = true)
+    public Optional<String> supporter() {
+        return jdbc.queryForList("""
+                select r.company_name
+                from license l join license_request r on r.challenge = l.challenge
+                where l.valid_until >= :today and r.company_name is not null
+                order by l.valid_until desc, l.id desc
+                limit 1""", Map.of("today", today()), String.class).stream().findFirst();
+    }
+
     @Transactional(readOnly = true)
     public SupportStatus supportStatus() {
         if (validUntil().isPresent()) {
@@ -187,16 +219,33 @@ public class LicenseService {
     @Transactional(readOnly = true)
     public LicenseStatus status() {
         Optional<LocalDate> until = validUntil();
-        List<LicenseRequestSummary> requests = jdbc.query("""
-                select challenge, created_at, company_name, currency, yearly_total, users
+        Instant now = clock.instant();
+        List<DonationRequestSummary> requests = jdbc.query("""
+                select challenge, reference, created_at, company_name, users, donation_currency, donation_amount,
+                       returned_at, last_fetch_at, last_fetch_result, fetch_until
                 from license_request r
-                where not exists (select 1 from license l where l.challenge = r.challenge)
+                where not exists (select 1 from license l where l.challenge = r.challenge and l.code is not null)
                 order by created_at desc
-                limit 5""", Map.of(), (rs, n) -> new LicenseRequestSummary(rs.getString("challenge"),
-                rs.getTimestamp("created_at").toInstant(), rs.getString("company_name"), rs.getString("currency"),
-                rs.getBigDecimal("yearly_total"), rs.getInt("users")));
-        return new LicenseStatus(until.isPresent(), until.orElse(null), userCount(), transport.configured(), SALES,
+                limit 5""", Map.of(), (rs, n) -> {
+                    String reference = rs.getString("reference");
+                    Timestamp fetchUntil = rs.getTimestamp("fetch_until");
+                    BigDecimal amount = rs.getBigDecimal("donation_amount");
+                    return new DonationRequestSummary(reference, reference == null ? rs.getString("challenge") : null,
+                            rs.getTimestamp("created_at").toInstant(), rs.getString("company_name"), rs.getInt("users"),
+                            rs.getString("donation_currency"), amount, instant(rs.getTimestamp("returned_at")),
+                            instant(rs.getTimestamp("last_fetch_at")), rs.getString("last_fetch_result"),
+                            donation.codeFetch() && fetchUntil != null && fetchUntil.toInstant().isAfter(now),
+                            reference == null || amount == null ? null
+                                    : startUrl(reference, amount, rs.getString("donation_currency"),
+                                            rs.getString("company_name")));
+                });
+        return new LicenseStatus(until.isPresent(), until.orElse(null), until.isPresent() ? supporter().orElse(null)
+                : null, userCount(), transport.configured(), DONATION_ADDRESS, donation.site(), donation.codeFetch(),
                 requests);
+    }
+
+    private static Instant instant(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.toInstant();
     }
 
     @Transactional(readOnly = true)
@@ -208,194 +257,215 @@ public class LicenseService {
         return pricing.quote(country, count);
     }
 
-    /** Stores a new challenge and mails the request to {@link #SALES}. */
-    public QuotationResponse requestQuotation(BuggyWuggyPrincipal user, QuotationRequest request) {
+    /**
+     * Starts a donation: a new challenge with its reference, and the address of the donation site
+     * that passes the browser on to Open Collective.
+     */
+    public DonationStart start(BuggyWuggyPrincipal user, DonationRequest request) {
         Quote quote = pricing.quote(request.country(), request.users());
         String challenge = codes.newChallenge();
+        String reference = LicenseCode.reference(challenge);
         Instant now = clock.instant();
-        String phone = request.contactPhone() == null || request.contactPhone().isBlank() ? null
-                : request.contactPhone().strip();
+        String company = blank(request.companyName());
         jdbc.update("""
-                insert into license_request (challenge, created_at, created_by, country_code, users, currency,
-                                             yearly_total, company_name, contact_name, contact_email, contact_phone)
-                values (:challenge, :at, :by, :country, :users, :currency, :total, :company, :contact, :email, :phone)""",
-                new MapSqlParameterSource().addValue("challenge", challenge).addValue("at", Timestamp.from(now))
-                        .addValue("by", user.id()).addValue("country", quote.countryCode())
-                        .addValue("users", quote.users()).addValue("currency", quote.currency())
-                        .addValue("total", quote.yearlyTotal()).addValue("company", request.companyName().strip())
-                        .addValue("contact", request.contactName().strip())
-                        .addValue("email", request.contactEmail().strip()).addValue("phone", phone));
-
-        Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("Challenge", challenge);
-        fields.put("Company", request.companyName().strip());
-        fields.put("Contact", request.contactName().strip());
-        fields.put("E-mail", request.contactEmail().strip());
-        fields.put("Phone", phone == null ? "–" : phone);
-        fields.put("Country", quote.countryName() + " (" + quote.countryCode() + ")");
-        fields.put("Users", String.valueOf(quote.users()));
-        fields.put("Price per user per month", quote.pricePerUserMonth().toPlainString() + " " + quote.currency()
-                + " (" + quote.currencyName() + ")");
-        fields.put("Yearly total", quote.yearlyTotal().toPlainString() + " " + quote.currency());
-        fields.put("Calculation", calculation(quote));
-        fields.put("Installation", baseUrl);
-        fields.put("Requested by", user.getUsername());
-        String subject = "BuggyWuggy quotation request: " + request.companyName().strip();
-        String intro = "A BuggyWuggy administrator asks for a quotation for an annual donation. Answer with a donation "
-                + "code for the challenge below.";
-        Map<String, Object> details = details("quotation", challenge, request.companyName().strip(),
-                request.contactName().strip(), request.contactEmail().strip(), phone, quote.countryCode(),
-                quote.countryName(), quote.users(), quote.currency(), quote.yearlyTotal());
-        details.put("requestedAt", now.truncatedTo(ChronoUnit.SECONDS).toString());
-        details.put("requestedBy", user.getUsername());
-        Map<String, Object> price = new LinkedHashMap<>();
-        price.put("perUserMonth", quote.pricePerUserMonth());
-        price.put("currencyName", quote.currencyName());
-        price.put("basePerUserMonthEur", quote.basePricePerUserEur());
-        price.put("bigMacPrice", quote.bigMacPrice());
-        price.put("referenceBigMacPriceEur", quote.referenceBigMacPrice());
-        price.put("bigMacIndexDate", quote.indexDate() == null ? null : quote.indexDate().toString());
-        price.put("calculation", calculation(quote));
-        details.put("price", price);
-        String text = send(subject, intro, fields, details);
-        return new QuotationResponse(challenge, quote, transport.configured(), SALES, subject, text);
+                insert into license_request (challenge, reference, created_at, created_by, country_code, users,
+                                             currency, yearly_total, donation_currency, donation_amount,
+                                             company_name, contact_name, contact_email, contact_phone, fetch_until)
+                values (:challenge, :reference, :at, :by, :country, :users, :currency, :total, :donationCurrency,
+                        :donationAmount, :company, :contact, :email, :phone, :fetchUntil)""",
+                new MapSqlParameterSource().addValue("challenge", challenge).addValue("reference", reference)
+                        .addValue("at", Timestamp.from(now)).addValue("by", user.id())
+                        .addValue("country", quote.countryCode()).addValue("users", quote.users())
+                        .addValue("currency", quote.currency()).addValue("total", quote.yearlyTotal())
+                        .addValue("donationCurrency", quote.donationCurrency())
+                        .addValue("donationAmount", quote.donationAmount()).addValue("company", company)
+                        .addValue("contact", blank(request.contactName()))
+                        .addValue("email", blank(request.contactEmail()))
+                        .addValue("phone", blank(request.contactPhone()))
+                        .addValue("fetchUntil", Timestamp.from(now.plus(FETCH_WINDOW))));
+        String url = startUrl(reference, quote.donationAmount(), quote.donationCurrency(), company);
+        // Only the first group of the challenge: enough to recognise it, useless to anyone else.
+        log.info("Donation {}: started by {}, challenge {}-…, {} users in {}, {} {} a year ({} {} local), company {}",
+                reference, user.getUsername(), challenge.substring(0, 7), quote.users(), quote.countryCode(),
+                quote.donationAmount().toPlainString(), quote.donationCurrency(), quote.yearlyTotal().toPlainString(),
+                quote.currency(), company == null ? "not given" : "given");
+        log.info("Donation {}: start URL {}", reference, url);
+        return new DonationStart(reference, url, quote);
     }
 
-    static String calculation(Quote quote) {
-        if (quote.bigMacPrice() == null) {
-            return quote.basePricePerUserEur().toPlainString() + " EUR per user per month (no Big Mac index price)";
+    /** The start page of the donation site for a reference, with what it passes to Open Collective. */
+    String startUrl(String reference, BigDecimal amount, String currency, String company) {
+        StringBuilder url = new StringBuilder(donation.site()).append("/start?ref=").append(encode(reference))
+                .append("&amount=").append(amount.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
+                .append("&currency=").append(encode(currency)).append("&interval=year")
+                .append("&return=").append(encode(baseUrl + "/admin/donation"));
+        if (company != null) {
+            url.append("&name=").append(encode(company));
         }
-        return quote.basePricePerUserEur().toPlainString() + " EUR × Big Mac " + quote.bigMacPrice().toPlainString()
-                + " " + quote.currency() + " / Big Mac Netherlands " + quote.referenceBigMacPrice().toPlainString()
-                + " EUR (Big Mac index of " + quote.indexDate() + ")";
+        if (log.isDebugEnabled()) {
+            url.append("&debug=1");
+        }
+        return url.toString();
     }
 
-    /** What every {@value #ATTACHMENT} has; the caller adds what is particular to its kind. */
-    private Map<String, Object> details(String kind, String challenge, String company, String contactName,
-            String contactEmail, String contactPhone, String countryCode, String countryName, int users,
-            String currency, BigDecimal yearlyTotal) {
-        BuildVersionResponse build = version.version();
-        Map<String, Object> contact = new LinkedHashMap<>();
-        contact.put("name", contactName);
-        contact.put("email", contactEmail);
-        contact.put("phone", contactPhone);
-        Map<String, Object> country = new LinkedHashMap<>();
-        country.put("code", countryCode);
-        country.put("name", countryName);
-        Map<String, Object> installation = new LinkedHashMap<>();
-        installation.put("url", baseUrl);
-        installation.put("version", build.version());
-        installation.put("commit", build.commit());
-        Map<String, Object> details = new LinkedHashMap<>();
-        details.put("format", FORMAT);
-        details.put("kind", kind);
-        details.put("challenge", challenge);
-        details.put("company", company);
-        details.put("contact", contact);
-        details.put("country", country);
-        details.put("users", users);
-        details.put("currency", currency);
-        details.put("yearlyTotal", yearlyTotal);
-        details.put("installation", installation);
-        return details;
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static String blank(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /**
-     * Queues a mail to {@link #SALES}, with {@code details} as {@value #ATTACHMENT}, and returns its
-     * text. The contact person is the Reply-To: an answer (or a mailbox that makes issues of these
-     * mails) reaches them, not the installation's own sender address.
+     * The browser came back from Open Collective (through the donation site): logs everything it
+     * brought, so that what Open Collective appends is known. The caller fetches the code next.
      */
-    private String send(String subject, String intro, Map<String, String> fields, Map<String, Object> details) {
-        StringBuilder text = new StringBuilder(intro).append("\n\n");
-        StringBuilder html = new StringBuilder("<p>").append(HtmlUtils.htmlEscape(intro)).append("</p><table>");
-        fields.forEach((label, value) -> {
-            text.append(label).append(": ").append(value).append('\n');
-            html.append("<tr><td style=\"padding-right: 12px\"><b>").append(HtmlUtils.htmlEscape(label))
-                    .append("</b></td><td>").append(HtmlUtils.htmlEscape(value)).append("</td></tr>");
-        });
-        html.append("</table>");
-        byte[] attachment = json.writerWithDefaultPrettyPrinter().writeValueAsBytes(details);
-        Object contact = details.get("contact") instanceof Map<?, ?> c ? c.get("email") : null;
-        // A request for a person at sales to answer, not an automatic notice: without this, a
-        // mailbox that makes issues of mail (see InboundMailService) ignores it as automatic mail.
-        Map<String, String> headers = Map.of("Auto-Submitted", "no");
-        outbox.enqueue(null, SALES, contact == null ? null : contact.toString(), headers, subject,
-                HtmlMail.document(html.toString()), text.toString(),
-                new MailAttachment(ATTACHMENT, "application/json", attachment));
-        return text.toString();
+    public void returned(BuggyWuggyPrincipal user, DonationReturn back) {
+        String reference = back.reference().strip().toUpperCase(Locale.ROOT);
+        int updated = jdbc.update("""
+                update license_request set returned_at = :at,
+                       fetch_until = greatest(coalesce(fetch_until, :at), :until)
+                where reference = :reference""",
+                new MapSqlParameterSource().addValue("at", Timestamp.from(clock.instant()))
+                        .addValue("until", Timestamp.from(clock.instant().plus(FETCH_WINDOW)))
+                        .addValue("reference", reference));
+        log.info("Donation {}: back from Open Collective ({}), seen by {}; query: {}", reference,
+                updated == 0 ? "UNKNOWN reference" : "known reference", user.getUsername(),
+                back.query() == null || back.query().isBlank() ? "(none)" : back.query());
+        if (updated == 0) {
+            throw notFound("license.reference-unknown", reference);
+        }
     }
 
-    /**
-     * Enters a donation code; it must answer one of the challenges of earlier requests. A code
-     * entered before codes were kept may be entered again, to keep it.
-     */
+    /** Enters a donation code by hand; it must answer one of the challenges of this installation. */
     public LicenseStatus activate(BuggyWuggyPrincipal user, ActivateRequest request) {
-        List<String> challenges = jdbc.queryForList("""
-                select challenge from license_request r
-                where not exists (select 1 from license l where l.challenge = r.challenge and l.code is not null)
-                order by created_at desc""", Map.of(), String.class);
+        String code = request.code().replaceAll("\\s", "");
+        List<String> challenges = jdbc.queryForList(
+                "select challenge from license_request order by created_at desc", Map.of(), String.class);
         for (String challenge : challenges) {
-            Optional<LocalDate> until = codes.verify(challenge, request.code());
+            Optional<LocalDate> until = codes.verify(challenge, code);
             if (until.isPresent()) {
                 if (until.get().isBefore(today())) {
                     throw badRequest("license.code-expired", until.get());
                 }
-                jdbc.update("""
-                        insert into license (challenge, valid_until, activated_at, activated_by, code)
-                        values (:challenge, :until, :at, :by, :code)
-                        on conflict (challenge) do update set code = excluded.code""",
-                        new MapSqlParameterSource().addValue("challenge", challenge).addValue("until", until.get())
-                                .addValue("at", Timestamp.from(clock.instant())).addValue("by", user.id())
-                                .addValue("code", request.code().replaceAll("\\s", "")));
-                log.info("Donation code for {} entered by {}, valid until {}", challenge, user.getUsername(),
+                store(challenge, code, until.get(), user.id(), false);
+                log.info("Donation {}: code entered by {}, valid until {}", label(challenge), user.getUsername(),
                         until.get());
                 return status();
             }
         }
+        log.info("Donation: a code entered by {} answers none of the requests of this installation",
+                user.getUsername());
         throw badRequest("license.code-invalid");
     }
 
     /**
-     * Once a day: when the current donation ends within a month, tells {@link #SALES} once, so
-     * they can discuss a renewal.
+     * A code fetched from the donation site for {@code reference}: stored when it is the
+     * installation's own and later than the one it has.
+     */
+    public CodeOutcome fetched(String reference, String code) {
+        String challenge = jdbc.queryForList("select challenge from license_request where reference = :reference",
+                Map.of("reference", reference), String.class).stream().findFirst().orElse(null);
+        Optional<LocalDate> until = challenge == null ? Optional.empty() : codes.verify(challenge, code);
+        if (until.isEmpty()) {
+            return CodeOutcome.NOT_FOR_US;
+        }
+        if (until.get().isBefore(today())) {
+            return CodeOutcome.EXPIRED;
+        }
+        return store(challenge, code, until.get(), null, true) ? CodeOutcome.ACCEPTED : CodeOutcome.UNCHANGED;
+    }
+
+    /**
+     * Stores a code for a challenge: new, or replacing an older code of the same challenge (a
+     * renewal: same reference, later date). Returns whether anything changed.
+     */
+    private boolean store(String challenge, String code, LocalDate until, Long userId, boolean fetched) {
+        List<Map<String, Object>> existing = jdbc.queryForList(
+                "select code, valid_until from license where challenge = :challenge", Map.of("challenge", challenge));
+        Timestamp now = Timestamp.from(clock.instant());
+        if (existing.isEmpty()) {
+            jdbc.update("""
+                    insert into license (challenge, valid_until, activated_at, activated_by, code, fetched_at)
+                    values (:challenge, :until, :at, :by, :code, :fetched)""",
+                    new MapSqlParameterSource().addValue("challenge", challenge).addValue("until", until)
+                            .addValue("at", now).addValue("by", userId).addValue("code", code)
+                            .addValue("fetched", fetched ? now : null));
+        } else {
+            LocalDate known = ((java.sql.Date) existing.getFirst().get("valid_until")).toLocalDate();
+            if (code.equals(existing.getFirst().get("code")) && !until.isAfter(known)) {
+                return false;
+            }
+            if (until.isBefore(known)) {
+                // An older code of the same donation: keep the later one, only fill a missing code.
+                jdbc.update("update license set code = coalesce(code, :code) where challenge = :challenge",
+                        Map.of("code", code, "challenge", challenge));
+                return existing.getFirst().get("code") == null;
+            }
+            jdbc.update("""
+                    update license set code = :code, valid_until = :until, fetched_at = :fetched,
+                           reminder_sent_at = null, admin_reminder_sent_at = null
+                    where challenge = :challenge""",
+                    new MapSqlParameterSource().addValue("challenge", challenge).addValue("until", until)
+                            .addValue("code", code).addValue("fetched", fetched ? now : null));
+        }
+        // Got it: stop fetching until the renewal window (see DonationSite).
+        jdbc.update("update license_request set fetch_until = null where challenge = :challenge",
+                Map.of("challenge", challenge));
+        return true;
+    }
+
+    /** The reference of a challenge for the log, or the start of a challenge of before references. */
+    private String label(String challenge) {
+        return jdbc.queryForList("select reference from license_request where challenge = :challenge",
+                Map.of("challenge", challenge), String.class).stream().filter(java.util.Objects::nonNull).findFirst()
+                .orElse("(quotation " + challenge.substring(0, 7) + "-…)");
+    }
+
+    /**
+     * Once a day: when the donation that is valid ends within two weeks and no later code came,
+     * tells the administrators once (in their language), with a link to renew.
      */
     @Scheduled(cron = "0 23 9 * * *")
     public void remindBeforeExpiry() {
         LocalDate today = today();
-        jdbc.query("""
-                select l.id, l.valid_until, r.challenge, r.company_name, r.contact_name, r.contact_email,
-                       r.contact_phone, r.country_code, r.users, r.currency, r.yearly_total
+        List<Map<String, Object>> ending = jdbc.queryForList("""
+                select l.id, l.valid_until, r.reference
                 from license l join license_request r on r.challenge = l.challenge
-                where l.reminder_sent_at is null
+                where l.admin_reminder_sent_at is null
                   and l.valid_until between :today and :soon
                   and l.valid_until = (select max(valid_until) from license)""",
-                Map.of("today", today, "soon", today.plusMonths(1)), rs -> {
-                    Map<String, String> fields = new LinkedHashMap<>();
-                    fields.put("Valid until", rs.getObject("valid_until", LocalDate.class).toString());
-                    fields.put("Challenge", rs.getString("challenge"));
-                    fields.put("Company", rs.getString("company_name"));
-                    fields.put("Contact", rs.getString("contact_name"));
-                    fields.put("E-mail", rs.getString("contact_email"));
-                    String phone = rs.getString("contact_phone");
-                    fields.put("Phone", phone == null ? "–" : phone);
-                    fields.put("Country", rs.getString("country_code"));
-                    fields.put("Users", String.valueOf(rs.getInt("users")));
-                    fields.put("Yearly total", rs.getBigDecimal("yearly_total").toPlainString() + " "
-                            + rs.getString("currency"));
-                    fields.put("Installation", baseUrl);
-                    String country = rs.getString("country_code");
-                    Map<String, Object> details = details("renewal", rs.getString("challenge"),
-                            rs.getString("company_name"), rs.getString("contact_name"), rs.getString("contact_email"),
-                            phone, country, pricing.country(country).map(LicensePricing.Country::name).orElse(country), rs.getInt("users"),
-                            rs.getString("currency"), rs.getBigDecimal("yearly_total"));
-                    details.put("validUntil", fields.get("Valid until"));
-                    send("BuggyWuggy donation expires on " + fields.get("Valid until") + ": "
-                            + rs.getString("company_name"),
-                            "The annual BuggyWuggy donation below expires within a month. Time to discuss a renewal.",
-                            fields, details);
-                    jdbc.update("update license set reminder_sent_at = :at where id = :id",
-                            new MapSqlParameterSource().addValue("at", Timestamp.from(clock.instant()))
-                                    .addValue("id", rs.getLong("id")));
-                });
+                Map.of("today", today, "soon", today.plusDays(14)));
+        for (Map<String, Object> license : ending) {
+            LocalDate until = ((java.sql.Date) license.get("valid_until")).toLocalDate();
+            String link = baseUrl + "/admin/donation";
+            List<Map<String, Object>> admins = jdbc.queryForList("""
+                    select u.email, u.display_name, u.locale
+                    from user_account u
+                    where u.active and not u.placeholder and u.email is not null and u.email <> ''
+                      and (u.system_admin or exists (
+                          select 1 from global_permission_grant g
+                          join group_membership m on m.group_id = g.group_id
+                          where m.user_id = u.id and g.permission = 'ADMINISTER'))""", Map.of());
+            for (Map<String, Object> admin : admins) {
+                Locale locale = Locale.forLanguageTag(languages.resolve((String) admin.get("locale")));
+                String subject = messages.getMessage("donation.reminder.subject", new Object[] {until}, locale);
+                String text = messages.getMessage("donation.reminder.text",
+                        new Object[] {admin.get("display_name"), until, link}, locale);
+                StringBuilder html = new StringBuilder();
+                for (String paragraph : text.split("\n\n")) {
+                    html.append("<p>").append(HtmlUtils.htmlEscape(paragraph).replace(HtmlUtils.htmlEscape(link),
+                            "<a href=\"" + HtmlUtils.htmlEscape(link) + "\">" + HtmlUtils.htmlEscape(link) + "</a>"))
+                            .append("</p>");
+                }
+                outbox.enqueue(null, (String) admin.get("email"), null, Map.of(), subject,
+                        HtmlMail.document(html.toString()), text);
+            }
+            jdbc.update("update license set admin_reminder_sent_at = :at where id = :id",
+                    new MapSqlParameterSource().addValue("at", Timestamp.from(clock.instant()))
+                            .addValue("id", license.get("id")));
+            log.info("Donation {}: ends on {}, reminder mailed to {} administrator(s)",
+                    license.get("reference") == null ? "(quotation)" : license.get("reference"), until, admins.size());
+        }
     }
 }

@@ -96,11 +96,13 @@ class FeedbackIntegrationTest extends IntegrationTest {
         assertThat(refused.status()).isEqualTo(403);
         assertThat(refused.body()).contains("feedback.no-donation");
 
-        var request = admin.post("/api/v1/admin/license/requests", """
-                {"country": "NL", "users": 25, "companyName": "Acme BV", "contactName": "Ada",
-                 "contactEmail": "ada@acme.example"}""");
-        String challenge = request.json("$.challenge");
-        String code = LicenseKeys.sign(challenge, LocalDate.now().plusYears(1));
+        var request = admin.post("/api/v1/admin/license/donations", """
+                {"country": "NL", "users": 25, "companyName": "Acme BV"}""");
+        assertThat(request.status()).as(request.toString()).isEqualTo(200);
+        String reference = request.json("$.reference");
+        String challenge = jdbc.queryForObject("select challenge from license_request where reference = ?",
+                String.class, reference);
+        String code = LicenseKeys.signV2(reference, LocalDate.now().plusYears(1));
         assertThat(admin.post("/api/v1/admin/license", """
                 {"code": "%s"}""".formatted(code)).status()).isEqualTo(200);
         assertThat((Boolean) otto.get("/api/v1/feedback").json("$.allowed")).isTrue();
@@ -157,20 +159,10 @@ class FeedbackIntegrationTest extends IntegrationTest {
         assertThat(details.path("installation").path("version").asString()).isNotBlank();
         assertThat(details.path("sentAt").asString()).isNotBlank();
 
-        // Service and training requests go the same way.
-        smtp.reset();
-        var service = otto.post("/api/v1/feedback", """
-                {"type": "SERVICE", "subject": "Move to a new server", "message": "Can you help us?"}""");
-        assertThat(service.status()).as(service.toString()).isEqualTo(200);
-        assertThat((String) service.json("$.subject")).isEqualTo("BuggyWuggy service request: Move to a new server");
+        // Services and training are not feedback: they go to Coderial (SupportIntegrationTest).
         assertThat(otto.post("/api/v1/feedback", """
-                {"type": "TRAINING", "subject": "Board training", "message": "For 12 people."}""").status())
-                .isEqualTo(200);
-        outbox.sendPending();
-        assertThat(smtp.getReceivedMessages()).extracting(m -> m.getHeader("X-BuggyWuggy-Feedback", null))
-                .containsExactlyInAnyOrder("service", "training");
-        assertThat(smtp.getReceivedMessages()).extracting(m -> attachedDetails(m).path("type").asString())
-                .containsExactlyInAnyOrder("service", "training");
+                {"type": "SERVICE", "subject": "Move to a new server", "message": "Can you help us?"}""").status())
+                .isEqualTo(400);
 
         // After the donation expired, nothing more.
         jdbc.update("update license set valid_until = current_date - 1");

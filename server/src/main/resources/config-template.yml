@@ -105,11 +105,22 @@
 #    token: ""
 #
 #  donation:
+##   The donation site: its /start passes on to Open Collective, /codes/<reference> holds the
+##   signed donation codes [BUGGYWUGGY_DONATION_SITE]
+#    site: https://donate.buggywuggy.org
+##   Fetch the code of a donation an administrator started from the donation site; false:
+##   never contact it, enter the code by hand [BUGGYWUGGY_DONATION_CODE_FETCH]
+#    code-fetch: true
 #    comic:
 ##     Download the xkcd comic of the login page's donation text once from imgs.xkcd.com into
 ##     data-dir/cache/xkcd; false: never contact xkcd.com (only its attribution is shown)
 ##     [BUGGYWUGGY_DONATION_COMIC_DOWNLOAD]
 #      download: true
+#
+#  support:
+##   Where Help → Support and training mails requests for paid services and training
+##   (Coderial BV) [BUGGYWUGGY_SUPPORT_ADDRESS]
+#    address: sales@coderial.com
 #
 #  security:
 #    login-throttle:

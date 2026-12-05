@@ -163,6 +163,9 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Create a missing key for secrets when that loses nothing (a new installation). Set to `false` where the disk is not kept, e.g. on [Kubernetes](#running-on-kubernetes); BuggyWuggy then does not start without the keys. |
 | `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Write a [configuration file template](#configuration-file) on the first start when there is none. Set to `false` in containers. |
 | `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download the xkcd comic of the donation text on the login page once from imgs.xkcd.com (see [Donation](#donation)). `false`: BuggyWuggy never contacts xkcd.com, and the login page shows only the comic's attribution. |
+| `BUGGYWUGGY_DONATION_SITE` | `https://donate.buggywuggy.org` | The donation site: its `/start` passes the browser on to Open Collective, and `/codes/<reference>` holds the signed donation codes (see [Donation](#donation)). |
+| `BUGGYWUGGY_DONATION_CODE_FETCH` | `true` | Fetch the donation code of a donation an administrator started from the donation site by itself. `false`: BuggyWuggy never contacts the donation site; enter the code by hand. |
+| `BUGGYWUGGY_SUPPORT_ADDRESS` | `sales@coderial.com` | Where **Help → Support and training** mails requests for paid services and training (Coderial BV). |
 
 **Values from files (`_FILE`).** Every `BUGGYWUGGY_…` variable can also be given as the same
 name with `_FILE`: the path of a file that holds the value, such as a mounted Kubernetes or
@@ -1481,51 +1484,72 @@ or `PROC`.
 
 ### Donation
 
-BuggyWuggy is free software, but developing and supporting it takes time. Organisations can
-support it with an optional annual contribution: a donation, invoiced per year, that comes with a
-*donation code* valid for that year. Below the login form, **Support BuggyWuggy's continued
-development** shows whether this installation supports the project:
+BuggyWuggy is open source software, but developing and supporting it takes time. Organisations
+can support it with an optional annual donation through
+[Open Collective](https://opencollective.com/buggywuggy), which keeps a public ledger of what
+comes in and what it pays for, and sends the receipts. A donation comes with a *donation code*
+for a year. Below the login form, **Support BuggyWuggy's continued development** shows whether
+this installation supports the project:
 
 - *Not supporting yet — Become a BuggyWuggy supporter!* when no donation code was ever entered;
-- *Active supporter — Thank you for supporting BuggyWuggy!* while a donation code is valid;
+- *Active supporter — Thank you for supporting BuggyWuggy!* while a donation code is valid,
+  with the company when one was given with the donation (only on this installation's login
+  page, never in a public list);
 - *Support expired — Renew your annual contribution to continue supporting BuggyWuggy
   development.* when all donation codes have expired.
 
-*Click here for more information* explains why donations matter: free software is about
-freedom, not price; real people work on BuggyWuggy; and donations keep the project going and pay
-for new features. The link *Request a quotation* leads, after logging in as an administrator,
-to **Administration → Donation** (the administration pages show the same request while there is
-no valid donation code):
+*Click here for more information* explains why donations matter. The link leads, after logging
+in as an administrator, to **Administration → Donation** (the administration pages show the same
+request while there is no valid donation code):
 
-- **Request a quotation**: choose the country (type to search) and the number of users (by
-  default the number of active accounts). The suggested contribution is 7 € per user per month in the
-  Netherlands, and elsewhere in proportion to the price of a Big Mac there (The Economist's Big
-  Mac index, included with BuggyWuggy, latest survey): 7 € × Big Mac in the country / Big Mac in
-  the Netherlands, in the local currency. Euro countries without a price of their own use the
-  euro area's; countries without any price pay 7 €. The page shows the yearly total in the local
-  currency. Fill in the company, contact name, e-mail address and phone number (it starts with
-  the dialling code of the chosen country) and choose **Send quotation request email**.
-  BuggyWuggy mails the request, with a unique *challenge*, to sales@buggywuggy.org through its
-  own mail server. When mail is not configured yet, the request waits until it is, and the page
-  offers the text to send yourself.
-- **Enter the donation code**: the code you receive with the invoice answers the challenge of
-  your request. Once it is entered, the login page shows this installation as an active
-  supporter until the code expires, normally after a year. A month before that, BuggyWuggy
-  mails sales@buggywuggy.org once, to discuss a renewal. BuggyWuggy keeps the code: it proves
-  in feedback mails that they come from a supporting installation. A code entered before
-  BuggyWuggy had the feedback form was not kept; **enter the same code again** to make
-  **Help → Send feedback** work.
+1. Choose the country (type to search) and the number of users (by default the number of active
+   accounts). The suggested contribution is 7 € per user per month in the Netherlands, and
+   elsewhere in proportion to the price of a Big Mac there (The Economist's Big Mac index,
+   included with BuggyWuggy, latest survey). The page shows the yearly amount in the local
+   currency and in euros, the currency of the collective (converted with the exchange rates of
+   the survey). Company, contact, e-mail and phone are optional: a donation may be anonymous.
+2. **Donate through Open Collective** gives this donation a new secret *challenge* and a public
+   *reference* derived from it (such as `D-4RTA-P0ZC-7K2D-QX9M`), and opens the donation site
+   (`BUGGYWUGGY_DONATION_SITE`, `/start`), which passes on to Open Collective with the amount,
+   a yearly interval and the reference as a tag. Pay there, as a guest or *incognito* if you
+   like; a recurring yearly contribution renews by itself.
+3. Open Collective sends the browser back (through the donation site's `/done`) to this page.
+   Once the donation is paid, the project's donation desk signs a code for the reference and
+   puts it on the donation site (`/codes/<reference>`). BuggyWuggy fetches it by itself: at
+   once when the browser comes back, every few minutes in the hours after, then daily for 30
+   days. **Check now** fetches at once. The code is valid for a year.
+4. **Renewal**: from a month before the code ends, BuggyWuggy looks daily for a new code of the
+   same reference (a recurring contribution). When none has come two weeks before the end, it
+   mails the administrators once.
+
+BuggyWuggy contacts the donation site only for a donation an administrator started, and only
+while it waits for its code; it sends nothing but the reference. The challenge never leaves the
+installation except as proof in feedback mails: the reference is public, but only the
+installation that holds the challenge can show that a code is its own.
+
+**The manual route**, when this installation cannot reach the internet or
+`BUGGYWUGGY_DONATION_CODE_FETCH` is `false`: the page shows the reference and the Open
+Collective link to open on another computer. Once paid, open
+`https://donate.buggywuggy.org/codes/<reference>` there (or mail the reference to
+sales@buggywuggy.org), and paste the code under **Enter the donation code**. Codes of quotation
+requests of before Open Collective (`BWL1-…`) can be entered there as well.
+
+**Logging**: every step of a donation is logged by `org.buggywuggy.license.donation` with its
+reference: the start URL, the full address the browser came back with (what Open Collective
+appended), and each fetch of the code with its URL, status and outcome. With that logger on
+`DEBUG`, the donation site shows each address before it goes on, for testing.
 
 While a donation code is valid, every user can send feedback to feedback@buggywuggy.org with
 **Help → Send feedback** (see the user guide). The mail goes through BuggyWuggy's own mail
 server, with Reply-To set to the user's e-mail address. It contains the user's name, user name
-and e-mail address, the company of the donation, the address and version of this installation,
-and the challenge and donation code, in the text and in the headers `X-BuggyWuggy-Donor-Challenge`
-and `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback` is `compliment`, `bug` or
-`feature`. The shared account of a demo build cannot send feedback.
+and e-mail address, the company of the donation (when given), the address and version of this
+installation, and the challenge and donation code, in the text and in the headers
+`X-BuggyWuggy-Donor-Challenge` and `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback`
+is `compliment`, `bug` or `feature`. The shared account of a demo build cannot send feedback.
 
-The request mail contains the details you entered, the price, and the address of this
-installation (`buggywuggy.base-url`).
+**Support and training** are not tied to donations: they are offered by Coderial BV, the
+commercial party behind BuggyWuggy. Every user can ask for them with
+**Help → Support and training**, mailed to `BUGGYWUGGY_SUPPORT_ADDRESS`.
 
 The explanation on the login page includes the xkcd comic 2347 "Dependency" by Randall Munroe,
 licensed under CC BY-NC 2.5 and shown with that attribution. It is not part of BuggyWuggy:
