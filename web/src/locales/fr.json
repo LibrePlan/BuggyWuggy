@@ -1366,7 +1366,8 @@
       "emailInvalid": "Adresse e-mail non valide",
       "chooseCountry": "Choisissez d'abord un pays.",
       "start": "Faire un don via Open Collective",
-      "how": "Le bouton ouvre {{site}}, qui vous transmet à Open Collective avec le montant et une référence de cette installation. Ensuite vous revenez ici, et BuggyWuggy récupère le code de don tout seul."
+      "how": "Le bouton ouvre {{site}}, qui vous transmet à Open Collective avec le montant et une référence de cette installation. Ensuite vous revenez ici, et BuggyWuggy récupère le code de don tout seul.",
+      "redirect": "Après le paiement, Open Collective demande si vous voulez continuer vers {{host}} (un avertissement de prudence sur la redirection). Confirmez avec le bouton pour continuer : cette page vous ramène ici."
     },
     "requests": {
       "title": "Dons commencés",

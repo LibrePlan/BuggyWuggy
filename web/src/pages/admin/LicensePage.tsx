@@ -20,7 +20,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconCheck, IconCopy, IconHeart } from '@tabler/icons-react';
+import { IconCheck, IconCopy, IconHeart, IconInfoCircle } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -217,6 +217,10 @@ function DonationForm({ status }: { status: LicenseStatus }) {
       <Text size="xs" c="dimmed">
         {t('license.donation.how', { site: status.donationSite })}
       </Text>
+      {/* Open Collective asks before it sends the browser to a site that is not on its own list. */}
+      <Alert color="blue" variant="light" icon={<IconInfoCircle size={18} />} py="xs">
+        <Text size="sm">{t('license.donation.redirect', { host: hostOf(status.donationSite) })}</Text>
+      </Alert>
     </Stack>
   );
 }
@@ -257,6 +261,15 @@ function QuoteView({ quote, language }: { quote: LicenseQuote; language: string 
       </Stack>
     </Paper>
   );
+}
+
+/** The host of an address, such as donate.buggywuggy.org; the address itself when it is not one. */
+function hostOf(address: string) {
+  try {
+    return new URL(address).host;
+  } catch {
+    return address;
+  }
 }
 
 /** The donations that were started and wait for their code, with what fetching it gave. */
