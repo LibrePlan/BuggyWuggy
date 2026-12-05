@@ -56,12 +56,10 @@ import org.springframework.http.HttpStatus;
  * One Redmine project (without its subprojects) as a source of issues. The tracker, priority
  * and category become labels the administrator maps ({@code type:Bug}, {@code priority/High},
  * {@code component/Backend}); the target version becomes the version. Private notes are left
- * out, private issues get the label {@code restricted}. The history comes from the journals;
+ * out, private issues become restricted issues. The history comes from the journals;
  * subtasks are the sub-issues, and relations become dependencies (blocks, precedes) or links.
  */
 final class RedmineSource implements Source {
-
-    static final String RESTRICTED = "restricted";
     static final String TYPE_PREFIX = "type:";
     static final String PRIORITY_PREFIX = "priority/";
     static final String COMPONENT_PREFIX = "component/";
@@ -210,9 +208,6 @@ final class RedmineSource implements Source {
         if (i.category() != null && i.category().name() != null) {
             labels.add(COMPONENT_PREFIX + i.category().name());
         }
-        if (Boolean.TRUE.equals(i.isPrivate())) {
-            labels.add(RESTRICTED);
-        }
         boolean closed = isClosed(i.status());
         List<SourceAttachment> files = i.attachments() == null ? List.of() : i.attachments().stream()
                 .filter(a -> a.id() != null && a.filename() != null).map(this::attachment).toList();
@@ -227,7 +222,8 @@ final class RedmineSource implements Source {
                 i.fixedVersion() == null ? null : i.fixedVersion().name(),
                 i.assignedTo() == null ? List.of() : List.of(user(i.assignedTo())), closed, reason,
                 instant(i.createdOn()), instant(i.updatedOn()), closed ? instant(i.closedOn()) : null,
-                date(i.dueDate()), -1, files);
+                date(i.dueDate()), -1, files,
+                Boolean.TRUE.equals(i.isPrivate()));
     }
 
     /** From the address of Redmine itself: content_url may name another host (Setting.host_name). */

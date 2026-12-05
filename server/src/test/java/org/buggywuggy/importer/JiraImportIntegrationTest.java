@@ -272,7 +272,9 @@ class JiraImportIntegrationTest extends IssueTestSupport {
         var four = admin.get("/api/v1/issues/SHOP-4");
         assertThat((String) four.json("$.parent.key")).isEqualTo("SHOP-1");
         assertThat((String) four.json("$.issueType.name")).isEqualTo("Sub-task");
-        assertThat((List<String>) four.json("$.labels")).contains("restricted");
+        // Private in the source: a restricted issue, without a label for it.
+        assertThat((Boolean) four.json("$.restriction.restricted")).isTrue();
+        assertThat((List<String>) four.json("$.labels")).doesNotContain("restricted");
 
         var history = admin.get("/api/v1/issues/SHOP-1/history");
         assertThat(history.body()).contains("\"fromText\":\"Crash\"", "\"toText\":\"Crash on start\"",

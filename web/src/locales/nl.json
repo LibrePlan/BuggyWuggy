@@ -264,6 +264,7 @@
       "MAIL": "E-mail van",
       "FORGEJO": "Forgejo",
       "JIRA": "Jira",
+      "MANTIS": "MantisBT",
       "GITLAB": "GitLab",
       "GITHUB": "GitHub",
       "REDMINE": "Redmine",
@@ -737,6 +738,17 @@
           "connectedAs": "{{version}}, ingelogd als {{login}}.",
           "connectedAnonymous": "{{version}}, zonder inloggen: alleen openbare projecten.",
           "searchHelp": "Een projectsleutel (ABC) of een deel van de naam. Leeg: alle projecten die je kunt zien.",
+          "repository": "Project"
+        },
+        "mantis": {
+          "name": "MantisBT",
+          "description": "Issues van een project in een MantisBT-installatie (versie 2.0 of nieuwer).",
+          "title": "Importeren uit MantisBT",
+          "urlHelp": "Het adres van je MantisBT, met het pad als het er een heeft (bijvoorbeeld https://mantis.example.org).",
+          "tokenHelp": "Een API-token (My Account → API Tokens). Laat het leeg voor wat anonieme gebruikers mogen zien. Het hoeft alleen te lezen; de import verandert nooit iets in MantisBT. Het token staat alleen in het geheugen zolang BuggyWuggy draait en wordt nooit opgeslagen.",
+          "connectedAs": "{{version}}, ingelogd als {{login}}.",
+          "connectedAnonymous": "{{version}}, zonder inloggen: alleen wat anonieme gebruikers mogen zien.",
+          "searchHelp": "Een deel van de projectnaam. Leeg: alle projecten en subprojecten die je kunt zien.",
           "repository": "Project"
         },
         "gitlab": {

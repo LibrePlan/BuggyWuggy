@@ -204,7 +204,9 @@ public class IssueImporter {
         if (priorityScope || name.endsWith(" priority")) {
             String level = priorityScope ? last : last.replace(" priority", "").strip();
             Map<String, String> aliases = Map.ofEntries(Map.entry("critical", "highest"),
-                    Map.entry("urgent", "highest"), Map.entry("blocker", "highest"), Map.entry("major", "high"),
+                    Map.entry("urgent", "highest"), Map.entry("blocker", "highest"),
+                    // MantisBT
+                    Map.entry("immediate", "highest"), Map.entry("major", "high"),
                     Map.entry("normal", "medium"), Map.entry("minor", "low"), Map.entry("trivial", "lowest"),
                     // Bugzilla
                     Map.entry("p1", "highest"), Map.entry("p2", "high"), Map.entry("p3", "medium"),
@@ -515,6 +517,9 @@ public class IssueImporter {
         long id = createdIssue.id();
         String key = run.projectKey + "-" + createdIssue.number();
         writer.remember(run.sourceId, Ref.ISSUE, issue.externalId(), id, run.now);
+        if (issue.restricted()) {
+            writer.restrict(id, run.id(reporter));
+        }
 
         writer.labels(id, labels.stream().map(run.mapping::label).filter(Objects::nonNull).toList());
         writer.components(run.projectId, id, labels.stream()
@@ -575,6 +580,11 @@ public class IssueImporter {
         Instant updated = c.updatedAt() == null || c.updatedAt().isBefore(created) ? created : c.updatedAt();
         long commentId = writer.comment(issueId, run.id(author), c.body() == null ? "" : c.body(), created, updated);
         writer.remember(run.sourceId, Ref.COMMENT, c.externalId(), commentId, run.now);
+        if (c.timeSpentMinutes() != null && c.timeSpentMinutes() > 0
+                && !writer.timeSpent(commentId, issueId, run.projectId, run.id(author), c.timeSpentMinutes(), created)) {
+            run.context.warn("A comment with " + c.timeSpentMinutes() + " minutes: that time was not booked "
+                    + "(at most 999 hours per comment).");
+        }
         if (author != null) {
             writer.watch(issueId, author.id(), created);
         }

@@ -62,9 +62,6 @@ import tools.jackson.databind.JsonNode;
  * sub-tasks and the issues of an epic are its sub-issues.
  */
 final class JiraSource implements Source {
-
-    /** Label for issues with a security level, so they can be found after the import. */
-    static final String RESTRICTED = "restricted";
     static final String TYPE_PREFIX = "type:";
     static final String PRIORITY_PREFIX = "priority/";
     static final String COMPONENT_PREFIX = "component/";
@@ -260,9 +257,6 @@ final class JiraSource implements Source {
         if (f.components() != null) {
             f.components().stream().filter(c -> c.name() != null).forEach(c -> labels.add(COMPONENT_PREFIX + c.name()));
         }
-        if (f.security() != null) {
-            labels.add(RESTRICTED);
-        }
         boolean closed = f.status() != null && isDone(f.status());
         List<SourceAttachment> files = f.attachment() == null ? List.of() : f.attachment().stream()
                 .filter(a -> a.id() != null && a.content() != null)
@@ -276,7 +270,8 @@ final class JiraSource implements Source {
                 f.assignee() == null ? List.of() : List.of(user(f.assignee())), closed,
                 closed ? closeReason(f.resolution() == null ? null : f.resolution().name()) : null,
                 instant(f.created()), instant(f.updated()), instant(f.resolutiondate()), date(f.duedate()),
-                f.comment() == null ? -1 : f.comment().total(), files);
+                f.comment() == null ? -1 : f.comment().total(), files,
+                f.security() != null);
     }
 
     @Override

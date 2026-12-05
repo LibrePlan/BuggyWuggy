@@ -160,16 +160,34 @@ public interface Source {
 
     /**
      * {@code labels} are label names; an issue type of the source is passed as the label
-     * {@code "type:" + name}. {@code commentCount} may be -1 when unknown.
+     * {@code "type:" + name}. {@code commentCount} may be -1 when unknown. {@code restricted}:
+     * private in the source (only some people may see it); it becomes a restricted issue with
+     * the reporter as viewer (the assignee sees it anyway).
      */
     record SourceIssue(String externalId, long number, String url, SourceUser author, String title, String body,
             List<String> labels, String milestone, List<SourceUser> assignees, boolean closed,
             CloseReason closeReason, Instant createdAt, Instant updatedAt, Instant closedAt, LocalDate due,
-            int commentCount, List<SourceAttachment> attachments) {
+            int commentCount, List<SourceAttachment> attachments, boolean restricted) {
+
+        /** An issue everyone who may browse the project may see. */
+        public SourceIssue(String externalId, long number, String url, SourceUser author, String title, String body,
+                List<String> labels, String milestone, List<SourceUser> assignees, boolean closed,
+                CloseReason closeReason, Instant createdAt, Instant updatedAt, Instant closedAt, LocalDate due,
+                int commentCount, List<SourceAttachment> attachments) {
+            this(externalId, number, url, author, title, body, labels, milestone, assignees, closed, closeReason,
+                    createdAt, updatedAt, closedAt, due, commentCount, attachments, false);
+        }
     }
 
+    /** {@code timeSpentMinutes}: the time booked with the comment, or null. */
     record SourceComment(String externalId, SourceUser author, String body, Instant createdAt, Instant updatedAt,
-            List<SourceAttachment> attachments) {
+            List<SourceAttachment> attachments, Integer timeSpentMinutes) {
+
+        /** A comment without time. */
+        public SourceComment(String externalId, SourceUser author, String body, Instant createdAt, Instant updatedAt,
+                List<SourceAttachment> attachments) {
+            this(externalId, author, body, createdAt, updatedAt, attachments, null);
+        }
     }
 
     /**

@@ -269,6 +269,7 @@
       "MAIL": "E-mail desde",
       "FORGEJO": "Forgejo",
       "JIRA": "Jira",
+      "MANTIS": "MantisBT",
       "GITLAB": "GitLab",
       "GITHUB": "GitHub",
       "REDMINE": "Redmine",
@@ -745,6 +746,17 @@
           "connectedAs": "{{version}}, conectado como {{login}}.",
           "connectedAnonymous": "{{version}}, sin iniciar sesión: sólo proyectos públicos.",
           "searchHelp": "Una clave de proyecto (ABC) o parte del nombre. Vacío: todos los proyectos que puedas ver.",
+          "repository": "Proyecto"
+        },
+        "mantis": {
+          "name": "MantisBT",
+          "description": "Las incidencias de un proyecto en una instalación de MantisBT (versión 2.0 o más reciente).",
+          "title": "Importación de MantisBT",
+          "urlHelp": "La dirección de su MantisBT, con su ruta si tiene una (por ejemplo https://mantis.example.org).",
+          "tokenHelp": "Un token de API (My Account → API Tokens). Déjelo vacío para lo que pueden ver los usuarios anónimos. Solo necesita leer; la importación nunca cambia nada en MantisBT. El token solo se guarda en memoria mientras BuggyWuggy se ejecuta, nunca se almacena.",
+          "connectedAs": "{{version}}, conectado como {{login}}.",
+          "connectedAnonymous": "{{version}}, sin iniciar sesión: solo lo que pueden ver los usuarios anónimos.",
+          "searchHelp": "Parte del nombre del proyecto. Vacío: todos los proyectos y subproyectos que puede ver.",
           "repository": "Proyecto"
         },
         "gitlab": {

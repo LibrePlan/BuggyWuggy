@@ -225,7 +225,9 @@ class GitLabImportIntegrationTest extends IssueTestSupport {
         assertThat((List<Object>) comments.json("$")).hasSize(1);
         assertThat((String) comments.json("$[0].body")).isEqualTo("Same here, see WID-2.");
 
-        assertThat((List<String>) admin.get("/api/v1/issues/WID-3").json("$.labels")).contains("confidential");
+        // Private in the source: a restricted issue, without a label for it.
+        assertThat((Boolean) admin.get("/api/v1/issues/WID-3").json("$.restriction.restricted")).isTrue();
+        assertThat((List<String>) admin.get("/api/v1/issues/WID-3").json("$.labels")).doesNotContain("confidential");
         var links = admin.get("/api/v1/issues/WID-1/links").body();
         assertThat(links).contains("is blocked by").contains("WID-2").contains("relates to").contains("WID-3");
         // "Relates" is listed by both issues, but linked once.

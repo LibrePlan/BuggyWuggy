@@ -1034,8 +1034,8 @@ that is your only source of it; system administrators always keep every permissi
 **Administration → Import** copies issues from another tracker into a BuggyWuggy project, with
 their comments, attachments and history. Bugzilla (5.0 and newer), Forgejo (it also covers Gitea
 and codeberg.org), GitHub (github.com and GitHub Enterprise Server), GitLab (gitlab.com and
-self-managed), Jira (Cloud, or Server / Data Center at your own address), Redmine and Trac are
-available.
+self-managed), Jira (Cloud, or Server / Data Center at your own address), MantisBT (2.0 and
+newer), Redmine and Trac are available.
 
 **An import only reads.** It never changes anything in the source: the importer can only send
 read (GET) requests, so it cannot write, close, comment or label anything there. A token with
@@ -1163,7 +1163,7 @@ What is imported, where it differs from Forgejo:
 |---|---|
 | Notes | Comments. **Internal notes are not imported**: BuggyWuggy has no internal comments, so they would become visible to everyone who can browse the project. |
 | System notes and resource events (labels, milestone, close, reopen, title, assignees, due date) | History with the original author and date. Title, assignee and due date changes are read from GitLab's (English) system notes. |
-| Confidential issues | Issues with the label `confidential`. BuggyWuggy has no confidential issues: restrict who can browse the project if needed. |
+| Confidential issues | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project. Imports before BuggyWuggy 3.6 gave these issues the label `confidential` instead, and left them visible. |
 | Linked issues: *is blocked by* / *relates to* | *Blocks* / *Relates* links |
 | Merge requests related to the issue | **External links** to the merge request |
 | Uploads in texts (`/uploads/…`) | Attachments, and the text links to the copy. BuggyWuggy uses the uploads API (GitLab 17.4 and later) and otherwise the project's web address. |
@@ -1212,7 +1212,7 @@ What is imported:
 | Issue links | Links of the link type with the same name (*Blocks*, *Duplicate*, *Cloners*, *Relates*), other link types as *Relates*. Links to issues that were not imported are left out. |
 | Web links (remote links) | **External links**; links to pull or merge requests are marked as such |
 | Attachments | Attachments; `!image.png!` and `[^file.pdf]` in texts point to the copy. |
-| Issues with a security level | Issues with the label `restricted`. BuggyWuggy has no issue security: restrict who can browse the project if needed. |
+| Issues with a security level | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project. Imports before BuggyWuggy 3.6 gave these issues the label `restricted` instead, and left them visible. |
 | `ABC-12` and links to `…/browse/ABC-12` | The key of the imported issue. Keys of issues that were not imported link to Jira when they are of the same project, and stay as they are otherwise. |
 | `[~user]` mentions | `@Display Name` |
 
@@ -1259,7 +1259,7 @@ What is imported:
 | Subtasks | Sub-tasks, one level deep (deeper levels as *Relates* links) |
 | Relations | *Blocks* and *precedes* become dependencies; *is duplicate of* a *Duplicate* link, *copied to* a *Cloners* link, *related to* a *Relates* link. Relations to issues that were not imported are left out; issues of other projects are found when that project was imported before. |
 | Files | Attachments; `!image.png!`, `attachment:file.pdf` and Markdown links to a file name point to the copy. |
-| Private issues | Issues with the label `restricted`. BuggyWuggy has no private issues: restrict who can browse the project if needed. |
+| Private issues | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project. Imports before BuggyWuggy 3.6 gave these issues the label `restricted` instead, and left them visible. |
 | `#12` and links to `…/issues/12` | The key of the imported issue; numbers of issues that were not imported link to Redmine. |
 | `[[Wiki page]]` | A link to the page in Redmine's wiki |
 
@@ -1308,7 +1308,7 @@ What is imported:
 | `wiki:Page`, `milestone:1.0`, `source:…`, `changeset:…` | Links to the page in Trac |
 | *blocked by* (MasterTickets plugin) | Dependencies |
 | *parents* (Subtickets plugin) | Sub-tasks, one level deep |
-| *sensitive* (SensitiveTickets plugin) | Issues with the label `restricted` |
+| *sensitive* (SensitiveTickets plugin) | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project. Imports before BuggyWuggy 3.6 gave these issues the label `restricted` instead, and left them visible. |
 
 People are known in Trac by username only (or by name and e-mail address, for tickets of people
 who were not logged in); the import cannot read their names or e-mail addresses. Match them to
@@ -1358,7 +1358,7 @@ What is imported:
 | Duplicate of | A *Duplicate* link |
 | See also (bugs of the same Bugzilla) | A *Relates* link |
 | Attachments | Attachments, except obsolete and private ones; "attachment 12" in a text points to the copy |
-| Bugs in groups | Issues with the label `restricted`. BuggyWuggy has no private issues: restrict who can browse the project if needed. |
+| Bugs in groups | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project. Imports before BuggyWuggy 3.6 gave these issues the label `restricted` instead, and left them visible. |
 | `bug 12` and links to `…/show_bug.cgi?id=12` | The key of the imported issue |
 
 **Text.** Bugzilla comments are plain text (Bugzilla 5.2 can also use Markdown, which is kept).
@@ -1376,6 +1376,64 @@ fields and comment tags.
 **Rate limits.** Bugzilla has none of its own. An import makes three requests per bug (its
 comments, activity and attachments), one per person and one per attachment, plus a page of 100
 bugs at a time.
+
+#### MantisBT
+
+The MantisBT import reads the issues of one MantisBT **project** through MantisBT's REST API
+(MantisBT 2.0 and newer; MantisBT 1.x only has SOAP and cannot be read), with the same four-step
+wizard.
+
+1. **Connection.** The address of your MantisBT, including its path (e.g.
+   `https://mantis.example.org`); a link to an issue (`…/view.php?id=12`) works too. The API is
+   found under `/api/rest` or, where the web server does not rewrite that, `/api/rest/index.php`.
+   - An **API token** (*My Account → API Tokens*). The account only needs to see the project's
+     issues; the importer never changes anything in MantisBT.
+   - Without a token only what anonymous users may see is read, if your MantisBT allows
+     anonymous access.
+   The token is sent as the `Authorization` header, only to the MantisBT itself.
+2. **Project.** Search for part of the project name. Subprojects are listed separately (*Subproject
+   of Web Shop*) and imported on their own: the issues of a subproject are not part of the import
+   of its parent. For a new BuggyWuggy project the name is suggested, and a key made from it.
+3. **Mapping.** MantisBT has no issue types: the severity *feature* is listed as `type:feature`
+   (suggested as *Feature*), every other severity as `type:bug` (suggested as *Bug*) plus
+   `severity/major` and the like. The **priority** is listed as `priority/high` (*immediate* and
+   *urgent* are suggested as *Highest*, *high*, *normal* and *low* as *High*, *Medium* and *Low*),
+   the **category** as `component/Backend`; **tags** are labels.
+4. **Start** works as for Forgejo.
+
+What is imported:
+
+| MantisBT | BuggyWuggy |
+|---|---|
+| Summary, reporter, assigned to, due date, submitted, updated | The same fields |
+| Description, steps to reproduce, additional information | The description, the last two under their own headings |
+| Custom fields, platform, OS, OS version, product version, product build, reproducibility | A table at the end of the description (only the fields that are filled in) |
+| Status, resolution | Closed from *resolved*; *duplicate* sets *Duplicate*, *won't fix*, *unable to reproduce*, *not fixable*, *no change required* and *suspended* set *Won't Fix*. The time it was closed comes from the history. |
+| Severity, priority, category, tags | As mapped in the wizard |
+| Fixed in version, else target version | The version; released and obsolete versions are released |
+| Notes | Comments, with the time of the note (time tracking) as its time spent. **Private notes are not imported**: they would become visible to everyone who can see the issue. |
+| Private issues | **Restricted issues**, with the reporter as viewer; the assignee sees a restricted issue anyway, and so does everyone with *View restricted issues* in the project |
+| History (summary, priority, severity, category, assigned to, version, due date, status) | History with the original author and date |
+| Parent of / child of | A dependency: the parent is blocked by the child |
+| Duplicate of / has duplicate | A *Duplicate* link |
+| Related to | A *Relates* link |
+| Files of the issue and of its notes | Attachments of the issue |
+| `#12` and links to `…/view.php?id=12` | The key of the imported issue. Issues of other projects are found when that project was imported before. |
+
+**Text.** MantisBT texts are plain text. The import escapes what Markdown would read as
+formatting, so `*`, `_`, `#` and `<b>` stay as they were typed; quoted lines (`> …`) stay quotes,
+and indented lines (stack traces) are shown as code. A reference to a note (`~45`) stays text.
+
+**People.** MantisBT knows people by username. A placeholder gets that username and the real
+name; MantisBT shows e-mail addresses only to those who may see them (usually administrators),
+so with the token of an administrator the wizard can match more people to existing accounts by
+e-mail address.
+
+Not imported: monitors, sponsorships, the sticky flag, ETA and projection, and the history of tags
+and custom fields.
+
+**Rate limits.** MantisBT has none of its own. An import reads the issues 50 at a time, then
+each issue once more for its notes, history and relationships, and each attachment.
 
 #### Progress, status line and log
 

@@ -7,7 +7,7 @@ Projects and issues with a full change history, Markdown, attachments, links and
 kanban boards; full-text search and saved filters; e-mail notifications, mail to issue and
 replies by mail; two-factor login and single sign-on (OpenID Connect); a REST API with API
 tokens and webhooks; and import wizards for Bugzilla, Forgejo/Codeberg, GitHub, GitLab, Jira,
-Redmine and Trac.
+MantisBT, Redmine and Trac.
 
 ## Getting BuggyWuggy
 

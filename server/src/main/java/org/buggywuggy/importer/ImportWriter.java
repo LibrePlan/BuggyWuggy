@@ -302,6 +302,20 @@ public class ImportWriter {
         return new CreatedIssue(id, number);
     }
 
+    /**
+     * Makes an imported issue restricted (private in the source), with {@code viewerId} (the
+     * reporter; null for none) as viewer. The assignee sees a restricted issue anyway.
+     */
+    public void restrict(long issueId, Long viewerId) {
+        jdbc.update("update issue set restricted = true where id = :id", Map.of("id", issueId));
+        if (viewerId != null) {
+            jdbc.update("""
+                    insert into issue_viewer (issue_id, user_id) select :id, :u
+                    where not exists (select 1 from issue_viewer where issue_id = :id and user_id = :u)""",
+                    Map.of("id", issueId, "u", viewerId));
+        }
+    }
+
     /** Labels may not contain white space: it is replaced by a hyphen. */
     public static String label(String name) {
         return name.strip().replaceAll("\\s+", "-");
@@ -368,6 +382,27 @@ public class ImportWriter {
                         .addValue("created", Timestamp.from(createdAt)).addValue("updated", Timestamp.from(updatedAt))
                         .addValue("updateAuthor", updatedAt.equals(createdAt) ? null : authorId),
                 Long.class);
+    }
+
+    /**
+     * Books the time of an imported comment (time tracking), with the cost rate of the author in
+     * the project if there is one. Times outside what time tracking allows are left out.
+     */
+    public boolean timeSpent(long commentId, long issueId, long projectId, Long authorId, int minutes,
+            Instant at) {
+        if (minutes <= 0 || minutes > 59940) {
+            return false;
+        }
+        jdbc.update("""
+                insert into time_entry (comment_id, issue_id, project_id, user_id, minutes, hourly_rate, cost,
+                                        created_at, updated_at)
+                select :c, :i, :p, :u, :m, r.hourly_rate, round(:m * r.hourly_rate / 60, 2), :at, :at
+                from (select (select hourly_rate from project_cost_rate where project_id = :p and user_id = :u)
+                      as hourly_rate) r""",
+                new MapSqlParameterSource().addValue("c", commentId).addValue("i", issueId)
+                        .addValue("p", projectId).addValue("u", authorId).addValue("m", minutes)
+                        .addValue("at", Timestamp.from(at)));
+        return true;
     }
 
     /** Stores a file; it is removed again if the transaction rolls back. */

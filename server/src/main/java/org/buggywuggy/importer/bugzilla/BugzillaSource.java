@@ -53,8 +53,8 @@ import org.springframework.http.HttpStatus;
  * One Bugzilla product as a source of bugs. The bug type (or, before Bugzilla 5.2, the severity
  * "enhancement"), priority, severity and component become labels the administrator maps
  * ({@code type:defect}, {@code priority/P1}, {@code severity/critical}, {@code component/Backend});
- * keywords are labels; the target milestone becomes the version. Bugs restricted to groups get
- * the label {@code restricted}; private comments and attachments are left out.
+ * keywords are labels; the target milestone becomes the version. Bugs restricted to groups become
+ * restricted issues; private comments and attachments are left out.
  *
  * <p>Comment 0 is the description. The history comes from the bug activity; "depends on"
  * becomes a dependency, a duplicate a Duplicate link, and "see also" of bugs in the same
@@ -62,8 +62,6 @@ import org.springframework.http.HttpStatus;
  * "bug 12" (also in texts).
  */
 final class BugzillaSource implements Source {
-
-    static final String RESTRICTED = "restricted";
     static final String TYPE_PREFIX = "type:";
     static final String PRIORITY_PREFIX = "priority/";
     static final String SEVERITY_PREFIX = "severity/";
@@ -241,9 +239,6 @@ final class BugzillaSource implements Source {
         if (b.keywords() != null) {
             b.keywords().stream().filter(k -> k != null && !k.isBlank()).map(String::strip).forEach(labels::add);
         }
-        if (b.groups() != null && !b.groups().isEmpty()) {
-            labels.add(RESTRICTED);
-        }
         boolean closed = !isOpen(b);
         CloseReason reason = !closed ? null : b.dupeOf() != null ? CloseReason.DUPLICATE
                 : Source.closeReason(b.resolution());
@@ -253,7 +248,8 @@ final class BugzillaSource implements Source {
         return new SourceIssue(String.valueOf(b.id()), b.id(), issueUrl(null, b.id()),
                 user(b.creator(), b.creatorDetail()), b.summary(), null, new ArrayList<>(labels), milestone,
                 assignee == null ? List.of() : List.of(assignee), closed, reason, instant(b.creationTime()),
-                instant(b.lastChangeTime()), null, date(b.deadline()), -1, List.of());
+                instant(b.lastChangeTime()), null, date(b.deadline()), -1, List.of(),
+                b.groups() != null && !b.groups().isEmpty());
     }
 
     private boolean isOpen(Bug b) {
@@ -314,7 +310,7 @@ final class BugzillaSource implements Source {
         completed.put(id, new SourceIssue(issue.externalId(), issue.number(), issue.url(), issue.author(),
                 issue.title(), description, issue.labels(), issue.milestone(), issue.assignees(), issue.closed(),
                 issue.closeReason(), issue.createdAt(), issue.updatedAt(), closedAt, issue.due(), comments.size(),
-                attachments(id)));
+                attachments(id), issue.restricted()));
 
         List<SourceDependency> blockedBy = new ArrayList<>();
         List<SourceLink> links = new ArrayList<>();
