@@ -5,6 +5,7 @@
 import i18n from '../i18n';
 import { ApiError, toApiError } from '../lib/apiError';
 import { readCookie } from '../lib/cookies';
+import { fileName } from '../lib/fileName';
 
 const CSRF_COOKIE = 'XSRF-TOKEN';
 export const CSRF_HEADER = 'X-XSRF-TOKEN';
@@ -87,3 +88,48 @@ export function withQuery(path: string, query?: Query): string {
 
 /** Path segment encoding for keys and ids. */
 export const seg = (value: string | number) => encodeURIComponent(String(value));
+
+/**
+ * Downloads a file the server makes, e.g. a report: a GET, or a POST with a JSON body. The
+ * name comes from the server's Content-Disposition. Errors are thrown as {@link ApiError}.
+ */
+export async function download(
+  path: string,
+  options: { query?: Query; body?: unknown } = {},
+): Promise<void> {
+  const post = options.body !== undefined;
+  const headers: Record<string, string> = {
+    Accept: 'application/pdf, application/vnd.oasis.opendocument.text, application/problem+json, application/json',
+    'Accept-Language': i18n.language,
+  };
+  if (post) {
+    headers['Content-Type'] = 'application/json';
+    headers[CSRF_HEADER] = await csrfToken();
+  }
+  let response: Response;
+  try {
+    response = await fetch(withQuery(path, options.query), {
+      method: post ? 'POST' : 'GET',
+      headers,
+      credentials: 'same-origin',
+      body: post ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, i18n.t('error.network'), 'network');
+  }
+  if (!response.ok) {
+    const body: unknown = (response.headers.get('Content-Type') ?? '').includes('json')
+      ? await response.json().catch(() => undefined)
+      : undefined;
+    throw toApiError(response.status, body);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName(response.headers.get('Content-Disposition')) ?? 'report';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

@@ -156,6 +156,8 @@ BuggyWuggy is configured with environment variables or a [configuration file](#c
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Largest file that can be attached, e.g. `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Largest total size of the files in one upload. |
 | `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Where users get the source code, shown under Help → About. The AGPL requires offering the source of the version you run: point it at your own repository if you changed BuggyWuggy. |
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | The most issues an issue list as PDF or ODT may have; see [Reports](#reports). |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | The most time entries a time report may have. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | With single sign-on: who may log in with a password (`all`, `system-admins`, `none`); see [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: every user logs in with a code from an authenticator app besides the password; see [Two-factor login](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | The name authenticator apps show with the code, e.g. `BuggyWuggy ACME` when users have several installations. |
@@ -887,6 +889,8 @@ Users with the global permission *Administer BuggyWuggy* (by default the group
   hours `1d` means when people enter time (default 8; it only affects how input is read, booked
   time is stored in minutes). Budgets and cost rates are set per project by its budget
   managers; see *Time tracking* in the [User Guide](user-guide.md#time-tracking).
+- **Reports**: the organisation name, logo and paper size of PDF and ODT reports; see
+  [Reports](#reports).
 - **E-mail**: the mail server status with **Send test mail** and the configuration file in
   use, the mail templates, the languages mails are available in, and mails that could not be
   sent. A language can be enabled or disabled, made the default, added and deleted; the
@@ -947,6 +951,36 @@ every file, so slower). It changes nothing; the page lists what is wrong.
 **A restore keeps the storage settings** of the installation it restores on, never those of
 the backup: a test installation restored from a production backup does not start writing into
 the production bucket. The attachments of the backup are stored in the current storage.
+
+### Reports
+
+Users can export test scripts, test reports, issue lists, issues, time and release notes as
+PDF or ODT; see *Exporting and printing* in the
+[User Guide](user-guide.md#exporting-and-printing). **Administration → Reports** sets what
+every report has in common:
+
+- **Organisation**: the name at the top of every page. Leave it empty to show no name.
+- **Logo**: a PNG or JPEG of at most 512 KB, shown at most 10 mm high and 60 mm wide next to
+  the name. Use an image with a transparent or white background.
+- **Paper size**: *Automatic* takes Letter for users whose browser language is from the United
+  States or Canada (`en-US`, `fr-CA`, …) and A4 for everyone else. Choose *A4* or *Letter* to
+  use one size for everybody.
+- **Sample**: a one-page PDF or ODT to check the header, footer and paper.
+
+Every report holds only what its user may see on the screens: restricted issues the user
+cannot see are left out, and costs are only shown to the budget managers of the project.
+
+Two limits keep large reports from slowing down the server; a report over a limit is refused
+with a message that says how many there are:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | The most issues in an issue list. |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | The most time entries in a time report. |
+
+Reports are made with the Noto fonts, which cover Latin, Greek and Cyrillic script. **PDF/A**
+(PDF/A-2b, for archiving) can be chosen when exporting a PDF; it embeds the fonts and a colour
+profile and is a little larger.
 
 ### Languages
 

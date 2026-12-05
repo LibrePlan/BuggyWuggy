@@ -1,6 +1,6 @@
 # Plan: reports as PDF and ODT
 
-Status: decided (2026-12-05), not built yet.
+Status: built (2026-12-05) on `plan/reports`, not merged yet. See *As built* at the end.
 Branch: `plan/reports`.
 
 ## Why
@@ -185,3 +185,27 @@ Version: a new minor version when it is merged (3.8.0).
 - Large reports as a background job, with a link when done.
 - Scheduled reports by mail (e.g. the hours every first of the month).
 - Fonts for Chinese, Japanese and Korean.
+
+## As built (2026-12-05)
+
+Where the build differs from the plan above:
+
+- **Issue list columns:** the Issues list has fixed columns, so there is nothing to copy. The
+  export dialog lets the user tick the columns (key, type, summary, project, status, priority,
+  resolution, assignee, created, updated, urgency); the default is the columns of the list.
+- **Test script endpoint:** `GET /api/v1/projects/{projectKey}/test-cases/{id}/report`, like
+  the other test case endpoints, not `/api/v1/test-cases/{id}/report`.
+- **Format values** are upper case: `format=PDF|ODT`, `per=DAY|WEEK`.
+- **Errors** are separate keys: `report.too-large` (issue list), `report.too-many-entries`
+  (time), `report.costs-forbidden`, `report.period-invalid`, `report.not-a-test-run`.
+- **Limits endpoint:** `GET /api/v1/reports/limits` gives `maxIssues` and `maxTimeEntries`, so
+  the Issues list disables *Download* with a "?" before the server would refuse.
+- **Paper *Automatic*:** from the country of the browser's `Accept-Language` (US and CA get
+  Letter, everyone else A4), not from the language alone.
+- **Logo** at most 10 mm high and 60 mm wide (15 mm made the header too tall). Uploaded with
+  `POST /api/v1/admin/reports/logo` (multipart), like the other uploads.
+- **Project reports** (test overview, time, release notes) are under a **Reports** menu on the
+  project page; the test script is in the **⋯** menu of a test case on the *Tests* tab.
+- Not built: disabling the overview when there are no runs, and the time report when nothing
+  was booked. These reports say so in the document instead; finding out before would cost a
+  query per page view.

@@ -28,12 +28,13 @@ tasks and other work. If you have used Jira, most of it will feel familiar.
 18. [Searching for issues](#searching-for-issues)
 19. [The board](#the-board)
 20. [Saved filters](#saved-filters)
-21. [Your profile](#your-profile)
-22. [E-mail notifications](#e-mail-notifications)
-23. [Project settings](#project-settings)
-24. [Permissions: why can't I…?](#permissions-why-cant-i)
-25. [Sending feedback to the developers](#sending-feedback-to-the-developers)
-26. [Not available yet](#not-available-yet)
+21. [Exporting and printing](#exporting-and-printing)
+22. [Your profile](#your-profile)
+23. [E-mail notifications](#e-mail-notifications)
+24. [Project settings](#project-settings)
+25. [Permissions: why can't I…?](#permissions-why-cant-i)
+26. [Sending feedback to the developers](#sending-feedback-to-the-developers)
+27. [Not available yet](#not-available-yet)
 
 ## Concepts
 
@@ -881,6 +882,40 @@ A **filter** is a saved search.
 
 A filter with **Assignee: Current user** shows each person their own issues. One shared filter
 such as *My open issues* therefore works for everybody.
+
+## Exporting and printing
+
+BuggyWuggy makes reports as **PDF** or **ODT**. A PDF is for printing and sending; an ODT opens
+in LibreOffice, Word and other word processors, so you can change it before you print it.
+
+| Report | Where | What it holds |
+|---|---|---|
+| **Test script** | *Tests* tab of a project → **⋯** next to a test case → **Print test script** | The steps with empty boxes to tick *Passed* or *Failed*, room for notes, and fields for tester, date, environment and signature. To fill in on paper. |
+| **Test report** | A test run → **Export** | The steps of the run with their results, notes, and who set them when. |
+| **Test overview** | A project → **Reports** → **Test overview** | All test runs, optionally of one fix version or one process: totals, the last outcome per test case, and every run. |
+| **Issue list** | **Issues** → **Export** | The issues of the current search, with the columns you choose. |
+| **Issue** | An issue → **Export** | Its fields, description, sub-tasks, links and comments, and if you like its history. |
+| **Time report** | A project → **Reports** → **Time report** | Hours booked in a period, per person, per issue and per day or week. |
+| **Release notes** | A project → **Reports** → **Release notes** | The issues of a fix version, grouped by type. |
+
+Every export opens a dialog with the options of the report and:
+
+- **Format**: PDF or ODT.
+- **PDF/A for archiving**: a PDF that will still show the same in many years' time; only for
+  PDF.
+
+A report holds only what you may see in BuggyWuggy:
+
+- Restricted issues you cannot see are left out of every report.
+- **Costs** in the time report are only for budget managers of the project; for everybody else
+  the option is disabled. Hours are visible to all.
+- **Release notes** leave out restricted issues by default (*Only issues everyone may see*), so
+  you can share them with customers.
+
+Images in descriptions and comments are included when they are attachments of the issue.
+Very large issue lists and time reports are refused; narrow the search or the period. The
+administrator sets the organisation name, logo and paper size; see *Reports* in the
+[Installation Guide](installation.md#reports).
 
 ## Your profile
 

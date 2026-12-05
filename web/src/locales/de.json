@@ -2151,5 +2151,104 @@
   },
   "language": {
     "menu": "Sprache"
+  },
+  "report": {
+    "menu": "Berichte",
+    "export": "Exportieren",
+    "format": "Format",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A zur Archivierung",
+    "pdfaHelp": "PDF/A-2b enthält alles, um das Dokument auch in vielen Jahren unverändert anzuzeigen. Etwas größer.",
+    "pdfaOnlyPdf": "PDF/A gibt es nur für PDF.",
+    "download": "Herunterladen",
+    "help": "So funktionieren Berichte",
+    "allVersions": "Alle Versionen",
+    "noVersions": "Keine Versionen",
+    "script": {
+      "menu": "Testskript drucken",
+      "title": "Testskript: {{name}}",
+      "intro": "Ein leeres Skript mit den Schritten, Kästchen zum Ankreuzen und Platz für Notizen, zum Ausfüllen auf Papier."
+    },
+    "issue": {
+      "title": "{{key}} exportieren",
+      "test": "Testbericht",
+      "testHelp": "Die Schritte dieses Testlaufs mit Ergebnissen und Notizen.",
+      "issue": "Vorgang",
+      "issueHelp": "Die Felder, Beschreibung, Verknüpfungen und Kommentare des Vorgangs.",
+      "history": "Mit Verlauf",
+      "historyOnlyIssue": "Der Verlauf gehört nur zum Vorgangsbericht."
+    },
+    "overview": {
+      "title": "Testübersicht",
+      "intro": "Alle Testläufe des Projekts mit Ergebnis und das letzte Ergebnis pro Testfall.",
+      "version": "Lösungsversion",
+      "process": "Prozess",
+      "processHelp": "Nur die Testläufe dieses Prozesses, über seinen Schlüssel. Leer lassen für alle."
+    },
+    "list": {
+      "title": "Vorgangsliste exportieren",
+      "count": "Vorgänge in diesem Bericht: {{total}}",
+      "reportTitle": "Titel",
+      "defaultTitle": "Vorgänge",
+      "columns": "Spalten",
+      "noColumns": "Wählen Sie mindestens eine Spalte.",
+      "tooMany": "Diese Suche hat {{total}} Vorgänge; ein Bericht enthält höchstens {{max}}. Schränken Sie die Suche ein.",
+      "empty": "Es gibt keine Vorgänge zum Exportieren."
+    },
+    "column": {
+      "KEY": "Schlüssel",
+      "TYPE": "Typ",
+      "SUMMARY": "Zusammenfassung",
+      "PROJECT": "Projekt",
+      "STATUS": "Status",
+      "PRIORITY": "Priorität",
+      "RESOLUTION": "Lösung",
+      "ASSIGNEE": "Bearbeiter",
+      "CREATED": "Erstellt",
+      "UPDATED": "Aktualisiert",
+      "URGENCY": "Dringlichkeit"
+    },
+    "time": {
+      "title": "Zeitbericht",
+      "intro": "Gebuchte Stunden im Projekt, pro Person, pro Vorgang und pro Tag oder Woche.",
+      "from": "Von",
+      "to": "Bis",
+      "person": "Person",
+      "everyone": "Alle",
+      "per": "Summen pro",
+      "perWeek": "Woche",
+      "perDay": "Tag",
+      "costs": "Mit Kosten",
+      "costsOnlyManagers": "Nur Budgetverwalter dieses Projekts sehen Kosten.",
+      "periodInvalid": "Das Enddatum liegt vor dem Startdatum."
+    },
+    "notes": {
+      "title": "Versionshinweise",
+      "version": "Version",
+      "chooseVersion": "Wählen Sie eine Version.",
+      "onlyPublic": "Nur Vorgänge, die alle sehen dürfen",
+      "onlyPublicHelp": "Lässt eingeschränkte Vorgänge weg, damit Sie die Hinweise teilen können.",
+      "descriptions": "Mit Beschreibungen"
+    },
+    "admin": {
+      "tab": "Berichte",
+      "intro": "Name und Logo der Organisation stehen oben auf jeder Seite jedes Berichts.",
+      "organisation": "Organisation",
+      "organisationHelp": "Leer lassen, um keinen Namen anzuzeigen.",
+      "paper": "Papierformat",
+      "paperHelp": "Automatisch: Letter für die USA und Kanada, sonst A4, anhand der Browsersprache.",
+      "paperAUTO": "Automatisch",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logo",
+      "logoHelp": "PNG oder JPEG, höchstens 512 KB. Es wird höchstens 10 mm hoch angezeigt.",
+      "noLogo": "Es wurde kein Logo hochgeladen.",
+      "uploadLogo": "Logo hochladen",
+      "replaceLogo": "Logo ersetzen",
+      "removeLogo": "Logo entfernen",
+      "sample": "Beispiel",
+      "sampleHelp": "Laden Sie ein einseitiges Beispiel herunter, um Kopf, Fuß und Papier zu prüfen."
+    }
   }
 }

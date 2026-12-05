@@ -2,10 +2,22 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Anchor, Badge, Breadcrumbs, Button, Group, Pagination, Stack, Tabs, Text, Title } from '@mantine/core';
+import { Anchor, Badge, Breadcrumbs, Button, Group, Menu, Pagination, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconFlask, IconLayoutKanban, IconList, IconPlus, IconRoute, IconSearch, IconSettings } from '@tabler/icons-react';
-import { useEffect } from 'react';
+import {
+  IconChevronDown,
+  IconClock,
+  IconFileText,
+  IconFlask,
+  IconLayoutKanban,
+  IconList,
+  IconNotes,
+  IconPlus,
+  IconRoute,
+  IconSearch,
+  IconSettings,
+} from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useProject, useProjectIssues, useProjectPermissions } from '../api/queries';
@@ -14,6 +26,7 @@ import { IssueTable } from '../components/IssueTable';
 import { ErrorAlert, isNotFound, PageLoader } from '../components/QueryState';
 import { ProjectTests } from '../components/tests/ProjectTests';
 import { ProjectProcesses } from '../components/processes/ProjectProcesses';
+import { ReleaseNotesExport, TestOverviewExport, TimeExport } from '../components/reports/ExportModals';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ProjectPage() {
@@ -27,6 +40,7 @@ export function ProjectPage() {
   const permissions = useProjectPermissions(projectKey).data;
   const issues = useProjectIssues(projectKey, page);
   const [creating, createModal] = useDisclosure(false);
+  const [report, setReport] = useState<'tests' | 'time' | 'notes' | null>(null);
 
   // A former key still works; show the current one in the address bar.
   const currentKey = project.data?.key;
@@ -82,6 +96,24 @@ export function ProjectPage() {
           >
             {t('board.title')}
           </Button>
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <Button variant="default" leftSection={<IconFileText size={16} />} rightSection={<IconChevronDown size={14} />}>
+                {t('report.menu')}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item leftSection={<IconFlask size={14} />} onClick={() => setReport('tests')}>
+                {t('report.overview.title')}
+              </Menu.Item>
+              <Menu.Item leftSection={<IconClock size={14} />} onClick={() => setReport('time')}>
+                {t('report.time.title')}
+              </Menu.Item>
+              <Menu.Item leftSection={<IconNotes size={14} />} onClick={() => setReport('notes')}>
+                {t('report.notes.title')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
           <Button
             variant="default"
             leftSection={<IconSearch size={16} />}
@@ -160,6 +192,15 @@ export function ProjectPage() {
         onClose={createModal.close}
         onCreated={(issue) => navigate(`/browse/${issue.key}`)}
       />
+      {report === 'tests' && <TestOverviewExport projectKey={p.key} onClose={() => setReport(null)} />}
+      {report === 'time' && (
+        <TimeExport
+          projectKey={p.key}
+          budgetManager={!!permissions?.has('MANAGE_BUDGET')}
+          onClose={() => setReport(null)}
+        />
+      )}
+      {report === 'notes' && <ReleaseNotesExport projectKey={p.key} onClose={() => setReport(null)} />}
     </Stack>
   );
 }

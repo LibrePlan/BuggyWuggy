@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.buggywuggy</groupId>
         <artifactId>buggywuggy-parent</artifactId>
-        <version>3.7.2</version>
+        <version>3.8.0</version>
     </parent>
 
     <artifactId>buggywuggy-server</artifactId>
@@ -81,6 +81,12 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>${jsoup.version}</version>
+        </dependency>
+        <dependency>
+            <!-- Reports as PDF (docs/plan-reports.md): HTML with a print stylesheet to PDF, on PDFBox. LGPL 2.1+. -->
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>${openhtmltopdf.version}</version>
         </dependency>
         <dependency>
             <!-- Markdown as HTML: the documentation (docs/*.md) for the Help menu, and issue

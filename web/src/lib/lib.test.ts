@@ -11,6 +11,7 @@ import { insertAt } from './text';
 import { childTypes, parentLevel, topLevelTypes } from './issueTypes';
 import { hasConditions, paramsToQuery, queryToParams, sameQuery, type IssueQuery } from './issueQuery';
 import { groupByDescription, linkOptions, normalizeIssueKey } from './links';
+import { fileName } from './fileName';
 import { suggestProjectKey } from './projectKey';
 import { withQuery } from '../api/client';
 
@@ -219,5 +220,13 @@ describe('insertAt', () => {
     });
     expect(insertAt('ab', 1, 1, 'X')).toEqual({ text: 'aXb', cursor: 2 });
     expect(insertAt('ab', 99, 99, 'X')).toEqual({ text: 'abX', cursor: 3 });
+  });
+});
+
+describe('fileName', () => {
+  it('prefers the UTF-8 name', () => {
+    expect(fileName(`attachment; filename="=?UTF-8?Q?x?="; filename*=UTF-8''RP-%D0%B7%D0%B2%D1%96%D1%82.pdf`)).toBe('RP-звіт.pdf');
+    expect(fileName('attachment; filename="RP-tests-2026-12-05.odt"')).toBe('RP-tests-2026-12-05.odt');
+    expect(fileName(null)).toBeUndefined();
   });
 });

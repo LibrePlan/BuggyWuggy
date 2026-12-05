@@ -2168,5 +2168,104 @@
   },
   "language": {
     "menu": "Lingua"
+  },
+  "report": {
+    "menu": "Report",
+    "export": "Esporta",
+    "format": "Formato",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A per l'archiviazione",
+    "pdfaHelp": "PDF/A-2b contiene tutto il necessario per mostrare il documento invariato anche fra molti anni. Un po' più grande.",
+    "pdfaOnlyPdf": "PDF/A esiste solo per il PDF.",
+    "download": "Scarica",
+    "help": "Come funzionano i report",
+    "allVersions": "Tutte le versioni",
+    "noVersions": "Nessuna versione",
+    "script": {
+      "menu": "Stampa script di test",
+      "title": "Script di test: {{name}}",
+      "intro": "Uno script vuoto con i passi, caselle da spuntare e spazio per note, da compilare su carta."
+    },
+    "issue": {
+      "title": "Esporta {{key}}",
+      "test": "Report di test",
+      "testHelp": "I passi di questa esecuzione di test con risultati e note.",
+      "issue": "Issue",
+      "issueHelp": "I campi, la descrizione, i collegamenti e i commenti della issue.",
+      "history": "Includi la cronologia",
+      "historyOnlyIssue": "La cronologia fa parte solo del report della issue."
+    },
+    "overview": {
+      "title": "Panoramica dei test",
+      "intro": "Tutte le esecuzioni di test del progetto con il loro esito, e l'ultimo esito per caso di test.",
+      "version": "Versione di correzione",
+      "process": "Processo",
+      "processHelp": "Solo le esecuzioni di test di questo processo, tramite la sua chiave. Lascia vuoto per tutte."
+    },
+    "list": {
+      "title": "Esporta elenco issue",
+      "count": "Issue in questo report: {{total}}",
+      "reportTitle": "Titolo",
+      "defaultTitle": "Issue",
+      "columns": "Colonne",
+      "noColumns": "Scegli almeno una colonna.",
+      "tooMany": "Questa ricerca ha {{total}} issue; un report ne contiene al massimo {{max}}. Restringi la ricerca.",
+      "empty": "Non ci sono issue da esportare."
+    },
+    "column": {
+      "KEY": "Chiave",
+      "TYPE": "Tipo",
+      "SUMMARY": "Riepilogo",
+      "PROJECT": "Progetto",
+      "STATUS": "Stato",
+      "PRIORITY": "Priorità",
+      "RESOLUTION": "Risoluzione",
+      "ASSIGNEE": "Assegnatario",
+      "CREATED": "Creata",
+      "UPDATED": "Aggiornata",
+      "URGENCY": "Urgenza"
+    },
+    "time": {
+      "title": "Report delle ore",
+      "intro": "Ore registrate nel progetto, per persona, per issue e per giorno o settimana.",
+      "from": "Dal",
+      "to": "Al",
+      "person": "Persona",
+      "everyone": "Tutti",
+      "per": "Totali per",
+      "perWeek": "Settimana",
+      "perDay": "Giorno",
+      "costs": "Includi i costi",
+      "costsOnlyManagers": "Solo i gestori del budget di questo progetto vedono i costi.",
+      "periodInvalid": "La data di fine precede quella di inizio."
+    },
+    "notes": {
+      "title": "Note di rilascio",
+      "version": "Versione",
+      "chooseVersion": "Scegli una versione.",
+      "onlyPublic": "Solo issue visibili a tutti",
+      "onlyPublicHelp": "Esclude le issue riservate, così puoi condividere le note.",
+      "descriptions": "Includi le descrizioni"
+    },
+    "admin": {
+      "tab": "Report",
+      "intro": "Il nome e il logo dell'organizzazione compaiono in cima a ogni pagina di ogni report.",
+      "organisation": "Organizzazione",
+      "organisationHelp": "Lascia vuoto per non mostrare alcun nome.",
+      "paper": "Formato carta",
+      "paperHelp": "Automatico: Letter per Stati Uniti e Canada, altrove A4, in base alla lingua del browser.",
+      "paperAUTO": "Automatico",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logo",
+      "logoHelp": "PNG o JPEG, al massimo 512 KB. Viene mostrato alto al massimo 10 mm.",
+      "noLogo": "Nessun logo caricato.",
+      "uploadLogo": "Carica logo",
+      "replaceLogo": "Sostituisci logo",
+      "removeLogo": "Rimuovi logo",
+      "sample": "Esempio",
+      "sampleHelp": "Scarica un esempio di una pagina per controllare intestazione, piè di pagina e carta."
+    }
   }
 }

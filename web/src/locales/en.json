@@ -2151,5 +2151,104 @@
   },
   "language": {
     "menu": "Language"
+  },
+  "report": {
+    "menu": "Reports",
+    "export": "Export",
+    "format": "Format",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A for archiving",
+    "pdfaHelp": "PDF/A-2b embeds everything needed to show the document unchanged in many years' time. A little larger.",
+    "pdfaOnlyPdf": "PDF/A only exists for PDF.",
+    "download": "Download",
+    "help": "How reports work",
+    "allVersions": "All versions",
+    "noVersions": "No versions",
+    "script": {
+      "menu": "Print test script",
+      "title": "Test script: {{name}}",
+      "intro": "A blank script with the steps, boxes to tick and space for notes, to fill in on paper."
+    },
+    "issue": {
+      "title": "Export {{key}}",
+      "test": "Test report",
+      "testHelp": "The steps of this test run with their results and notes.",
+      "issue": "Issue",
+      "issueHelp": "The fields, description, links and comments of the issue.",
+      "history": "Include the history",
+      "historyOnlyIssue": "The history is only part of the issue report."
+    },
+    "overview": {
+      "title": "Test overview",
+      "intro": "All test runs of the project with their outcome, and the last outcome per test case.",
+      "version": "Fix version",
+      "process": "Process",
+      "processHelp": "Only the test runs of this process, by its key. Leave empty for all."
+    },
+    "list": {
+      "title": "Export issue list",
+      "count": "Issues in this report: {{total}}",
+      "reportTitle": "Title",
+      "defaultTitle": "Issues",
+      "columns": "Columns",
+      "noColumns": "Choose at least one column.",
+      "tooMany": "This search has {{total}} issues; a report holds at most {{max}}. Narrow the search.",
+      "empty": "There are no issues to export."
+    },
+    "column": {
+      "KEY": "Key",
+      "TYPE": "Type",
+      "SUMMARY": "Summary",
+      "PROJECT": "Project",
+      "STATUS": "Status",
+      "PRIORITY": "Priority",
+      "RESOLUTION": "Resolution",
+      "ASSIGNEE": "Assignee",
+      "CREATED": "Created",
+      "UPDATED": "Updated",
+      "URGENCY": "Urgency"
+    },
+    "time": {
+      "title": "Time report",
+      "intro": "Hours booked in the project, per person, per issue and per day or week.",
+      "from": "From",
+      "to": "To",
+      "person": "Person",
+      "everyone": "Everyone",
+      "per": "Totals per",
+      "perWeek": "Week",
+      "perDay": "Day",
+      "costs": "Include costs",
+      "costsOnlyManagers": "Only budget managers of this project see costs.",
+      "periodInvalid": "The end date is before the start date."
+    },
+    "notes": {
+      "title": "Release notes",
+      "version": "Version",
+      "chooseVersion": "Choose a version.",
+      "onlyPublic": "Only issues everyone may see",
+      "onlyPublicHelp": "Leaves out restricted issues, so you can share the notes.",
+      "descriptions": "Include descriptions"
+    },
+    "admin": {
+      "tab": "Reports",
+      "intro": "The organisation name and logo appear at the top of every page of every report.",
+      "organisation": "Organisation",
+      "organisationHelp": "Leave empty to show no name.",
+      "paper": "Paper size",
+      "paperHelp": "Automatic: Letter for the United States and Canada, A4 elsewhere, from the browser's language.",
+      "paperAUTO": "Automatic",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logo",
+      "logoHelp": "PNG or JPEG, at most 512 KB. It is shown at most 10 mm high.",
+      "noLogo": "No logo has been uploaded.",
+      "uploadLogo": "Upload logo",
+      "replaceLogo": "Replace logo",
+      "removeLogo": "Remove logo",
+      "sample": "Sample",
+      "sampleHelp": "Download a one-page sample to check the header, footer and paper."
+    }
   }
 }

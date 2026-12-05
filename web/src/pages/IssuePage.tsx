@@ -30,6 +30,7 @@ import {
   IconFolderShare,
   IconPencil,
   IconPlus,
+  IconPrinter,
   IconSitemap,
   IconTrash,
 } from '@tabler/icons-react';
@@ -72,6 +73,7 @@ import { RestrictedBadge, RestrictionField } from '../components/IssueRestrictio
 import { TestRunPanel } from '../components/tests/TestRunPanel';
 import { ProcessBanner, processTransitionBlock } from '../components/processes/ProcessBanner';
 import { ProcessPanel } from '../components/processes/ProcessPanel';
+import { IssueExport } from '../components/reports/ExportModals';
 import { UserPicker } from '../components/UserPicker';
 import { WatchButton } from '../components/WatchButton';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -118,6 +120,7 @@ function IssueView({ issue }: { issue: IssueResponse }) {
   const [moving, moveModal] = useDisclosure(false);
   const [changingHierarchy, hierarchyModal] = useDisclosure(false);
   const [addingToEpic, addToEpicModal] = useDisclosure(false);
+  const [exporting, exportModal] = useDisclosure(false);
   const moveOptions = useMoveOptions(issue.key, issue.version, issue.children.length).data;
   const [askResolution, setAskResolution] = useState<TransitionResponse | null>(null);
   // The preview of a comment being written goes in the right column, when it is next to the left.
@@ -222,6 +225,9 @@ function IssueView({ issue }: { issue: IssueResponse }) {
           <HelpHint anchor="processes" label={blocked} />
         )}
         <WatchButton issueKey={issue.key} />
+        <Button variant="default" leftSection={<IconPrinter size={16} />} onClick={exportModal.open}>
+          {t('report.export')}
+        </Button>
         <Group gap={4} wrap="nowrap">
           <Button
             variant="default"
@@ -549,6 +555,7 @@ function IssueView({ issue }: { issue: IssueResponse }) {
           )
         }
       />
+      {exporting && <IssueExport issueKey={issue.key} testRun={issue.testRun} onClose={exportModal.close} />}
       {moveOptions?.movable && (
         <MoveIssueModal issue={issue} options={moveOptions} opened={moving} onClose={moveModal.close} />
       )}

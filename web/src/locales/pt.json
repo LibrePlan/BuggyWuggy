@@ -2168,5 +2168,104 @@
   },
   "language": {
     "menu": "Língua"
+  },
+  "report": {
+    "menu": "Relatórios",
+    "export": "Exportar",
+    "format": "Formato",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A para arquivo",
+    "pdfaHelp": "PDF/A-2b inclui tudo o que é preciso para mostrar o documento sem alterações daqui a muitos anos. Um pouco maior.",
+    "pdfaOnlyPdf": "PDF/A só existe para PDF.",
+    "download": "Transferir",
+    "help": "Como funcionam os relatórios",
+    "allVersions": "Todas as versões",
+    "noVersions": "Sem versões",
+    "script": {
+      "menu": "Imprimir guião de teste",
+      "title": "Guião de teste: {{name}}",
+      "intro": "Um guião em branco com os passos, caixas para assinalar e espaço para notas, para preencher em papel."
+    },
+    "issue": {
+      "title": "Exportar {{key}}",
+      "test": "Relatório de teste",
+      "testHelp": "Os passos desta execução de teste com os resultados e notas.",
+      "issue": "Issue",
+      "issueHelp": "Os campos, a descrição, as ligações e os comentários do issue.",
+      "history": "Incluir o histórico",
+      "historyOnlyIssue": "O histórico faz parte apenas do relatório do issue."
+    },
+    "overview": {
+      "title": "Visão geral dos testes",
+      "intro": "Todas as execuções de teste do projeto com o resultado, e o último resultado por caso de teste.",
+      "version": "Versão de correção",
+      "process": "Processo",
+      "processHelp": "Apenas as execuções de teste deste processo, pela sua chave. Deixe vazio para todas."
+    },
+    "list": {
+      "title": "Exportar lista de issues",
+      "count": "Issues neste relatório: {{total}}",
+      "reportTitle": "Título",
+      "defaultTitle": "Issues",
+      "columns": "Colunas",
+      "noColumns": "Escolha pelo menos uma coluna.",
+      "tooMany": "Esta pesquisa tem {{total}} issues; um relatório contém no máximo {{max}}. Restrinja a pesquisa.",
+      "empty": "Não há issues para exportar."
+    },
+    "column": {
+      "KEY": "Chave",
+      "TYPE": "Tipo",
+      "SUMMARY": "Resumo",
+      "PROJECT": "Projeto",
+      "STATUS": "Estado",
+      "PRIORITY": "Prioridade",
+      "RESOLUTION": "Resolução",
+      "ASSIGNEE": "Responsável",
+      "CREATED": "Criado",
+      "UPDATED": "Atualizado",
+      "URGENCY": "Urgência"
+    },
+    "time": {
+      "title": "Relatório de tempo",
+      "intro": "Horas registadas no projeto, por pessoa, por issue e por dia ou semana.",
+      "from": "De",
+      "to": "Até",
+      "person": "Pessoa",
+      "everyone": "Todos",
+      "per": "Totais por",
+      "perWeek": "Semana",
+      "perDay": "Dia",
+      "costs": "Incluir custos",
+      "costsOnlyManagers": "Só os gestores de orçamento deste projeto veem os custos.",
+      "periodInvalid": "A data de fim é anterior à data de início."
+    },
+    "notes": {
+      "title": "Notas de versão",
+      "version": "Versão",
+      "chooseVersion": "Escolha uma versão.",
+      "onlyPublic": "Apenas issues que todos podem ver",
+      "onlyPublicHelp": "Deixa de fora os issues restritos, para poder partilhar as notas.",
+      "descriptions": "Incluir descrições"
+    },
+    "admin": {
+      "tab": "Relatórios",
+      "intro": "O nome e o logótipo da organização aparecem no topo de cada página de cada relatório.",
+      "organisation": "Organização",
+      "organisationHelp": "Deixe vazio para não mostrar nenhum nome.",
+      "paper": "Tamanho do papel",
+      "paperHelp": "Automático: Letter para os Estados Unidos e o Canadá, A4 nos restantes, conforme o idioma do navegador.",
+      "paperAUTO": "Automático",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logótipo",
+      "logoHelp": "PNG ou JPEG, no máximo 512 KB. É mostrado com no máximo 10 mm de altura.",
+      "noLogo": "Nenhum logótipo foi carregado.",
+      "uploadLogo": "Carregar logótipo",
+      "replaceLogo": "Substituir logótipo",
+      "removeLogo": "Remover logótipo",
+      "sample": "Exemplo",
+      "sampleHelp": "Transfira um exemplo de uma página para verificar o cabeçalho, o rodapé e o papel."
+    }
   }
 }

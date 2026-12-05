@@ -13,7 +13,7 @@
 
     <groupId>org.buggywuggy</groupId>
     <artifactId>buggywuggy-parent</artifactId>
-    <version>3.7.2</version>
+    <version>3.8.0</version>
     <packaging>pom</packaging>
 
     <name>BuggyWuggy</name>
@@ -50,6 +50,7 @@
         <springdoc.version>3.2.0</springdoc.version>
         <zxing.version>3.5.3</zxing.version>
         <jsoup.version>1.23.2</jsoup.version>
+        <openhtmltopdf.version>1.2.4</openhtmltopdf.version>
         <commonmark.version>0.32.0</commonmark.version>
         <!-- Demo mode, chosen at build time: ./mvnw -Ddemo package (see server/pom.xml). -->
         <buggywuggy.demo>false</buggywuggy.demo>

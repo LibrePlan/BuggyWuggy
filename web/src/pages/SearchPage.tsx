@@ -6,16 +6,18 @@ import { ActionIcon, Badge, Button, Group, Menu, Modal, Pagination, Select, Stac
 import { useForm } from '@mantine/form';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconDeviceFloppy, IconDots, IconPencil, IconTrash } from '@tabler/icons-react';
+import { IconDeviceFloppy, IconDots, IconPencil, IconPrinter, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { del, patch } from '../api/client';
-import { keys, useAllProjects, useFilter, useIssueSearch, useMyGroups } from '../api/queries';
+import { keys, useAllProjects, useFilter, useIssueSearch, useMyGroups, useReportLimits } from '../api/queries';
 import type { FilterResponse, SharedWith, UpdateFilterRequest } from '../api/types';
 import { FilterBar } from '../components/FilterBar';
 import { FiltersMenu } from '../components/FiltersMenu';
+import { HelpHint } from '../components/HelpHint';
+import { IssueListExport } from '../components/reports/ExportModals';
 import { IssueTable } from '../components/IssueTable';
 import { ErrorAlert, PageLoader } from '../components/QueryState';
 import { SaveFilterModal, ShareSelect } from '../components/SaveFilterModal';
@@ -46,6 +48,8 @@ export function SearchPage() {
   const filterId = /^\d+$/.test(params.get('filter') ?? '') ? Number(params.get('filter')) : null;
   const filter = useFilter(filterId);
   const results = useIssueSearch(normalizeQuery(query), page, PAGE_SIZE);
+  const limits = useReportLimits().data;
+  const [exporting, exportModal] = useDisclosure(false);
   const [saving, saveModal] = useDisclosure(false);
   const [editing, editModal] = useDisclosure(false);
 
@@ -118,6 +122,17 @@ export function SearchPage() {
           )}
         </Group>
         <Group gap="xs">
+          <Group gap={4} wrap="nowrap">
+            <Button
+              variant="default"
+              leftSection={<IconPrinter size={16} />}
+              disabled={!results.data || results.data.total === 0}
+              onClick={exportModal.open}
+            >
+              {t('report.export')}
+            </Button>
+            {results.data?.total === 0 && <HelpHint label={t('report.list.empty')} />}
+          </Group>
           <FiltersMenu onSelect={open} onQuery={(q) => show(q, null)} />
           {filter.data?.mine && changed && (
             <>
@@ -192,6 +207,15 @@ export function SearchPage() {
           filter={filter.data}
           opened={editing}
           onClose={editModal.close}
+        />
+      )}
+      {exporting && results.data && (
+        <IssueListExport
+          query={normalizeQuery(query)}
+          total={results.data.total}
+          maxIssues={limits?.maxIssues}
+          title={filter.data?.name}
+          onClose={exportModal.close}
         />
       )}
     </Stack>

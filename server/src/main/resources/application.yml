@@ -76,6 +76,10 @@ buggywuggy:
   # Where users get the source code (AGPL section 13); shown under Help → About. Point it at
   # your own repository when you run a modified BuggyWuggy.
   source-url: ${BUGGYWUGGY_SOURCE_URL:https://github.com/libreplan/buggywuggy}
+  # Reports as PDF and ODT (docs/plan-reports.md): the largest issue list and time report.
+  reports:
+    max-issues: ${BUGGYWUGGY_REPORTS_MAX_ISSUES:2000}
+    max-time-entries: ${BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES:20000}
   # E-mail notifications. Without a host, no mail is sent.
   mail:
     host: ${BUGGYWUGGY_MAIL_HOST:}

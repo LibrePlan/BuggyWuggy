@@ -2168,5 +2168,104 @@
   },
   "language": {
     "menu": "Idioma"
+  },
+  "report": {
+    "menu": "Informes",
+    "export": "Exportar",
+    "format": "Formato",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A para archivo",
+    "pdfaHelp": "PDF/A-2b incluye todo lo necesario para mostrar el documento sin cambios dentro de muchos años. Algo más grande.",
+    "pdfaOnlyPdf": "PDF/A solo existe para PDF.",
+    "download": "Descargar",
+    "help": "Cómo funcionan los informes",
+    "allVersions": "Todas las versiones",
+    "noVersions": "No hay versiones",
+    "script": {
+      "menu": "Imprimir guion de prueba",
+      "title": "Guion de prueba: {{name}}",
+      "intro": "Un guion en blanco con los pasos, casillas para marcar y espacio para notas, para rellenar en papel."
+    },
+    "issue": {
+      "title": "Exportar {{key}}",
+      "test": "Informe de prueba",
+      "testHelp": "Los pasos de esta ejecución de prueba con sus resultados y notas.",
+      "issue": "Incidencia",
+      "issueHelp": "Los campos, la descripción, los enlaces y los comentarios de la incidencia.",
+      "history": "Incluir el historial",
+      "historyOnlyIssue": "El historial solo forma parte del informe de la incidencia."
+    },
+    "overview": {
+      "title": "Resumen de pruebas",
+      "intro": "Todas las ejecuciones de prueba del proyecto con su resultado, y el último resultado por caso de prueba.",
+      "version": "Versión de corrección",
+      "process": "Proceso",
+      "processHelp": "Solo las ejecuciones de prueba de este proceso, por su clave. Déjelo vacío para todas."
+    },
+    "list": {
+      "title": "Exportar lista de incidencias",
+      "count": "Incidencias en este informe: {{total}}",
+      "reportTitle": "Título",
+      "defaultTitle": "Incidencias",
+      "columns": "Columnas",
+      "noColumns": "Elija al menos una columna.",
+      "tooMany": "Esta búsqueda tiene {{total}} incidencias; un informe contiene como máximo {{max}}. Acote la búsqueda.",
+      "empty": "No hay incidencias para exportar."
+    },
+    "column": {
+      "KEY": "Clave",
+      "TYPE": "Tipo",
+      "SUMMARY": "Resumen",
+      "PROJECT": "Proyecto",
+      "STATUS": "Estado",
+      "PRIORITY": "Prioridad",
+      "RESOLUTION": "Resolución",
+      "ASSIGNEE": "Asignado a",
+      "CREATED": "Creada",
+      "UPDATED": "Actualizada",
+      "URGENCY": "Urgencia"
+    },
+    "time": {
+      "title": "Informe de tiempo",
+      "intro": "Horas registradas en el proyecto, por persona, por incidencia y por día o semana.",
+      "from": "Desde",
+      "to": "Hasta",
+      "person": "Persona",
+      "everyone": "Todos",
+      "per": "Totales por",
+      "perWeek": "Semana",
+      "perDay": "Día",
+      "costs": "Incluir costes",
+      "costsOnlyManagers": "Solo los gestores de presupuesto de este proyecto ven los costes.",
+      "periodInvalid": "La fecha de fin es anterior a la de inicio."
+    },
+    "notes": {
+      "title": "Notas de la versión",
+      "version": "Versión",
+      "chooseVersion": "Elija una versión.",
+      "onlyPublic": "Solo incidencias que todos pueden ver",
+      "onlyPublicHelp": "Omite las incidencias restringidas, para que pueda compartir las notas.",
+      "descriptions": "Incluir descripciones"
+    },
+    "admin": {
+      "tab": "Informes",
+      "intro": "El nombre y el logotipo de la organización aparecen arriba en cada página de cada informe.",
+      "organisation": "Organización",
+      "organisationHelp": "Déjelo vacío para no mostrar ningún nombre.",
+      "paper": "Tamaño de papel",
+      "paperHelp": "Automático: Letter para Estados Unidos y Canadá, A4 en el resto, según el idioma del navegador.",
+      "paperAUTO": "Automático",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logotipo",
+      "logoHelp": "PNG o JPEG, como máximo 512 KB. Se muestra con 10 mm de alto como máximo.",
+      "noLogo": "No se ha subido ningún logotipo.",
+      "uploadLogo": "Subir logotipo",
+      "replaceLogo": "Reemplazar logotipo",
+      "removeLogo": "Quitar logotipo",
+      "sample": "Ejemplo",
+      "sampleHelp": "Descargue un ejemplo de una página para comprobar el encabezado, el pie y el papel."
+    }
   }
 }
