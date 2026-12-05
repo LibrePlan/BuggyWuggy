@@ -28,6 +28,7 @@ import { LicensePage } from './pages/admin/LicensePage';
 import { MailSettingsPage } from './pages/admin/MailSettingsPage';
 import { MailTemplatePage } from './pages/admin/MailTemplatePage';
 import { RepositoryImportPage } from './pages/admin/RepositoryImportPage';
+import { MigrationPage, NewMigrationPage } from './pages/admin/ServerMigrations';
 import { TimeTrackingPage } from './pages/admin/TimeTrackingPage';
 import { AiServerPage } from './pages/admin/AiServerPage';
 import { ResolutionsPage } from './pages/admin/ResolutionsPage';
@@ -94,6 +95,8 @@ export const router = createBrowserRouter([
               { path: 'import/redmine', element: <RepositoryImportPage key="redmine" kind="redmine" /> },
               { path: 'import/trac', element: <RepositoryImportPage key="trac" kind="trac" /> },
               { path: 'import/jobs/:jobId', element: <ImportJobPage /> },
+              { path: 'import/migrations/new', element: <NewMigrationPage /> },
+              { path: 'import/migrations/:migrationId', element: <MigrationPage /> },
               { path: 'process-templates', element: <ProcessTemplatesPage /> },
               { path: 'storage', element: <StoragePage /> },
               { path: 'backup', element: <BackupPage /> },

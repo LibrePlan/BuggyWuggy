@@ -52,6 +52,9 @@ describe('suggestProjectKey', () => {
   it('uses initials of multiple words', () => {
     expect(suggestProjectKey('Customer Portal')).toBe('CP');
     expect(suggestProjectKey('the big rewrite project')).toBe('TBRP');
+    // Numbers stay whole: Team 10 is not T1.
+    expect(suggestProjectKey('Team 10')).toBe('T10');
+    expect(suggestProjectKey('Release 2 Plan')).toBe('R2P');
   });
   it('uses the start of a single word', () => {
     expect(suggestProjectKey('Website')).toBe('WEB');

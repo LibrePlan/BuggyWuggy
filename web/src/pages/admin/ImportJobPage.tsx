@@ -27,7 +27,7 @@ import type { ImportJob, ImportLogLine } from '../../api/types';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { formatDateTime } from '../../lib/format';
 import { notifyError } from '../../lib/notify';
-import { ImportProgress, ImportStatusBadge } from './ImportPage';
+import { ImportProgress, ImportStatusBadge, jobSource } from './ImportPage';
 
 const LEVEL_COLOR: Record<ImportLogLine['level'], string | undefined> = {
   INFO: undefined,
@@ -48,7 +48,7 @@ export function ImportJobPage() {
     <Stack>
       <Group justify="space-between">
         <Group gap="sm">
-          <Title order={3}>{t('admin.importer.job.title', { source: j.sourcePath })}</Title>
+          <Title order={3}>{t('admin.importer.job.title', { source: jobSource(j, t) })}</Title>
           <ImportStatusBadge status={j.status} />
         </Group>
         <Anchor component={Link} to="/admin/import" size="sm">

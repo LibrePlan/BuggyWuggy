@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -130,6 +131,76 @@ public class ImportWriter {
                 where s.kind = :kind and lower(s.base_url) = lower(:url) and lower(s.project_path) = lower(:path)""",
                 Map.of("kind", kind, "url", baseUrl, "path", path, "originKey", originKey),
                 (rs, n) -> new Named(rs.getLong(1), rs.getString(2))).stream().findFirst();
+    }
+
+    /**
+     * An issue imported from any project of the same server, by its origin key, when exactly one
+     * matches (MantisBT, Bugzilla and Redmine number issues across the whole server).
+     */
+    public Optional<Named> issueOnServer(String kind, String baseUrl, String originKey) {
+        List<Named> found = jdbc.query("""
+                select i.id, p.key || '-' || i.number from import_source s
+                join issue i on i.origin_source_id = s.id and lower(i.origin_key) = lower(:originKey)
+                join project p on p.id = i.project_id
+                where s.kind = :kind and lower(s.base_url) = lower(:url) limit 2""",
+                Map.of("kind", kind, "url", baseUrl, "originKey", originKey),
+                (rs, n) -> new Named(rs.getLong(1), rs.getString(2)));
+        return found.size() == 1 ? Optional.of(found.getFirst()) : Optional.empty();
+    }
+
+    // --- links to issues that are not there yet -------------------------------------------
+
+    /** A link or dependency to an issue that was not imported (yet). */
+    public record PendingLink(long id, long issueId, String issueKey, String kind, String linkType,
+            String otherPath, long otherNumber, Long authorId, Instant at) {
+    }
+
+    /** {@code kind} BLOCKED_BY (the other issue blocks this one) or LINK; {@code otherPath} null for this project. */
+    public void pendingLink(long sourceId, long issueId, String kind, String linkType, String otherPath,
+            long otherNumber, Long authorId, Instant at) {
+        jdbc.update("""
+                insert into import_pending_link (import_source_id, issue_id, kind, link_type, other_path, other_number,
+                                                 author_id, at)
+                values (:source, :issue, :kind, :type, :path, :number, :author, :at)
+                on conflict on constraint import_pending_link_uk do nothing""",
+                new MapSqlParameterSource().addValue("source", sourceId).addValue("issue", issueId)
+                        .addValue("kind", kind).addValue("type", linkType).addValue("path", otherPath)
+                        .addValue("number", otherNumber).addValue("author", authorId)
+                        .addValue("at", Timestamp.from(at)));
+    }
+
+    public List<PendingLink> pendingLinks(long sourceId) {
+        return jdbc.query("""
+                select l.id, l.issue_id, p.key || '-' || i.number, l.kind, l.link_type, l.other_path, l.other_number,
+                       l.author_id, l.at
+                from import_pending_link l join issue i on i.id = l.issue_id join project p on p.id = i.project_id
+                where l.import_source_id = :source order by l.id""", Map.of("source", sourceId),
+                (rs, n) -> new PendingLink(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4),
+                        rs.getString(5), rs.getString(6), rs.getLong(7), (Long) rs.getObject(8),
+                        rs.getTimestamp(9).toInstant()));
+    }
+
+    public void pendingLinkDone(long id) {
+        jdbc.update("delete from import_pending_link where id = :id", Map.of("id", id));
+    }
+
+    /** The issues imported from a source with their description, and the ids of their imported comments. */
+    public record ImportedText(long issueId, String key, String description, List<Long> commentIds) {
+    }
+
+    public List<ImportedText> importedTexts(long sourceId) {
+        Map<Long, List<Long>> comments = new HashMap<>();
+        jdbc.query("""
+                select c.issue_id, c.id from external_ref r join comment c on c.id = r.local_id
+                where r.import_source_id = :source and r.source_type = 'comment' order by c.id""",
+                Map.of("source", sourceId), rs -> {
+                    comments.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(rs.getLong(2));
+                });
+        return jdbc.query("""
+                select i.id, p.key || '-' || i.number, i.description from issue i join project p on p.id = i.project_id
+                where i.origin_source_id = :source order by i.id""", Map.of("source", sourceId),
+                (rs, n) -> new ImportedText(rs.getLong(1), rs.getString(2), rs.getString(3),
+                        comments.getOrDefault(rs.getLong(1), List.of())));
     }
 
     // --- users ---------------------------------------------------------------------------

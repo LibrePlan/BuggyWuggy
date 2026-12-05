@@ -1,6 +1,6 @@
 # Plan: migrating a whole server, project by project
 
-Status: proposed (2026-12-05), decisions 1–3 taken; to be built.
+Status: built (2026-12-05), for 3.7.0. Manual test: [checklists/server-import.md](checklists/server-import.md).
 Branch: `plan/server-import`.
 
 ## Why
@@ -56,7 +56,7 @@ migration stands: which projects are done, failed, waiting or not started.
    needs an existing project as target, and **Import** is disabled with a "?" until one is
    chosen. Per row the target can always be changed to an existing project, e.g. to merge two
    source projects into one.
-8. **Access of a created project follows the source** (proposed, to be confirmed). A new
+8. **Access of a created project follows the source.** A new
    project gets the default roles today: the group *users* in the role Users, so everyone sees
    it. That is right for a public source project. For a private one (`isPrivate` of the
    listing) the created project gets no default groups; instead the people of the migration's
@@ -95,7 +95,9 @@ name for Jira Cloud and Bugzilla), **Test the connection**, a name (proposed: th
 - Tabs *People* and *Labels*: the mapping of the migration (decision 3).
 
 **Options…** opens the existing wizard steps for this project, filled in from the migration
-(target, issue type, the mapping); changes there apply to this project only.
+(target, issue type, the mapping); changes there apply to this project only. *Not built in
+3.7.0:* a row has **Target…** (new project with key, name and access, or an existing project)
+instead; issue type and mapping are per migration. Options per project can come later.
 
 **Update references:** goes through the projects of the migration that are imported and turns
 links to the source into links to the imported issues where those now exist (in descriptions
@@ -188,3 +190,13 @@ for the try), update references, finish.
 - The Jira backup (one file with all projects) could get the same page later: the file
   instead of a server.
 - Users of the source that never appear in an issue are not imported; as now.
+
+## As built
+
+- Tables `import_migration`, `import_migration_project`, `import_pending_link` (V206); the
+  token encrypted with the optional key `import` (`BUGGYWUGGY_IMPORT_KEY`), else in memory only.
+- The queue is the column `queued_at`; `ImportMigrations.pump()` starts the next one after each
+  job and every 30 seconds (`buggywuggy.import.migration-interval`).
+- **Update references** is an import job with source path `*`, shown as *Update references*.
+- Proposed keys keep numbers whole (Team 10 → T10), also in the wizard.
+- Mantis issue ids are global: references to issues of other projects resolve server-wide.

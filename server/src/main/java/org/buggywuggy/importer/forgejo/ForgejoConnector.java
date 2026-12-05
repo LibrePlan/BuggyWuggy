@@ -160,6 +160,27 @@ public class ForgejoConnector implements Connector {
     }
 
     @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        Api api = api(url, token);
+        if (api.http.hasToken()) {
+            return api.all("/user/repos", Map.of(), Repository.class).stream().map(ForgejoSource::info).toList();
+        }
+        List<RepositoryInfo> all = new java.util.ArrayList<>();
+        for (int page = 1; page <= 10_000; page++) {
+            SearchResult result = api.http.get(api.uri("/repos/search", Map.of("page", String.valueOf(page),
+                    "limit", String.valueOf(PAGE_SIZE))), SearchResult.class);
+            if (result.data() == null || result.data().isEmpty()) {
+                break;
+            }
+            result.data().forEach(r -> all.add(ForgejoSource.info(r)));
+            if (result.data().size() < PAGE_SIZE) {
+                break;
+            }
+        }
+        return all;
+    }
+
+    @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip();

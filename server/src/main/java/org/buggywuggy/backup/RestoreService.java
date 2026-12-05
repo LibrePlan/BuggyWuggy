@@ -631,6 +631,14 @@ public class RestoreService {
             // A backup made during a storage job has it as running: it runs here no more.
             s.execute("update storage_job set status = 'INTERRUPTED', finished_at = now()"
                     + " where status = 'RUNNING'");
+            // Tokens of server migrations are temporary: asked for again after a restore.
+            s.execute("""
+                    do $$ begin
+                        if to_regclass('import_migration') is not null then
+                            update import_migration set token_encrypted = null, token_used_at = null;
+                            update import_migration_project set queued_at = null;
+                        end if;
+                    end $$""");
         }
         try (Statement s = c.createStatement()) {
             if (!current.get("two-factor").equals(theirs.get("two-factor"))) {

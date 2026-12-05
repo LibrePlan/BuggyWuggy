@@ -20,7 +20,7 @@ export function suggestProjectKey(name: string): string {
   const firstLetter = words.findIndex((w) => /^[A-Z]/.test(w));
   if (firstLetter < 0) return '';
   const rest = words.slice(firstLetter);
-  let key = rest.length === 1 ? rest[0]!.slice(0, 3) : rest.map((w) => w[0]).join('').slice(0, 10);
+  let key = rest.length === 1 ? rest[0]!.slice(0, 3) : rest.map((w) => (/^[0-9]/.test(w) ? w : w[0])).join('').slice(0, 10);
   if (key.length < 2) key = rest[0]!.slice(0, 3);
   return PROJECT_KEY_PATTERN.test(key) ? key : '';
 }

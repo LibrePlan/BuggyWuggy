@@ -189,6 +189,13 @@ public class GitHubConnector implements Connector {
     }
 
     @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        Api api = api(url, token);
+        return api.all("/user/repos", Map.of("sort", "full_name"), Repository.class).stream()
+                .map(GitHubSource::info).toList();
+    }
+
+    @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip();

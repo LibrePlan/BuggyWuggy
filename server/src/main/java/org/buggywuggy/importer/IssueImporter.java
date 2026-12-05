@@ -247,6 +247,17 @@ public class IssueImporter {
             List<SourceDependency> dependencies, List<SourceRef> children, List<SourceLink> links) {
     }
 
+    /** A person the import met, with the account it used. */
+    public record SeenUser(String login, String name, long userId) {
+    }
+
+    /** The labels (with the rule used) and the people an import met, for the mapping of a server migration. */
+    public static final class Seen {
+        public final Map<String, LabelRule> labels = new java.util.concurrent.ConcurrentHashMap<>();
+        public final Map<String, Integer> labelUse = new java.util.concurrent.ConcurrentHashMap<>();
+        public final Map<String, SeenUser> users = new java.util.concurrent.ConcurrentHashMap<>();
+    }
+
     /** State of one run. */
     private final class Run {
         final Context context;
@@ -267,9 +278,11 @@ public class IssueImporter {
         final Map<Long, String> priorityNames;
         final Map<String, Named> versions = new HashMap<>();
         final Map<String, Named> users = new HashMap<>();
+        final Seen seen;
         int usersCreated;
 
-        Run(Context context, Source source, long sourceId, long projectId, Options options, long startedBy) {
+        Run(Context context, Source source, long sourceId, long projectId, Options options, long startedBy, Seen seen) {
+            this.seen = seen;
             this.context = context;
             this.source = source;
             this.sourceId = sourceId;
@@ -290,7 +303,14 @@ public class IssueImporter {
 
         LabelRule rule(String label) {
             LabelRule rule = options.labels() == null ? null : options.labels().get(label);
-            return rule == null ? new LabelRule(LabelTarget.LABEL, null) : rule;
+            if (rule == null) {
+                rule = options.suggestLabels() ? suggest(label, typeNames, priorityNames)
+                        : new LabelRule(LabelTarget.LABEL, null);
+            }
+            if (seen != null) {
+                seen.labels.putIfAbsent(label, rule);
+            }
+            return rule;
         }
 
         final ImportHistory.Mapping mapping = new ImportHistory.Mapping() {
@@ -352,6 +372,9 @@ public class IssueImporter {
                 if (resolved.created()) {
                     usersCreated++;
                 }
+                if (seen != null) {
+                    seen.users.put(id, new SeenUser(full.login(), full.name(), resolved.id()));
+                }
                 return new Named(resolved.id(), writer.userName(resolved.id()));
             });
         }
@@ -370,15 +393,20 @@ public class IssueImporter {
         }
 
         Optional<Named> imported(String repository, long number) {
-            String repo = repository == null ? source.path() : repository;
-            return writer.issueBySource(source.kind(), source.baseUrl(), repo, source.reference(repo, number));
+            return onServer(source, repository, number);
         }
     }
 
     public void run(Context context, Source source, long sourceId, long projectId, Options options,
             long startedBy) {
+        run(context, source, sourceId, projectId, options, startedBy, null);
+    }
+
+    /** {@code seen}: filled with the labels and people the import met; may be null. */
+    public void run(Context context, Source source, long sourceId, long projectId, Options options,
+            long startedBy, Seen seen) {
         source.watch(context::cancelled, context);
-        Run run = new Run(context, source, sourceId, projectId, options, startedBy);
+        Run run = new Run(context, source, sourceId, projectId, options, startedBy, seen);
         long jobId = context.jobId();
         context.status("Reading the list of issues");
         context.info("Reading the issues of " + source.path() + " on " + source.baseUrl() + ".");
@@ -462,6 +490,105 @@ public class IssueImporter {
         }
     }
 
+    /** A source of a server migration for {@link #relink}. */
+    public record RelinkSource(Source source, long sourceId) {
+    }
+
+    /**
+     * "Update references" of a server migration: in the texts imported from these sources,
+     * links to issues of the source that have been imported since (from any project of the
+     * same server) become their keys, and links and dependencies that waited for such an issue
+     * are made. Reads nothing from the source.
+     */
+    public void relink(Context context, List<RelinkSource> sources) {
+        int texts = 0;
+        int links = 0;
+        for (RelinkSource rs : sources) {
+            Source source = rs.source();
+            context.status("Updating references of " + source.path());
+            ImportText text = new ImportText(source.webUrl(), source.path(), null, source.issueLinks(),
+                    source.issueKeys(), new ImportText.Resolver() {
+                        @Override
+                        public Optional<String> issueKey(String repository, long number) {
+                            return onServer(source, repository, number).map(Named::name);
+                        }
+
+                        @Override
+                        public Optional<Long> attachmentId(String key) {
+                            return Optional.empty();
+                        }
+
+                        @Override
+                        public String issueUrl(String repository, long number) {
+                            return source.issueUrl(repository == null ? source.path() : repository, number);
+                        }
+
+                        @Override
+                        public String attachmentUrl(String found) {
+                            return found;
+                        }
+                    });
+            for (ImportWriter.ImportedText imported : writer.importedTexts(rs.sourceId())) {
+                if (context.cancelled()) {
+                    throw new CancelledException();
+                }
+                int[] changed = new int[1];
+                tx.executeWithoutResult(status -> {
+                    String description = text.relink(imported.description());
+                    if (description != null && !description.equals(imported.description())) {
+                        writer.description(imported.issueId(), description);
+                        changed[0]++;
+                    }
+                    for (long commentId : imported.commentIds()) {
+                        String body = jdbc.queryForObject("select body from comment where id = :id",
+                                Map.of("id", commentId), String.class);
+                        String rewritten = text.relink(body);
+                        if (rewritten != null && !rewritten.equals(body)) {
+                            writer.commentBody(commentId, rewritten);
+                            changed[0]++;
+                        }
+                    }
+                });
+                texts += changed[0];
+            }
+            Instant now = clock.instant();
+            for (ImportWriter.PendingLink pending : writer.pendingLinks(rs.sourceId())) {
+                Optional<Named> other = onServer(source, pending.otherPath(), pending.otherNumber());
+                if (other.isEmpty() || other.get().id() == pending.issueId()) {
+                    continue;
+                }
+                try {
+                    tx.executeWithoutResult(status -> {
+                        if (pending.kind().equals("BLOCKED_BY")) {
+                            writer.blocks(other.get().id(), other.get().name(), pending.issueId(), pending.issueKey(),
+                                    pending.authorId(), pending.at());
+                        } else if (!writer.linked(pending.issueId(), other.get().id(), pending.linkType())) {
+                            writer.link(pending.linkType(), pending.issueId(), pending.issueKey(), other.get().id(),
+                                    other.get().name(), pending.authorId(), now);
+                        }
+                        writer.pendingLinkDone(pending.id());
+                    });
+                    links++;
+                } catch (RuntimeException e) {
+                    context.warn(pending.issueKey() + ": the link to " + other.get().name() + " could not be made: "
+                            + context.describe(e));
+                }
+            }
+        }
+        context.info("References updated: " + texts + " texts changed, " + links + " links and dependencies made.");
+    }
+
+    /** An imported issue of the same server: in the given project, else in any project when its key is unique. */
+    private Optional<Named> onServer(Source source, String repository, long number) {
+        String repo = repository == null || repository.isEmpty() ? source.path() : repository;
+        String key = source.reference(repo, number);
+        Optional<Named> found = writer.issueBySource(source.kind(), source.baseUrl(), repo, key);
+        if (found.isPresent() || (repository != null && !repository.isEmpty())) {
+            return found;
+        }
+        return writer.issueOnServer(source.kind(), source.baseUrl(), key);
+    }
+
     private ImportText.Resolver resolver(Run run) {
         return new ImportText.Resolver() {
             @Override
@@ -497,6 +624,9 @@ public class IssueImporter {
         ImportHistory.Result history = ImportHistory.of(issue, details.events(), run.mapping);
 
         Set<String> labels = new LinkedHashSet<>(issue.labels());
+        if (run.seen != null) {
+            labels.forEach(l -> run.seen.labelUse.merge(l, 1, Integer::sum));
+        }
         boolean closed = issue.closed();
         Named reporter = run.user(issue.author());
         Named assignee = issue.assignees().isEmpty() ? null : run.user(issue.assignees().getFirst());
@@ -651,7 +781,11 @@ public class IssueImporter {
             Optional<Named> blocker = run.imported(dep.blocker().repository(), dep.blocker().number());
             if (blocker.isEmpty()) {
                 run.context.warn(d.key() + " depends on " + run.origin(dep.blocker())
-                        + ", which was not imported; the dependency was skipped.");
+                        + ", which was not imported; the dependency is made when it is (Update references of a"
+                        + " server migration).");
+                writer.pendingLink(run.sourceId, d.issueId(), "BLOCKED_BY", null, dep.blocker().repository(),
+                        dep.blocker().number(), dep.author() == null ? run.startedBy : run.id(run.user(dep.author())),
+                        dep.at() == null ? run.now : dep.at());
                 continue;
             }
             writer.blocks(blocker.get().id(), blocker.get().name(), d.issueId(), d.key(),
@@ -660,6 +794,11 @@ public class IssueImporter {
         }
         for (SourceLink link : d.links()) {
             Optional<Named> other = run.imported(link.other().repository(), link.other().number());
+            if (other.isEmpty()) {
+                writer.pendingLink(run.sourceId, d.issueId(), "LINK", link.type(), link.other().repository(),
+                        link.other().number(), run.startedBy, run.now);
+                continue;
+            }
             // Both issues may list the link; the second one finds it already there.
             if (other.isPresent() && other.get().id() != d.issueId() && !writer.linked(d.issueId(), other.get().id(), link.type())) {
                 writer.link(link.type(), d.issueId(), d.key(), other.get().id(), other.get().name(), run.startedBy,

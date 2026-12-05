@@ -100,6 +100,68 @@ public final class ImportText {
         return out.toString();
     }
 
+    /**
+     * For a text that was imported before: links to issues in the source that the import made
+     * ({@code [#12](…)}, {@code [owner/repo#12](…)}), autolinks and bare URLs become the key of the
+     * issue when it has been imported since. Links with a text of their own keep it, as in
+     * {@link #rewrite}. Everything else stays as it is, so it can run again and again.
+     */
+    public String relink(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder();
+        Matcher code = CODE.matcher(text);
+        int last = 0;
+        while (code.find()) {
+            out.append(relinkProse(text.substring(last, code.start())));
+            out.append(code.group());
+            last = code.end();
+        }
+        out.append(relinkProse(text.substring(last)));
+        return out.toString();
+    }
+
+    private static final Pattern MARKDOWN_LINK = Pattern.compile("\\[([^\\]\\n]*)\\]\\(([^)\\s]*)(?:\\s+\"[^\"]*\")?\\)");
+    /** The text of a link the import made for a reference: #12 or owner/repo#12. */
+    private static final Pattern REFERENCE_TEXT = Pattern.compile("(?:[\\w.\\-]+(?:/[\\w.\\-]+)*)?#\\d+");
+
+    private String relinkProse(String text) {
+        StringBuilder out = new StringBuilder();
+        Matcher link = PROTECTED.matcher(text);
+        int last = 0;
+        while (link.find()) {
+            out.append(text, last, link.start());
+            String match = link.group();
+            String url;
+            String rest = "";
+            if (match.startsWith("!")) {
+                url = null; // an image stays
+            } else if (match.startsWith("[")) {
+                Matcher markdown = MARKDOWN_LINK.matcher(match);
+                url = markdown.matches() && (REFERENCE_TEXT.matcher(markdown.group(1)).matches()
+                        || markdown.group(1).equals(markdown.group(2))) ? markdown.group(2) : null;
+            } else if (match.startsWith("<")) {
+                url = match.substring(1, match.length() - 1);
+            } else {
+                Matcher trailing = TRAILING.matcher(match);
+                url = trailing.find() ? match.substring(0, trailing.start()) : match;
+                rest = match.substring(url.length());
+            }
+            Optional<String> key = Optional.empty();
+            if (url != null) {
+                Matcher issue = issueUrl.matcher(url);
+                if (issue.matches()) {
+                    key = key(issue.group(1), Long.parseLong(issue.group(2)));
+                }
+            }
+            out.append(key.orElse(match.substring(0, match.length() - rest.length()))).append(rest);
+            last = link.end();
+        }
+        out.append(text.substring(last));
+        return out.toString();
+    }
+
     private String prose(String text) {
         StringBuilder out = new StringBuilder();
         Matcher link = PROTECTED.matcher(text);

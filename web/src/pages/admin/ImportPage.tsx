@@ -10,6 +10,7 @@ import type { ImportJob } from '../../api/types';
 import { ErrorAlert, PageLoader } from '../../components/QueryState';
 import { formatDateTime } from '../../lib/format';
 import { ExampleProjectsCard } from './ExampleProjectsCard';
+import { ServerMigrationsList } from './ServerMigrations';
 
 /** The trackers BuggyWuggy can import from, now or later. */
 const SOURCES = [
@@ -36,6 +37,11 @@ export function ImportStatusBadge({ status }: { status: ImportJob['status'] }) {
   return <Badge color={STATUS_COLOR[status]}>{t(`admin.importer.status.${status}`)}</Badge>;
 }
 
+/** What a job imports: its source path, or "Update references" for that job of a server migration. */
+export function jobSource(job: ImportJob, t: (key: string) => string): string {
+  return job.sourcePath === '*' ? t('admin.importer.migration.relink') : job.sourcePath;
+}
+
 export function ImportProgress({ job }: { job: ImportJob }) {
   const { issuesDone, issuesTotal } = job.counters;
   const value = issuesTotal ? Math.round((issuesDone / issuesTotal) * 100) : job.status === 'RUNNING' ? 0 : 100;
@@ -57,7 +63,7 @@ export function ImportStatusLine() {
           <Group justify="space-between" wrap="nowrap" gap="sm">
             <Text size="sm" lineClamp={1}>
               {t('admin.importer.statusLine.running', {
-                source: job.sourcePath,
+                source: jobSource(job, t),
                 done: job.counters.issuesDone,
                 total: job.counters.issuesTotal,
               })}
@@ -116,6 +122,7 @@ export function ImportPage() {
           ))}
         </SimpleGrid>
       </Stack>
+      <ServerMigrationsList />
       <ImportJobs />
       <ExampleProjectsCard />
     </Stack>
@@ -155,7 +162,7 @@ function ImportJobs() {
                     </Anchor>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm">{job.sourcePath}</Text>
+                    <Text size="sm">{jobSource(job, t)}</Text>
                     <Text size="xs" c="dimmed">
                       {job.baseUrl}
                     </Text>

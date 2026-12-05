@@ -32,6 +32,9 @@ import type {
   FilterResponse,
   ExampleProjects,
   ImportJob,
+  Migration,
+  MigrationMapping,
+  MigrationSummary,
   FailedMail,
   AccessResponse,
   AdminProjectRole,
@@ -167,6 +170,9 @@ export const keys = {
   importJobs: ['admin', 'import', 'jobs'] as const,
   exampleProjects: ['admin', 'examples'] as const,
   importJob: (id: number) => ['admin', 'import', 'jobs', id] as const,
+  migrations: ['admin', 'import', 'migrations'] as const,
+  migration: (id: number) => ['admin', 'import', 'migrations', id] as const,
+  migrationMapping: (id: number) => ['admin', 'import', 'migrations', id, 'mapping'] as const,
   search: (query: IssueQuery, page: number, size: number) => ['search', query, page, size] as const,
   allSearches: ['search'] as const,
   filters: ['filters'] as const,
@@ -678,6 +684,35 @@ export function useImportJob(id: number) {
     queryKey: keys.importJob(id),
     queryFn: () => get<ImportJob>(`/api/v1/admin/import/jobs/${id}`),
     refetchInterval: (query) => (query.state.data?.status === 'RUNNING' ? 1500 : false),
+  });
+}
+
+export function useMigrations() {
+  return useQuery({
+    queryKey: keys.migrations,
+    queryFn: () => get<MigrationSummary[]>('/api/v1/admin/import/migrations'),
+    refetchInterval: (query) =>
+      query.state.data?.some((m) => m.totals.waiting + m.totals.running > 0) ? 5000 : 60_000,
+  });
+}
+
+/** Polled while something of it waits or runs, so a reload is never needed. */
+export function useMigration(id: number) {
+  return useQuery({
+    queryKey: keys.migration(id),
+    queryFn: () => get<Migration>(`/api/v1/admin/import/migrations/${id}`),
+    refetchInterval: (query) => {
+      const m = query.state.data;
+      const busy = m && (m.totals.waiting + m.totals.running > 0 || m.relinkJob?.status === 'RUNNING');
+      return busy ? 2000 : 30_000;
+    },
+  });
+}
+
+export function useMigrationMapping(id: number) {
+  return useQuery({
+    queryKey: keys.migrationMapping(id),
+    queryFn: () => get<MigrationMapping>(`/api/v1/admin/import/migrations/${id}/mapping`),
   });
 }
 

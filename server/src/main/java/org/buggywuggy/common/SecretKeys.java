@@ -55,7 +55,9 @@ public final class SecretKeys {
     public static final Key WEBHOOK = new Key("webhook", "BUGGYWUGGY_WEBHOOK_KEY", "webhook");
     public static final Key AI_SERVER = new Key("ai-server", "BUGGYWUGGY_AI_SERVER_KEY", "AI server");
     public static final Key STORAGE = new Key("storage", "BUGGYWUGGY_STORAGE_KEY", "storage", true);
-    public static final List<Key> ALL = List.of(TWO_FACTOR, WEBHOOK, AI_SERVER, STORAGE);
+    /** The tokens of server migrations (docs/plan-server-import.md); optional, as the storage key. */
+    public static final Key IMPORT = new Key("import", "BUGGYWUGGY_IMPORT_KEY", "import", true);
+    public static final List<Key> ALL = List.of(TWO_FACTOR, WEBHOOK, AI_SERVER, STORAGE, IMPORT);
 
     /** A key and where it came from; {@code bytes} null with {@link Source#NONE}. */
     public record Resolved(Source source, String where, byte[] bytes) {

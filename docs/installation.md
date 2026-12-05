@@ -513,6 +513,7 @@ such as a backup, does not give them away. Each kind has its own key of 32 rando
 | Webhook | The secrets that sign [webhook](#webhooks) calls | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
 | AI server | The API key of the AI server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
 | Storage | The S3 secret set under [Administration → Storage](#storage) | `BUGGYWUGGY_STORAGE_KEY` | `storage.key` |
+| Import | The token of a [server migration](#a-whole-server), while it is kept | `BUGGYWUGGY_IMPORT_KEY` | `import.key` |
 
 BuggyWuggy takes each key from the first of these places that has it:
 
@@ -527,11 +528,12 @@ shows where each key comes from, never the key itself.
 
 **A new installation** gets its keys in `<data directory>/secrets/` at the first start,
 readable only for the BuggyWuggy user. With `BUGGYWUGGY_SECRETS_GENERATE=false` it does not:
-then the keys must be given, and BuggyWuggy does not start without them. The storage key is
-the exception: it came later, so without it BuggyWuggy starts anyway (an installation that
-upgrades with three keys keeps working), and only the S3 secret cannot be set on the
-**Administration → Storage** page; give the secret as `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then, or
-add the key.
+then the keys must be given, and BuggyWuggy does not start without them. The storage and
+import keys are the exception: they came later, so without them BuggyWuggy starts anyway (an
+installation that upgrades with three keys keeps working). Without the storage key only the S3
+secret cannot be set on the **Administration → Storage** page; give the secret as
+`BUGGYWUGGY_S3_SECRET_ACCESS_KEY` then, or add the key. Without the import key the token of a
+server migration is kept in memory only, so it is asked for again after a restart.
 
 **A missing or changed key stops BuggyWuggy.** BuggyWuggy records a fingerprint (SHA-256) of
 each key in the database. When a key is later missing or different, or when the database holds
@@ -550,7 +552,9 @@ delete from application_setting where key = 'secrets.keys';
 (for the webhook key: `update webhook set active = false, secret_encrypted = ''::bytea;` and
 give each webhook a new secret; for the AI server key: `delete from application_setting where
 key = 'ai-server.api-key';` and enter the API key again; for the storage key: `delete from
-application_setting where key = 'storage.s3.secret';` and enter the S3 secret again).
+application_setting where key = 'storage.s3.secret';` and enter the S3 secret again; for the
+import key: `update import_migration set token_encrypted = null;` and enter the tokens of
+running server migrations again).
 
 **Generating the keys** without starting BuggyWuggy, e.g. for Kubernetes:
 
@@ -559,7 +563,7 @@ java -jar buggywuggy.jar secrets generate --out bw-secrets/
 java -jar buggywuggy.jar secrets generate --format env
 ```
 
-The first writes `two-factor.key`, `webhook.key`, `ai-server.key` and `storage.key` into `bw-secrets/`
+The first writes `two-factor.key`, `webhook.key`, `ai-server.key`, `storage.key` and `import.key` into `bw-secrets/`
 (never overwriting a file); the second prints `BUGGYWUGGY_TWO_FACTOR_KEY=…` lines instead.
 
 **Moving an installation** to another place, such as Kubernetes, without losing second-factor
@@ -1435,6 +1439,50 @@ and custom fields.
 **Rate limits.** MantisBT has none of its own. An import reads the issues 50 at a time, then
 each issue once more for its notes, history and relationships, and each attachment.
 
+#### A whole server
+
+To move all projects of a server, use a **server migration** instead of the wizard per project:
+one page that lists every project of the server, imports them one at a time, and shows at any
+moment (also after a reload, and to other administrators) which projects are done, failed,
+waiting or not started yet. A failure stops only that project; try it again when the cause is
+solved.
+
+1. **Administration → Import → Server migrations → New server migration.** Choose the kind of
+   server (every tracker above), enter its address and token (as in its wizard) and click
+   **Test connection**, then **Create**. *Create projects on import* is on by default.
+2. **The page of the migration** lists all projects of the server, subprojects included, with
+   per project:
+   - the **target**: a new project, with a proposed key and name that are free (edit them in the
+     row), or an existing project;
+   - **access** of a new project: *Everyone* (the default roles, as for any new project) or
+     *Own people only* for a project that was private in the source. Then the project does not
+     get the group *users* in the role Users; instead, after each import, the people who appear
+     in it (reporter, assignee, commenter) and can log in get the role Users. Add others
+     afterwards under the project's roles;
+   - the **status**: not started, waiting (with its place in the queue), running, done, done with
+     warnings, failed or skipped, with the counters and the log of its last import.
+3. **Import** a project, or tick several and **Import selected**. Imports run **one at a time**
+   in the order you started them, also when you leave the page; after a restart of BuggyWuggy
+   the queue goes on, and an import that was running ends as failed: **Again** runs it once more
+   and only adds what is missing. **Skip** marks projects you do not want.
+4. **The mapping** (tab *Mapping*) is shared by all projects of the migration and filled as you
+   go: the labels an import meets get the suggestion of the wizard (`type:bug` → issue type Bug,
+   `priority/high` → priority High, `component/…` → component), and the people of the source
+   are matched once (by e-mail address, else as placeholders) and then used for every next
+   project, so nobody gets a second placeholder. Changes apply to the next imports; what was
+   imported stays as it was.
+5. **Update references.** A reference to an issue of a project that was not imported yet
+   becomes a link to the source, and a link or dependency to it waits. **Update references**
+   turns those links into links to the imported issues and makes the waiting links and
+   dependencies, without reading the source again. Use it when the last project is done (the
+   page shows how many links wait), or in between.
+6. **Finish migration** when you are done: the page stays as a record, read-only.
+
+**The token of a migration** is kept, encrypted with the [import key](#keys-for-secrets), so
+that imports can run while you are away. It is removed after 24 hours without use and when the
+migration is finished or deleted; the page then asks for it again. Deleting a migration never
+deletes the projects it imported.
+
 #### Progress, status line and log
 
 While an import runs, **every administration page shows a status line** with its progress and
@@ -1458,9 +1506,10 @@ their new comments are added, and new issues are imported. When some issues fail
 ends as *Failed* with a warning per issue; running it again imports just those. Issues of a
 deleted project count as not imported.
 
-**The access token is never stored**: not in the database and not in the log. BuggyWuggy keeps
-it in memory for 24 hours, so **Run again** works without typing it; after a restart you are
-asked for it again.
+**The access token of a wizard is never stored**: not in the database and not in the log.
+BuggyWuggy keeps it in memory for 24 hours, so **Run again** works without typing it; after a
+restart you are asked for it again. A [server migration](#a-whole-server) keeps its token
+encrypted, for at most 24 hours without use.
 
 ### Example projects
 

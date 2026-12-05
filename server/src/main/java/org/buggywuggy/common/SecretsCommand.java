@@ -27,7 +27,7 @@ import java.util.function.Function;
  * database (docs/plan-env-config.md).
  *
  * <pre>
- * secrets generate --out DIR          two-factor.key, webhook.key, ai-server.key, storage.key in DIR
+ * secrets generate --out DIR          two-factor.key, webhook.key, ai-server.key, storage.key, import.key in DIR
  * secrets generate --format env       BUGGYWUGGY_..._KEY=... lines
  * secrets export --format env         the keys in use (variables, _FILE, data-dir/secrets/)
  * secrets export --out DIR            the same as key files

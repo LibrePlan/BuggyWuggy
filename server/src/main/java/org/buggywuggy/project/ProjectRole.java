@@ -17,6 +17,7 @@ import jakarta.persistence.Table;
 public class ProjectRole {
 
     public static final String ADMINISTRATORS = "Administrators";
+    public static final String USERS = "Users";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

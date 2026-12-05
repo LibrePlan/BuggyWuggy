@@ -192,6 +192,15 @@ public class RedmineConnector implements Connector {
 
     @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
+        return repositories(url, token, query, 50);
+    }
+
+    @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        return repositories(url, token, null, Long.MAX_VALUE);
+    }
+
+    private List<RepositoryInfo> repositories(String url, String token, String query, long limit) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         if (q.matches(IDENTIFIER)) {
@@ -209,7 +218,7 @@ public class RedmineConnector implements Connector {
                 .stream()
                 .filter(p -> p.identifier() != null && (q.isEmpty() || contains(p.identifier(), q)
                         || contains(p.name(), q)))
-                .limit(50).map(p -> RedmineSource.info(api, p)).toList();
+                .limit(limit).map(p -> RedmineSource.info(api, p)).toList();
     }
 
     private static boolean contains(String value, String part) {

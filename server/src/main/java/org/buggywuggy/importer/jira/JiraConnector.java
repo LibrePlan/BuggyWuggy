@@ -223,6 +223,28 @@ public class JiraConnector implements Connector {
     }
 
     @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        Api api = api(url, token);
+        List<Project> projects = new java.util.ArrayList<>();
+        if (api.cloud()) {
+            for (int start = 0; start < 100_000; start += 50) {
+                ProjectPage page = api.get("/project/search", Map.of("maxResults", "50", "startAt",
+                        String.valueOf(start)), ProjectPage.class);
+                if (page.values() == null || page.values().isEmpty()) {
+                    break;
+                }
+                projects.addAll(page.values());
+                if (!Boolean.FALSE.equals(page.isLast())) {
+                    break;
+                }
+            }
+        } else {
+            projects.addAll(api.list("/project", Map.of(), Project.class));
+        }
+        return projects.stream().map(p -> JiraSource.info(api, p)).toList();
+    }
+
+    @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip();

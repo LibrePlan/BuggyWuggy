@@ -28,7 +28,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { post } from '../../api/client';
-import { keys, useAllProjects, useIssueTypes, usePriorities } from '../../api/queries';
+import { keys, useAllProjects, useIssueTypes } from '../../api/queries';
 import type {
   ImportAnalysis,
   ImportConnection,
@@ -43,6 +43,7 @@ import { ErrorAlert } from '../../components/QueryState';
 import { fieldErrorMap } from '../../lib/apiError';
 import { notifyError } from '../../lib/notify';
 import { PROJECT_KEY_PATTERN, suggestProjectKey } from '../../lib/projectKey';
+import { ruleOf, ruleValue, useRuleOptions } from './importRules';
 
 /** The sources with a repository wizard, and what differs between them. */
 export const REPOSITORY_SOURCES = {
@@ -62,16 +63,6 @@ export const REPOSITORY_SOURCES = {
 } as const;
 
 export type RepositorySource = keyof typeof REPOSITORY_SOURCES;
-
-/** A label rule as one select value: LABEL, IGNORE, ISSUE_TYPE:3, PRIORITY:2. */
-function ruleValue(rule: LabelRule): string {
-  return rule.id != null ? `${rule.target}:${rule.id}` : rule.target;
-}
-
-function ruleOf(value: string): LabelRule {
-  const [target, id] = value.split(':');
-  return { target: target as LabelRule['target'], id: id ? Number(id) : null };
-}
 
 /**
  * The import wizard for trackers with repositories (Forgejo, GitHub, GitLab) or projects (Bugzilla, Jira, MantisBT,
@@ -119,9 +110,6 @@ export function RepositoryImportPage({ kind }: { kind: RepositorySource }) {
   });
   const allTypes = useIssueTypes().data;
   const issueTypes = useMemo(() => (allTypes ?? []).filter((type) => type.hierarchyLevel === 0 && type.icon !== 'test'), [allTypes]);
-  // A label may also become an epic (e.g. Jira's type:Epic); sub-tasks only come from the hierarchy.
-  const labelTypes = useMemo(() => (allTypes ?? []).filter((type) => type.hierarchyLevel >= 0), [allTypes]);
-  const priorities = usePriorities().data ?? [];
   const [issueTypeId, setIssueTypeId] = useState<string | null>(null);
   const [rules, setRules] = useState<Record<string, LabelRule>>({});
   const [users, setUsers] = useState<Record<string, UserRef | null>>({});
@@ -131,27 +119,7 @@ export function RepositoryImportPage({ kind }: { kind: RepositorySource }) {
     if (!issueTypeId && preferred) setIssueTypeId(String(preferred.id));
   }, [issueTypes, issueTypeId]);
 
-  const ruleOptions = useMemo(
-    () => [
-      {
-        group: t('admin.importer.wizard.keep'),
-        items: [
-          { value: 'LABEL', label: t('admin.importer.wizard.asLabel') },
-          { value: 'COMPONENT', label: t('admin.importer.wizard.asComponent') },
-          { value: 'IGNORE', label: t('admin.importer.wizard.ignore') },
-        ],
-      },
-      {
-        group: t('admin.importer.wizard.asIssueType'),
-        items: labelTypes.map((type) => ({ value: `ISSUE_TYPE:${type.id}`, label: type.name })),
-      },
-      {
-        group: t('admin.importer.wizard.asPriority'),
-        items: priorities.map((p) => ({ value: `PRIORITY:${p.id}`, label: p.name })),
-      },
-    ],
-    [t, labelTypes, priorities],
-  );
+  const ruleOptions = useRuleOptions();
 
   // 4. Start
   const start = useMutation({

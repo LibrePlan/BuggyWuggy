@@ -55,6 +55,23 @@ class ImportTextTest {
     }
 
     @Test
+    void relinkTurnsLinksTheImportMadeIntoKeysOnceTheIssueIsThere() {
+        // After a first import that did not know #3 and acme/gears#5 yet; now they are imported.
+        String imported = "See [#3](" + BASE + "/acme/widgets/issues/3), [acme/gears#5](" + BASE
+                + "/acme/gears/issues/5), " + BASE + "/acme/widgets/issues/1. and <" + BASE + "/acme/widgets/issues/3>;"
+                + " [the docs](" + BASE + "/acme/widgets/issues/1) keep their text, [#8](" + BASE
+                + "/acme/widgets/issues/8) is not there, ![shot](" + BASE + "/acme/widgets/issues/1) stays.\n"
+                + "```\n" + BASE + "/acme/widgets/issues/1\n```";
+        String relinked = text.relink(imported);
+        assertThat(relinked).isEqualTo("See WID-2, GEAR-9, WID-1. and WID-2; [the docs](" + BASE
+                + "/acme/widgets/issues/1) keep their text, [#8](" + BASE + "/acme/widgets/issues/8) is not there, "
+                + "![shot](" + BASE + "/acme/widgets/issues/1) stays.\n```\n" + BASE + "/acme/widgets/issues/1\n```");
+        // Again: nothing changes.
+        assertThat(text.relink(relinked)).isEqualTo(relinked);
+        assertThat(text.relink(null)).isNull();
+    }
+
+    @Test
     void understandsGitLabPathsWithSubgroups() {
         assertThat(text.rewrite("See acme/gears#5, other/sub/repo#7 and " + BASE + "/acme/widgets/-/issues/3."))
                 .isEqualTo("See GEAR-9, [other/sub/repo#7](" + BASE + "/other/sub/repo/issues/7) and WID-2.");

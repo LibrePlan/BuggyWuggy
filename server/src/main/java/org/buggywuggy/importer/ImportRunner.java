@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -113,6 +114,7 @@ public class ImportRunner {
         return thread;
     });
     private final Set<Long> cancelled = ConcurrentHashMap.newKeySet();
+    private final List<Runnable> finishedListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final Map<Long, Credential> credentials = new ConcurrentHashMap<>();
 
     public ImportRunner(ImportJobs jobs, Clock clock, MessageSource messages) {
@@ -133,6 +135,11 @@ public class ImportRunner {
             credentials.put(jobId, new Credential(token, clock.instant().plus(CREDENTIAL_LIFETIME)));
         }
         executor.submit(() -> execute(jobId, work));
+    }
+
+    /** Called after every job, once its status is written (the queue of server migrations). */
+    public void onFinished(Runnable listener) {
+        finishedListeners.add(listener);
     }
 
     public void cancel(long jobId) {
@@ -174,6 +181,13 @@ public class ImportRunner {
             }
         } finally {
             cancelled.remove(jobId);
+            for (Runnable listener : finishedListeners) {
+                try {
+                    listener.run();
+                } catch (RuntimeException e) {
+                    log.warn("After import job {}", jobId, e);
+                }
+            }
         }
     }
 

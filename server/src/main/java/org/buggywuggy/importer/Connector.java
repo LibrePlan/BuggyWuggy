@@ -36,6 +36,11 @@ public interface Connector {
     /** Repositories matching {@code query} (owner/name, a search, or empty for the token's own). */
     List<RepositoryInfo> repositories(String url, String token, String query);
 
+    /** All projects (repositories) the token may read, for a server migration; no limit. */
+    default List<RepositoryInfo> allRepositories(String url, String token) {
+        return repositories(url, token, null);
+    }
+
     /** Opens a repository for import; fails when its issues cannot be imported. */
     Source open(String url, String token, String repository);
 }

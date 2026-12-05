@@ -37,7 +37,8 @@ public class SecretKeyCheck {
             SecretKeys.TWO_FACTOR.name(), "select exists (select 1 from user_two_factor)",
             SecretKeys.WEBHOOK.name(), "select exists (select 1 from webhook where length(secret_encrypted) > 0)",
             SecretKeys.AI_SERVER.name(), "select exists (select 1 from application_setting where key = 'ai-server.api-key')",
-            SecretKeys.STORAGE.name(), "select exists (select 1 from application_setting where key = 'storage.s3.secret')");
+            SecretKeys.STORAGE.name(), "select exists (select 1 from application_setting where key = 'storage.s3.secret')",
+            SecretKeys.IMPORT.name(), "select exists (select 1 from import_migration where token_encrypted is not null)");
 
     private final List<SecretKeyFile> keys;
     private final NamedParameterJdbcTemplate jdbc;

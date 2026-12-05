@@ -9,8 +9,17 @@ import { IconHelpCircle } from '@tabler/icons-react';
  * A small circled question mark next to an action, that opens its section of the user guide.
  * Actions that are not available are shown disabled with this hint (never hidden), and the
  * tooltip says why. Without an anchor only the tooltip, for actions the guide does not describe.
+ * {@code guide}: the administrator guide for administration pages.
  */
-export function HelpHint({ anchor, label }: { anchor?: string; label: string }) {
+export function HelpHint({
+  anchor,
+  label,
+  guide = 'user-guide',
+}: {
+  anchor?: string;
+  label: string;
+  guide?: 'user-guide' | 'admin-guide';
+}) {
   if (!anchor) {
     return (
       <Tooltip label={label} multiline maw={320} openDelay={200}>
@@ -23,7 +32,7 @@ export function HelpHint({ anchor, label }: { anchor?: string; label: string }) 
   return (
     <Tooltip label={label} multiline maw={320} openDelay={200}>
       <Anchor
-        href={`/help/user-guide#${anchor}`}
+        href={`/help/${guide}#${anchor}`}
         target="_blank"
         c="dimmed"
         aria-label={label}

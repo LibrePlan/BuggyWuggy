@@ -222,6 +222,15 @@ public class ProjectService {
     }
 
     public ProjectResponse create(BuggyWuggyPrincipal user, CreateProjectRequest request) {
+        return create(user, request, false);
+    }
+
+    /**
+     * {@code restricted}: without the default actors of the role Users (the group users), so only
+     * the people added later see it; for projects imported from a private project
+     * (docs/plan-server-import.md).
+     */
+    public ProjectResponse create(BuggyWuggyPrincipal user, CreateProjectRequest request, boolean restricted) {
         if (!user.hasAuthority(Authorities.CREATE_PROJECT)) {
             throw forbidden("project.create-permission-required");
         }
@@ -239,7 +248,7 @@ public class ProjectService {
             project.setDefaultAssignee(request.defaultAssignee());
         }
         projects.save(project);
-        addDefaultRoleActors(project);
+        addDefaultRoleActors(project, restricted);
         return ProjectResponse.of(project);
     }
 
@@ -344,8 +353,26 @@ public class ProjectService {
         return jdbc.queryForObject("select id from " + table + " where is_default", Map.of(), Long.class);
     }
 
-    private void addDefaultRoleActors(Project project) {
-        jdbc.query("select project_role_id, group_id from project_role_default_actor", Map.of(), rs -> {
+    /** Adds users to a role of a project; those already in it are left. Returns how many were added. */
+    public int addToRole(long projectId, String roleName, java.util.Collection<Long> userIds) {
+        ProjectRole role = roles.findByName(roleName).orElse(null);
+        if (role == null || userIds.isEmpty()) {
+            return 0;
+        }
+        int added = 0;
+        for (long userId : userIds) {
+            added += jdbc.update("""
+                    insert into project_role_actor (project_id, project_role_id, user_id)
+                    values (:project, :role, :user) on conflict do nothing""",
+                    Map.of("project", projectId, "role", role.getId(), "user", userId));
+        }
+        return added;
+    }
+
+    private void addDefaultRoleActors(Project project, boolean restricted) {
+        String users = restricted ? " where project_role_id not in (select id from project_role where name = '"
+                + ProjectRole.USERS + "')" : "";
+        jdbc.query("select project_role_id, group_id from project_role_default_actor" + users, Map.of(), rs -> {
             actors.save(ProjectRoleActor.ofGroup(project.getId(), rs.getLong("project_role_id"),
                     groups.getReferenceById(rs.getLong("group_id"))));
         });

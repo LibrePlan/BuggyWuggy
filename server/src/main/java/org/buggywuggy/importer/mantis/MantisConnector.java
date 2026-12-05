@@ -220,6 +220,15 @@ public class MantisConnector implements Connector {
 
     @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
+        return repositories(url, token, query, 50);
+    }
+
+    @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        return repositories(url, token, null, Long.MAX_VALUE);
+    }
+
+    private List<RepositoryInfo> repositories(String url, String token, String query, long limit) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         return api.projects().stream()
@@ -227,7 +236,7 @@ public class MantisConnector implements Connector {
                         || (l.parents() != null && l.parents().toLowerCase(Locale.ROOT).contains(q)))
                 .sorted((a, b) -> Boolean.compare(!a.project().name().equalsIgnoreCase(q),
                         !b.project().name().equalsIgnoreCase(q)))
-                .limit(50).map(l -> MantisSource.info(api, l)).toList();
+                .limit(limit).map(l -> MantisSource.info(api, l)).toList();
     }
 
     @Override

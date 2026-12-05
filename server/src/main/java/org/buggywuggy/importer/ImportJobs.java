@@ -95,6 +95,24 @@ public class ImportJobs {
                         .addValue("now", Timestamp.from(clock.instant())), Long.class);
     }
 
+    /** A job of a server migration: its project may be made only when it runs. */
+    public long create(long sourceId, Long projectId, String options, long userId, Long migrationProjectId) {
+        return jdbc.queryForObject("""
+                insert into import_job (import_source_id, project_id, status, options, created_by, created_at,
+                                        migration_project_id)
+                values (:source, :project, 'RUNNING', :options, :user, :now, :migrationProject) returning id""",
+                new MapSqlParameterSource().addValue("source", sourceId).addValue("project", projectId)
+                        .addValue("options", options).addValue("user", userId)
+                        .addValue("now", Timestamp.from(clock.instant()))
+                        .addValue("migrationProject", migrationProjectId), Long.class);
+    }
+
+    /** The project of a job, once it is known. */
+    public void project(long jobId, long projectId) {
+        jdbc.update("update import_job set project_id = :project where id = :id",
+                Map.of("id", jobId, "project", projectId));
+    }
+
     public boolean anyRunning() {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "select exists (select 1 from import_job where status = 'RUNNING')", Map.of(), Boolean.class));

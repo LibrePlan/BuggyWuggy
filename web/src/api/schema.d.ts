@@ -356,6 +356,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/import/migrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put: operations["update_5"];
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setToken"];
+        post?: never;
+        delete: operations["forgetToken"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateProject"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mapping"];
+        put: operations["updateMapping"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/groups/{id}/members/{userId}": {
         parameters: {
             query?: never;
@@ -1476,6 +1540,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/import/migrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_8"];
+        put?: never;
+        post: operations["create_10"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/relink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["relink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/projects/{projectId}/dequeue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["dequeue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enqueue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import/migrations/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/import/jobs/{id}/retry": {
         parameters: {
             query?: never;
@@ -1515,9 +1675,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
-        post: operations["create_10"];
+        post: operations["create_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1563,23 +1723,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_3"];
-        options?: never;
-        head?: never;
-        patch: operations["update_5"];
-        trace?: never;
-    };
-    "/api/v1/projects/{idOrKey}/versions/{versionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete: operations["delete_4"];
@@ -1588,7 +1732,7 @@ export interface paths {
         patch: operations["update_6"];
         trace?: never;
     };
-    "/api/v1/projects/{idOrKey}/components/{componentId}": {
+    "/api/v1/projects/{idOrKey}/versions/{versionId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1604,23 +1748,23 @@ export interface paths {
         patch: operations["update_7"];
         trace?: never;
     };
-    "/api/v1/myself": {
+    "/api/v1/projects/{idOrKey}/components/{componentId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch: operations["update_8"];
         trace?: never;
     };
-    "/api/v1/issues/{idOrKey}": {
+    "/api/v1/myself": {
         parameters: {
             query?: never;
             header?: never;
@@ -1630,10 +1774,26 @@ export interface paths {
         get: operations["get_5"];
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete?: never;
         options?: never;
         head?: never;
         patch: operations["update_9"];
+        trace?: never;
+    };
+    "/api/v1/issues/{idOrKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_6"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_7"];
+        options?: never;
+        head?: never;
+        patch: operations["update_10"];
         trace?: never;
     };
     "/api/v1/issues/{idOrKey}/comments/{commentId}": {
@@ -1675,13 +1835,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_10"];
+        patch: operations["update_11"];
         trace?: never;
     };
     "/api/v1/admin/permission-schemes/{id}": {
@@ -1691,13 +1851,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_7"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
-        patch: operations["update_11"];
+        patch: operations["update_12"];
         trace?: never;
     };
     "/api/v1/admin/languages/{code}": {
@@ -1710,10 +1870,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_8"];
+        delete: operations["delete_9"];
         options?: never;
         head?: never;
-        patch: operations["update_12"];
+        patch: operations["update_13"];
         trace?: never;
     };
     "/api/v1/admin/groups/{id}": {
@@ -1723,13 +1883,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_8"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
-        delete: operations["delete_9"];
+        delete: operations["delete_10"];
         options?: never;
         head?: never;
-        patch: operations["update_13"];
+        patch: operations["update_14"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -2203,7 +2363,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_9"];
+        get: operations["get_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2603,7 +2763,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_10"];
+        get: operations["get_11"];
         put?: never;
         post?: never;
         delete: operations["discard"];
@@ -2795,7 +2955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2878,7 +3038,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_10"];
+        delete: operations["delete_11"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3436,6 +3596,171 @@ export interface components {
             updatedBy: components["schemas"]["UserRef"] | null;
             keywords: components["schemas"]["KeywordInfo"][];
             help: components["schemas"]["KeywordHelp"];
+        };
+        UpdateMigrationRequest: {
+            name?: string;
+            createProjects?: boolean;
+            /** Format: int64 */
+            issueTypeId?: number;
+            matchUsernames?: boolean;
+        };
+        Counters: {
+            /** Format: int32 */
+            issuesTotal: number;
+            /** Format: int32 */
+            issuesDone: number;
+            /** Format: int32 */
+            issuesImported: number;
+            /** Format: int32 */
+            comments: number;
+            /** Format: int32 */
+            attachments: number;
+            /** Format: int32 */
+            usersCreated: number;
+            /** Format: int32 */
+            warnings: number;
+        };
+        JobResponse: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            baseUrl: string;
+            sourcePath: string;
+            /** Format: int64 */
+            projectId: number | null;
+            projectKey: string | null;
+            projectName: string | null;
+            /** @enum {string} */
+            status: "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "INTERRUPTED";
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            counters: components["schemas"]["Counters"];
+            message: string | null;
+            credentialsAvailable: boolean;
+            statusText: string | null;
+            /** Format: date-time */
+            waitingUntil: string | null;
+        };
+        MigrationProject: {
+            /** Format: int64 */
+            id: number;
+            path: string;
+            name: string;
+            description: string | null;
+            htmlUrl: string | null;
+            sourcePrivate: boolean;
+            hasIssues: boolean;
+            /** Format: int32 */
+            openIssues: number;
+            gone: boolean;
+            /** Format: int64 */
+            targetProjectId: number | null;
+            targetProjectKey: string | null;
+            targetProjectName: string | null;
+            newKey: string | null;
+            newName: string | null;
+            restricted: boolean;
+            skipped: boolean;
+            /** @enum {string} */
+            state: "NOT_STARTED" | "WAITING" | "RUNNING" | "DONE" | "DONE_WITH_WARNINGS" | "FAILED" | "SKIPPED";
+            /** Format: int32 */
+            queuePosition: number | null;
+            lastJob: components["schemas"]["JobResponse"] | null;
+            /** Format: int32 */
+            jobs: number;
+        };
+        MigrationResponse: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            name: string;
+            url: string;
+            baseUrl: string;
+            version: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "FINISHED";
+            withToken: boolean;
+            tokenAvailable: boolean;
+            /** Format: date-time */
+            tokenExpiresAt: string | null;
+            tokenStored: boolean;
+            keyAvailable: boolean;
+            createProjects: boolean;
+            /** Format: int64 */
+            issueTypeId: number | null;
+            matchUsernames: boolean;
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            totals: components["schemas"]["MigrationTotals"];
+            projects: components["schemas"]["MigrationProject"][];
+            relinkJob: components["schemas"]["JobResponse"] | null;
+            /** Format: int32 */
+            pendingLinks: number;
+        };
+        MigrationTotals: {
+            /** Format: int32 */
+            projects: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            running: number;
+            /** Format: int32 */
+            notStarted: number;
+            /** Format: int32 */
+            skipped: number;
+            /** Format: int64 */
+            issuesImported: number;
+        };
+        MigrationTokenRequest: {
+            token: string;
+        };
+        UpdateMigrationProjectRequest: {
+            /** Format: int64 */
+            targetProjectId?: number;
+            newKey?: string;
+            newName?: string;
+            restricted?: boolean;
+            skipped?: boolean;
+        };
+        LabelRule: {
+            /** @enum {string} */
+            target: "LABEL" | "ISSUE_TYPE" | "PRIORITY" | "COMPONENT" | "IGNORE";
+            /** Format: int64 */
+            id: number | null;
+        };
+        UpdateMigrationMappingRequest: {
+            labels?: {
+                [key: string]: components["schemas"]["LabelRule"];
+            };
+            users?: {
+                [key: string]: number;
+            };
+        };
+        MigrationLabel: {
+            name: string;
+            /** Format: int32 */
+            issues: number;
+            rule: components["schemas"]["LabelRule"];
+        };
+        MigrationMapping: {
+            labels: components["schemas"]["MigrationLabel"][];
+            users: components["schemas"]["MigrationUser"][];
+        };
+        MigrationUser: {
+            sourceId: string;
+            login: string;
+            name: string | null;
+            user: components["schemas"]["UserRef"] | null;
         };
         UpdateAiServerRequest: {
             url?: string | null;
@@ -4331,12 +4656,6 @@ export interface components {
             openIssues: number;
             htmlUrl: string;
         };
-        LabelRule: {
-            /** @enum {string} */
-            target: "LABEL" | "ISSUE_TYPE" | "PRIORITY" | "COMPONENT" | "IGNORE";
-            /** Format: int64 */
-            id: number | null;
-        };
         NewProject: {
             key: string;
             name: string;
@@ -4357,46 +4676,6 @@ export interface components {
                 [key: string]: number;
             };
             matchUsernames?: boolean | null;
-        };
-        Counters: {
-            /** Format: int32 */
-            issuesTotal: number;
-            /** Format: int32 */
-            issuesDone: number;
-            /** Format: int32 */
-            issuesImported: number;
-            /** Format: int32 */
-            comments: number;
-            /** Format: int32 */
-            attachments: number;
-            /** Format: int32 */
-            usersCreated: number;
-            /** Format: int32 */
-            warnings: number;
-        };
-        JobResponse: {
-            /** Format: int64 */
-            id: number;
-            kind: string;
-            baseUrl: string;
-            sourcePath: string;
-            /** Format: int64 */
-            projectId: number | null;
-            projectKey: string | null;
-            projectName: string | null;
-            /** @enum {string} */
-            status: "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "INTERRUPTED";
-            createdBy: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            finishedAt: string | null;
-            counters: components["schemas"]["Counters"];
-            message: string | null;
-            credentialsAvailable: boolean;
-            statusText: string | null;
-            /** Format: date-time */
-            waitingUntil: string | null;
         };
         ConnectionRequest: {
             url: string;
@@ -4445,6 +4724,16 @@ export interface components {
             /** Format: int32 */
             issues: number;
             suggestion: components["schemas"]["UserRef"] | null;
+        };
+        CreateMigrationRequest: {
+            kind: string;
+            url: string;
+            token?: string;
+            name?: string;
+            createProjects?: boolean;
+        };
+        MigrationImportRequest: {
+            projectIds: number[];
         };
         RetryRequest: {
             token?: string;
@@ -5120,6 +5409,20 @@ export interface components {
             helpOutdated: number;
             /** Format: int32 */
             helpTotal: number;
+        };
+        MigrationSummary: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            name: string;
+            baseUrl: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "FINISHED";
+            totals: components["schemas"]["MigrationTotals"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActivity: string | null;
         };
         LogLine: {
             /** Format: int64 */
@@ -6131,6 +6434,197 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TemplateResponse"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    update_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMigrationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    forgetToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    updateProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMigrationProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    mapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationMapping"];
+                };
+            };
+        };
+    };
+    updateMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMigrationMappingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationMapping"];
                 };
             };
         };
@@ -8337,6 +8831,165 @@ export interface operations {
             };
         };
     };
+    list_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationSummary"][];
+                };
+            };
+        };
+    };
+    create_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMigrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    relink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    dequeue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    enqueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
+    finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MigrationResponse"];
+                };
+            };
+        };
+    };
     retry_1: {
         parameters: {
             query?: never;
@@ -8383,7 +9036,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: {
                 query?: string;
@@ -8407,7 +9060,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -8515,7 +9168,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -8537,7 +9190,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -8557,7 +9210,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -8583,7 +9236,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -8604,7 +9257,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -8631,7 +9284,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -8652,7 +9305,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -8679,7 +9332,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -8699,7 +9352,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8723,7 +9376,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -8745,7 +9398,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -8765,7 +9418,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -8907,7 +9560,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -8929,7 +9582,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -8955,7 +9608,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -8977,7 +9630,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -8997,7 +9650,7 @@ export interface operations {
             };
         };
     };
-    update_11: {
+    update_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -9023,7 +9676,7 @@ export interface operations {
             };
         };
     };
-    delete_8: {
+    delete_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -9043,7 +9696,7 @@ export interface operations {
             };
         };
     };
-    update_12: {
+    update_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -9069,7 +9722,7 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -9091,7 +9744,7 @@ export interface operations {
             };
         };
     };
-    delete_9: {
+    delete_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -9111,7 +9764,7 @@ export interface operations {
             };
         };
     };
-    update_13: {
+    update_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -9768,7 +10421,7 @@ export interface operations {
             };
         };
     };
-    get_9: {
+    get_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -10307,7 +10960,7 @@ export interface operations {
             };
         };
     };
-    get_10: {
+    get_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -10585,7 +11238,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -10684,7 +11337,7 @@ export interface operations {
             };
         };
     };
-    delete_10: {
+    delete_11: {
         parameters: {
             query?: never;
             header?: never;

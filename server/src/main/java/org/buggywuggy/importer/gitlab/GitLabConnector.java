@@ -181,6 +181,19 @@ public class GitLabConnector implements Connector {
     }
 
     @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        Api api = api(url, token);
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("order_by", "path");
+        params.put("sort", "asc");
+        // With a token: the projects of its user; without: the public ones.
+        if (api.http.hasToken()) {
+            params.put("membership", "true");
+        }
+        return api.all("/projects", params, Project.class).stream().map(GitLabSource::info).toList();
+    }
+
+    @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip();

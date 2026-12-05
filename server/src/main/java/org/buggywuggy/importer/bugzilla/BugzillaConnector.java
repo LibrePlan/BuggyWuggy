@@ -221,6 +221,15 @@ public class BugzillaConnector implements Connector {
 
     @Override
     public List<RepositoryInfo> repositories(String url, String token, String query) {
+        return repositories(url, token, query, 50);
+    }
+
+    @Override
+    public List<RepositoryInfo> allRepositories(String url, String token) {
+        return repositories(url, token, null, Long.MAX_VALUE);
+    }
+
+    private List<RepositoryInfo> repositories(String url, String token, String query, long limit) {
         Api api = api(url, token);
         String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         List<Product> products = api.get("/product", Map.of("type", "accessible",
@@ -228,7 +237,7 @@ public class BugzillaConnector implements Connector {
         return (products == null ? List.<Product>of() : products).stream()
                 .filter(p -> p.name() != null && (q.isEmpty() || p.name().toLowerCase(Locale.ROOT).contains(q)))
                 .sorted((a, b) -> Boolean.compare(!a.name().equalsIgnoreCase(q), !b.name().equalsIgnoreCase(q)))
-                .limit(50).map(p -> BugzillaSource.info(api, p)).toList();
+                .limit(limit).map(p -> BugzillaSource.info(api, p)).toList();
     }
 
     @Override

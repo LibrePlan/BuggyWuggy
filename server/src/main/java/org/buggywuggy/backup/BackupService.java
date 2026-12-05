@@ -31,6 +31,7 @@ import org.buggywuggy.attachment.BlobStore;
 import org.buggywuggy.common.SecretKeys;
 import org.buggywuggy.demo.DemoMode;
 import org.buggywuggy.security.twofactor.TwoFactorKey;
+import org.buggywuggy.importer.ImportKey;
 import org.buggywuggy.storage.StorageKey;
 import org.buggywuggy.webhook.WebhookKey;
 import org.postgresql.PGConnection;
@@ -63,12 +64,14 @@ public class BackupService {
     private final WebhookKey webhookKey;
     private final AiServerKey aiServerKey;
     private final StorageKey storageKey;
+    private final ImportKey importKey;
     private final JsonMapper json;
     private final Clock clock;
 
     public BackupService(DataSource dataSource, BlobStore blobs, DemoMode demo,
             ObjectProvider<BuildProperties> build, ObjectProvider<GitProperties> git, TwoFactorKey twoFactorKey,
-            WebhookKey webhookKey, AiServerKey aiServerKey, StorageKey storageKey, JsonMapper json, Clock clock) {
+            WebhookKey webhookKey, AiServerKey aiServerKey, StorageKey storageKey, ImportKey importKey, JsonMapper json,
+            Clock clock) {
         this.dataSource = dataSource;
         this.blobs = blobs;
         this.demo = demo;
@@ -80,6 +83,7 @@ public class BackupService {
         this.webhookKey = webhookKey;
         this.aiServerKey = aiServerKey;
         this.storageKey = storageKey;
+        this.importKey = importKey;
         this.json = json;
         this.clock = clock;
     }
@@ -91,7 +95,7 @@ public class BackupService {
 
     /** Where each key for secrets comes from, for Administration → Backup. */
     List<BackupDtos.KeySource> keySources() {
-        return Stream.of(twoFactorKey, webhookKey, aiServerKey, storageKey).map(k -> {
+        return Stream.of(twoFactorKey, webhookKey, aiServerKey, storageKey, importKey).map(k -> {
             SecretKeys.Resolved r = k.source();
             return new BackupDtos.KeySource(k.spec().name(), r.source(), r.where());
         }).toList();
@@ -106,6 +110,10 @@ public class BackupService {
         String storage = storageKey.fingerprintIfPresent();
         if (storage != null) {
             keys.put("storage", storage);
+        }
+        String imports = importKey.fingerprintIfPresent();
+        if (imports != null) {
+            keys.put("import", imports);
         }
         return keys;
     }

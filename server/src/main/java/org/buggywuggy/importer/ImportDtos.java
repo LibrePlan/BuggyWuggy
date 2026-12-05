@@ -81,8 +81,17 @@ public final class ImportDtos {
     public record RetryRequest(@Size(max = 500) String token) {
     }
 
-    /** Stored with the job; deliberately without the token. */
+    /**
+     * Stored with the job; deliberately without the token. {@code suggestLabels}: a label
+     * without a rule gets the suggestion of the analysis instead of staying a label (server
+     * migrations, whose mapping is filled as it goes).
+     */
     public record Options(String repository, long issueTypeId, Map<String, LabelRule> labels, Map<String, Long> users,
-            boolean matchUsernames) {
+            boolean matchUsernames, boolean suggestLabels) {
+
+        public Options(String repository, long issueTypeId, Map<String, LabelRule> labels, Map<String, Long> users,
+                boolean matchUsernames) {
+            this(repository, issueTypeId, labels, users, matchUsernames, false);
+        }
     }
 }

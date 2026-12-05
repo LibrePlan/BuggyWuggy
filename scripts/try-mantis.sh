@@ -13,8 +13,11 @@
 #              file, tags and a target and fixed-in version; a feature that is its child; a
 #              private duplicate; an issue in the subproject; an issue in Operations
 #
-#   scripts/try-mantis.sh start [port]   (default 18095)
+#   scripts/try-mantis.sh start [port] [--projects N]   (default port 18095)
 #   scripts/try-mantis.sh stop
+#
+# --projects N adds N small projects "Team 1" … "Team N" with two issues each, the second
+# mentioning the crash in Web Shop: for a server migration (docs/plan-server-import.md).
 set -euo pipefail
 
 NET=bw-mantis-try
@@ -52,7 +55,13 @@ token() {
 }
 
 start() {
-    local port=${1:-18095}
+    local port=18095 extra=0
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --projects) extra=$2; shift 2 ;;
+            *) port=$1; shift ;;
+        esac
+    done
     URL="http://127.0.0.1:$port"
     stop
     docker network create "$NET" > /dev/null
@@ -143,6 +152,16 @@ EOF
     api POST "/issues/$crash/relationships" "{\"issue\": {\"id\": $feature}, \"type\": {\"name\": \"parent-of\"}}" \
         > /dev/null
 
+    local i team
+    for ((i = 1; i <= extra; i++)); do
+        team=$(api POST /projects "{\"name\": \"Team $i\", \"view_state\": {\"name\": \"$([[ $((i % 3)) == 0 ]] \
+            && echo private || echo public)\"}, \"enabled\": true}" | jq -r '.project.id // .id')
+        api POST /issues "{\"project\": {\"id\": $team}, \"category\": {\"name\": \"General\"},
+            \"summary\": \"Set up team $i\", \"description\": \"First task of team $i.\"}" > /dev/null
+        api POST /issues "{\"project\": {\"id\": $team}, \"category\": {\"name\": \"General\"},
+            \"summary\": \"Check the crash\", \"description\": \"Does #$crash affect us?\"}" > /dev/null
+    done
+
     # Submitted five days ago: changes within seconds of the creation are no history in an import.
     sql "update mantis_bug_table set date_submitted = date_submitted - 432000"
     sql "update mantis_bug_history_table set date_modified = date_modified - 432000
@@ -156,7 +175,7 @@ EOF
 }
 
 case ${1:-} in
-    start) start "${2:-}" ;;
+    start) shift; start "$@" ;;
     stop) stop ;;
-    *) echo "usage: $0 start [port] | stop" >&2; exit 2 ;;
+    *) echo "usage: $0 start [port] [--projects N] | stop" >&2; exit 2 ;;
 esac
