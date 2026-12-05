@@ -55,7 +55,8 @@ export BUGGYWUGGY_DB_URL="jdbc:postgresql://127.0.0.1:$db_port/buggywuggy"
 java -jar server/target/buggywuggy.jar > "$tmp/server.log" 2>&1 &
 server=$!
 for i in $(seq 1 60); do
-    curl -fsS -o /dev/null "$BUGGYWUGGY_API_URL/api/openapi" && break
+    # Quiet: "cannot connect" is normal while the server starts.
+    curl -fs -o /dev/null "$BUGGYWUGGY_API_URL/api/openapi" && break
     if ! kill -0 $server 2> /dev/null || [ "$i" = 60 ]; then
         cat "$tmp/server.log"
         echo "The server did not start" >&2
@@ -67,7 +68,13 @@ done
 cd web
 # The Node.js and npm that the Maven build installed; the machine need not have them.
 export PATH="$PWD/node:$PATH"
-npm run -s api:types
+# Not "npm run -s": that also silences npx, which then fails without a word when it cannot
+# fetch openapi-typescript from the npm registry.
+if ! npm run api:types; then
+    echo "::error::Generating the API types failed (npm run api:types). The server was up; when npm says" \
+        "nothing above, npx could not fetch openapi-typescript and typescript from the npm registry." >&2
+    exit 1
+fi
 if ! git diff --exit-code -- src/api/schema.d.ts; then
     echo "::error::web/src/api/schema.d.ts is out of date: run 'npm run api:types' against the server and commit it." >&2
     exit 1
