@@ -66,7 +66,8 @@ class UpgradeFrom1xTest {
         assertThat(result.success).isTrue();
         assertThat(result.initialSchemaVersion).isEqualTo(LAST_1X);
         assertThat(result.migrations).extracting(m -> m.version)
-                .containsExactly("100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "200", "201", "202");
+                .containsExactly("100", "101", "102", "103", "104", "105", "106", "107", "108", "109",
+                        "110", "200", "201", "202");
 
         assertDataKept(old);
         assertNewDataFilledIn(old);

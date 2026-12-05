@@ -261,7 +261,10 @@ wrong place. Choose the project; the dialog shows what changes on the way, and *
 the issue.
 
 - The issue gets a **new key** in the other project (`BUG-12` becomes, say, `SUP-48`). It keeps
-  its comments, attachments, history, links, watchers, reporter, status and priority.
+  its comments, attachments, history, links, watchers, reporter and priority. Shared statuses
+  stay the same. A [custom status](#custom-statuses) belongs to the source project, so the issue
+  takes the destination workflow's starting status (normally *Open*). The move dialog previews
+  the change, and the issue's history records it.
 - In its old place stays a **closed issue with the old key**, the same summary and resolution
   *Moved*. It has a comment *Moved to SUP-48.*, a *moved to* link, and a notice at the top, so
   old links and bookmarks still lead to the issue. This issue is closed for good: it cannot be
@@ -765,7 +768,7 @@ conditions. Each issue shows its TaskWarrior *urgency* (see [TaskWarrior urgency
 | Condition | |
 |---|---|
 | **Text** | Words to search for in the summary, description and comments. Every word must occur; words also match as the start of a longer word (`migr` finds *migration*). An issue key such as `BUG-12` finds that issue. |
-| **Project, Type, Status, Priority** | Choose one or more values. |
+| **Project, Type, Status, Priority** | Choose one or more values. The status filter includes custom statuses from the selected projects, or from all projects you can browse if none are selected. A custom status is labeled with its project key. |
 | **Assignee** | **Current user** (whoever uses the search), **Unassigned**, or named people. |
 | **Resolution** | **Unresolved** (still open work), **Resolved**, or any. |
 | **Labels** | One or more labels; issues with any of them match. |
@@ -829,6 +832,25 @@ shown; the board then says which statuses those are.
 
 Project administrators set the board's columns under
 [Project settings → Board](#project-settings).
+
+### Custom statuses
+
+Under **Project settings → Board**, choose **Add status** to define a stage such as *In review*
+or *Ready for testing*. Choose it in a column's **Statuses** field and save. You can put it in
+its own column or share a column with other statuses.
+
+The first custom status gives the project its own copy of the shared workflow scheme. Custom
+statuses are unfinished and belong only to this project. They appear in its board settings,
+issue transitions and the [issue search filter](#searching-for-issues). From a Done status,
+reopen the issue before moving it to a custom status.
+
+Removing a column leaves its statuses in the workflow. If you remove a custom status that
+issues still use, choose a remaining unfinished status mapped to a column; those issues are
+reassigned and the change is recorded in their history. To restore the default board, first
+remove the custom statuses and save. The project keeps its own workflow scheme.
+
+When an issue in a custom status [moves to another project](#moving-an-issue-to-another-project),
+it takes the destination workflow's starting status.
 
 ## Saved filters
 

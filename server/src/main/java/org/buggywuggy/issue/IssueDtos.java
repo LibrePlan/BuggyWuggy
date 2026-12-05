@@ -292,7 +292,7 @@ public final class IssueDtos {
     public record MovePreview(ProjectRef target, List<String> droppedComponents, List<String> droppedAffectsVersions,
             List<String> droppedFixVersions, @ApiNullable UserRef removedAssignee, @ApiNullable IssueRef leavesEpic,
             @ApiNullable String mailboxFrom, @ApiNullable String mailboxTo,
-            @ApiNullable GroupRef removedAssigneeGroup) {
+            @ApiNullable GroupRef removedAssigneeGroup, @ApiNullable StatusRef newStatus) {
     }
 
     /** {@code version}: the issue's version as the client saw it, to detect concurrent changes. */

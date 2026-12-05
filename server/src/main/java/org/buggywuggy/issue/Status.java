@@ -19,6 +19,7 @@ public class Status {
 
     @Id
     private Long id;
+    private Long projectId;
     private String name;
     private String description;
     @Enumerated(EnumType.STRING)
@@ -29,6 +30,7 @@ public class Status {
     }
 
     public Long getId() { return id; }
+    public Long getProjectId() { return projectId; }
     public String getName() { return name; }
     public String getDescription() { return description; }
     public Category getCategory() { return category; }

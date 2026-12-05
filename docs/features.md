@@ -12,7 +12,7 @@
 - **Tests:** test creators write test cases with steps (action and expected result) per project. A run is an issue of type *Test* with its own copy of the steps; each step is passed, failed or not run, with a note. A complete run is marked passed or failed and can resolve itself when it passes. Lists and the board show the progress; search filters on test case and outcome.
 - **Processes:** process creators describe a process per project: steps for users, groups, the initiator or someone chosen at the start, each waiting for other steps (in parallel and coming together), with optional deadlines, test cases and hidden steps. Starting one creates an issue of type *Process* with a sub-task per step; a step becomes someone's turn, with a mail, when the steps it waits for are done. A rejected step, a failed test or a passed deadline escalates to the initiator, who can reopen, reassign, skip, add steps or stop. The flow is shown as a tree.
 - **Restricted issues:** an issue can be visible only to its assignee, its assignee group, chosen people and groups, and holders of *View restricted issues*. For everyone else it does not exist: not in search, counts, the board, links, mail or webhooks.
-- **Moving issues to another project:** the issue gets a new key and keeps its comments, attachments, history and links; a closed issue with the old key points to it.
+- **Moving issues to another project:** the issue gets a new key and keeps its comments, attachments, history and links; a closed issue with the old key points to it. An issue in a custom status takes the destination workflow's starting status.
 
 ## Collaboration
 
@@ -34,6 +34,7 @@
 - **Bookmarkable searches:** every search has its own URL that you can share.
 - **Saved filters** that can be private, shared with everyone, or shared with the members of a project. "Current user" filters work for every person who opens them.
 - **Kanban boards** for every project, with configurable columns and swimlanes by assignee, epic or priority. Drag and drop moves issues through the workflow, reassigns them or re-ranks them, and cards can also be moved with the keyboard.
+- **Custom project statuses** such as *In review* or *Ready for testing*. Adding one gives the project its own workflow scheme. Custom statuses can be mapped to board columns, reached from unfinished statuses, and selected in issue search.
 - **TaskWarrior-style urgency score** for every issue. You can sort by it, and click it to see how it was calculated.
 - **Time tracking:** enter the time spent with every comment (`1d 2h 30m`, `1.5h`), read as you type. Projects can require a time with every comment.
 - **Project budgets and cost rates:** budget managers set a budget per project and a cost rate per person; rates are frozen at booking. The issue page shows them the time, the cost and what is left of the budget. Hours are visible to everyone, money only to budget managers.

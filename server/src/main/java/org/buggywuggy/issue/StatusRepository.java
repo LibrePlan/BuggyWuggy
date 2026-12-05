@@ -11,6 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface StatusRepository extends JpaRepository<Status, Long> {
 
-    @Query("select x from Status x order by x.position, x.id")
+    @Query("select s from Status s where s.projectId is null order by s.position, s.id")
     List<Status> findAllOrdered();
 }
