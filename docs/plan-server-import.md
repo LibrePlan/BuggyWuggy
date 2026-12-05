@@ -27,6 +27,9 @@ migration stands: which projects are done, failed, waiting or not started.
 - A re-run (`StartRequest.projectId`) only adds what is not there yet, so trying a project
   again after a failure is safe.
 - References to issues of projects that are not imported yet become links to the source.
+- A new project gets the default permission and workflow scheme and the default role actors
+  (`project_role_default_actor`: the group *users* in Users, *administrators* in
+  Administrators).
 - `SecretKeys`: keys for secrets in the database (two-factor, webhook, AI server, storage),
   from the environment, a file or `data-dir/secrets`.
 
@@ -46,6 +49,20 @@ migration stands: which projects are done, failed, waiting or not started.
    wizard stays as it is.
 5. Deleting a migration never deletes imported projects or issues.
 6. A database change: new minor version 3.7.0.
+7. **Projects are created on import.** An empty BuggyWuggy needs no preparation: each source
+   project gets, when listed, the target *new project* with a proposed key and name; the
+   project is created when its import starts (as the wizard does now). A check box of the
+   migration, *Create projects on import* (on by default), switches this off: then every row
+   needs an existing project as target, and **Import** is disabled with a "?" until one is
+   chosen. Per row the target can always be changed to an existing project, e.g. to merge two
+   source projects into one.
+8. **Access of a created project follows the source** (proposed, to be confirmed). A new
+   project gets the default roles today: the group *users* in the role Users, so everyone sees
+   it. That is right for a public source project. For a private one (`isPrivate` of the
+   listing) the created project gets no default groups; instead the people of the migration's
+   mapping who appear in that project (reporter, assignee, commenter) get the role Users, and
+   the administrator can add more afterwards. The table shows *public* / *private* per row,
+   and the choice can be changed per row before importing.
 
 ## The page
 
@@ -66,7 +83,8 @@ name for Jira Cloud and Bugzilla), **Test the connection**, a name (proposed: th
 - A table of all projects of the server (subprojects indented under their parent), with
   filter on status and search on name. Per project:
   - name and description, issues in the source (from the last listing);
-  - target: *new project* with a proposed key (editable in the row) or an existing project;
+  - target: *new project* with a proposed key and name (editable in the row) or an existing
+    project; *public* / *private* for a new project (decision 8);
   - status: *not started*, *waiting* (place in the queue), *running* (progress bar), *done*,
     *done with warnings*, *failed*, *skipped*; with the counters and a link to the log of the
     last job, and earlier jobs under it;
@@ -101,6 +119,14 @@ jobs go on without the page.
     key and name), `skipped`, `queued_at`.
   - `import_job.migration_project_id` (nullable): the jobs of a project. Its status is that of
     its last job, so no second status to keep in step.
+- **Proposed keys:** from the name of the source project (initials of the words, or the first
+  letters; Jira keeps its own key), upper case, valid for `Project.KEY_PATTERN`, unique against
+  existing projects and the other rows of the migration (a number added when taken). Checked
+  again just before the project is created; a clash then fails only that row, with a clear
+  message, and the key can be edited.
+- **Creating the project:** as `ImportService.project` does for a new project, then for a
+  private one the default role actors are left out and the people of the project are added to
+  the role Users once the issues are imported.
 - **Connectors:** `repositories` without the limit of 50 when called for a migration (a
   `query` of null lists all, with paging); MantisBT, Redmine, Bugzilla, Trac and Jira already
   read all and cut off, Forgejo, GitLab and GitHub page through their API (GitHub: the
@@ -130,7 +156,9 @@ jobs go on without the page.
 
 - `ServerMigrationIntegrationTest` against `FakeMantis` and `FakeRedmine`: create with token,
   list all projects (more than 50), import two projects in a row (the second waits), a
-  failing project does not stop the next, retry adds only what is missing, the mapping grows
+  failing project does not stop the next, projects created on import with unique proposed
+  keys (two source projects with the same initials), a private source project not visible to
+  a user who is not in it, retry adds only what is missing, the mapping grows
   with the second project, update references turns a link to the source into a link to the
   imported issue, finish deletes the token; nothing but GET to the source.
 - Token cleanup with a fixed clock: kept after 23 hours, gone after 25, `token_used_at`
