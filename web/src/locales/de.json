@@ -1355,7 +1355,8 @@
       "emailInvalid": "Keine gültige E-Mail-Adresse",
       "chooseCountry": "Wählen Sie zuerst ein Land.",
       "start": "Über Open Collective spenden",
-      "how": "Die Schaltfläche öffnet {{site}}, das Sie mit dem Betrag und einer Referenz dieser Installation an Open Collective weiterleitet. Danach kommen Sie hierher zurück, und BuggyWuggy holt den Spendencode selbst ab."
+      "how": "Die Schaltfläche öffnet {{site}}, das Sie mit dem Betrag und einer Referenz dieser Installation an Open Collective weiterleitet. Danach kommen Sie hierher zurück, und BuggyWuggy holt den Spendencode selbst ab.",
+      "redirect": "Nach der Zahlung fragt Open Collective, ob Sie zu {{host}} weitergehen möchten (ein Hinweis zur Vorsicht bei der Weiterleitung). Bestätigen Sie mit der Schaltfläche zum Fortfahren: Diese Seite bringt Sie hierher zurück."
     },
     "requests": {
       "title": "Begonnene Spenden",

@@ -1563,6 +1563,9 @@ request while there is no valid donation code):
    a yearly interval and the reference as a tag. Pay there, as a guest or *incognito* if you
    like; a recurring yearly contribution renews by itself.
 3. Open Collective sends the browser back (through the donation site's `/done`) to this page.
+   Before that it shows *Please be careful … your request is currently being redirected to
+   donate.buggywuggy.org*: Open Collective asks this for every site that is not on its own
+   list; choose **Continue**.
    Once the donation is paid, the project's donation desk signs a code for the reference and
    puts it on the donation site (`/codes/<reference>`). BuggyWuggy fetches it by itself: at
    once when the browser comes back, every few minutes in the hours after, then daily for 30

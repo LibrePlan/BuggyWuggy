@@ -36,6 +36,8 @@ Signing codes needs the real private key and `bw-license` of the internal reposi
       stand-in opens in the same tab and shows `ref` (D-XXXX-XXXX-XXXX-XXXX), `amount` 168.00,
       `currency` EUR, `interval` year, `return` http://localhost:18080/admin/donation, `name`
       Acme & Co.
+- [ ] Below the button: the blue note that Open Collective asks to confirm the way back to
+      127.0.0.1:18091 (the stand-in), with *Continue*; also in Dutch (*Doorgaan*).
 - [ ] The log shows *started by admin, challenge BW-XXXX-…* (only the first characters of the
       challenge), the amounts, *company given*, and the full start URL.
 
