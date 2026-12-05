@@ -1,7 +1,7 @@
 # Plan: importing from MantisBT
 
-Status: built (2026-12-05) on the branch; to be tried with the checklist. Tried against a real
-MantisBT 2.29 (`scripts/try-mantis.sh`).
+Status: done, released in 3.6.0 (2026-12-05). Tried against a real MantisBT 2.29
+(`scripts/try-mantis.sh`).
 Branch: `plan/mantis-import`.
 
 ## Why
