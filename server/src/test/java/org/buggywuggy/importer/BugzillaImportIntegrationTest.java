@@ -250,7 +250,9 @@ class BugzillaImportIntegrationTest extends IssueTestSupport {
         assertThat((String) two.json("$.description")).isEqualTo("Please show it.");
         var three = admin.get("/api/v1/issues/SHOP-3");
         assertThat((String) three.json("$.resolution.name")).isEqualTo("Duplicate");
-        assertThat((List<String>) three.json("$.labels")).contains("restricted");
+        // Private in the source: a restricted issue, without a label for it.
+        assertThat((Boolean) three.json("$.restriction.restricted")).isTrue();
+        assertThat((List<String>) three.json("$.labels")).doesNotContain("restricted");
 
         var history = admin.get("/api/v1/issues/SHOP-1/history");
         assertThat(history.body()).contains("\"fromText\":\"Crash\"", "\"toText\":\"Crash on start\"",

@@ -1,6 +1,7 @@
 # Plan: importing from MantisBT
 
-Status: decided (2026-12-04), to be built.
+Status: built (2026-12-05) on the branch; to be tried with the checklist. Tried against a real
+MantisBT 2.29 (`scripts/try-mantis.sh`).
 Branch: `plan/mantis-import`.
 
 ## Why
@@ -31,14 +32,13 @@ visible to everyone who may browse the project.
    only has SOAP; it is left out. The connection test says so when the server has no REST API.
 2. **Private issues become restricted issues** (`view_state` *private*). The engine gets a
    `restricted` flag on `SourceIssue`; the writer sets `issue.restricted` and adds the
-   reporter and the assignee as viewers, so the people who saw the issue in MantisBT still
-   see it. No `restricted` label any more for Mantis.
+   reporter as viewer; the assignee sees a restricted issue anyway. So the people who saw the
+   issue in MantisBT still see it. No `restricted` label any more for Mantis.
 3. **At the end of this plan, the other importers too:** Redmine (private issues), Bugzilla
    (bugs in groups), Trac (SensitiveTickets), Jira (security level) and GitLab (confidential)
    set the same flag instead of the label. GitHub and Forgejo have no private issues. Issues
    imported earlier keep their label; a re-run only adds and does not change them.
-4. **Private notes are left out**, as with Redmine and Bugzilla; the log of the job counts
-   them per issue.
+4. **Private notes are left out**, as with Redmine and Bugzilla.
 5. **Time tracking on notes** (`time_tracking` in minutes) becomes the time spent of the
    comment (time tracking of 2.0). The engine gets `timeSpentMinutes` on `SourceComment`; the
    other sources pass null.
@@ -66,7 +66,7 @@ visible to everyone who may browse the project.
 | fixed in version, else target version | version (milestone) |
 | tags | labels |
 | due date | due date |
-| view state *private* | restricted issue, reporter and assignee as viewers |
+| view state *private* | restricted issue, reporter as viewer |
 | notes (public) | comments, with their time spent |
 | files of the issue and of notes | attachments |
 | relationship *duplicate of* / *has duplicate* | link Duplicate (both ways) |
@@ -74,7 +74,7 @@ visible to everyone who may browse the project.
 | relationship *parent of* / *child of* | dependency: the parent is blocked by the child |
 | history (status, handler, summary, priority, severity, category, target version, tags, due date) | history of the issue (closed / reopened, assigned, renamed, labels, version, due date) |
 | `#123` and `bug 123` in texts | link to the imported issue, else to the MantisBT page |
-| `~45` (a note) in texts | link to the note in MantisBT |
+| `~45` (a note) in texts | stays text: the API does not say which issue the note is in |
 
 Texts in MantisBT are plain text (a Markdown plugin is rare): they are escaped as with Bugzilla
 (`BugzillaText` becomes shared, or `MantisText` uses the same rules).
@@ -93,9 +93,9 @@ Texts in MantisBT are plain text (a Markdown plugin is rare): they are escaped a
     `path` is the project id, shown with its name.
   - `MantisSource`: as `BugzillaSource`; history entries to `SourceEvent`s; `reference` is
     `#<id>`, `issueUrl` is `view.php?id=<id>`.
-- **Engine:** `SourceIssue.restricted`, `SourceComment.timeSpentMinutes`; `ImportWriter` sets
-  `issue.restricted` and the viewers, and the time spent of a comment (as `CommentService`
-  does it, with the work log entry of time tracking).
+- **Engine:** `SourceIssue.restricted`, `SourceComment.timeSpentMinutes`; `ImportWriter.restrict`
+  sets `issue.restricted` and the reporter as viewer, `ImportWriter.timeSpent` books the time
+  of a comment in `time_entry` (with the author's cost rate, as time tracking does).
 - **Migration** `V205__mantis_import.sql`: the kind `MANTIS`.
 - **Web:** a card *MantisBT* on **Administration → Import** (`ImportPage`), the wizard
   `RepositoryImportPage` with the Mantis texts (address, token help: *My Account → API
@@ -114,7 +114,7 @@ Texts in MantisBT are plain text (a Markdown plugin is rare): they are escaped a
   server without REST API; the project list with *Parent » Child*; a full import (texts,
   table, labels and their default mapping, closed with reason, versions, comments with time
   spent, private note left out, attachments, links and dependency, history); the private
-  issue is restricted with reporter and assignee as viewers; a re-run only adds; nothing but
+  issue is restricted with the reporter as viewer; a re-run only adds; nothing but
   GET is sent.
 - The other importers' tests: the private issue (Redmine, Bugzilla, Trac, Jira, GitLab) is
   restricted and has no `restricted` / `confidential` label.
@@ -123,11 +123,12 @@ Texts in MantisBT are plain text (a Markdown plugin is rare): they are escaped a
 
 ## Trying it
 
-`scripts/try-branch.sh` with `scripts/seed/mantis-import.sh`, and a throwaway MantisBT 2.x
-with MySQL in Docker on localhost (the checklist gives the commands): a project with a
-subproject, issues of every kind above, a private issue, a private note, time tracking and a
-file. Checklist: `docs/checklists/mantis-import.md`. A MantisBT of your own can be used
-instead.
+`scripts/try-branch.sh` with `scripts/seed/mantis-import.sh`, and `scripts/try-mantis.sh start`:
+a throwaway MantisBT 2.x (image `xlrl/mantisbt`) with MySQL in Docker on 127.0.0.1:18095,
+installed and filled through its REST API: a project with a subproject, a resolved crash with
+steps, notes (one private, one with time tracking), a file and tags, a feature that is its
+child, a private duplicate. Checklist: `docs/checklists/mantis-import.md`. A MantisBT of your
+own can be used instead.
 
 ## Order of building
 

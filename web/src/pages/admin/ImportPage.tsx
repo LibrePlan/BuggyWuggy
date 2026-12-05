@@ -18,6 +18,7 @@ const SOURCES = [
   { kind: 'github', available: true, url: 'https://github.com' },
   { kind: 'gitlab', available: true, url: 'https://gitlab.com' },
   { kind: 'jira', available: true, url: 'https://your-site.atlassian.net' },
+  { kind: 'mantis', available: true, url: '' },
   { kind: 'redmine', available: true, url: '' },
   { kind: 'trac', available: true, url: '' },
 ] as const;

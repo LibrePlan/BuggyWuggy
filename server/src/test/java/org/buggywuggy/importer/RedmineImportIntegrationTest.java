@@ -239,7 +239,9 @@ class RedmineImportIntegrationTest extends IssueTestSupport {
         assertThat((String) three.json("$.parent.key")).isEqualTo("SHOP-1");
         assertThat((String) three.json("$.issueType.name")).isEqualTo("Sub-task");
         assertThat((String) three.json("$.resolution.name")).isEqualTo("Duplicate");
-        assertThat((List<String>) three.json("$.labels")).contains("restricted");
+        // Private in the source: a restricted issue, without a label for it.
+        assertThat((Boolean) three.json("$.restriction.restricted")).isTrue();
+        assertThat((List<String>) three.json("$.labels")).doesNotContain("restricted");
         // The project of 99 was looked up, so an earlier import of ops could have been linked.
         assertThat(redmine.queries).anyMatch(q -> q.startsWith("/redmine/projects/3.json "));
 

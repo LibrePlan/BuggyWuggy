@@ -48,9 +48,6 @@ import org.springframework.http.HttpStatus;
  * from the system notes. Attachments are the uploads the texts link to.
  */
 final class GitLabSource implements Source {
-
-    /** Label for confidential issues, so they can be found after the import. */
-    static final String CONFIDENTIAL = "confidential";
     /** GitLab's issue types (incident, test case, task) appear in the label mapping as type:Name. */
     static final String TYPE_PREFIX = "type:";
 
@@ -168,16 +165,14 @@ final class GitLabSource implements Source {
         if (i.issueType() != null && !i.issueType().isBlank() && !i.issueType().equalsIgnoreCase("issue")) {
             labels.add(TYPE_PREFIX + typeName(i.issueType()));
         }
-        if (i.confidential()) {
-            labels.add(CONFIDENTIAL);
-        }
         boolean closed = "closed".equals(i.state());
         return new SourceIssue(String.valueOf(i.id()), i.iid(), i.webUrl(), user(i.author()), i.title(),
                 i.description(), labels, i.milestone() == null ? null : i.milestone().title(),
                 i.assignees() == null ? List.of() : i.assignees().stream().map(this::user).toList(), closed,
                 closed ? CloseReason.COMPLETED : null, instant(i.createdAt()), instant(i.updatedAt()),
                 instant(i.closedAt()), i.dueDate(), i.userNotesCount(), links(i.description(),
-                        instant(i.createdAt())));
+                        instant(i.createdAt())),
+                i.confidential());
     }
 
     /** test_case → Test case */

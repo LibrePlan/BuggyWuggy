@@ -53,6 +53,8 @@ export const REPOSITORY_SOURCES = {
   gitlab: { name: 'GitLab', url: 'https://gitlab.com', tokenRequired: false, userField: false },
   // Jira: a project key instead of a repository, and basic authentication with e-mail address (or username).
   jira: { name: 'Jira', url: 'https://your-site.atlassian.net', tokenRequired: false, userField: true },
+  // MantisBT: a project (or subproject) by name, and an API token.
+  mantis: { name: 'MantisBT', url: '', tokenRequired: false, userField: false },
   // Redmine: a project identifier, and an API key or username and password.
   redmine: { name: 'Redmine', url: '', tokenRequired: false, userField: true },
   // Trac: one environment is one project; username and password through the XML-RPC plugin.
@@ -71,7 +73,10 @@ function ruleOf(value: string): LabelRule {
   return { target: target as LabelRule['target'], id: id ? Number(id) : null };
 }
 
-/** The import wizard for trackers with repositories (Forgejo, GitHub, GitLab) or projects (Bugzilla, Jira, Redmine, Trac). */
+/**
+ * The import wizard for trackers with repositories (Forgejo, GitHub, GitLab) or projects (Bugzilla, Jira, MantisBT,
+ * Redmine, Trac).
+ */
 export function RepositoryImportPage({ kind }: { kind: RepositorySource }) {
   const { t } = useTranslation();
   const source = REPOSITORY_SOURCES[kind];
@@ -167,7 +172,9 @@ export function RepositoryImportPage({ kind }: { kind: RepositorySource }) {
     setRepository(r.fullName);
     // Bugzilla, Jira, Redmine and Trac: the product, key, identifier or name, with a description.
     const project = kind === 'bugzilla' || kind === 'jira' || kind === 'redmine' || kind === 'trac';
-    const name = project ? (r.description ?? r.fullName) : (r.fullName.split('/').at(-1) ?? r.fullName);
+    // MantisBT: the name of the project; its description is often long or says whose subproject it is.
+    const name =
+      kind === 'mantis' ? r.fullName : project ? (r.description ?? r.fullName) : (r.fullName.split('/').at(-1) ?? r.fullName);
     setNewName(name);
     setNewKey(project && PROJECT_KEY_PATTERN.test(r.fullName) ? r.fullName : suggestProjectKey(name));
   }

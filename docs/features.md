@@ -40,7 +40,7 @@
 
 ## Migration from other trackers
 
-- **Importers for Jira (Cloud and Server/Data Center), GitHub, GitLab, Forgejo/Codeberg, Redmine, Trac and Bugzilla.**
+- **Importers for Jira (Cloud and Server/Data Center), GitHub, GitLab, Forgejo/Codeberg, Redmine, Trac, Bugzilla and MantisBT.**
 - Original authors, dates, comments and history are kept, and each imported issue links back to where it came from.
 - Imports are **strictly read-only** towards the source system, and access tokens are never stored.
 - You can import into new or existing projects. Running an import again only adds new issues and comments.

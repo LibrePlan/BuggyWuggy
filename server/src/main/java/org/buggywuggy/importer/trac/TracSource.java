@@ -38,11 +38,9 @@ import org.springframework.http.HttpStatus;
  * becomes the version. Texts are converted from WikiFormatting to Markdown, and the history
  * comes from the ticket's change log. Fields of common plugins are used when present:
  * {@code blockedby} (MasterTickets) for dependencies, {@code parents} (Subtickets) for
- * sub-tickets and {@code sensitive} (SensitiveTickets) for the label {@code restricted}.
+ * sub-tickets and {@code sensitive} (SensitiveTickets) for a restricted issue.
  */
 final class TracSource implements Source {
-
-    static final String RESTRICTED = "restricted";
     static final String TYPE_PREFIX = "type:";
     static final String PRIORITY_PREFIX = "priority/";
     static final String COMPONENT_PREFIX = "component/";
@@ -181,9 +179,6 @@ final class TracSource implements Source {
         addLabel(labels, PRIORITY_PREFIX, a.get("priority"));
         addLabel(labels, COMPONENT_PREFIX, a.get("component"));
         addLabel(labels, SEVERITY_PREFIX, a.get("severity"));
-        if ("1".equals(text(a.get("sensitive")))) {
-            labels.add(RESTRICTED);
-        }
         boolean closed = "closed".equals(text(a.get("status")));
         String owner = text(a.get("owner"));
         Instant created = ticket.get(1) instanceof Instant i ? i : null;
@@ -193,7 +188,8 @@ final class TracSource implements Source {
                 blankToNull(text(a.get("milestone"))),
                 owner == null || owner.isBlank() ? List.of() : List.of(user(owner)), closed,
                 closed ? Source.closeReason(text(a.get("resolution"))) : null, created, changed, null, null, -1,
-                files);
+                files,
+                "1".equals(text(a.get("sensitive"))));
     }
 
     private static void addLabel(Set<String> labels, String prefix, Object value) {
