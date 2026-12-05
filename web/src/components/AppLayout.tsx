@@ -11,6 +11,7 @@ import {
   IconLicense,
   IconLogout,
   IconMessageHeart,
+  IconSchool,
   IconSearch,
   IconSettings,
   IconTool,
@@ -169,6 +170,7 @@ function HelpMenu({ admin }: { admin: boolean }) {
         {item('/help/about', <IconInfoCircle size={16} />, t('help.about'))}
         <Menu.Divider />
         {item('/help/feedback', <IconMessageHeart size={16} />, t('feedback.title'))}
+        {item('/help/support', <IconSchool size={16} />, t('support.title'))}
       </Menu.Dropdown>
     </Menu>
   );

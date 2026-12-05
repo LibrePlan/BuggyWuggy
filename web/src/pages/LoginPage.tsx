@@ -185,6 +185,7 @@ export function LoginPage() {
         {donation.data && (
           <SupportProject
             status={donation.data.status}
+            supporter={donation.data.supporter}
             thanksOnly
             requestLink={
               <Anchor component={Link} to={`/login?next=${encodeURIComponent(DONATION_PAGE)}`} replace size="sm" ta="center">

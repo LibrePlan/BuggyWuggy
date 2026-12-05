@@ -30,6 +30,19 @@ final class LicenseKeys {
     private LicenseKeys() {
     }
 
+    /** A v2 code for the reference of a challenge, as donation-desk signs it. */
+    static String signV2(String reference, LocalDate until) {
+        try {
+            Signature signer = Signature.getInstance("Ed25519");
+            signer.initSign(PAIR.getPrivate());
+            signer.update(LicenseCode.messageV2(reference, until));
+            return LicenseCode.PREFIX_V2 + Base64.getUrlEncoder().withoutPadding().encodeToString(
+                    ByteBuffer.allocate(68).putInt((int) until.toEpochDay()).put(signer.sign()).array());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     static String sign(String challenge, LocalDate until) {
         try {
             Signature signer = Signature.getInstance("Ed25519");

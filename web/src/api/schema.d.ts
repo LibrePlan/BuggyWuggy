@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supportStatus"];
+        put?: never;
+        post: operations["sendSupportRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setup/admin": {
         parameters: {
             query?: never;
@@ -1444,7 +1460,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/license/requests": {
+    "/api/v1/admin/license/donations": {
         parameters: {
             query?: never;
             header?: never;
@@ -1453,7 +1469,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["request"];
+        post: operations["start_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/license/donations/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["returned"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/license/donations/fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fetchNow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1501,7 +1549,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["start_1"];
+        post: operations["start_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3780,6 +3828,20 @@ export interface components {
             databaseName: string;
             databaseOwner: string;
         };
+        SupportRequest: {
+            /** @enum {string} */
+            type: "SERVICE" | "TRAINING";
+            subject: string;
+            message: string;
+            organisation?: string | null;
+            phone?: string | null;
+        };
+        SupportResponse: {
+            mailConfigured: boolean;
+            to: string;
+            subject: string;
+            text: string;
+        };
         SetupRequest: {
             setupToken: string;
             username: string;
@@ -4359,7 +4421,7 @@ export interface components {
         };
         FeedbackRequest: {
             /** @enum {string} */
-            type: "COMPLIMENT" | "BUG" | "FEATURE" | "SERVICE" | "TRAINING";
+            type: "COMPLIMENT" | "BUG" | "FEATURE";
             subject: string;
             message: string;
         };
@@ -4579,43 +4641,51 @@ export interface components {
         ActivateRequest: {
             code: string;
         };
-        LicenseRequestSummary: {
-            challenge: string;
+        DonationRequestSummary: {
+            reference: string | null;
+            challenge: string | null;
             /** Format: date-time */
             createdAt: string;
-            companyName: string;
-            currency: string;
-            yearlyTotal: number;
+            companyName: string | null;
             /** Format: int32 */
             users: number;
+            donationCurrency: string | null;
+            donationAmount: number | null;
+            /** Format: date-time */
+            returnedAt: string | null;
+            /** Format: date-time */
+            lastFetchAt: string | null;
+            lastFetchResult: string | null;
+            fetching: boolean;
+            startUrl: string | null;
         };
         LicenseStatus: {
             licensed: boolean;
             /** Format: date */
             validUntil: string | null;
+            companyName: string | null;
             /** Format: int32 */
             userCount: number;
             mailConfigured: boolean;
-            salesAddress: string;
-            requests: components["schemas"]["LicenseRequestSummary"][];
+            donationAddress: string;
+            donationSite: string;
+            codeFetch: boolean;
+            requests: components["schemas"]["DonationRequestSummary"][];
         };
-        QuotationRequest: {
+        DonationRequest: {
             country: string;
             /** Format: int32 */
             users: number;
-            companyName: string;
-            contactName: string;
+            companyName?: string | null;
+            contactName?: string | null;
             /** Format: email */
-            contactEmail: string;
-            contactPhone?: string;
+            contactEmail?: string | null;
+            contactPhone?: string | null;
         };
-        QuotationResponse: {
-            challenge: string;
+        DonationStart: {
+            reference: string;
+            startUrl: string;
             quote: components["schemas"]["Quote"];
-            mailConfigured: boolean;
-            to: string;
-            subject: string;
-            text: string;
         };
         Quote: {
             countryCode: string;
@@ -4631,6 +4701,12 @@ export interface components {
             referenceBigMacPrice: number | null;
             /** Format: date */
             indexDate: string | null;
+            donationCurrency: string;
+            donationAmount: number;
+        };
+        DonationReturn: {
+            reference: string;
+            query: string | null;
         };
         CreateLanguageRequest: {
             code: string;
@@ -4922,6 +4998,12 @@ export interface components {
             name: string;
             isFinal: boolean;
             failsRun: boolean;
+        };
+        SupportStatus: {
+            allowed: boolean;
+            demoAccount: boolean;
+            mailConfigured: boolean;
+            to: string;
         };
         StatusResponse: {
             /** Format: int64 */
@@ -5234,6 +5316,7 @@ export interface components {
             show: boolean;
             /** @enum {string} */
             status: "NONE" | "ACTIVE" | "EXPIRED";
+            supporter: string | null;
         };
         EnrollmentResponse: {
             secret: string;
@@ -6797,6 +6880,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AiServerSettingsResponse"];
+                };
+            };
+        };
+    };
+    supportStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SupportStatus"];
+                };
+            };
+        };
+    };
+    sendSupportRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SupportResponse"];
                 };
             };
         };
@@ -8659,7 +8786,7 @@ export interface operations {
             };
         };
     };
-    request: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -8668,7 +8795,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["QuotationRequest"];
+                "application/json": components["schemas"]["DonationRequest"];
             };
         };
         responses: {
@@ -8678,7 +8805,51 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["QuotationResponse"];
+                    "*/*": components["schemas"]["DonationStart"];
+                };
+            };
+        };
+    };
+    returned: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonationReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LicenseStatus"];
+                };
+            };
+        };
+    };
+    fetchNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LicenseStatus"];
                 };
             };
         };
@@ -8753,7 +8924,7 @@ export interface operations {
             };
         };
     };
-    start_1: {
+    start_2: {
         parameters: {
             query?: never;
             header?: never;

@@ -34,6 +34,11 @@ class LicensePricingTest {
         assertThat(jp.yearlyTotal()).isEqualByComparingTo(new BigDecimal(559 * 3 * 12));
         assertThat(jp.bigMacPrice()).isEqualByComparingTo("500");
         assertThat(jp.referenceBigMacPrice()).isEqualByComparingTo("6.26");
+        // The donation on Open Collective is in euros: 7 × (500 / 162.135 $) / (6.26 / 0.87439 $)
+        // = 3.02 € per user per month.
+        assertThat(jp.donationCurrency()).isEqualTo("EUR");
+        assertThat(jp.donationAmount()).isEqualByComparingTo("108.72");
+        assertThat(nl.donationAmount()).isEqualByComparingTo("840.00");
 
         // Belgium has a price of its own (5.39 €); Monaco uses the euro area's (6.19 €).
         assertThat(pricing.quote("BE", 1).pricePerUserMonth()).isEqualByComparingTo("6.03");
@@ -46,6 +51,7 @@ class LicensePricingTest {
         assertThat(af.currency()).isEqualTo("EUR");
         assertThat(af.pricePerUserMonth()).isEqualByComparingTo("7.00");
         assertThat(af.bigMacPrice()).isNull();
+        assertThat(af.donationAmount()).isEqualByComparingTo("168.00");
 
         var withoutIndex = new LicensePricing(JsonMapper.builder().build(), "/license/missing.csv");
         assertThat(withoutIndex.quote("JP", 1).pricePerUserMonth()).isEqualByComparingTo("7.00");

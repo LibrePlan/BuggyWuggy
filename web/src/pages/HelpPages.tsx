@@ -69,6 +69,11 @@ export function HelpLayout({ children }: { children: ReactNode }) {
                 {t('help.feedback')}
               </Anchor>
             )}
+            {myself && (
+              <Anchor component={Link} to="/help/support" c="inherit" fw={500}>
+                {t('help.support')}
+              </Anchor>
+            )}
           </Group>
         </Group>
       </AppShell.Header>
@@ -295,6 +300,7 @@ export function AboutPage() {
         {donation && (
           <SupportProject
             status={donation.status}
+            supporter={donation.supporter}
             collapsible={false}
             requestLink={
               admin ? (

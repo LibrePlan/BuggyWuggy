@@ -1283,8 +1283,8 @@
     "freedom": "BuggyWuggy is free software. Free as in freedom, not as in free of charge: you may use, study, change and share it under the GNU Affero General Public License. That freedom does not mean that making it costs nothing.",
     "people": "Real people work on BuggyWuggy. They write and review the code, fix bugs, answer questions and keep it secure and up to date, often in their own time.",
     "continuity": "Your donation keeps the project going and makes new features possible.",
-    "request": "Request a quotation",
-    "loginAsAdmin": "Log in as a BuggyWuggy administrator to view the suggested annual contribution for your organisation and request a quotation.",
+    "request": "Make a donation",
+    "loginAsAdmin": "Log in as a BuggyWuggy administrator to view the suggested annual contribution for your organisation and donate through Open Collective.",
     "comicAlt": "xkcd 2347, Dependency: all modern digital infrastructure rests on a project some random person in Nebraska has been thanklessly maintaining since 2003.",
     "comicAttribution": "<work>“Dependency” (xkcd 2347)</work> by Randall Munroe, licensed under <license>CC BY-NC 2.5</license>.",
     "status": {
@@ -1294,7 +1294,8 @@
       },
       "active": {
         "title": "Active supporter",
-        "text": "Thank you for supporting BuggyWuggy! We love you."
+        "text": "Thank you for supporting BuggyWuggy! We love you.",
+        "supporter": "Thank you, {{company}}, for supporting BuggyWuggy! We love you."
       },
       "expired": {
         "title": "Support expired",
@@ -1308,14 +1309,11 @@
     "thanks": "Thank you for supporting BuggyWuggy!",
     "validUntil": "The donation code is valid until {{date}}.",
     "attribution": "Prices are based on the Big Mac index of The Economist (source data licensed under CC BY 4.0).",
-    "challenge": "Challenge:",
     "copy": "Copy",
     "copied": "Copied",
     "requested": "Requested",
     "yearlyTotal": "Per year",
     "quotation": {
-      "title": "Request a quotation",
-      "intro": "Choose your country and the number of users to see the suggested annual contribution. It follows the cost of living in your country, measured by the Big Mac index. Send the request, and you will hear from us with an invoice and a donation code.",
       "country": "Country",
       "countryPlaceholder": "Type to search",
       "users": "Number of users",
@@ -1323,26 +1321,19 @@
       "company": "Company name",
       "contact": "Contact name",
       "email": "Contact e-mail address",
-      "phone": "Contact phone number",
-      "send": "Send quotation request email"
+      "phone": "Contact phone number"
     },
     "quote": {
       "perUser": "{{price}} per user per month",
       "yearly_one": "{{amount}} per year for {{count}} user",
       "yearly_other": "{{amount}} per year for {{count}} users",
       "calculation": "{{base}} per user per month in the Netherlands × the price of a Big Mac in {{country}} ({{bigMac}}) / in the Netherlands ({{reference}}), Big Mac index of {{date}}.",
-      "noIndex": "{{base}} per user per month: the Big Mac index has no price for this country."
-    },
-    "sent": {
-      "title": "Quotation request sent",
-      "text": "Your request has been sent to {{to}}. You will receive a donation code for the challenge below.",
-      "queuedTitle": "BuggyWuggy cannot send mail yet",
-      "queued": "The request waits until mail is configured (Administration → E-mail). You can also send it yourself to {{to}}:",
-      "mailto": "Open it in your mail program"
+      "noIndex": "{{base}} per user per month: the Big Mac index has no price for this country.",
+      "donation": "On Open Collective: {{amount}} per year"
     },
     "activate": {
       "title": "Enter the donation code",
-      "intro": "Enter the donation code you received for one of the challenges below. The login page then shows this installation as an active supporter until the donation code expires.",
+      "intro": "Enter a donation code by hand, for instance when this installation cannot reach the donation site. Codes of quotation requests of before Open Collective work as well. The login page then shows this installation as an active supporter until the donation code expires.",
       "code": "Donation code",
       "submit": "Activate"
     },
@@ -1350,7 +1341,38 @@
     "unlicensedText": "Free software is about freedom, not price: developing and supporting BuggyWuggy takes time. Please support the project with an annual donation.",
     "expired": "The support of this BuggyWuggy installation has expired",
     "expiredText": "Renew your annual contribution to continue supporting BuggyWuggy development.",
-    "requestQuotation": "Request a quotation"
+    "donate": "Make a donation",
+    "supporter": "Supported by {{company}}.",
+    "returned": {
+      "title": "Thank you for your donation!",
+      "text": "As soon as the donation is paid, BuggyWuggy fetches the donation code by itself; this usually takes a few minutes. You do not have to stay on this page."
+    },
+    "donation": {
+      "title": "Donate through Open Collective",
+      "intro": "Choose your country and the number of users to see the suggested annual contribution. It follows the cost of living in your country, measured by the Big Mac index. The donation goes to the BuggyWuggy collective on Open Collective, which publishes what comes in and what it is spent on.",
+      "optional": "Optional: with a company name, the login page of this installation thanks your organisation by name; contact details help the project to reach you about the donation. Leave them empty to donate anonymously.",
+      "companyHelp": "Shown only on the login page of this installation.",
+      "emailInvalid": "Not a valid e-mail address",
+      "chooseCountry": "Choose a country first.",
+      "start": "Donate through Open Collective",
+      "how": "The button opens {{site}}, which passes you on to Open Collective with the amount and a reference of this installation. Afterwards you come back here, and BuggyWuggy fetches the donation code by itself."
+    },
+    "requests": {
+      "title": "Started donations",
+      "intro": "BuggyWuggy looks for the donation code of these donations by itself, for 30 days after the start, and before the end of a code for its renewal.",
+      "introNoFetch": "This installation does not fetch donation codes (BUGGYWUGGY_DONATION_CODE_FETCH): enter the code by hand below.",
+      "reference": "Reference",
+      "state": "State",
+      "quotation": "Quotation request of before Open Collective",
+      "notReturned": "Not back from Open Collective yet",
+      "returned": "Back from Open Collective on {{date}}",
+      "lastFetch": "Last checked on {{date}}: {{result}}",
+      "again": "Continue on Open Collective",
+      "codeLink": "Show the code on the donation site",
+      "check": "Check now",
+      "fetchOff": "Fetching donation codes is switched off (BUGGYWUGGY_DONATION_CODE_FETCH=false).",
+      "manual": "This installation cannot reach the internet? Once paid, open {{site}}/codes/ followed by the reference on another computer, or mail the reference to {{to}}, and enter the code below."
+    }
   },
   "twoFactor": {
     "title": "Set up two-factor login",
@@ -1379,25 +1401,19 @@
     "type": {
       "COMPLIMENT": "Compliment",
       "BUG": "Bug report",
-      "FEATURE": "Feature request",
-      "SERVICE": "Service request",
-      "TRAINING": "Training request"
+      "FEATURE": "Feature request"
     },
     "subject": "Subject",
     "subjectPlaceholder": {
       "COMPLIMENT": "What do you like?",
       "BUG": "What goes wrong, in a few words",
-      "FEATURE": "What would you like BuggyWuggy to do?",
-      "SERVICE": "What can we do for you?",
-      "TRAINING": "What would you like to learn?"
+      "FEATURE": "What would you like BuggyWuggy to do?"
     },
     "message": "Message",
     "messageHelp": {
       "COMPLIMENT": "Tell us what works well for you: it helps us to keep it that way.",
       "BUG": "What did you do, what did you expect, and what happened instead? Steps to reproduce it help most.",
-      "FEATURE": "What do you want to achieve, and why? A description of the problem helps more than a solution.",
-      "SERVICE": "What do you need help with, such as installing, upgrading, migrating or configuring BuggyWuggy? Tell us about your situation and when you need it.",
-      "TRAINING": "Who is the training for (users, administrators), how many people, and which topics? Say whether you prefer online or on site."
+      "FEATURE": "What do you want to achieve, and why? A description of the problem helps more than a solution."
     },
     "privacy": "Sent with your message: your name, user name and e-mail address, the address and version of this BuggyWuggy, and the donation of your organisation.",
     "send": "Send feedback",
@@ -1421,7 +1437,8 @@
       "title": "Not sent yet",
       "text": "This BuggyWuggy cannot send e-mail yet: your feedback is queued and goes out once an administrator configures e-mail. To send it now, use your own mail program, to {{to}}:",
       "mailto": "Open in your mail program"
-    }
+    },
+    "supportHint": "Looking for paid help with installing, migrating or training? That is not feedback, see"
   },
   "help": {
     "title": "BuggyWuggy Help",
@@ -1447,7 +1464,8 @@
     "untranslated": "not translated yet, shown in English",
     "outdated": "translated from an older English version; the English text may say more",
     "readEnglish": "Read the English version",
-    "machine": "machine-translated and not yet checked by a person; corrections are welcome"
+    "machine": "machine-translated and not yet checked by a person; corrections are welcome",
+    "support": "Support and training"
   },
   "about": {
     "tagline": "Open source, self-hosted issue tracker",
@@ -2151,5 +2169,41 @@
   },
   "language": {
     "menu": "Language"
+  },
+  "support": {
+    "type": {
+      "SERVICE": "Service request",
+      "TRAINING": "Training request"
+    },
+    "subjectPlaceholder": {
+      "SERVICE": "What can we do for you?",
+      "TRAINING": "What would you like to learn?"
+    },
+    "messageHelp": {
+      "SERVICE": "What do you need help with, such as installing, upgrading, migrating or configuring BuggyWuggy? Tell us about your situation and when you need it.",
+      "TRAINING": "Who is the training for (users, administrators), how many people, and which topics? Say whether you prefer online or on site."
+    },
+    "title": "Support and training",
+    "offeredBy": "Offered by Coderial BV",
+    "intro": "Coderial BV, the commercial party behind BuggyWuggy, offers paid services (installing, upgrading, migrating and configuring BuggyWuggy) and training for users and administrators. Your request goes to {{to}}, with your name and e-mail address, so that Coderial can answer you.",
+    "separate": "This is apart from donations: every user can ask for services and training, whether or not your organisation donates.",
+    "demo": "The shared account of this demo cannot send requests.",
+    "typeLabel": "What do you need?",
+    "subject": "Subject",
+    "message": "Message",
+    "organisation": "Organisation",
+    "phone": "Phone number",
+    "privacy": "Sent with your request: your name, user name and e-mail address, and the address and version of this BuggyWuggy.",
+    "send": "Send request",
+    "sent": {
+      "title": "Request sent",
+      "text": "Your request has gone to {{to}}. Coderial BV will contact you."
+    },
+    "more": "Send another request",
+    "manual": {
+      "title": "Not sent yet",
+      "text": "This BuggyWuggy cannot send e-mail yet: your request is queued and goes out once an administrator configures e-mail. To send it now, use your own mail program, to {{to}}:",
+      "mailto": "Open in your mail program"
+    }
   }
 }

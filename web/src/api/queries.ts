@@ -7,6 +7,7 @@ import { ApiError } from '../lib/apiError';
 import { get, post, seg } from './client';
 import type { IssueQuery } from '../lib/issueQuery';
 import type {
+  SupportRequestStatus,
   StorageJobResponse,
   StorageStatus,
   BudgetResponse,
@@ -122,6 +123,7 @@ export const keys = {
   license: ['admin', 'license'] as const,
   donation: ['donation'] as const,
   feedback: ['feedback'] as const,
+  support: ['support'] as const,
   version: ['version'] as const,
   budget: (key: string) => ['project', key, 'budget'] as const,
   costRates: (key: string) => ['project', key, 'budget', 'rates'] as const,
@@ -739,6 +741,11 @@ export function useDefaultBoardConfig() {
 /** Whether this installation supports the project with a donation (no login needed). */
 export function useDonation() {
   return useQuery({ queryKey: keys.donation, queryFn: () => get<DonationResponse>('/api/v1/donation') });
+}
+
+/** Where requests for services and training go (Help → Support and training). */
+export function useSupportStatus() {
+  return useQuery({ queryKey: keys.support, queryFn: () => get<SupportRequestStatus>('/api/v1/support') });
 }
 
 /** Whether the logged-in user may send feedback (Help → Send feedback). */

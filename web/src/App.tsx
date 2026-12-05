@@ -41,6 +41,7 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { SearchPage } from './pages/SearchPage';
 import { SetupPage } from './pages/SetupPage';
 import { FeedbackPage } from './pages/FeedbackPage';
+import { SupportPage } from './pages/SupportPage';
 import { AboutPage, HelpPage } from './pages/HelpPages';
 
 export const router = createBrowserRouter([
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { path: '/help/feedback', element: <FeedbackPage /> },
+      { path: '/help/support', element: <SupportPage /> },
       { path: '/help/:page', element: <HelpPage /> },
       {
         element: <AppLayout />,
