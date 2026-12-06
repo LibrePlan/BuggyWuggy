@@ -19,7 +19,8 @@
 # The pre-push hook uses "check" for the remotes in git config bwflow.ciCheck.<remote>, e.g.
 #   git config bwflow.requireCi "origin"
 #   git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
-# Only the branches develop/* and plan/* are checked; other refs pass.
+# Every branch and tag is checked (main and merge commits too); other refs pass. Set it up with
+# scripts/setup-git.sh (CONTRIBUTING.md, "Before you push").
 set -euo pipefail
 
 # The repository of this script, wherever it is started from. From the script's own place: git
@@ -36,8 +37,8 @@ cmd_check() {
     local sha ref=${2:-}
     sha=$(commit_of "${1:?usage: scripts/ci-local.sh check <commit> [ref]}")
     case $ref in
-        "" | refs/heads/develop/* | refs/heads/plan/*) ;;
-        *) return 0 ;; # not a 2.0 branch: not gated
+        "" | refs/heads/* | refs/tags/*) ;;
+        *) return 0 ;; # e.g. refs/notes: no build to check
     esac
     [[ -f $marks/$sha ]] && return 0
     echo "Local CI has not passed for ${sha:0:10}: run scripts/ci-local.sh ${sha:0:10}" >&2
