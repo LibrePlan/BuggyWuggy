@@ -117,6 +117,9 @@ went.
 - **Licence:** new Java, TypeScript and shell files start with the AGPL header of the files next
   to them.
 - **Wording:** BuggyWuggy is "open source software", not "free software".
+- **The changelog:** a feature or a change that users notice adds a line under *Unreleased* in
+  [CHANGELOG.md](CHANGELOG.md), in the same branch: what it does for the user, not how it is
+  built.
 - **A feature or a change in behaviour** comes with a plan (`docs/plan-<topic>.md`: why, what,
   decisions), a checklist for manual testing (`docs/checklists/<topic>.md`), seed data for
   `scripts/try-branch.sh` (`scripts/seed/<topic>.sh`) and, before it goes to `main`, a check
@@ -161,7 +164,10 @@ with an annotated tag. A plan reaches `main` like this:
    version lines take the plan branch's side.
 2. On the plan branch, set the version of the release as its last commit, e.g.
    `scripts/set-version.sh 3.10.0`, then `git add` the version files and commit (the hook keeps
-   a version set by hand).
+   a version set by hand). For a release that is published (tagged), the same commit turns
+   *Unreleased* in [CHANGELOG.md](CHANGELOG.md) into the version with its date, with the
+   contributors from `scripts/release-contributors.sh <previous tag>`, and starts a new, empty
+   *Unreleased*. The text of the GitHub release is that section.
 3. Run `scripts/ci-local.sh` on that commit.
 4. Merge into `main` without further changes: `git switch main`, then
    `git merge --no-ff plan/<topic>`. The merge has exactly the content that passed, so it needs
