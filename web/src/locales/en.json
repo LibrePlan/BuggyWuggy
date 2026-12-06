@@ -297,6 +297,7 @@
       "dropFixVersion": "Fix version {{name}} is removed: the project has no version of that name.",
       "unassign": "{{name}} cannot be assigned issues in that project, so the issue becomes unassigned.",
       "dropGroup": "Nobody in group {{name}} can be assigned issues in that project, so the issue leaves its queue.",
+      "resetStatus": "The status changes from {{from}} to {{to}} because the custom status belongs to the current project.",
       "leaveEpic": "The issue leaves epic {{key}}.",
       "noChanges": "All fields are kept.",
       "submit": "Move",
@@ -504,7 +505,8 @@
       "PRIVATE": "Only me",
       "LOGGED_IN": "All logged-in users",
       "PROJECT": "Members of a project"
-    }
+    },
+    "unknownStatus": "Unknown status"
   },
   "admin": {
     "title": "Administration",
@@ -1259,6 +1261,7 @@
       "projectIntro": "The columns of this project's board. Each column shows the issues with one of its statuses; moving an issue to another column changes its status through the workflow.",
       "usesDefault": "This project uses the default board, set by the BuggyWuggy administrator. Saving gives the project these columns as its own.",
       "useDefault": "Use the default board",
+      "useDefaultCustom": "The default board has no custom statuses: remove them from this board first.",
       "columnName": "Column",
       "nameRequired": "Enter a name.",
       "nameDuplicate": "Another column has this name.",
@@ -1268,6 +1271,16 @@
       "moveDown": "Move column down",
       "removeColumn": "Remove column",
       "addColumn": "Add column",
+      "addStatus": "Add status",
+      "columns": "Columns",
+      "customStatuses": "Custom statuses",
+      "customWorkflow": "Adding the first custom status gives this project its own copy of the shared workflow scheme. Issues can enter custom statuses from unfinished statuses. Done issues must be reopened first.",
+      "customStatusesHelp": "Add or edit statuses here, then assign them using the Statuses field in any column.",
+      "customStatusesPerProject": "Custom statuses belong to one project: add them under Project settings → Board of that project.",
+      "statusName": "Status name",
+      "removeStatus": "Remove status",
+      "statusReplacement": "Move issues from {{status}} to",
+      "statusReplacementHelp": "Choose a remaining unfinished status if any issues use this status.",
       "unused": "In no column, so not shown on the board: {{statuses}}.",
       "swimlanes": "Swimlanes",
       "swimlanesHelp": "The horizontal lanes until a user chooses others.",

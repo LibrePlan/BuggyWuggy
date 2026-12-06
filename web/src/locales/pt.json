@@ -302,6 +302,7 @@
       "dropFixVersion": "Corrigir versão {{name}} é removido: o projeto não tem versão desse nome.",
       "unassign": "{{name}} não podem ser atribuídos números nesse projeto, por isso o problema torna-se não atribuído.",
       "dropGroup": "Ninguém no grupo {{name}} pode ser atribuído problemas nesse projeto, então o número deixa sua fila.",
+      "resetStatus": "O estado muda de {{from}} para {{to}}, pois o estado personalizado pertence ao projeto atual.",
       "leaveEpic": "A questão deixa épico {{key}}.",
       "noChanges": "Todos os campos são mantidos.",
       "submit": "Mover",
@@ -510,7 +511,8 @@
       "PRIVATE": "Só eu.",
       "LOGGED_IN": "Todos os usuários conectados",
       "PROJECT": "Membros de um projeto"
-    }
+    },
+    "unknownStatus": "Estado desconhecido"
   },
   "admin": {
     "title": "Administração",
@@ -1269,6 +1271,7 @@
       "projectIntro": "As colunas do quadro deste projeto. Cada coluna mostra os problemas com um de seus status; mover um problema para outra coluna muda seu status através do fluxo de trabalho.",
       "usesDefault": "Este projeto usa o quadro padrão, definido pelo administrador BuggyWuggy. A poupança dá ao projeto estas colunas como próprias.",
       "useDefault": "Usar o tabuleiro por omissão",
+      "useDefaultCustom": "O quadro predefinido não tem estados personalizados: remova-os primeiro deste quadro.",
       "columnName": "Coluna",
       "nameRequired": "Digite um nome.",
       "nameDuplicate": "Outra coluna tem este nome.",
@@ -1278,6 +1281,16 @@
       "moveDown": "Descer a coluna",
       "removeColumn": "Remover coluna",
       "addColumn": "Adicionar coluna",
+      "addStatus": "Adicionar estado",
+      "columns": "Colunas",
+      "customStatuses": "Estados personalizados",
+      "customWorkflow": "Ao adicionar o primeiro estado personalizado, este projeto recebe uma cópia própria do esquema de fluxo de trabalho partilhado. As tarefas podem passar de um estado não concluído para um estado personalizado. É preciso reabrir as tarefas concluídas primeiro.",
+      "customStatusesHelp": "Adicione ou edite estados aqui e atribua-os a uma coluna através do campo Estados.",
+      "customStatusesPerProject": "Os estados personalizados pertencem a um projeto: adicione-os em Definições do projeto → Quadro desse projeto.",
+      "statusName": "Nome do estado",
+      "removeStatus": "Remover estado",
+      "statusReplacement": "Mover tarefas de {{status}} para",
+      "statusReplacementHelp": "Se houver tarefas neste estado, escolha outro estado não concluído que será mantido.",
       "unused": "Em nenhuma coluna, então não mostrado no quadro: {{statuses}}.",
       "swimlanes": "Natação",
       "swimlanesHelp": "As pistas horizontais até que um usuário escolha outras.",

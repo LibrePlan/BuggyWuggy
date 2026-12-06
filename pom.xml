@@ -13,7 +13,7 @@
 
     <groupId>org.buggywuggy</groupId>
     <artifactId>buggywuggy-parent</artifactId>
-    <version>3.9.0</version>
+    <version>3.10.0</version>
     <packaging>pom</packaging>
 
     <name>BuggyWuggy</name>

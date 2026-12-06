@@ -101,6 +101,20 @@ class ExampleDataIntegrationTest extends IntegrationTest {
                 where p.key = 'PROC' and t.cost is null""", Long.class)).isEqualTo(1175L);
         assertThat(comments.getFirst().get("mail_message_id")).isNotNull();
 
+        // EX has a column of custom statuses before Done: the fix waits for the retest, Robin's
+        // draft text for a review.
+        var board = admin.get("/api/v1/projects/EX/board/config");
+        assertThat((List<String>) board.json("$.columns[*].name")).containsExactly("To Do", "In Progress", "Review",
+                "Done");
+        assertThat(one("""
+                select s.name from issue i join project p on p.id = i.project_id join status s on s.id = i.status_id
+                where p.key = 'EX' and i.number = 1 and s.project_id = p.id""")).isEqualTo("Ready for testing");
+        assertThat(one("""
+                select s.name from issue i join status s on s.id = i.status_id
+                where i.summary = 'Check the text of the confirmation e-mail'""")).isEqualTo("In review");
+        assertThat((List<String>) admin.get("/api/v1/projects/TEST/board/config").json("$.columns[*].name"))
+                .doesNotContain("Review");
+
         // The test run of the valid submission failed; the keyboard run is not done.
         assertThat(one("""
                 select r.outcome from issue_test_run r join issue i on i.id = r.issue_id
@@ -152,6 +166,11 @@ class ExampleDataIntegrationTest extends IntegrationTest {
         assertThat((Boolean) removed.json("$.present")).isFalse();
         assertThat(jdbc.queryForObject("select count(*) from project", Long.class)).isZero();
         assertThat(jdbc.queryForList("select username from user_account", String.class)).containsExactly(ADMIN);
+        // EX's custom statuses and its own workflow scheme went with the project.
+        assertThat(jdbc.queryForObject("""
+                select (select count(*) from status where project_id is not null)
+                     + (select count(*) from workflow_scheme where project_id is not null)
+                     + (select count(*) from workflow where project_id is not null)""", Long.class)).isZero();
 
         var added = admin.post("/api/v1/admin/examples", "{}");
         assertThat(added.status()).as(added.toString()).isEqualTo(200);

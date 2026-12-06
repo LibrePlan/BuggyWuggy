@@ -21,8 +21,10 @@ projects:
     name: Voorbeeldproject
     description: >-
       Een voorbeeld: een klant meldt per e-mail dat de bevestiging van het contactformulier
-      uitblijft. Robin antwoordt vanuit support, Tess reproduceert het, Daan lost het op. Verwijder
-      de voorbeeldprojecten onder Beheer → Importeren.
+      uitblijft. Robin antwoordt vanuit support, Tess reproduceert het, Daan lost het op. Het bord
+      heeft een kolom Controle met twee eigen statussen van dit project: de oplossing wacht in Klaar
+      voor test, Robins concepttekst in Ter beoordeling. Verwijder de voorbeeldprojecten onder
+      Beheer → Importeren.
   - key: TEST
     name: Voorbeeld met tests
     description: >-
@@ -194,6 +196,15 @@ story:
 
         Is dit goed zo?
   - link: { issue: mail-text, to: contact, type: Relates, at: -8d 10:02, by: ex.robin }
+  - board:
+      project: "EX"
+      at: "-8d 09:30"
+      by: "admin"
+      column: "Controle"
+      statuses:
+        - { ref: "in-review", name: "Ter beoordeling" }
+        - { ref: "ready-for-testing", name: "Klaar voor test" }
+  - transition: { issue: "mail-text", at: "-8d 10:05", by: "ex.robin", to: "in-review" }
   - comment:
       issue: opening-hours
       at: -6d 16:10
@@ -313,6 +324,7 @@ story:
   - comment: { issue: contact, at: -8d 16:30, by: ex.daan, time: 3h, text: 'Oorzaak gevonden: de mailtaak stopt bij een afzenderadres dat de mailserver niet accepteert. De inzending zelf wordt wel opgeslagen.' }
   - comment: { issue: contact, at: -7d 11:30, by: ex.daan, time: 4h30m, text: 'Oplossing klaar: de bevestiging gebruikt het geverifieerde afzenderadres, en een mislukte verzending wordt opnieuw geprobeerd en gelogd.' }
   - comment: { issue: contact, at: -4d 10:15, by: ex.daan, time: 1h, text: 'Op demo-1 en demo-2 met 2.4.0-rc3; klaar voor de hertest.' }
+  - transition: { issue: "contact", at: "-4d 10:16", by: "ex.daan", to: "ready-for-testing" }
   - comment: { issue: keyboard, at: -8d 11:00, by: ex.daan, time: 2h, text: 'Tabvolgorde van het hoofdmenu geanalyseerd: de taalkeuze komt vóór het logo.' }
   - comment: { issue: run-valid, at: -9d 13:35, by: ex.tess, time: 1h, text: 'Uitgevoerd op kandidaatversie 2.4: stap 1 geslaagd, stap 2 mislukt (geen mail, zie EX-1).' }
   - comment: { issue: run-invalid, at: -9d 13:46, by: ex.tess, time: 20m, text: 'Geslaagd; de foutmelding is duidelijk.' }

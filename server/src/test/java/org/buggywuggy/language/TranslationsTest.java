@@ -138,7 +138,7 @@ class TranslationsTest {
 
     /** The texts of an example-data file; everything else must be the same in every language. */
     private static final Set<String> EXAMPLE_TEXTS = Set.of("name", "description", "summary", "text", "subject",
-            "action", "expected", "note", "reason");
+            "action", "expected", "note", "reason", "column");
 
     /** The example projects (docs/plan-example-data.md): every translation tells the same story. */
     @Test

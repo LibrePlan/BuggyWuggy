@@ -27,6 +27,7 @@ import org.buggywuggy.issue.IssueDtos.MoveIssueRequest;
 import org.buggywuggy.issue.IssueDtos.MoveOptions;
 import org.buggywuggy.issue.IssueDtos.MovePreview;
 import org.buggywuggy.issue.IssueDtos.ProjectRef;
+import org.buggywuggy.issue.IssueDtos.StatusRef;
 import org.buggywuggy.issue.IssueFieldStore.Named;
 import org.buggywuggy.issue.IssueFieldStore.VersionKind;
 import org.buggywuggy.issue.IssueHistory.Changes;
@@ -161,6 +162,13 @@ public class IssueMover {
         plan.affects().dropped().forEach(n -> changes.record(Fields.AFFECTS_VERSION, n.id(), n.name(), null, null));
         plan.fixes().dropped().forEach(n -> changes.record(Fields.FIX_VERSION, n.id(), n.name(), null, null));
         changes.record(Fields.LINK, null, null, oldKey, "moved from " + oldKey);
+        if (plan.newStatus() != null) {
+            Status previousStatus = issue.getStatus();
+            Status initial = plan.newStatus();
+            issue.setStatus(initial);
+            changes.record(Fields.STATUS, previousStatus.getId(), previousStatus.getName(),
+                    initial.getId(), initial.getName());
+        }
         issue.moveTo(destination.getId(), number);
         issue.setUpdatedAt(now);
         // Frees the old number for the stub, and fails on a concurrent change (optimistic lock).
@@ -279,11 +287,13 @@ public class IssueMover {
         if (!target.has(ProjectPermission.CREATE_ISSUE) || !target.has(ProjectPermission.BROWSE_PROJECT)) {
             throw forbidden("issue.move-target-permission", target.project().getProjectKey());
         }
-        long workflowId = workflows.workflowFor(target.project().getWorkflowSchemeId(),
-                access.issue().getIssueType().getId());
-        if (!workflows.containsStatus(workflowId, access.issue().getStatus().getId())) {
-            throw badRequest("issue.move-workflow", access.issue().getStatus().getName(),
-                    target.project().getProjectKey());
+        Issue issue = access.issue();
+        Status status = issue.getStatus();
+        if (status.getProjectId() == null) {
+            long workflowId = workflows.workflowFor(target.project().getWorkflowSchemeId(), issue.getIssueType().getId());
+            if (!workflows.containsStatus(workflowId, status.getId())) {
+                throw badRequest("issue.move-workflow", status.getName(), target.project().getProjectKey());
+            }
         }
         return target;
     }
@@ -309,10 +319,11 @@ public class IssueMover {
     }
 
     private record Plan(ProjectRef target, Mapped components, Mapped affects, Mapped fixes, UserRef removedAssignee,
-            IssueRef leavesEpic, String mailboxFrom, String mailboxTo, GroupRef removedAssigneeGroup) {
+            IssueRef leavesEpic, String mailboxFrom, String mailboxTo, GroupRef removedAssigneeGroup, Status newStatus) {
         MovePreview preview() {
             return new MovePreview(target, components.droppedNames(), affects.droppedNames(), fixes.droppedNames(),
-                    removedAssignee, leavesEpic, mailboxFrom, mailboxTo, removedAssigneeGroup);
+                    removedAssignee, leavesEpic, mailboxFrom, mailboxTo, removedAssigneeGroup,
+                    newStatus == null ? null : StatusRef.of(newStatus));
         }
     }
 
@@ -336,13 +347,18 @@ public class IssueMover {
         IssueRef epic = parent == null ? null : new IssueRef(parent.getId(),
                 access.project().project().getProjectKey() + "-" + parent.getNumber(), parent.getSummary());
         Project p = target.project();
+        Status newStatus = null;
+        if (issue.getStatus().getProjectId() != null) {
+            long workflow = workflows.workflowFor(p.getWorkflowSchemeId(), issue.getIssueType().getId());
+            newStatus = statuses.getReferenceById(workflows.initialStatus(workflow));
+        }
         String mailboxFrom = jdbc.queryForList("select mailbox from issue_mail_contact where issue_id = :id",
                 Map.of("id", id), String.class).stream().findFirst().orElse(null);
         String mailboxTo = mailboxFrom == null ? null : mail.mailboxes().stream()
                 .filter(box -> box.project() != null && box.project().strip().equalsIgnoreCase(p.getProjectKey()))
                 .map(Mailbox::name).findFirst().orElse(mailboxFrom);
         return new Plan(new ProjectRef(p.getId(), p.getProjectKey(), p.getName()), components, affects, fixes,
-                removedAssignee, epic, mailboxFrom, mailboxTo, removedGroup);
+                removedAssignee, epic, mailboxFrom, mailboxTo, removedGroup, newStatus);
     }
 
     /** Components or versions of the new project with the same name (ignoring case). */

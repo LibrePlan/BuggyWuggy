@@ -52,7 +52,7 @@ people:
 projects:
   - key: "EX"
     name: "Projet d'exemple"
-    description: "Un exemple : un client signale par e-mail que la confirmation du formulaire de contact n'arrive pas. Robin répond depuis le support, Tess reproduit le problème, Daan le corrige. Supprimez les projets d'exemple dans Administration → Importation."
+    description: "Un exemple : un client signale par e-mail que la confirmation du formulaire de contact n'arrive pas. Robin répond depuis le support, Tess reproduit le problème, Daan le corrige. Le tableau a une colonne Relecture avec deux statuts propres à ce projet : la correction attend dans Prêt à tester, le projet de texte de Robin dans En relecture. Supprimez les projets d'exemple dans Administration → Importation."
   - key: "TEST"
     name: "Exemple avec tests"
     description: "Des cas de test pour le formulaire de contact et leurs exécutions sur la version candidate. L'un a échoué : c'est le problème de EX-1."
@@ -138,6 +138,15 @@ story:
   - transition: { issue: "contact", at: "-9d 15:05", by: "ex.daan", to: "IN_PROGRESS" }
   - issue: { ref: "mail-text", project: "EX", at: "-8d 10:00", by: "ex.robin", type: "Task", summary: "Vérifier le texte de l'e-mail de confirmation", description: "Puisque l'e-mail est en cours de correction, rendons son texte plus clair. Un brouillon :\n\n> Merci pour votre message. Nous l'avons bien reçu et vous répondrons sous deux jours\n> ouvrés. Inutile de le renvoyer.\n\nEst-ce que cela convient ?" }
   - link: { issue: "mail-text", to: "contact", type: "Relates", at: "-8d 10:02", by: "ex.robin" }
+  - board:
+      project: "EX"
+      at: "-8d 09:30"
+      by: "admin"
+      column: "Relecture"
+      statuses:
+        - { ref: "in-review", name: "En relecture" }
+        - { ref: "ready-for-testing", name: "Prêt à tester" }
+  - transition: { issue: "mail-text", at: "-8d 10:05", by: "ex.robin", to: "in-review" }
   - comment: { issue: "opening-hours", at: "-6d 16:10", by: "ex.eva", time: "45m", text: "Modifié sur la page de contact, dans le pied de page et sur la page des horaires ; vérifié sur le site en ligne." }
   - transition: { issue: "opening-hours", at: "-6d 16:12", by: "ex.eva", to: "DONE", resolution: "Done" }
   - test-case:
@@ -327,6 +336,7 @@ story:
   - comment: { issue: "contact", at: "-8d 16:30", by: "ex.daan", time: "3h", text: "Cause trouvée : la tâche d'envoi s'arrête sur une adresse d'expéditeur que le serveur de messagerie n'accepte pas. L'envoi du formulaire lui-même est enregistré." }
   - comment: { issue: "contact", at: "-7d 11:30", by: "ex.daan", time: "4h30m", text: "Correction prête : la confirmation utilise l'adresse d'expéditeur vérifiée, et un envoi échoué est réessayé et journalisé." }
   - comment: { issue: "contact", at: "-4d 10:15", by: "ex.daan", time: "1h", text: "Sur demo-1 et demo-2 avec 2.4.0-rc3 ; prêt pour le nouveau test." }
+  - transition: { issue: "contact", at: "-4d 10:16", by: "ex.daan", to: "ready-for-testing" }
   - comment: { issue: "keyboard", at: "-8d 11:00", by: "ex.daan", time: "2h", text: "Ordre de tabulation du menu principal analysé : le choix de la langue vient avant le logo." }
   - comment: { issue: "run-valid", at: "-9d 13:35", by: "ex.tess", time: "1h", text: "Exécuté sur la version candidate 2.4 : étape 1 réussie, étape 2 échouée (pas d'e-mail, voir EX-1)." }
   - comment: { issue: "run-invalid", at: "-9d 13:46", by: "ex.tess", time: "20m", text: "Réussi ; le message d'erreur est clair." }

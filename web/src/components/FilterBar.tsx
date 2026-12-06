@@ -7,7 +7,7 @@ import { useDebouncedCallback } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconFilterOff, IconSearch, IconSortAscending, IconSortDescending } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useStatuses, useTestCases } from '../api/queries';
+import { useAllProjects, useIssueTypes, useMyGroups, usePriorities, useSearchStatuses, useTestCases } from '../api/queries';
 import { hasConditions, SORT_FIELDS, TEST_OUTCOMES, STEP_STATES, type IssueQuery, type SortField } from '../lib/issueQuery';
 import { LabelFilterInput } from './LabelFilterInput';
 import { UserFilterSelect } from './UserFilterSelect';
@@ -20,7 +20,9 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
   const { t } = useTranslation();
   const projects = useAllProjects().data ?? [];
   const types = useIssueTypes().data ?? [];
-  const statuses = useStatuses().data ?? [];
+  const searchStatuses = useSearchStatuses();
+  const statuses = searchStatuses.data ?? [];
+  const statusesLoaded = searchStatuses.isSuccess;
   const priorities = usePriorities().data ?? [];
   const [text, setText] = useState(query.text ?? '');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -101,9 +103,20 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
         />
         <MultiSelect
           label={t('issue.status')}
-          data={statuses.map((x) => ({ value: String(x.id), label: x.name }))}
+          data={[
+            ...statuses
+              .filter((s) => !s.project || !query.projectIds?.length || query.projectIds.includes(s.project.id)
+                || query.statusIds?.includes(s.id))
+              .map((s) => ({ value: String(s.id), label: s.project ? `${s.name} (${s.project.key})` : s.name })),
+            // A status of a saved filter that was removed, or of a project the user cannot see:
+            // shown, so it can be taken out, instead of filtering invisibly.
+            ...(statusesLoaded ? query.statusIds ?? [] : [])
+              .filter((id) => !statuses.some((s) => s.id === id))
+              .map((id) => ({ value: String(id), label: t('filter.unknownStatus') })),
+          ]}
           value={strs(query.statusIds)}
           onChange={(v) => set('statusIds', ids(v))}
+          searchable
           clearable
         />
         <MultiSelect

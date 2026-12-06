@@ -52,7 +52,7 @@ people:
 projects:
   - key: "EX"
     name: "Progetto di esempio"
-    description: "Un esempio: una persona segnala via e-mail che la conferma del modulo di contatto non arriva. Robin risponde dal supporto, Tess riproduce il problema, Daan lo risolve. Rimuovi i progetti di esempio in Amministrazione → Importazioni."
+    description: "Un esempio: una persona segnala via e-mail che la conferma del modulo di contatto non arriva. Robin risponde dal supporto, Tess riproduce il problema, Daan lo risolve. La bacheca ha una colonna Revisione con due stati propri di questo progetto: la correzione attende in Pronto per il test, la bozza di Robin in In revisione. Rimuovi i progetti di esempio in Amministrazione → Importazioni."
   - key: "TEST"
     name: "Esempio con test"
     description: "Casi di test per il modulo di contatto e le loro esecuzioni sulla release candidate. Uno è fallito: è il problema di EX-1."
@@ -138,6 +138,15 @@ story:
   - transition: { issue: "contact", at: "-9d 15:05", by: "ex.daan", to: "IN_PROGRESS" }
   - issue: { ref: "mail-text", project: "EX", at: "-8d 10:00", by: "ex.robin", type: "Task", summary: "Controllare il testo dell'e-mail di conferma", description: "Visto che stiamo sistemando l'e-mail, rendiamo anche il testo più chiaro. Una bozza:\n\n> Grazie per il tuo messaggio. Lo abbiamo ricevuto e risponderemo entro due giorni\n> lavorativi. Non serve inviarlo di nuovo.\n\nVa bene così?" }
   - link: { issue: "mail-text", to: "contact", type: "Relates", at: "-8d 10:02", by: "ex.robin" }
+  - board:
+      project: "EX"
+      at: "-8d 09:30"
+      by: "admin"
+      column: "Revisione"
+      statuses:
+        - { ref: "in-review", name: "In revisione" }
+        - { ref: "ready-for-testing", name: "Pronto per il test" }
+  - transition: { issue: "mail-text", at: "-8d 10:05", by: "ex.robin", to: "in-review" }
   - comment: { issue: "opening-hours", at: "-6d 16:10", by: "ex.eva", time: "45m", text: "Modificato nella pagina dei contatti, nel piè di pagina e nella pagina degli orari; controllato sul sito online." }
   - transition: { issue: "opening-hours", at: "-6d 16:12", by: "ex.eva", to: "DONE", resolution: "Done" }
   - test-case:
@@ -327,6 +336,7 @@ story:
   - comment: { issue: "contact", at: "-8d 16:30", by: "ex.daan", time: "3h", text: "Trovata la causa: il job delle e-mail si ferma su un indirizzo mittente che il server di posta non accetta. L'invio del modulo viene comunque salvato." }
   - comment: { issue: "contact", at: "-7d 11:30", by: "ex.daan", time: "4h30m", text: "Correzione pronta: la conferma usa l'indirizzo mittente verificato, e un invio fallito viene ritentato e registrato nel log." }
   - comment: { issue: "contact", at: "-4d 10:15", by: "ex.daan", time: "1h", text: "Su demo-1 e demo-2 con 2.4.0-rc3; pronto per il nuovo test." }
+  - transition: { issue: "contact", at: "-4d 10:16", by: "ex.daan", to: "ready-for-testing" }
   - comment: { issue: "keyboard", at: "-8d 11:00", by: "ex.daan", time: "2h", text: "Ordine di tabulazione del menu principale analizzato: la scelta della lingua viene prima del logo." }
   - comment: { issue: "run-valid", at: "-9d 13:35", by: "ex.tess", time: "1h", text: "Eseguito sulla release candidate 2.4: passo 1 superato, passo 2 fallito (nessuna e-mail, vedi EX-1)." }
   - comment: { issue: "run-invalid", at: "-9d 13:46", by: "ex.tess", time: "20m", text: "Superato; il messaggio di errore è chiaro." }

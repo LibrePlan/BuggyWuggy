@@ -99,3 +99,17 @@ escalation and a skipped step (follow-up, 2026-12-03: the first version was only
   *time required*, rates only for Tess, Daan and the administrator, so the budget page lists the
   other example people as blocked. PROC: no budget and no rates; the steps book time without
   cost.
+
+## Custom statuses (2026-12-06)
+
+- EX shows the custom statuses of [plan-board-statuses.md](plan-board-statuses.md): the story
+  action `board` (by the administrator, before Robin's task) adds a column *Review* before *Done*
+  with two statuses of EX's own, `in-review` and `ready-for-testing` (refs; their names and the
+  column name are texts). `transition` takes such a ref as `to`, besides a category.
+- Robin's draft text for the confirmation e-mail goes to *In review*; Daan's fix goes to *Ready
+  for testing* with his comment "ready for the retest", and stays there: the retest has not
+  happened yet. The description of EX says so.
+- The story is one transaction: after `board` the persistence context is flushed and cleared,
+  because the project got its own workflow scheme in SQL.
+- Removing the examples deletes the projects, and with them the custom statuses and EX's own
+  workflow scheme (`ExampleDataIntegrationTest`).

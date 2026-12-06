@@ -302,6 +302,7 @@
       "dropFixVersion": "Correction de la version {{name}} est supprimée : le projet n'a pas de version de ce nom.",
       "unassign": "{{name}} ne peut pas être assigné des questions dans ce projet, donc la question devient non assignée.",
       "dropGroup": "Personne dans le groupe {{name}} ne peut se voir attribuer des numéros dans ce projet, de sorte que le numéro quitte sa file d'attente.",
+      "resetStatus": "La demande passe du statut {{from}} au statut {{to}}, car le statut personnalisé appartient au projet actuel.",
       "leaveEpic": "Le problème laisse épique {{key}}.",
       "noChanges": "Tous les champs sont conservés.",
       "submit": "Bouge",
@@ -510,7 +511,8 @@
       "PRIVATE": "Seulement moi",
       "LOGGED_IN": "Tous les utilisateurs connectés",
       "PROJECT": "Membres d'un projet"
-    }
+    },
+    "unknownStatus": "Statut inconnu"
   },
   "admin": {
     "title": "Administration",
@@ -1269,6 +1271,7 @@
       "projectIntro": "Les colonnes du conseil d'administration du projet. Chaque colonne montre les problèmes avec l'un de ses statuts; déplacer un problème dans une autre colonne change son statut à travers le flux de travail.",
       "usesDefault": "Ce projet utilise le tableau par défaut, défini par l'administrateur BuggyWuggy. Saving donne au projet ces colonnes comme ses propres.",
       "useDefault": "Utiliser le tableau par défaut",
+      "useDefaultCustom": "Le tableau par défaut n'a pas de statuts personnalisés : retirez-les d'abord de ce tableau.",
       "columnName": "Colonne",
       "nameRequired": "Entrez un nom.",
       "nameDuplicate": "Une autre colonne a ce nom.",
@@ -1278,6 +1281,16 @@
       "moveDown": "Déplacer la colonne vers le bas",
       "removeColumn": "Supprimer la colonne",
       "addColumn": "Ajouter une colonne",
+      "addStatus": "Ajouter un statut",
+      "columns": "Colonnes",
+      "customStatuses": "Statuts personnalisés",
+      "customWorkflow": "L’ajout du premier statut personnalisé donne à ce projet sa propre copie du schéma de flux de travail partagé. Les demandes peuvent passer à un statut personnalisé depuis un statut non terminé. Les demandes terminées doivent d’abord être rouvertes.",
+      "customStatusesHelp": "Ajoutez ou modifiez des statuts ici, puis attribuez-les à une colonne via le champ Statuts.",
+      "customStatusesPerProject": "Les statuts personnalisés appartiennent à un projet : ajoutez-les dans Paramètres du projet → Tableau de ce projet.",
+      "statusName": "Nom du statut",
+      "removeStatus": "Supprimer le statut",
+      "statusReplacement": "Déplacer les demandes de {{status}} vers",
+      "statusReplacementHelp": "Si des demandes utilisent ce statut, choisissez un autre statut non terminé qui sera conservé.",
       "unused": "En aucune colonne, ne figure donc sur le tableau : {{statuses}}.",
       "swimlanes": "Nageurs",
       "swimlanesHelp": "Les voies horizontales jusqu'à ce qu'un utilisateur choisisse les autres.",

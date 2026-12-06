@@ -10,8 +10,10 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.Map;
+import org.buggywuggy.common.ApiNullable;
 import org.buggywuggy.common.PageResponse;
 import org.buggywuggy.issue.IssueDtos.IssueSummaryResponse;
+import org.buggywuggy.issue.IssueDtos.ProjectRef;
 import org.buggywuggy.project.ProjectPermissionService;
 import org.buggywuggy.search.SavedFilterDtos.CreateFilterRequest;
 import org.buggywuggy.search.SavedFilterDtos.FilterResponse;
@@ -58,6 +60,24 @@ public class SearchController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "50") @Min(1) @Max(200) int size) {
         return search.search(user, query, page, size);
+    }
+
+    public record SearchStatus(long id, String name, @ApiNullable ProjectRef project) {
+    }
+
+    /** Shared statuses and custom statuses from projects the user may browse. */
+    @GetMapping("/api/v1/issues/search/statuses")
+    public List<SearchStatus> searchStatuses(@AuthenticationPrincipal BuggyWuggyPrincipal user) {
+        return jdbc.query("""
+                select s.id, s.name, p.id as project_id, p.key as project_key, p.name as project_name
+                from status s left join project p on p.id = s.project_id
+                where s.project_id is null or (""" + ProjectPermissionService.PROJECT_BROWSABLE + """
+                ) order by s.project_id nulls first, s.position, s.id""", Map.of("userId", user.id()),
+                (rs, n) -> {
+                    Long projectId = rs.getObject("project_id", Long.class);
+                    return new SearchStatus(rs.getLong("id"), rs.getString("name"), projectId == null ? null
+                            : new ProjectRef(projectId, rs.getString("project_key"), rs.getString("project_name")));
+                });
     }
 
     /** Labels used in projects the user can browse that contain {@code query}. */

@@ -302,6 +302,7 @@
       "dropFixVersion": "Risolvere la versione {{name}}: il progetto non ha una versione di quel nome.",
       "unassign": "{{name}} non possono essere assegnati problemi in quel progetto, così il problema diventa senza firma.",
       "dropGroup": "Nessuno nel gruppo {{name}} può essere assegnato problemi in quel progetto, quindi il problema lascia la sua coda.",
+      "resetStatus": "Lo stato cambia da {{from}} a {{to}} perché lo stato personalizzato appartiene al progetto attuale.",
       "leaveEpic": "Il problema lascia epico {{key}}.",
       "noChanges": "Tutti i campi sono tenuti.",
       "submit": "Muovetevi!",
@@ -510,7 +511,8 @@
       "PRIVATE": "Solo me",
       "LOGGED_IN": "Tutti gli utenti registrati",
       "PROJECT": "Membri di un progetto"
-    }
+    },
+    "unknownStatus": "Stato sconosciuto"
   },
   "admin": {
     "title": "Amministrazione",
@@ -1269,6 +1271,7 @@
       "projectIntro": "Le colonne del consiglio di questo progetto. Ogni colonna mostra i problemi con uno dei suoi stati; spostare un problema in un'altra colonna cambia il suo stato attraverso il flusso di lavoro.",
       "usesDefault": "Questo progetto utilizza la scheda predefinita, impostata dall'amministratore BuggyWuggy. Saving dà al progetto queste colonne come proprie.",
       "useDefault": "Utilizzare la scheda predefinita",
+      "useDefaultCustom": "La bacheca predefinita non ha stati personalizzati: rimuovili prima da questa bacheca.",
       "columnName": "Colonna",
       "nameRequired": "Inserisci un nome.",
       "nameDuplicate": "Un'altra colonna ha questo nome.",
@@ -1278,6 +1281,16 @@
       "moveDown": "Spostare la colonna in basso",
       "removeColumn": "Rimuovi la colonna",
       "addColumn": "Aggiungi la colonna",
+      "addStatus": "Aggiungi stato",
+      "columns": "Colonne",
+      "customStatuses": "Stati personalizzati",
+      "customWorkflow": "Quando aggiungi il primo stato personalizzato, il progetto ottiene una propria copia dello schema del flusso di lavoro condiviso. Le segnalazioni possono passare a uno stato personalizzato da uno stato non concluso. Le segnalazioni concluse devono prima essere riaperte.",
+      "customStatusesHelp": "Aggiungi o modifica gli stati qui, poi assegnali a una colonna tramite il campo Stati.",
+      "customStatusesPerProject": "Gli stati personalizzati appartengono a un progetto: aggiungili in Impostazioni progetto → Bacheca di quel progetto.",
+      "statusName": "Nome dello stato",
+      "removeStatus": "Rimuovi stato",
+      "statusReplacement": "Sposta le segnalazioni da {{status}} a",
+      "statusReplacementHelp": "Se ci sono segnalazioni in questo stato, scegli un altro stato non concluso che rimarrà disponibile.",
       "unused": "In nessuna colonna, quindi non mostrata sulla scheda: {{statuses}}.",
       "swimlanes": "Numeri",
       "swimlanesHelp": "Le corsie orizzontali fino a quando un utente sceglie altri.",

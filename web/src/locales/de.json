@@ -297,6 +297,7 @@
       "dropFixVersion": "Fix-Version {{name}} wird entfernt: das Projekt hat keine Version dieses Namens.",
       "unassign": "{{name}} können in diesem Projekt keine Vorgänge zugewiesen werden. Die Zuweisung wird daher aufgehoben.",
       "dropGroup": "Keinem Mitglied der Gruppe {{name}} können in diesem Projekt Vorgänge zugewiesen werden. Der Vorgang wird daher aus ihrer Warteschlange entfernt.",
+      "resetStatus": "Der Status wechselt von {{from}} zu {{to}}, da der benutzerdefinierte Status zum aktuellen Projekt gehört.",
       "leaveEpic": "Der Vorgang wird aus dem Epic {{key}} entfernt.",
       "noChanges": "Alle Felder werden aufbewahrt.",
       "submit": "Bewegung",
@@ -504,7 +505,8 @@
       "PRIVATE": "Nur ich",
       "LOGGED_IN": "Alle angemeldeten Benutzer",
       "PROJECT": "Mitglieder eines Projekts"
-    }
+    },
+    "unknownStatus": "Unbekannter Status"
   },
   "admin": {
     "title": "Verwaltung",
@@ -1259,6 +1261,7 @@
       "projectIntro": "Die Spalten des Boards dieses Projekts. Jede Spalte zeigt die Vorgänge mit einem ihrer Status an; das Verschieben eines Vorgangs in eine andere Spalte ändert seinen Status durch den Workflow.",
       "usesDefault": "Dieses Projekt verwendet die Standardplatine, die vom BuggyWuggy-Administrator festgelegt wurde.",
       "useDefault": "Verwenden Sie das Default Board",
+      "useDefaultCustom": "Das Standardboard hat keine benutzerdefinierten Status: Entfernen Sie sie zuerst von diesem Board.",
       "columnName": "Säule",
       "nameRequired": "Geben Sie einen Namen ein.",
       "nameDuplicate": "Eine andere Spalte hat diesen Namen.",
@@ -1268,6 +1271,16 @@
       "moveDown": "Säule nach unten verschieben",
       "removeColumn": "Säule entfernen",
       "addColumn": "Add-Spalte",
+      "addStatus": "Status hinzufügen",
+      "columns": "Spalten",
+      "customStatuses": "Benutzerdefinierte Status",
+      "customWorkflow": "Mit dem ersten benutzerdefinierten Status erhält dieses Projekt eine eigene Kopie des gemeinsamen Workflow-Schemas. Vorgänge können aus einem nicht abgeschlossenen Status in einen benutzerdefinierten Status wechseln. Abgeschlossene Vorgänge müssen zuerst wieder geöffnet werden.",
+      "customStatusesHelp": "Fügen Sie hier Status hinzu oder bearbeiten Sie sie. Weisen Sie sie anschließend im Feld Status einer Spalte zu.",
+      "customStatusesPerProject": "Benutzerdefinierte Status gehören zu einem Projekt: Fügen Sie sie unter Projekteinstellungen → Board dieses Projekts hinzu.",
+      "statusName": "Statusname",
+      "removeStatus": "Status entfernen",
+      "statusReplacement": "Vorgänge von {{status}} verschieben nach",
+      "statusReplacementHelp": "Wählen Sie einen verbleibenden, nicht abgeschlossenen Status, wenn Vorgänge diesen Status verwenden.",
       "unused": "In keiner Spalte, also nicht auf der Tafel: {{statuses}}.",
       "swimlanes": "Swimlanes",
       "swimlanesHelp": "Die horizontalen Fahrspuren, bis ein Benutzer andere wählt.",

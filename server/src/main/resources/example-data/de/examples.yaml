@@ -52,7 +52,7 @@ people:
 projects:
   - key: "EX"
     name: "Beispielprojekt"
-    description: "Ein Beispiel: Jemand meldet per E-Mail, dass die Bestätigung des Kontaktformulars nicht ankommt. Robin antwortet aus dem Support, Tess reproduziert es, Daan behebt es. Entfernen Sie die Beispielprojekte unter Verwaltung → Einfuhr."
+    description: "Ein Beispiel: Jemand meldet per E-Mail, dass die Bestätigung des Kontaktformulars nicht ankommt. Robin antwortet aus dem Support, Tess reproduziert es, Daan behebt es. Das Board hat eine Spalte Prüfung mit zwei eigenen Status dieses Projekts: Die Korrektur wartet in Bereit zum Testen, Robins Textentwurf in In Prüfung. Entfernen Sie die Beispielprojekte unter Verwaltung → Einfuhr."
   - key: "TEST"
     name: "Beispiel mit Tests"
     description: "Testfälle für das Kontaktformular und ihre Durchläufe auf dem Release-Kandidaten. Einer ist fehlgeschlagen: Das ist das Problem von EX-1."
@@ -138,6 +138,15 @@ story:
   - transition: { issue: "contact", at: "-9d 15:05", by: "ex.daan", to: "IN_PROGRESS" }
   - issue: { ref: "mail-text", project: "EX", at: "-8d 10:00", by: "ex.robin", type: "Task", summary: "Den Text der Bestätigungsmail prüfen", description: "Wenn die E-Mail ohnehin repariert wird, machen wir ihren Text gleich klarer. Ein Entwurf:\n\n> Danke für Ihre Nachricht. Wir haben sie erhalten und antworten innerhalb von zwei\n> Werktagen. Sie müssen sie nicht erneut senden.\n\nIst das so in Ordnung?" }
   - link: { issue: "mail-text", to: "contact", type: "Relates", at: "-8d 10:02", by: "ex.robin" }
+  - board:
+      project: "EX"
+      at: "-8d 09:30"
+      by: "admin"
+      column: "Prüfung"
+      statuses:
+        - { ref: "in-review", name: "In Prüfung" }
+        - { ref: "ready-for-testing", name: "Bereit zum Testen" }
+  - transition: { issue: "mail-text", at: "-8d 10:05", by: "ex.robin", to: "in-review" }
   - comment: { issue: "opening-hours", at: "-6d 16:10", by: "ex.eva", time: "45m", text: "Auf der Kontaktseite, in der Fußzeile und auf der Seite mit den Öffnungszeiten geändert; auf der Live-Website geprüft." }
   - transition: { issue: "opening-hours", at: "-6d 16:12", by: "ex.eva", to: "DONE", resolution: "Done" }
   - test-case:
@@ -327,6 +336,7 @@ story:
   - comment: { issue: "contact", at: "-8d 16:30", by: "ex.daan", time: "3h", text: "Ursache gefunden: Der Mail-Job bricht bei einer Absenderadresse ab, die der Mailserver nicht annimmt. Die Einsendung selbst wird gespeichert." }
   - comment: { issue: "contact", at: "-7d 11:30", by: "ex.daan", time: "4h30m", text: "Korrektur fertig: Die Bestätigung verwendet die verifizierte Absenderadresse, und ein fehlgeschlagener Versand wird wiederholt und protokolliert." }
   - comment: { issue: "contact", at: "-4d 10:15", by: "ex.daan", time: "1h", text: "Auf demo-1 und demo-2 mit 2.4.0-rc3; bereit für den erneuten Test." }
+  - transition: { issue: "contact", at: "-4d 10:16", by: "ex.daan", to: "ready-for-testing" }
   - comment: { issue: "keyboard", at: "-8d 11:00", by: "ex.daan", time: "2h", text: "Tab-Reihenfolge des Hauptmenüs analysiert: Die Sprachauswahl kommt vor dem Logo." }
   - comment: { issue: "run-valid", at: "-9d 13:35", by: "ex.tess", time: "1h", text: "Auf Release-Kandidat 2.4 durchgeführt: Schritt 1 bestanden, Schritt 2 fehlgeschlagen (keine E-Mail, siehe EX-1)." }
   - comment: { issue: "run-invalid", at: "-9d 13:46", by: "ex.tess", time: "20m", text: "Bestanden; die Fehlermeldung ist klar." }

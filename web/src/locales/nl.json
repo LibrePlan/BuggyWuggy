@@ -297,6 +297,7 @@
       "dropFixVersion": "Opgelost in versie {{name}} vervalt: het project heeft geen versie met die naam.",
       "unassign": "Aan {{name}} kunnen in dat project geen issues worden toegewezen, dus het issue wordt niet meer toegewezen.",
       "dropGroup": "Aan niemand in groep {{name}} kunnen in dat project issues worden toegewezen, dus het issue verlaat de wachtrij.",
+      "resetStatus": "De status verandert van {{from}} naar {{to}}, omdat de aangepaste status bij het huidige project hoort.",
       "leaveEpic": "Het issue verlaat epic {{key}}.",
       "noChanges": "Alle velden blijven behouden.",
       "submit": "Verplaatsen",
@@ -504,7 +505,8 @@
       "PRIVATE": "Alleen ik",
       "LOGGED_IN": "Alle ingelogde gebruikers",
       "PROJECT": "Leden van een project"
-    }
+    },
+    "unknownStatus": "Onbekende status"
   },
   "admin": {
     "title": "Beheer",
@@ -1259,6 +1261,7 @@
       "projectIntro": "De kolommen van het bord van dit project. Elke kolom toont de issues met een van zijn statussen; een issue naar een andere kolom verplaatsen verandert de status via de workflow.",
       "usesDefault": "Dit project gebruikt het standaardbord, ingesteld door de beheerder van BuggyWuggy. Opslaan geeft het project deze kolommen als eigen kolommen.",
       "useDefault": "Het standaardbord gebruiken",
+      "useDefaultCustom": "Het standaardbord heeft geen eigen statussen: verwijder ze eerst van dit bord.",
       "columnName": "Kolom",
       "nameRequired": "Vul een naam in.",
       "nameDuplicate": "Een andere kolom heeft deze naam.",
@@ -1268,6 +1271,16 @@
       "moveDown": "Kolom omlaag",
       "removeColumn": "Kolom verwijderen",
       "addColumn": "Kolom toevoegen",
+      "addStatus": "Status toevoegen",
+      "columns": "Kolommen",
+      "customStatuses": "Aangepaste statussen",
+      "customWorkflow": "Bij de eerste aangepaste status krijgt dit project een eigen kopie van het gedeelde workflowschema. Issues kunnen vanuit een niet-afgeronde status naar een aangepaste status. Afgeronde issues moeten eerst worden heropend.",
+      "customStatusesHelp": "Voeg hier statussen toe of bewerk ze en wijs ze daarna toe via het veld Statussen in een kolom.",
+      "customStatusesPerProject": "Eigen statussen horen bij één project: voeg ze toe onder Projectinstellingen → Bord van dat project.",
+      "statusName": "Statusnaam",
+      "removeStatus": "Status verwijderen",
+      "statusReplacement": "Verplaats issues van {{status}} naar",
+      "statusReplacementHelp": "Kies een andere, niet-afgeronde status als er issues met deze status zijn.",
       "unused": "In geen enkele kolom, dus niet op het bord: {{statuses}}.",
       "swimlanes": "Banen",
       "swimlanesHelp": "De horizontale banen, tot een gebruiker andere kiest.",

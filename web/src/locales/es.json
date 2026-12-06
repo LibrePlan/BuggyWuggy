@@ -302,6 +302,7 @@
       "dropFixVersion": "Se elimina la versión fija {{name}}: el proyecto no tiene versión de ese nombre.",
       "unassign": "{{name}} no se pueden asignar cuestiones en ese proyecto, por lo que la cuestión no se firma.",
       "dropGroup": "Nadie en grupo {{name}} puede ser asignado temas en ese proyecto, por lo que la cuestión deja su cola.",
+      "resetStatus": "El estado cambia de {{from}} a {{to}} porque el estado personalizado pertenece al proyecto actual.",
       "leaveEpic": "El tema deja la épica {{key}}.",
       "noChanges": "Todos los campos están guardados.",
       "submit": "Muévanse",
@@ -510,7 +511,8 @@
       "PRIVATE": "Sólo yo",
       "LOGGED_IN": "Todos los usuarios conectados",
       "PROJECT": "Miembros de un proyecto"
-    }
+    },
+    "unknownStatus": "Estado desconocido"
   },
   "admin": {
     "title": "Administración",
@@ -1269,6 +1271,7 @@
       "projectIntro": "Las columnas de la junta de este proyecto. Cada columna muestra los temas con uno de sus estatus; mover un tema a otra columna cambia su estatus a través del flujo de trabajo.",
       "usesDefault": "Este proyecto utiliza la tabla predeterminada, establecida por el administrador BuggyWuggy. Ahorro da al proyecto estas columnas como propias.",
       "useDefault": "Utilice la tabla predeterminada",
+      "useDefaultCustom": "El tablero predeterminado no tiene estados personalizados: quítelos primero de este tablero.",
       "columnName": "Columna",
       "nameRequired": "Escribe un nombre.",
       "nameDuplicate": "Otra columna tiene este nombre.",
@@ -1278,6 +1281,16 @@
       "moveDown": "Mueva la columna abajo",
       "removeColumn": "Eliminar la columna",
       "addColumn": "Añadir columna",
+      "addStatus": "Añadir estado",
+      "columns": "Columnas",
+      "customStatuses": "Estados personalizados",
+      "customWorkflow": "Al añadir el primer estado personalizado, este proyecto obtiene su propia copia del esquema de flujo de trabajo compartido. Las incidencias pueden pasar a estados personalizados desde estados sin finalizar. Las incidencias finalizadas deben reabrirse primero.",
+      "customStatusesHelp": "Añade o edita los estados aquí y asígnalos mediante el campo Estados de cualquier columna.",
+      "customStatusesPerProject": "Los estados personalizados pertenecen a un proyecto: añádalos en Configuración del proyecto → Tablero de ese proyecto.",
+      "statusName": "Nombre del estado",
+      "removeStatus": "Eliminar estado",
+      "statusReplacement": "Mover incidencias de {{status}} a",
+      "statusReplacementHelp": "Si alguna incidencia usa este estado, elige otro estado sin finalizar que se conserve.",
       "unused": "En ninguna columna, por lo que no se muestra en la tabla: {{statuses}}.",
       "swimlanes": "Swimlanes",
       "swimlanesHelp": "Los carriles horizontales hasta que un usuario elija a otros.",
