@@ -6,10 +6,12 @@ is right.
 
 ## Before anything else
 
-- Once per clone: `scripts/setup-git.sh` (git hooks, and the check before a push).
+- Once per clone: `scripts/setup-git.sh` (git hooks, and the checks below).
+- Work on a branch (`plan/<topic>`, `issue/...`), never directly on `main`; the hooks refuse an
+  ordinary commit on `main`, and a merge into `main` of a commit that has not passed.
 - Every commit you push must have passed `scripts/ci-local.sh`: it builds and tests exactly that
   commit in a clean worktree, as CI does. The pre-push hook refuses a commit without a green
-  run. Never push with `--no-verify`.
+  run. Never use `--no-verify`.
 
 ## Build and verify
 

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# BuggyWuggy — open source, self-hosted issue tracker
+# Copyright (C) 2026 The BuggyWuggy contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# A merge that git commits by itself: on main only when the merged commit passed
+# scripts/ci-local.sh (main-guard.sh). A merge with --no-commit or with conflicts is committed
+# with git commit, and pre-commit checks it then. git merge --no-verify skips this hook.
+set -euo pipefail
+. "$(dirname "$0")/main-guard.sh"
+main_guard

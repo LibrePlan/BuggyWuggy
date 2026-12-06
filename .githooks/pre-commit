@@ -16,6 +16,8 @@
 #   a maintenance branch counts on from its own last release (see CONTRIBUTING.md). Issue branches (issue/..., pull requests to the official repository)
 #   leave the version alone, otherwise every pull request changes the same version lines and
 #   every second one has a merge conflict.
+# - On main (after scripts/setup-git.sh): no ordinary commits, and a merge only of a commit
+#   that passed scripts/ci-local.sh; a merge keeps its version (main-guard.sh).
 # - git commit --no-verify skips this hook.
 set -euo pipefail
 
@@ -34,6 +36,13 @@ minor_of() {
 
 # The very first commit has nothing to compare with.
 git rev-parse --verify --quiet HEAD > /dev/null || exit 0
+
+# On main: no ordinary commits, and only merges of a commit that passed scripts/ci-local.sh
+# (main-guard.sh). A merge keeps the version of what it merges: the release version is set on
+# the branch before its last local CI run, so the merge has exactly the content that passed.
+. "$(dirname "$0")/main-guard.sh"
+main_guard
+$main_merge && exit 0
 
 # Issue branches (and any branch other than main, develop/..., plan/... and v<major>) keep the
 # version they have.

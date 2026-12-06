@@ -7,7 +7,9 @@
 #
 #   scripts/setup-git.sh [remote...]     default: origin
 #
-# - switches on the git hooks in .githooks (version numbers, and the check before a push);
+# - switches on the git hooks in .githooks (version numbers, and the checks below);
+# - main: no commits directly on it, and a merge only of a commit that passed
+#   scripts/ci-local.sh (bwflow.mainCheck);
 # - makes every push of a branch or tag to these remotes wait for a green scripts/ci-local.sh
 #   of exactly that commit.
 #
@@ -29,6 +31,12 @@ done
 
 git config core.hooksPath .githooks
 echo "Git hooks: .githooks"
+if git config --get bwflow.mainCheck > /dev/null; then
+    echo "main: keeps its check ($(git config --get bwflow.mainCheck))"
+else
+    git config bwflow.mainCheck "scripts/ci-local.sh check"
+    echo "main: only merges of a commit with a green scripts/ci-local.sh"
+fi
 
 required=" $(git config --get bwflow.requireCi || true) "
 for remote in "${remotes[@]}"; do

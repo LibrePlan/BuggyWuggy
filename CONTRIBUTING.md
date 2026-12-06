@@ -15,17 +15,36 @@ Once per clone, after `git clone`:
 scripts/setup-git.sh                 # or with your remotes: scripts/setup-git.sh origin fork
 ```
 
-It switches on the git hooks in `.githooks` (version numbers, see below, and the check before a
-push), and makes every push to the given remotes (default `origin`) wait for a green local CI
-run. Running it again changes nothing. To see the result:
+It switches on the git hooks in `.githooks` (version numbers, see below), guards `main` (see
+*Working on a branch*) and makes every push to the given remotes (default `origin`) wait for a
+green local CI run. Running it again changes nothing. To see the result:
 
 ```sh
 git config --get-regexp '^(core\.hookspath|bwflow\.)'
 ```
 
-The same by hand: `git config core.hooksPath .githooks`, then for each remote
+The same by hand: `git config core.hooksPath .githooks` and
+`git config bwflow.mainCheck "scripts/ci-local.sh check"`, then for each remote
 `git config bwflow.ciCheck.<remote> "scripts/ci-local.sh check"`, and the remotes separated by
 spaces in `git config bwflow.requireCi "<remote> ..."`.
+
+## Working on a branch
+
+All development happens on a branch: `plan/<topic>` for the maintainers' plans, `issue/...`
+for pull requests. `main` only gets merges, and only of a branch whose last commit passed
+`scripts/ci-local.sh` (next chapter). After `scripts/setup-git.sh` the hooks enforce it:
+
+- An ordinary commit on `main` is refused:
+
+  ```
+  main: no commits directly on main; work on a branch (plan/<topic>, issue/...) and merge it
+  ```
+
+  Only when it is really needed: `BW_ALLOW_MAIN_COMMIT=1 git commit ...`.
+- A merge into `main` of a commit that has not passed `scripts/ci-local.sh` is refused (the
+  hooks `pre-merge-commit` and `pre-commit`); `git merge --abort` undoes it. A merge keeps the
+  version of the branch it merges, so set the release version on the branch first (see
+  *Releasing*).
 
 ## Before you push: scripts/ci-local.sh (mandatory)
 
@@ -51,10 +70,12 @@ pre-push: CI has not succeeded for 1a2b3c4d5e (refs/heads/main); not pushed to '
 
 Then run `scripts/ci-local.sh 1a2b3c4d5e` (or fix what fails) and push again.
 
-- **Every new commit needs its own run**, also one that only changes documentation, and also a
-  merge commit: after `git merge` into `main`, `develop/*` or a plan branch, run
-  `scripts/ci-local.sh` on the merge before pushing it. A fast-forward makes no new commit, so
-  the run of the branch counts.
+- **Every new commit needs its own run**, also one that only changes documentation. A merge
+  commit counts as passed when it has exactly the content of a parent that passed: a merge of a
+  branch into `main` that adds nothing to the branch, which is the case when `main` has not
+  moved since the branch's last run. Otherwise (for instance after merging `main` into a plan
+  branch) run `scripts/ci-local.sh` on the merge. A fast-forward makes no new commit, so the
+  run of the branch counts.
 - **Never push with `git push --no-verify`.** It skips the check, and a broken `main` is then
   installed on the test server by the next CI run.
 - **A pull request** is only reviewed when `scripts/ci-local.sh` passed on its last commit; say
@@ -133,7 +154,19 @@ version with every commit on the branches above; `scripts/setup-git.sh` switches
 ## Releasing
 
 A release is a commit on `main` (or on a maintenance branch) that passed `scripts/ci-local.sh`,
-with an annotated tag. The pre-push hook checks the branch and the tag:
+with an annotated tag. A plan reaches `main` like this:
+
+1. When `main` has moved on since the plan branch was made, merge it into the plan branch
+   first (`git switch plan/<topic>`, `git merge main`) and solve the conflicts there; the
+   version lines take the plan branch's side.
+2. On the plan branch, set the version of the release as its last commit, e.g.
+   `scripts/set-version.sh 3.10.0`, then `git add` the version files and commit (the hook keeps
+   a version set by hand).
+3. Run `scripts/ci-local.sh` on that commit.
+4. Merge into `main` without further changes: `git switch main`, then
+   `git merge --no-ff plan/<topic>`. The merge has exactly the content that passed, so it needs
+   no run of its own, and it keeps the version of step 2.
+5. Push, and tag the release. The pre-push hook checks the branch and the tag:
 
 ```sh
 V=$(sed -n '/<artifactId>buggywuggy-parent<\/artifactId>/{n;s#.*<version>\([^<]*\)</version>.*#\1#p;q;}' pom.xml)

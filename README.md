@@ -183,9 +183,9 @@ in `target/ci-local/<commit>/`. `try-branch.sh` always starts from an empty data
 the jar of the working tree instead.
 
 Running `ci-local.sh` before every push is mandatory: `scripts/setup-git.sh` (once per clone)
-makes the pre-push hook refuse any branch or tag whose commit has not passed. A merge creates
-a new commit, unless it is a fast-forward: run `scripts/ci-local.sh` on it before pushing. See
-[CONTRIBUTING.md](CONTRIBUTING.md#before-you-push-scriptsci-localsh-mandatory).
+makes the pre-push hook refuse any branch or tag whose commit has not passed. Development
+happens on branches; `main` only gets merges of a branch that passed, and refuses ordinary
+commits. See [CONTRIBUTING.md](CONTRIBUTING.md#working-on-a-branch).
 
 ### Working on the web UI
 

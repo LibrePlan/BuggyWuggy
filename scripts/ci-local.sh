@@ -19,8 +19,10 @@
 # The pre-push hook uses "check" for the remotes in git config bwflow.ciCheck.<remote>, e.g.
 #   git config bwflow.requireCi "origin"
 #   git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
-# Every branch and tag is checked (main and merge commits too); other refs pass. Set it up with
-# scripts/setup-git.sh (CONTRIBUTING.md, "Before you push").
+# Every branch and tag is checked (main and merge commits too); other refs pass. A commit also
+# counts as passed when it has exactly the content (tree) of a parent that passed: a merge into
+# main that adds nothing to the branch it merges. The hooks also use "check" for a merge into
+# main (git config bwflow.mainCheck). Set it all up with scripts/setup-git.sh (CONTRIBUTING.md).
 set -euo pipefail
 
 # The repository of this script, wherever it is started from. From the script's own place: git
@@ -33,6 +35,20 @@ commit_of() {
         || { echo "error: '${1:-HEAD}' is not a commit" >&2; exit 2; }
 }
 
+# True when the commit passed, or has exactly the content of a parent that passed (the same
+# tree builds the same application).
+passed() {
+    local sha=$1 tree parent
+    [[ -f $marks/$sha ]] && return 0
+    tree=$(git -C "$root" rev-parse "$sha^{tree}")
+    for parent in $(git -C "$root" rev-parse "$sha^@"); do
+        if [[ -f $marks/$parent && $(git -C "$root" rev-parse "$parent^{tree}") == "$tree" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 cmd_check() {
     local sha ref=${2:-}
     sha=$(commit_of "${1:?usage: scripts/ci-local.sh check <commit> [ref]}")
@@ -40,8 +56,12 @@ cmd_check() {
         "" | refs/heads/* | refs/tags/*) ;;
         *) return 0 ;; # e.g. refs/notes: no build to check
     esac
-    [[ -f $marks/$sha ]] && return 0
+    passed "$sha" && return 0
     echo "Local CI has not passed for ${sha:0:10}: run scripts/ci-local.sh ${sha:0:10}" >&2
+    if [[ -n $(git -C "$root" rev-parse --verify --quiet "$sha^2") ]]; then
+        echo "  It is a merge with other content than the branch it merges: merge main into that branch" >&2
+        echo "  first, run scripts/ci-local.sh there, then merge the branch (CONTRIBUTING.md, Releasing)." >&2
+    fi
     return 1
 }
 
