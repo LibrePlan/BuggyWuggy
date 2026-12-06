@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Abgang eines Mitarbeiters
+description: |
+  Alles, was bei der Abgang eines Kollegen geregelt werden muss.
+  Beginnen Sie mit dem Namen und dem letzten Arbeitstag des Mitarbeiters in der Zusammenfassung.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Arbeit übergeben
+    description: Offene Aufgaben, Dokumente und Kontakte an einen Kollegen übergeben.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Laptop, Telefon und Ausweis einsammeln
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Konten widerrufen
+    description: Am letzten Arbeitstag, nicht früher. Die E-Mail an die entsprechende Person weiterleiten.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Endgültige Prüfung
+    description: Alles zurückgegeben, alle Konten widerrufen, der Abschied arrangiert.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

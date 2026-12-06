@@ -7,7 +7,7 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ## Unreleased
 
-On `main` since 3.1.0, for the next release.
+## [3.11.0](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.11.0) — 2026-12-06 (GitHub release)
 
 ### Added
 
@@ -30,6 +30,9 @@ On `main` since 3.1.0, for the next release.
   when creating an issue.
 - **Help guides in the user's language**: all four guides in eight languages, machine
   translations marked as such until a person has checked them.
+- **Server messages, e-mails and process templates** in German, French, Spanish, Italian,
+  Portuguese and Ukrainian (machine translations; corrections by native speakers are welcome),
+  so these six languages are complete.
 - **Donations through Open Collective**; support and training are offered apart from donations.
 - `GETTING-STARTED.md`, `CHANGELOG.md`, and `AGENTS.md` for coding assistants.
 
@@ -39,6 +42,11 @@ On `main` since 3.1.0, for the next release.
 - A restore can verify existing attachments with SHA-256.
 - Development: `scripts/setup-git.sh`; a green `scripts/ci-local.sh` is required before every
   push, and `main` only takes merges of a branch that passed.
+- The text of a GitHub release is its section of this changelog.
+- Where a donation is registered, the request to donate disappears from Help → About too, as on
+  the login page; without one, the request says that it disappears.
+- BuggyWuggy calls itself "open source software" in every language, never a word that can be
+  read as "free of charge".
 
 ### Contributors
 

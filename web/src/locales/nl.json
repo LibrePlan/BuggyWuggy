@@ -1291,6 +1291,7 @@
   "donate": {
     "title": "Steun de verdere ontwikkeling van BuggyWuggy",
     "intro": "BuggyWuggy is open source software. Organisaties kunnen de ontwikkeling en het onderhoud ervan helpen dragen met een vrijwillige jaarlijkse bijdrage.",
+    "disappears": "Deze boodschap verdwijnt op installaties waar een donatie is geregistreerd.",
     "moreInfo": "Klik hier voor meer informatie.",
     "lessInfo": "Deze informatie verbergen.",
     "freedom": "BuggyWuggy is open source software: je mag het gebruiken, bestuderen, aanpassen en delen onder de GNU Affero General Public License. Die vrijheid betekent niet dat het maken ervan niets kost.",

@@ -1,0 +1,30 @@
+format: buggywuggy-process
+version: 1
+name: Solicitação de compra
+description: |
+  Comprar algo: do orçamento até a entrega. Coloque o que e o porquê na descrição do processo.
+autoResolve: true
+steps:
+  - key: quote
+    summary: Obter um orçamento
+    assignee: initiator
+    hidden: false
+    duration: 5d
+    after: []
+  - key: budget
+    summary: Aprovar o orçamento
+    assignee: { role: Budget managers }
+    hidden: false
+    duration: 3d
+    after: [quote]
+  - key: order
+    summary: Efetuar o pedido
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [budget]
+  - key: receive
+    summary: Receber e verificar a entrega
+    assignee: initiator
+    hidden: false
+    after: [order]

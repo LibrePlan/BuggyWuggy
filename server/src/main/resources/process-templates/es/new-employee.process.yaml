@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: Nuevo empleado
+description: |
+  Todo lo que debe organizarse antes y durante la primera semana de un nuevo compañero.
+  Empiece con el nombre y el primer día laboral del nuevo empleado en el resumen.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Crear cuentas
+    description: Correo electrónico, inicio de sesión en la red y acceso a los sistemas que necesita el nuevo compañero.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Organizar un lugar de trabajo
+    description: Escritorio, silla, tarjeta de acceso y llaves.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Preparar la computadora portátil y el teléfono
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Introducción en el primer día
+    description: Bienvenida, recorrido por la oficina, el equipo y el plan para las primeras semanas.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Comprobar que todo funciona
+    description: Iniciar sesión con la nueva cuenta y abrir cada sistema de la lista.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

@@ -332,19 +332,20 @@ class ProcessTemplateIntegrationTest extends IssueTestSupport {
         assertThat(shipped.keySet()).containsExactly("change-request", "employee-leaving", "new-employee",
                 "purchase-request", "release");
         for (var versions : shipped.values()) {
-            assertThat(versions.keySet()).containsExactly("en", "nl");
+            assertThat(versions.keySet()).containsExactlyInAnyOrder("de", "en", "es", "fr", "it", "nl", "pt", "uk");
             var en = versions.get("en").file();
-            var nl = versions.get("nl").file();
-            assertThat(nl.name()).isNotEqualTo(en.name() + "x");
-            assertThat(nl.autoResolve()).isEqualTo(en.autoResolve());
-            assertThat(nl.steps()).hasSameSizeAs(en.steps());
-            for (int i = 0; i < en.steps().size(); i++) {
-                var a = en.steps().get(i);
-                var b = nl.steps().get(i);
-                assertThat(List.of(b.key(), b.assignee(), b.hidden(), String.valueOf(b.durationHours()), b.after()))
-                        .as(versions.get("en").id() + " step " + a.key())
-                        .isEqualTo(List.of(a.key(), a.assignee(), a.hidden(), String.valueOf(a.durationHours()),
-                                a.after()));
+            for (var language : versions.keySet()) {
+                var other = versions.get(language).file();
+                assertThat(other.autoResolve()).as(language).isEqualTo(en.autoResolve());
+                assertThat(other.steps()).as(language).hasSameSizeAs(en.steps());
+                for (int i = 0; i < en.steps().size(); i++) {
+                    var a = en.steps().get(i);
+                    var b = other.steps().get(i);
+                    assertThat(List.of(b.key(), b.assignee(), b.hidden(), String.valueOf(b.durationHours()), b.after()))
+                            .as(language + "/" + versions.get("en").id() + " step " + a.key())
+                            .isEqualTo(List.of(a.key(), a.assignee(), a.hidden(), String.valueOf(a.durationHours()),
+                                    a.after()));
+                }
             }
         }
         // Every one of them can be used in a project of a new installation, without anything to resolve.
@@ -366,6 +367,10 @@ class ProcessTemplateIntegrationTest extends IssueTestSupport {
         assertThat((String) admin.get("/api/v1/process-templates/shipped/new-employee").json("$.yaml"))
                 .contains("name: Nieuwe medewerker");
         jdbc.update("update user_account set locale = 'de' where username = ?", ADMIN);
+        assertThat((String) admin.get("/api/v1/process-templates/shipped/new-employee").json("$.name"))
+                .isEqualTo("Neuer Mitarbeiter");
+        // A language without templates of its own gets the English ones.
+        jdbc.update("update user_account set locale = 'sv' where username = ?", ADMIN);
         assertThat((String) admin.get("/api/v1/process-templates/shipped/new-employee").json("$.name"))
                 .isEqualTo("New employee");
         jdbc.update("update user_account set locale = null where username = ?", ADMIN);

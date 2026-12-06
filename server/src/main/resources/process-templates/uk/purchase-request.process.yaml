@@ -1,0 +1,30 @@
+format: buggywuggy-process
+version: 1
+name: Заявка на закупівлю
+description: |
+  Купівля чогось: від пропозиції до доставки. Вкажіть, що і чому в описі процесу.
+autoResolve: true
+steps:
+  - key: quote
+    summary: Отримати пропозицію
+    assignee: initiator
+    hidden: false
+    duration: 5d
+    after: []
+  - key: budget
+    summary: Підтвердити бюджет
+    assignee: { role: Budget managers }
+    hidden: false
+    duration: 3d
+    after: [quote]
+  - key: order
+    summary: Замовити
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [budget]
+  - key: receive
+    summary: Отримати і перевірити доставку
+    assignee: initiator
+    hidden: false
+    after: [order]

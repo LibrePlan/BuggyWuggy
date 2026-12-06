@@ -727,13 +727,13 @@ it under a sub-path such as `https://example.org/bugs/` is not supported yet.
 Every release is published as a container image for amd64 and arm64:
 
 ```sh
-docker pull ghcr.io/libreplan/buggywuggy:3.2
+docker pull ghcr.io/libreplan/buggywuggy:3.11
 ```
 
 | Tag | Points to |
 |---|---|
-| `3.2.7` | Exactly that release. Use this for production, and change it on purpose to upgrade. |
-| `3.2` | The newest release of 3.2: bug fixes only. |
+| `3.11.0` | Exactly that release. Use this for production, and change it on purpose to upgrade. |
+| `3.11` | The newest release of 3.11: bug fixes only. |
 | `3` | The newest release of 3. |
 | `latest` | The newest release. |
 
@@ -755,7 +755,7 @@ docker run -d --name buggywuggy-db --network buggywuggy \
 docker run -d --name buggywuggy --network buggywuggy -p 8080:8080 \
     -e BUGGYWUGGY_DB_URL=jdbc:postgresql://buggywuggy-db:5432/buggywuggy \
     -e BUGGYWUGGY_DB_PASSWORD=choose-a-password \
-    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.2
+    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.11
 docker logs -f buggywuggy
 ```
 
@@ -763,7 +763,7 @@ The log shows the setup token for the [first-time setup](#first-time-setup) at
 `http://localhost:8080`. The volume `buggywuggy-data` holds the attachments and the
 [keys for secrets](#keys-for-secrets): keep it, and back it up with the database. Commands of
 BuggyWuggy run in the image as well, for example
-`docker run --rm ghcr.io/libreplan/buggywuggy:3.2 secrets generate --format env`.
+`docker run --rm ghcr.io/libreplan/buggywuggy:3.11 secrets generate --format env`.
 
 ### Running on Kubernetes
 
@@ -786,9 +786,9 @@ The repository has two examples, with ConfigMap, Deployment, Service and Ingress
   PersistentVolumeClaim, when there is no object storage.
 
 **1. The image.** The examples use `ghcr.io/libreplan/buggywuggy` (see
-[Running in a container](#running-in-a-container)) with a release tag such as `3.2.7`: set the
+[Running in a container](#running-in-a-container)) with a release tag such as `3.11.0`: set the
 release you want, and change it to upgrade. With your own registry, build and push the image
-with `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.2.7`.
+with `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.11.0`.
 
 **2. The database.** Create the database and its user as in
 [Preparing the database](#preparing-the-database), including the `pg_trgm` extension, and put
@@ -1058,7 +1058,7 @@ change, an assignment, and otherwise *issue updated*.
 see under **Processes → From template…** (see *Export and import* in the
 [User Guide](user-guide.md#export-and-import) for the file format).
 
-- **Templates of BuggyWuggy** come in English and Dutch and are read from the program itself, so
+- **Templates of BuggyWuggy** come in all eight languages of BuggyWuggy and are read from the program itself, so
   they are there right after the first installation and a new version brings its new examples.
   Users see them in the language of their profile, otherwise the default language, otherwise
   English. They cannot be changed or deleted: **Hide** stops offering one (**Show again** brings
@@ -1498,7 +1498,7 @@ solved.
    **Test connection**, then **Create**. *Create projects on import* is on by default.
 2. **The page of the migration** lists all projects of the server, subprojects included, with
    per project:
-   - the **target**: a new project, with a proposed key and name that are free (edit them in the
+   - the **target**: a new project, with a proposed key and name that are not in use yet (edit them in the
      row), or an existing project;
    - **access** of a new project: *Everyone* (the default roles, as for any new project) or
      *Own people only* for a project that was private in the source. Then the project does not

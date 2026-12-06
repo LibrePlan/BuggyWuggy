@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Solicitação de alteração
+description: |
+  Uma alteração em um sistema ou forma de trabalhar: avaliada e aprovada antes de ser executada.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Avaliar o impacto
+    description: O que muda, para quem, os riscos, os custos e como voltar atrás.
+    assignee: { role: Developers }
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Aprovar a alteração
+    assignee: { role: Process owners }
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Executar a alteração
+    assignee: { role: Developers }
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Verificar o resultado
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

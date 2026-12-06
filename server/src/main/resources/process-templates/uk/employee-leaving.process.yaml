@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Вихід працівника
+description: |
+  Усе, що має бути вирішено, коли колегою виходить.
+  Почніть з імені та останнього дня роботи працівника в анотації.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Передача роботи
+    description: Відкриті завдання, документи та контакти передаються колегі.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Збір ноутбука, телефону та пропуска
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Відкликання облікових записів
+    description: У день останньої роботи, але не раніше. Переслати лист, куди потрібно.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Фінальний огляд
+    description: Усе повернено, кожен обліковий запис відкликано, прощання організовано.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

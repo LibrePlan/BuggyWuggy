@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # BuggyWuggy Benutzerhandbuch {#buggywuggy-user-guide}
 
 BuggyWuggy ist ein Vorgangssystem: ein Ort, an dem ein Team Fehler, Aufgaben und andere Arbeiten aufzeichnet, bespricht und verfolgt. Wenn Sie bereits Jira verwendet haben, wird Ihnen vieles vertraut vorkommen.
@@ -11,28 +11,29 @@ BuggyWuggy ist ein Vorgangssystem: ein Ort, an dem ein Team Fehler, Aufgaben und
 2. [Anmeldung und Abmeldung](#logging-in-and-out)
 3. [Erste Schritte](#finding-your-way-around)
 4. [Projekte](#projects)
-5. [Erstellen eines Vorgangs](#creating-an-issue)
-6. [Die Vorgangsseite](#the-issue-page)
+5. [Vorgang erstellen](#creating-an-issue)
+6. [Vorgangsseite](#the-issue-page)
 7. [Arbeiten an einem Vorgang](#working-on-an-issue)
 8. [Unteraufgaben und Epics](#sub-tasks-and-epics)
 9. [Anmerkungen](#comments)
 10. [Zeiterfassung](#time-tracking)
 11. [Textformatierung mit Markdown](#formatting-text-with-markdown)
 12. [Anlagen](#attachments)
-13. [Verknüpfen von Vorgängen](#linking-issues)
+13. [Vorgänge verknüpfen](#linking-issues)
 14. [Vorgänge beobachten](#watching-issues)
 15. [Beschränkte Vorgänge](#restricted-issues)
 16. [Tests](#tests)
 17. [Prozesse](#processes)
-18. [Suchen nach Vorgängen](#searching-for-issues)
+18. [Vorgänge suchen](#searching-for-issues)
 19. [Das Board](#the-board)
 20. [Gespeicherte Filter](#saved-filters)
-21. [Ihr Profil](#your-profile)
-22. [E-Mail-Benachrichtigungen](#e-mail-notifications)
-23. [Projekteinstellungen](#project-settings)
-24. [Berechtigungen: Warum kann ich nicht…?](#permissions-why-cant-i)
-25. [Feedback an die Entwickler senden](#sending-feedback-to-the-developers)
-26. [Noch nicht verfügbar](#not-available-yet)
+21. [Exportieren und Drucken](#exporting-and-printing)
+22. [Ihr Profil](#your-profile)
+23. [E-Mail-Benachrichtigungen](#e-mail-notifications)
+24. [Projekteinstellungen](#project-settings)
+25. [Berechtigungen: Warum kann ich… nicht?](#permissions-why-cant-i)
+26. [Feedback an die Entwickler senden](#sending-feedback-to-the-developers)
+27. [Noch nicht verfügbar](#not-available-yet)
 
 ## Konzepte {#concepts}
 
@@ -80,7 +81,7 @@ wieder den Assistenten beim nächsten Login.
 
 ## Umhergehen {#finding-your-way-around}
 
-Die Leiste oben auf jeder Seite enthält:
+Die Leiste am oberen Rand jeder Seite enthält:
 
 - **BuggyWuggy** (das Logo): zurück zur Startseite.
 - **Projekte**: alle Projekte, die Sie sehen können.
@@ -89,11 +90,10 @@ Die Leiste oben auf jeder Seite enthält:
 - **Verwaltung**: nur für BuggyWuggy-Administratoren; siehe die
   [Installationsanleitung](installation.md#administration).
 - **Hilfe**: diese Benutzeranleitung, die Administratoranleitung (für Administratoren), die Lizenz von
-  BuggyWuggy (GNU AGPL) und **Über BuggyWuggy**: die Version, wo Sie den Quellcode erhalten können, und ob diese Installation das Projekt unterstützt, sowie
-  [**Feedback senden**](#sending-feedback-to-the-developers). Jeder Link öffnet sich in einem neuen Tab. Das
-  Suchfeld oben (drücken Sie **/**, um dorthin zu springen) listet die Abschnitte auf, die
-  alle Wörter enthalten, die Sie eingeben, und markiert jede Vorkommnis im Text; **Enter**
-  und **Shift+Enter** wechseln zum nächsten und vorherigen Eintrag.
+  BuggyWuggy (GNU AGPL) und **Über BuggyWuggy**: die Version, wo Sie den Quellcode erhalten können, ob diese Installation das Projekt unterstützt, und
+  [**Feedback senden**](#sending-feedback-to-the-developers) und
+  [**Support und Schulung**](#support-and-training). Jeder Link öffnet sich in einem neuen Tab. Das
+  Suchfeld oben (drücken Sie **/**, um dorthin zu springen) listet die Abschnitte auf, die alle eingegebenen Wörter enthalten und markiert jede Vorkommnis im Text; **Enter** und **Shift+Enter** wechseln zum nächsten und vorherigen Eintrag.
 - **Ihr Name**: das Menü mit **Profil** und **Abmelden**.
 
 Jeder Vorgang und jede Suche hat ihre eigene Adresse (URL). Sie können sie als Lesezeichen speichern oder an einen Kollegen senden.
@@ -124,20 +124,21 @@ Sie werden zum Projektleiter.
 
 ## Vorgang erstellen {#creating-an-issue}
 
-Wählen Sie **Vorgang erstellen** auf der Projektseite. Füllen Sie folgende Felder aus:
+Wählen Sie **Vorgang erstellen** auf der Projektpage. Füllen Sie folgende Felder aus:
 
 | Feld | |
 |---|---|
 | **Typ** | Erforderlich. Aufgaben ist standardmäßig ausgewählt. |
+| **Epic** | Für eine Geschichte, Funktion, Aufgabe oder Fehler: das Epic, zu dem der Vorgang gehört. Optional; kann auch später festgelegt werden ([Typ oder Elternteil ändern](#changing-the-type-or-parent)). |
 | **Zusammenfassung** | Erforderlich. Eine Zeile, die beschreibt, worum es im Vorgang geht. |
-| **Beschreibung** | Details: Schritte zur Wiederholung, erwartetes und tatsächliches Verhalten, Hintergrund. |
+| **Beschreibung** | Details: Schritte zur Nachvollziehung, erwartetes und tatsächliches Verhalten, Hintergrund. |
 | **Priorität** | Mittel, es sei denn, Sie wählen etwas anderes aus. |
 | **Zugewiesen an** | Nur angezeigt, wenn Sie Vorgänge zuweisen können. Leer lassen, um den Vorgang nicht zuzuweisen. |
 | **Labels** | Freie Wörter ohne Leerzeichen. Drücken Sie Enter, Leerzeichen oder Komma nach jedem Label. |
 | **Komponenten**, **Korrekturversionen** | Nur angezeigt, wenn das Projekt sie hat. |
 | **Fälligkeitsdatum** | Optional. |
 
-Wählen Sie **Erstellen**. Der neue Vorgang wird geöffnet und hat den Status **Offen**. Sie und der Meldende beobachten ihn automatisch.
+Wählen Sie **Erstellen**. Der neue Vorgang wird geöffnet und hat den Status **Offen**. Sie und der Melder beobachten ihn automatisch.
 
 ## Die Vorgangsseite {#the-issue-page}
 
@@ -223,18 +224,18 @@ Wenn Sie einen Vorgang lösen oder schließen, fragt BuggyWuggy nach der **Lösu
 
 Wählen Sie **Bewegung**, um einen Vorgang in ein anderes Projekt zu verschieben, beispielsweise wenn er an der falschen Stelle gemeldet wurde. Wählen Sie das Projekt; das Dialogfenster zeigt an, was sich auf dem Weg ändert, und **Bewegung** verschiebt den Vorgang.
 
-- Der Vorgang erhält eine **neue Kennung** im anderen Projekt (`BUG-12` wird beispielsweise `SUP-48`). Er behält seine Anmerkungen, Anlagen, Historie, Links, Beobachter, Meldequelle, Status und Priorität.
-- An seinem alten Ort bleibt ein **geschlossener Vorgang mit der alten Kennung**, dieselbe Zusammenfassung und Lösung *Verschoben*. Er hat eine Anmerkung *Verschoben zu SUP-48.*, einen *verschoben zu*-Link und eine Mitteilung oben, sodass alte Links und Lesezeichen weiterhin zum Vorgang führen. Dieser Vorgang ist endgültig geschlossen: Er kann nicht erneut geöffnet oder selbst verschoben werden. *Verschoben* wird nicht als Lösung angeboten, wenn Sie einen Vorgang selbst lösen.
+- Der Vorgang erhält eine **neue Schlüsselnummer** im anderen Projekt (`BUG-12` wird beispielsweise `SUP-48`). Er behält seine Anmerkungen, Anlagen, Historie, Links, Beobachter, Meldeperson und Priorität. Geteilte Status bleiben gleich. Ein [benutzerdefinierter Status](#custom-statuses) gehört zum Quellprojekt, also nimmt der Vorgang den Startstatus des Zielworkflow (normalerweise *Offen*). Das Dialogfenster zeigt die Änderung vor, und die Historie des Vorgangs protokolliert sie.
+- An der alten Stelle bleibt ein **geschlossener Vorgang mit der alten Schlüsselnummer**, derselbe Zusammenfassung und Lösung *Verschoben*. Er hat einen Kommentar *Verschoben zu SUP-48.*, einen *verschoben zu*-Link und eine Meldung oben, sodass alte Links und Lesezeichen weiterhin auf den Vorgang führen. Dieser Vorgang ist endgültig geschlossen: Er kann nicht erneut geöffnet oder selbst verschoben werden. *Verschoben* wird nicht als Lösung angeboten, wenn Sie einen Vorgang selbst lösen.
 
-- **Komponenten und Versionen** werden beibehalten, wenn das andere Projekt eine mit demselben Namen hat; andernfalls werden sie entfernt. Der **Zugewiesene** bleibt, wenn er in dem anderen Projekt Vorgänge zugewiesen werden kann; andernfalls wird der Vorgang nicht zugewiesen. Ein Vorgang in einer **Epic** verlässt die Epic.
+- **Komponenten und Versionen** werden beibehalten, wenn das andere Projekt eine mit demselben Namen hat; andernfalls werden sie entfernt. Der **Zugewiesene** wird beibehalten, wenn er in dem anderen Projekt Vorgänge zugewiesen werden kann; andernfalls wird der Vorgang nicht zugewiesen. Ein Vorgang in einer **Epic** verlässt die Epic.
 
 - Die Beobachter des Vorgangs erhalten eine Benachrichtigung über die Verschiebung.
-- Bei einem Vorgang, der **per E-Mail** hereingekommen ist, werden Antworten per E-Mail nun über den Postfach des neuen Projekts weitergeleitet; wenn das Projekt kein Postfach hat, werden sie weiterhin über das alte Postfach weitergeleitet. Antworten auf ältere E-Mails, bei denen die alte Kennung im Betreff steht, erreichen den Vorgang weiterhin. Das Dialogfenster sagt an, welches Postfach verwendet wird.
+- Für einen Vorgang, der **per E-Mail** hereingekommen ist, werden Antworten per E-Mail nun über den Postfach des neuen Projekts weitergeleitet; wenn das Projekt kein Postfach hat, werden sie weiterhin über das alte Postfach weitergeleitet. Antworten auf ältere E-Mails, mit der alten Schlüsselnummer in ihrem Betreff, erreichen den Vorgang weiterhin. Das Dialogfenster sagt an, welches Postfach verwendet wird.
 
 Nicht jeder Vorgang kann verschoben werden. Die Schaltfläche **Bewegung** ist dann grau; zeigen Sie auf das **?** neben ihr, um zu erfahren, warum, oder klicken Sie darauf, um hierher zu gelangen:
 
-- Ein Vorgang, der **bereits verschoben** wurde (der geschlossene Vorgang mit der alten Kennung), kann nicht verschoben werden.
-- **Epics** können nicht verschoben werden, noch **Unteraufgaben**, noch Vorgänge, die **Unteraufgaben haben**: Eltern und ihre Kinder sind immer im selben Projekt.
+- Ein Vorgang, der **bereits verschoben** wurde (der geschlossene Vorgang mit der alten Schlüsselnummer), kann nicht verschoben werden.
+- **Epics** können nicht verschoben werden, noch **Unteraufgaben**, noch Vorgänge, die **Unteraufgaben** haben: Eltern und ihre Kinder sind immer im selben Projekt.
 - Sie benötigen das Recht, **Vorgänge zu löschen** im Projekt, in dem sich der Vorgang befindet (standardmäßig *Projektadministratoren*), und das Recht, **Vorgänge zu erstellen** im Projekt, in das er geht. Nur solche Projekte werden angeboten.
 - Vorgänge in einem **archivierten** Projekt können nicht verschoben werden, und archivierte Projekte werden nicht angeboten.
 
@@ -260,6 +261,27 @@ Epic                  – a large piece of work
 
 Die Kinder werden auf der Seite des Elternteils mit ihrem Status aufgelistet, und der Elternteil wird in
 den Breadcrumbs jedes Kindes angezeigt.
+
+Wenn Sie eine Geschichte, Funktion, Aufgabe oder Fehler mit **Vorgang erstellen** erstellen, können Sie deren
+**Epic** sofort auswählen.
+
+### Typ oder Elternteil ändern {#changing-the-type-or-parent}
+
+Ein Vorgang, der ursprünglich eine Unteraufgabe oder Teil eines Epics sein sollte, kann später korrigiert werden. Wählen Sie **Typ oder Elternteil** auf dem Vorgang (oder den Bleistift neben seinem Typ, oder das kleine Baum-Symbol auf seiner Karte auf dem Board). Das Dialogfenster zeigt den **Typ** an und darunter das Feld, das dem Typ entspricht:
+
+- **Epic** für eine Geschichte, Funktion, Aufgabe oder Fehler: das Epic, zu dem er gehört, oder leer, wenn keines vorhanden ist;
+- **Elternteil** für eine Unteraufgabe: die Geschichte, Funktion, Aufgabe oder den Fehler, zu dem sie ein Schritt ist;
+- nichts für ein Epic, das keinen Elternteil hat.
+
+Beide Felder schlagen nur Vorgänge des gleichen Projekts vor, die passen. Eine Aufgabe wird zu einer Unteraufgabe, indem Sie *Unteraufgabe* und ihren Elternteil gleichzeitig wählen; eine Unteraufgabe wird zu einer Aufgabe, indem Sie *Aufgabe* (und ein Epic, wenn Sie möchten) wählen. Unter den Feldern sagt das Dialogfenster, was sich ändern wird. Beide Änderungen erscheinen im Vorgangshistorie.
+
+Einige Typen können nicht gewählt werden; sie werden grau angezeigt mit dem Grund:
+
+- ein Vorgang mit Unteraufgaben (oder ein Epic mit Vorgängen) behält seinen Level, solange er sie hat;
+- ein Testlauf bleibt ein Testlauf, ein Prozess bleibt ein Prozess, und kein anderer Vorgang wird zu einem; ein Schritt eines Prozesses bleibt eine Unteraufgabe seines Prozesses;
+- ein Typ, dessen Workflow den aktuellen Status des Vorgangs nicht hat.
+
+Auf einem Epic bedeutet **Vorhandenen Vorgang hinzufügen**, eine Geschichte, Funktion, Aufgabe oder einen Fehler des Projekts in das Epic zu setzen; wenn er in einem anderen Epic ist, sagt das Dialogfenster das vor dem Verschieben. Das Ändern des Typs oder Elternteils benötigt die Genehmigung *Vorgänge bearbeiten*.
 
 ## Anmerkungen {#comments}
 
@@ -507,13 +529,13 @@ Jeder Schritt hat einen **Schlüssel**, der neben seiner Zusammenfassung im Edit
 
 Im **⋯**-Menü einer Definition:
 
-- **Export als YAML** lädt `<name>.process.yaml` herunter (Personen mit *Prozess-Ersteller* im Projekt, auch in einem archivierten Projekt);
-- **Import über diese...** ersetzt die Schritte, Beschreibung und automatische Auflösung dieser Definition mit einer Datei; der Name bleibt;
-- **Als Vorlage speichern** fügt die Definition in die [Bibliothek](#process-templates) hinzu (nur für Administratoren).
+- **Export as YAML** lädt `<name>.process.yaml` herunter (Personen mit *Process creator* im Projekt, auch in einem archivierten Projekt);
+- **Import over this…** ersetzt die Schritte, Beschreibung und automatische Auflösung dieser Definition mit einer Datei; der Name bleibt bestehen;
+- **Save as template** fügt die Definition in die [Bibliothek](#process-templates) hinzu (nur für Administratoren).
 
-**Importieren...** neben **Neuer Prozess** erstellt eine neue Definition aus einer Datei. Im Importdialog können Sie eine Datei auswählen oder den YAML einfügen und auf **Überprüfen** klicken. Nichts ändert sich noch: der Dialog listet jedes Problem mit der Zeile in der Datei oder was der Import tun würde: Schritte, die hinzugefügt, entfernt und geändert werden (mit den Feldern, die sich ändern) und wie viele laufende Prozesse vorhanden sind; diese behalten ihre eigenen Schritte. **Importieren** (oder **Ersetzen**) wird erst nach einer erfolgreichen Überprüfung verfügbar.
+**Import…** neben **New process** erstellt eine neue Definition aus einer Datei. Im Importdialog können Sie eine Datei auswählen oder YAML einfügen und auf **Check** klicken. Nichts ändert sich noch: der Dialog listet jedes Problem mit der Zeile in der Datei oder was der Import tun würde: Schritte, die hinzugefügt, entfernt und geändert werden (mit den Feldern, die sich ändern) und wie viele laufende Prozesse vorhanden sind; diese behalten ihre eigenen Schritte. **Import** (oder **Replace**) wird erst nach einem erfolgreichen Check verfügbar.
 
-Eine Datei aus einer anderen Installation benennt oft Personen, Gruppen, Rollen oder Testfälle, die hier nicht existieren, und der Import wird dann abgelehnt. Klicken Sie auf **Fehlende Benutzer, Gruppen und Rollen am Anfang anfragen**, um diese Schritte stattdessen in *zurückgegeben am Anfang* umzuwandeln; ein fehlender Testfall wird dann aus dem Schritt ausgelassen. Die Überprüfung listet auf, welche Schritte davon betroffen sind.
+Eine Datei aus einer anderen Installation benennt oft Personen, Gruppen, Rollen oder Testfälle, die hier nicht existieren, und dann wird der Import abgelehnt. Klicken Sie auf **Ask for missing users, groups and roles at the start**, um diese Schritte stattdessen in *chosen at the start* umzuwandeln; ein fehlender Testfall wird dann aus dem Schritt ausgelassen. Der Check listet auf, welche Schritte davon betroffen sind.
 
 Die Datei:
 
@@ -549,7 +571,7 @@ steps:
 | Feld | |
 |---|---|
 | `format`, `version` | Immer `buggywuggy-process` und `1`. |
-| `name`, `description`, `autoResolve` | Wie im Editor. `name` wird nur für eine neue Definition verwendet und muss im Projekt frei sein. |
+| `name`, `description`, `autoResolve` | Wie im Editor. `name` wird nur für eine neue Definition verwendet und darf in dem Projekt noch nicht in Verwendung sein. |
 | `steps` | 1 bis 100 Schritte, in der Reihenfolge des Editors. |
 | `key` | Optional; wird aus der Zusammenfassung erstellt, wenn sie weggelassen wird. |
 | `summary`, `description` | Erforderlich und optional, Markdown. |
@@ -557,9 +579,9 @@ steps:
 | `after` | Die Schlüssel der Schritte, auf die gewartet wird; `[]` oder weggelassen: es startet sofort. |
 | `duration` | Optional: `<n>h` oder `<n>d`; ein Tag sind 24 Stunden Kalenderzeit. |
 | `test` | Optional: der Name eines Testfalls des Projekts. |
-| `hidden` | `true` für einen versteckten Schritt; Standard `false`. |
+| `hidden` | `true` für einen versteckten Schritt; Standardwert `false`. |
 
-Ein unbekanntes Feld (z. B. ein Tippfehler wie `afer`) ist ein Problem, nicht ignoriert. Aus Sicherheitsgründen lehnt BuggyWuggy Dateien ab, die größer als 1 MB sind, mehrere Dokumente enthalten, YAML-Anker und Aliase sowie Tags wie `!!java…`.
+Ein unbekanntes Feld (z. B. ein Tippfehler wie `afer`) ist ein Problem, nicht ignoriert. Für Sicherheit lehnt BuggyWuggy Dateien ab, die größer als 1 MB sind, mehr als ein Dokument enthalten, YAML-Anker und Aliase sowie Tags wie `!!java…`.
 
 ### Prozessvorlagen {#process-templates}
 
@@ -580,18 +602,18 @@ Administratoren verwalten die Bibliothek in **Verwaltung → Prozessvorlagen**; 
 | Bedingung | |
 |---|---|
 | **Text** | Wörter, nach denen in der Zusammenfassung, Beschreibung und Anmerkungen gesucht werden. Jedes Wort muss vorkommen; Wörter übereinstimmen auch als Anfang eines längeren Wortes (`migr` findet *migration*). Ein Vorgangsschlüssel wie `BUG-12` findet diesen Vorgang. |
-| **Projekt, Typ, Status, Priorität** | Wählen Sie einen oder mehrere Werte aus. |
+| **Projekt, Typ, Status, Priorität** | Wählen Sie einen oder mehrere Werte aus. Der Statusfilter umfasst benutzerdefinierte Status aus den ausgewählten Projekten oder aus allen Projekten, auf die Sie zugreifen können, wenn keine ausgewählt sind. Ein benutzerdefinierter Status wird mit dem Schlüssel seines Projekts gekennzeichnet. |
 | **Zugewiesen an** | **Aktueller Nutzer** (wer auch immer die Suche durchführt), **Nicht zugewiesen** oder benannte Personen. |
-| **Lösung** | **Ungelöst** (noch offene Arbeit), **Aufgelöst** oder beliebig. |
+| **Lösung** | **Ungelöst** (noch offene Arbeit), **Aufgelöst** oder jede. |
 | **Labels** | Ein oder mehrere Labels; Vorgänge mit einem dieser Labels stimmen überein. |
-| **Mehr** | **Gemeldet von**, **Zuständige Gruppe** (**In meinen Gruppen**, **Keine Gruppe** oder eine Ihrer Gruppen), und Datumsbereiche für **Geschaffen** und **Aktualisiert**. |
+| **Mehr** | **Gemeldet von**, **Zuständige Gruppe** (**In meinen Gruppen**, **Keine Gruppe** oder eine Ihrer Gruppen) und Datumsbereiche für **Geschaffen** und **Aktualisiert**. |
 
-Innerhalb einer Bedingung sind die Werte Alternativen (Status *Offen* **oder** *Wiedereröffnet*). Verschiedene Bedingungen müssen alle übereinstimmen (Status … **und** Zugewiesen an …).
+Innerhalb einer Bedingung sind die Werte Alternativen (Status *Offen* **oder** *Wiedereröffnet*). Verschiedene Bedingungen müssen alle übereinstimmen (Status … **und** Zugewiesener …).
 
-**Sortieren nach** wählt die Reihenfolge: Relevanz (beim Suchen nach Text), aktualisiert, erstellt, Schlüssel, Priorität, Status, Fälligkeitsdatum oder Urgency. Der Button neben ihm wechselt zwischen aufsteigend und absteigend.
+**Sortieren nach** wählt die Reihenfolge: Relevanz (bei Textsuche), aktualisiert, erstellt, Schlüssel, Priorität, Status, Fälligkeitsdatum oder Urgency. Der Button neben ihm wechselt zwischen aufsteigend und absteigend.
 **Klare Bedingungen** entfernt alle Bedingungen.
 
-Die Suchbedingungen sind Teil der Seitenadresse, also können Sie eine Suche bookmarken oder den Link an einen Kollegen senden. Der Kollege sieht die gleiche Suche, eingeschränkt auf die Projekte, auf die er Zugriff hat.
+Die Suchbedingungen sind Teil der Seitenadresse, also können Sie eine Suche bookmarken oder den Link an einen Kollegen senden. Dieser wird die gleiche Suche sehen, begrenzt auf die Projekte, auf die er Zugriff hat.
 
 Sie finden Vorgänge nur in Projekten, die Sie sehen können, und von den [beschränkten Vorgängen](#restricted-issues) nur die, die Sie sehen können.
 
@@ -619,6 +641,25 @@ Sie benötigen die gleichen Genehmigungen wie für die gleiche Änderung auf der
 Projektadministratoren legen die Säulen des Boards unter
 [Projekteinstellungen → Board](#project-settings) fest.
 
+### Custom statuses {#custom-statuses}
+
+Under **Project settings → Board**, choose **Add status** to define a stage such as *In review*
+or *Ready for testing*. Choose it in a column's **Statuses** field and save. You can put it in
+its own column or share a column with other statuses.
+
+The first custom status gives the project its own copy of the shared workflow scheme. Custom
+statuses are unfinished and belong only to this project. They appear in its board settings,
+issue transitions and the [issue search filter](#searching-for-issues). From a Done status,
+reopen the issue before moving it to a custom status.
+
+Removing a column leaves its statuses in the workflow. If you remove a custom status that
+issues still use, choose a remaining unfinished status mapped to a column; those issues are
+reassigned and the change is recorded in their history. To restore the default board, first
+remove the custom statuses and save. The project keeps its own workflow scheme.
+
+When an issue in a custom status [moves to another project](#moving-an-issue-to-another-project),
+it takes the destination workflow's starting status.
+
 ## Gespeicherte Filter {#saved-filters}
 
 Ein **Filter** ist eine gespeicherte Suche.
@@ -639,6 +680,42 @@ Ein **Filter** ist eine gespeicherte Suche.
 
 Ein Filter mit **Zugewiesen an: Aktueller Benutzer** zeigt jedem Person ihre eigenen Vorgänge. Ein gemeinsamer Filter
 wie *Meine offenen Vorgänge* funktioniert daher für alle.
+
+## Exportieren und Drucken {#exporting-and-printing}
+
+BuggyWuggy erstellt Berichte als **PDF** oder **ODT**. Ein PDF ist zum Drucken und Versenden geeignet; ein ODT öffnet sich in LibreOffice, Word und anderen Textverarbeitern, sodass Sie ihn vor dem Drucken bearbeiten können.
+
+| Bericht | Wo | Was er enthält |
+|---|---|---|
+| **Testskript** | *Tests*-Registerkarte eines Projekts → **⋯** neben einem Testfall → **Testskript drucken** | Die Schritte mit leeren Feldern, um *Bestanden* oder *Nicht bestanden* anzukreuzen, Platz für Notizen und Felder für Tester, Datum, Umgebung und Unterschrift. Zum Ausfüllen auf Papier. |
+| **Testbericht** | Ein Testlauf → **Exportieren** | Die Schritte des Laufs mit ihren Ergebnissen, Notizen und wer sie wann gesetzt hat. |
+| **Testübersicht** | Ein Projekt → **Berichte** → **Testübersicht** | Alle Testläufe, optional eines Fix-Verzeichnisses oder eines Prozesses: Gesamtzahlen, das letzte Ergebnis pro Testfall und jeder Lauf. |
+| **Vorgangliste** | **Vorgänge** → **Exportieren** | Die Vorgänge der aktuellen Suche, mit den Spalten, die Sie auswählen. |
+| **Vorgang** | Ein Vorgang → **Exportieren** | Seine Felder, Beschreibung, Unteraufgaben, Links und Anmerkungen, und wenn Sie möchten, seine Historie. |
+| **Zeitbericht** | Ein Projekt → **Berichte** → **Zeitbericht** | Stunden, die in einem Zeitraum gebucht wurden, pro Person, pro Vorgang und pro Tag oder Woche. |
+| **Versionshinweise** | Ein Projekt → **Berichte** → **Versionshinweise** | Die Vorgänge eines Fix-Verzeichnisses, gruppiert nach Typ. |
+
+Jeder Export öffnet ein Dialogfenster mit den Optionen des Berichts und:
+
+- **Format**: PDF oder ODT.
+- **PDF/A zur Archivierung**: ein PDF, das in vielen Jahren immer noch gleich aussieht; nur für
+  PDF.
+
+Ein Bericht enthält nur, was Sie in BuggyWuggy sehen können:
+
+- Beschränkte Vorgänge, die Sie nicht sehen können, werden in jedem Bericht ausgelassen.
+- **Kosten** im Zeitbericht sind nur für Haushaltsverwalter des Projekts sichtbar; für alle anderen
+  ist die Option deaktiviert. Stunden sind für alle sichtbar.
+- **Versionshinweise** lassen standardmäßig beschränkte Vorgänge aus (*Nur Vorgänge, die jeder sehen kann*), sodass
+  Sie sie mit Kunden teilen können.
+
+Jede Seite hat am oberen Rand das Logo und den Namen der Organisation und am unteren Rand, wer den
+Bericht erstellt hat, wann, die Seitenzahl und dass er mit BuggyWuggy erstellt wurde.
+
+Bilder in Beschreibungen und Anmerkungen werden eingefügt, wenn sie Anlagen des Vorgangs sind.
+Sehr große Vorganglisten und Zeitberichte werden abgelehnt; verengen Sie die Suche oder den Zeitraum. Der
+Administrator legt den Namen der Organisation, das Logo und die Papiergröße fest; siehe *Berichte* in der
+[Installationsanleitung](installation.md#reports).
 
 ## Ihr Profil {#your-profile}
 
@@ -764,6 +841,13 @@ Adresse und Version dieser BuggyWuggy, und die Spende Ihrer Organisation.
 
 Die Entwickler können nicht versprechen, innerhalb eines Tages zu reagieren, aber Feedback von Spendern kommt an die Spitze
 ihrer To-Do-Liste. Wenn diese BuggyWuggy noch keine E-Mails senden kann, zeigt die Seite die E-Mail an, um sie mit Ihrem eigenen E-Mail-Programm zu senden.
+
+## Support und Schulung {#support-and-training}
+
+**Hilfe → Support und Schulung** wendet sich an Coderial BV, das kommerzielle Unternehmen hinter BuggyWuggy, um bezahlte Dienstleistungen (Installation, Upgrade, Migration, Konfiguration von BuggyWuggy) oder Schulungen (für Benutzer oder Administratoren, online oder vor Ort) zu beantragen. Jeder Nutzer kann sich daraufhin bewerben, unabhängig davon, ob seine Organisation spendet oder nicht: Spenden und bezahlte Dienstleistungen sind getrennt.
+
+Wählen Sie *Serviceanfrage* oder *Schulungsanfrage*, geben Sie ein Betreff- und eine Nachricht ein (mit
+[Markdown](#formatting-text-with-markdown)); Organisation und Telefonnummer sind optional. Die E-Mail wird an sales@coderial.com gesendet, mit Ihrem Namen, Benutzernamen und E-Mail-Adresse, damit Coderial Sie direkt beantworten kann, sowie die Adresse und Version dieses BuggyWuggys. Wenn dieser BuggyWuggy noch keine E-Mails senden kann, zeigt die Seite die E-Mail an, um sie mit Ihrem eigenen E-Mail-Programm zu senden.
 
 ## Nicht verfügbar noch {#not-available-yet}
 

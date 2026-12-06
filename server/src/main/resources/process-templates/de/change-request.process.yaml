@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Änderungsantrag
+description: |
+  Eine Änderung an einem System oder Arbeitsweisen: wird bewertet und genehmigt, bevor sie durchgeführt wird.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Auswirkungen bewerten
+    description: Was sich ändert, für wen, die Risiken, die Kosten und wie man zurückkehren kann.
+    assignee: { role: Developers }
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Änderung genehmigen
+    assignee: { role: Process owners }
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Änderung durchführen
+    assignee: { role: Developers }
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Ergebnis überprüfen
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

@@ -157,7 +157,8 @@ version with every commit on the branches above; `scripts/setup-git.sh` switches
 ## Releasing
 
 A release is a commit on `main` (or on a maintenance branch) that passed `scripts/ci-local.sh`,
-with an annotated tag. A plan reaches `main` like this:
+with an annotated tag. Not every merge is a release: the maintainers decide which commit gets a
+tag. A plan reaches `main` like this:
 
 1. When `main` has moved on since the plan branch was made, merge it into the plan branch
    first (`git switch plan/<topic>`, `git merge main`) and solve the conflicts there; the
@@ -172,16 +173,18 @@ with an annotated tag. A plan reaches `main` like this:
 4. Merge into `main` without further changes: `git switch main`, then
    `git merge --no-ff plan/<topic>`. The merge has exactly the content that passed, so it needs
    no run of its own, and it keeps the version of step 2.
-5. Push, and tag the release. The pre-push hook checks the branch and the tag:
+5. Push: `git push origin main`. A push of `main` to Forgejo also installs the build on the
+   test server (job `deploy-test` in `.forgejo/workflows/ci.yml`).
+6. Tag only when the maintainers decide that this commit is a release, usually after testing it
+   on the test server. A version tag publishes a GitHub release and a container image
+   (`.github/workflows/release.yml`). Nothing makes a tag automatically, and a plain `git push`
+   takes no tags along. The pre-push hook checks the tag too:
 
 ```sh
 V=$(sed -n '/<artifactId>buggywuggy-parent<\/artifactId>/{n;s#.*<version>\([^<]*\)</version>.*#\1#p;q;}' pom.xml)
 git tag -a "v$V" -m "BuggyWuggy $V"
-git push origin main "v$V"
+git push origin "v$V"
 ```
-
-A push of `main` to Forgejo also installs the build on the test server (job `deploy-test` in
-`.forgejo/workflows/ci.yml`).
 
 ### A new major release
 
@@ -195,7 +198,7 @@ of `develop/<major>`. To release it:
 3. Fast-forward `main` to `develop/<major>` (`git merge --ff-only develop/<major>`). All commits
    of the major release then appear on `main` as they were made, with their own versions, and
    no version conflict needs to be solved.
-4. Tag and push as above. `develop/<major>` is then no longer used.
+4. Push and tag as above. `develop/<major>` is then no longer used.
 
 ## Patches for an older release
 

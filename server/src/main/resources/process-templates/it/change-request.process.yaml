@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Richiesta di modifica
+description: |
+  Una modifica a un sistema o a un modo di lavorare: valutata e approvata prima di essere eseguita.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Valuta l'impatto
+    description: Quali modifiche, per chi, i rischi, i costi e come tornare indietro.
+    assignee: { role: Developers }
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Approva la modifica
+    assignee: { role: Process owners }
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Esegui la modifica
+    assignee: { role: Developers }
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Verifica il risultato
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

@@ -1290,10 +1290,11 @@
   },
   "donate": {
     "title": "Support BuggyWuggy's continued development",
-    "intro": "BuggyWuggy is free and open-source software. Organisations can help sustain its development and maintenance through an optional annual contribution.",
+    "intro": "BuggyWuggy is open source software. Organisations can help sustain its development and maintenance through an optional annual contribution.",
+    "disappears": "This message disappears on installations where a donation is registered.",
     "moreInfo": "Click here for more information.",
     "lessInfo": "Hide this information.",
-    "freedom": "BuggyWuggy is free software. Free as in freedom, not as in free of charge: you may use, study, change and share it under the GNU Affero General Public License. That freedom does not mean that making it costs nothing.",
+    "freedom": "BuggyWuggy is open source software: you may use, study, change and share it under the GNU Affero General Public License. That freedom does not mean that making it costs nothing.",
     "people": "Real people work on BuggyWuggy. They write and review the code, fix bugs, answer questions and keep it secure and up to date, often in their own time.",
     "continuity": "Your donation keeps the project going and makes new features possible.",
     "request": "Make a donation",
@@ -1317,7 +1318,7 @@
     }
   },
   "license": {
-    "why": "Free software is about freedom, not price",
+    "why": "Open source is about freedom, not price",
     "whyText": "Developing and supporting BuggyWuggy takes time. If your organisation uses it, please support the project with an annual donation: it keeps BuggyWuggy maintained, and the login page shows this installation as an active supporter while the donation code is valid.",
     "thanks": "Thank you for supporting BuggyWuggy!",
     "validUntil": "The donation code is valid until {{date}}.",
@@ -1351,7 +1352,7 @@
       "submit": "Activate"
     },
     "unlicensed": "This BuggyWuggy installation does not support the project yet",
-    "unlicensedText": "Free software is about freedom, not price: developing and supporting BuggyWuggy takes time. Please support the project with an annual donation.",
+    "unlicensedText": "Open source is about freedom, not price: developing and supporting BuggyWuggy takes time. Please support the project with an annual donation.",
     "expired": "The support of this BuggyWuggy installation has expired",
     "expiredText": "Renew your annual contribution to continue supporting BuggyWuggy development.",
     "donate": "Make a donation",
@@ -1434,7 +1435,7 @@
     "more": "Send more feedback",
     "blocked": {
       "title": "Feedback is for supporters",
-      "none": "Sending feedback directly to the developers is a thank-you to organisations that support BuggyWuggy with an annual donation. Your organisation does not donate yet, so the form is disabled. BuggyWuggy is free software, made by people who could also spend their time otherwise: donations make it possible to work on the wishes of those who support it.",
+      "none": "Sending feedback directly to the developers is a thank-you to organisations that support BuggyWuggy with an annual donation. Your organisation does not donate yet, so the form is disabled. BuggyWuggy is open source software, made by people who could also spend their time otherwise: donations make it possible to work on the wishes of those who support it.",
       "expired": "Sending feedback directly to the developers is a thank-you to organisations that support BuggyWuggy with an annual donation. The donation of your organisation has expired, so the form is disabled until it is renewed.",
       "codeMissing": "Your organisation supports BuggyWuggy, but its donation code was entered before BuggyWuggy kept it, and the code proves where the feedback comes from. An administrator only needs to enter the same code once more.",
       "demo": "The shared demo account cannot send feedback.",
@@ -1483,7 +1484,7 @@
   },
   "about": {
     "tagline": "Open source, self-hosted issue tracker",
-    "license": "BuggyWuggy is free software under the GNU Affero General Public License, version 3 or later:",
+    "license": "BuggyWuggy is open source software under the GNU Affero General Public License, version 3 or later:",
     "licenseLink": "read the license",
     "source": "Source code:",
     "askAdmin": "Your administrator can request a donation quotation under Administration → Donation."

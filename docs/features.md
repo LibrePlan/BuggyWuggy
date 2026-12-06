@@ -25,8 +25,8 @@
 - **E-mail to issue:** mailboxes (IMAP) per project turn incoming mail into issues, with attachments. Spam, auto-replies and mail loops are filtered out.
 - **Replies by e-mail:** comments can be internal or sent to the external reporter by mail; their answer comes back as a threaded comment and reopens a resolved issue.
 - **Split an answer** into a new issue (copy or move), linked to where it came from.
-- **Editable mail templates** with a preview and test mail. Templates are included in English and Dutch, and each user receives mail in their own language.
-- **English and Dutch** throughout: web interface, server messages and mails follow the user's profile language, else the browser's. New languages are added as translation files.
+- **Editable mail templates** with a preview and test mail. Templates are included in all eight languages, and each user receives mail in their own language.
+- **Eight languages** throughout: English, Dutch, German, French, Spanish, Italian, Portuguese and Ukrainian. The web interface, server messages, mails, process templates and help guides follow the user's profile language, else the browser's. New languages are added as translation files.
 
 ## Search and planning
 

@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Lâcher
+description: |
+  De la gelée de code à l'annonce d'une nouvelle version. Mettez le numéro de version dans le résumé.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Gel de code et branche de mise en production
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Tester le candidat de mise en production
+    description: Les tests de régression et les nouvelles fonctionnalités, sur l'environnement de test.
+    assignee: { role: Testers }
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Écrire les notes de mise en production
+    assignee: { role: Developers }
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Approuver la mise en production
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Déployer en production
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Annoncer la mise en production
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

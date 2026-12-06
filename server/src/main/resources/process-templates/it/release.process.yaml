@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Rilascio
+description: |
+  Da blocco del codice all'annuncio di una nuova versione. Inserisci il numero della versione nel sommario.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Blocco del codice e ramo di rilascio
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Testa la versione candidata al rilascio
+    description: I test di regressione e le nuove funzionalità, nell'ambiente di test.
+    assignee: { role: Testers }
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Scrivi le note del rilascio
+    assignee: { role: Developers }
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Approva il rilascio
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Distribuisci in produzione
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Annuncia il rilascio
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

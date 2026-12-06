@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guida all'uso di BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy è un tracker di problemi: un posto dove un team registra, discute e segue i bug,
@@ -29,12 +29,13 @@ le attività e altri lavori. Se hai usato Jira, gran parte di esso ti sembrerà 
 18. [Cercare segnalazioni](#searching-for-issues)
 19. [Il consiglio](#the-board)
 20. [Filtri salvati](#saved-filters)
-21. [Il tuo profilo](#your-profile)
-22. [Notifiche via e-mail](#e-mail-notifications)
-23. [Impostazioni del progetto](#project-settings)
-24. [Permessi: perché non posso…?](#permissions-why-cant-i)
-25. [Inviare feedback ai sviluppatori](#sending-feedback-to-the-developers)
-26. [Non disponibile ancora](#not-available-yet)
+21. [Esportare e stampare](#exporting-and-printing)
+22. [Il tuo profilo](#your-profile)
+23. [Notifiche e-mail](#e-mail-notifications)
+24. [Impostazioni del progetto](#project-settings)
+25. [Permessi: perché non posso…?](#permissions-why-cant-i)
+26. [Inviare feedback ai sviluppatori](#sending-feedback-to-the-developers)
+27. [Non disponibile ancora](#not-available-yet)
 
 ## Concetti {#concepts}
 
@@ -80,15 +81,18 @@ La barra in alto di ogni pagina contiene:
 - **BuggyWuggy** (il logo): torna alla pagina principale.
 - **Progetti**: tutti i progetti che puoi vedere.
 - **Segnalazioni**: la pagina di ricerca, aperta con le segnalazioni assegnate a te che non sono ancora risolte.
-- **La casella di ricerca**: digita una chiave di segnalazione come `BUG-12` e premi Invio per aprire immediatamente quella segnalazione. Digita qualsiasi altra cosa per cercarla.
+- **La casella di ricerca**: digita una chiave di segnalazione come `BUG-12` e premi Invio per aprire subito quella segnalazione.
+  Digita qualsiasi altra cosa per cercarla.
 - **Amministrazione**: solo per gli amministratori di BuggyWuggy; vedi la
   [Guida all'installazione](installation.md#administration).
 - **Aiuto**: questa guida per l'utente, la guida per gli amministratori (per gli amministratori), la licenza di
-  BuggyWuggy (GNU AGPL) e **BuggyWuggy**: la versione, dove ottenere il codice sorgente e se questa installazione supporta il progetto, e
-  [**Invia feedback**](#sending-feedback-to-the-developers). Ogni voce si apre in una nuova scheda. La
-  casella di ricerca in alto (premi **/** per saltare a essa) elenca le sezioni che
+  BuggyWuggy (GNU AGPL) e **BuggyWuggy**: la versione, dove ottenere il codice sorgente,
+  e se questa installazione supporta il progetto, e
+  [**Invia feedback**](#sending-feedback-to-the-developers) e
+  [**Supporto e formazione**](#support-and-training). Ogni link si apre in una nuova scheda. Il
+  campo di ricerca in alto (premi **/** per saltare a esso) elenca le sezioni che
   contengono tutte le parole che digiti e segna ogni occorrenza nel testo; **Invio**
-  e **Maiuscola+Invio** vanno alla successiva e precedente.
+  e **Maiuscola+Invio** vanno alla prossima e alla precedente.
 - **Il tuo nome**: il menu con **Profilo** e **Esci**.
 
 Ogni segnalazione e ogni ricerca ha il proprio indirizzo (URL). Puoi segnalarlo o inviarlo a
@@ -124,14 +128,15 @@ Scegli **Crea segnalazione** su una pagina del progetto. Compila i seguenti camp
 
 | Campo | |
 |---|---|
-| **Tipo** | Obbligatorio. È selezionata per default la voce "Task". |
-| **Sintesi** | Obbligatorio. Una riga che descrive di cosa tratta la segnalazione. |
-| **Descrizione** | Dettagli: passaggi per riprodurre il problema, comportamento previsto e reale, contesto. |
+| **Tipo** | Obbligatorio. È selezionata per default la voce Task. |
+| **Epic** | Per una storia, funzione, task o bug: l'epic a cui appartiene. Opzionale; può essere impostata anche in un secondo momento ([Cambiare il tipo o il padre](#changing-the-type-or-parent)). |
+| **Sommario** | Obbligatorio. Una riga che descrive di cosa tratta la segnalazione. |
+| **Descrizione** | Dettagli: passaggi per riprodurre il problema, comportamento atteso e reale, contesto. |
 | **Priorità** | Media, a meno che non si scelga diversamente. |
-| **Assegnata a** | Visualizzata solo se è possibile assegnare le segnalazioni. Lasciare vuoto per non assegnare la segnalazione. |
-| **Etichette** | Parole libere senza spazi. Premi Invio, spazio o virgola dopo ogni etichetta. |
-| **Componenti**, **Risolvi le versioni** | Visualizzate solo se il progetto le ha. |
-| **Data di scadenza** | Opzionale. | 
+| **Assegnata a** | Visualizzato solo se è possibile assegnare le segnalazioni. Lasciare vuoto per non assegnare la segnalazione. |
+| **Etichette** | Parole libere senza spazi. Premere Invio, spazio o virgola dopo ogni etichetta. |
+| **Componenti**, **Fix versions** | Visualizzati solo se il progetto li ha. |
+| **Data di scadenza** | Opzionale. |
 
 Scegli **Crea**. La nuova segnalazione si apre con lo stato **Aperta**. Tu e l'autore della segnalazione la seguite automaticamente.
 
@@ -219,33 +224,27 @@ Quando risolvi o chiudi una segnalazione, BuggyWuggy ti chiede la **risoluzione*
 preselezionato). Quando una segnalazione viene riaperta, la sua risoluzione viene cancellata, quindi viene considerata come non risolta
 nuovamente. Le segnalazioni risolte vengono visualizzate con la loro chiave barrata nelle liste delle segnalazioni.
 
-### Muovere una segnalazione in un altro progetto {#moving-an-issue-to-another-project}
+### Spostare una segnalazione in un altro progetto {#moving-an-issue-to-another-project}
 
 Scegli **Muovetevi!** per spostare una segnalazione in un altro progetto, ad esempio quando è stata segnalata nel posto sbagliato. Scegli il progetto; la finestra di dialogo mostra cosa cambia durante lo spostamento, e **Muovetevi!** sposta la segnalazione.
 
-- La segnalazione riceve una **nuova chiave** nel nuovo progetto (`BUG-12` diventa, ad esempio, `SUP-48`). Mantiene
-  le sue osservazioni, allegati, storia, collegamenti, osservatori, autore della segnalazione, stato e priorità.
+- La segnalazione riceve una **nuova chiave** nel progetto diverso (`BUG-12` diventa, ad esempio, `SUP-48`). Mantiene
+  le sue osservazioni, allegati, cronologia, collegamenti, osservatori, autore della segnalazione e priorità. Gli stati condivisi rimangono gli stessi. Uno [stato personalizzato](#custom-statuses) appartiene al progetto di origine, quindi la segnalazione assume lo stato iniziale del flusso di lavoro del progetto di destinazione (normalmente *Aperta*). La finestra di dialogo mostra un'anteprima del cambiamento, e la cronologia della segnalazione lo registra.
 - Nel vecchio posto rimane una **segnalazione chiusa con la vecchia chiave**, lo stesso sommario e risoluzione
-  *Spostata*. Ha un commento *Spostata a SUP-48.*, un collegamento *spostata a*, e un avviso in alto, così
-  i vecchi collegamenti e segnalibri continuano a puntare alla segnalazione. Questa segnalazione è chiusa per sempre: non può essere
-  riaperta o spostata di nuovo. *Spostata* non è offerta come risoluzione quando risolvi tu stesso una segnalazione.
-- **Componenti e versioni** vengono mantenuti quando l'altro progetto ne ha uno con lo stesso nome;
-  altrimenti vengono rimossi. L'**assegnata a** viene mantenuta quando possono essere assegnate segnalazioni nell'altro progetto;
-  altrimenti la segnalazione diventa non assegnata. Una segnalazione in un **epico** lascia l'epico.
+  *Spostata*. Ha un commento *Spostata a SUP-48.*, un collegamento *spostata a*, e un avviso in alto, in modo che i vecchi collegamenti e i segnalibri continuino a puntare alla segnalazione. Questa segnalazione è chiusa per sempre: non può essere riaperta né spostata di nuovo. *Spostata* non è offerta come risoluzione quando risolvi una segnalazione da solo.
+- **Componenti e versioni** vengono mantenuti quando l'altro progetto ha uno con lo stesso nome;
+  altrimenti vengono rimossi. L'**assegnata a** viene mantenuta quando è possibile assegnare segnalazioni nell'altro progetto; altrimenti la segnalazione diventa non assegnata. Una segnalazione in un **epico** lascia l'epico.
 - Gli osservatori della segnalazione ricevono una notifica dello spostamento.
-- Per una segnalazione che è arrivata **per e-mail**, le risposte per e-mail ora passano attraverso la casella di posta del nuovo progetto; quando quel progetto non ha una casella di posta, continuano a passare attraverso quella vecchia. Le risposte alle e-mail più vecchie, con la vecchia chiave nel loro oggetto, continuano ad arrivare alla segnalazione. La finestra di dialogo dice quale
-  casella di posta viene utilizzata.
+- Per una segnalazione che è arrivata **per e-mail**, le risposte per e-mail vanno ora nella casella di posta del nuovo progetto; quando quel progetto non ha una casella di posta, continuano a passare attraverso la vecchia. Le risposte alle e-mail più vecchie, con la vecchia chiave nel loro oggetto, continuano ad arrivare alla segnalazione. La finestra di dialogo dice quale casella di posta viene utilizzata.
 
-Non ogni segnalazione può essere spostata. Il pulsante **Muovetevi!** è allora disattivato; punta sul **?** accanto
-a esso per vedere il motivo, o clicca su di esso per venire qui:
+Non ogni segnalazione può essere spostata. Il pulsante **Muovetevi!** è allora disattivato; punta sul **?** accanto a esso per vedere il motivo, o clicca su di esso per venire qui:
 
-- Una segnalazione che è già stata **spostata** (la segnalazione chiusa con la vecchia chiave) non può essere spostata.
-- **Epici** non possono essere spostati, né **sottotitoli**, né segnalazioni che **hanno sottotitoli**: un genitore e
-  i suoi figli sono sempre nello stesso progetto.
+- Una segnalazione che è già **stata spostata** (la segnalazione chiusa con la vecchia chiave) non può essere spostata.
+- **Epici** non possono essere spostati, né **sottotitoli**, né segnalazioni che **hanno sottotitoli**: un padre e i suoi figli sono sempre nello stesso progetto.
 - Devi avere il diritto di **eliminare segnalazioni** nel progetto in cui si trova la segnalazione (di default
   *Amministratori* del progetto), e di **creare segnalazioni** nel progetto in cui va. Solo
   tali progetti vengono offerti.
-- Le segnalazioni in un progetto **archiviato** non possono essere spostate, e i progetti archiviati non vengono offerti.
+- Le segnalazioni in un **progetto archiviato** non possono essere spostate, e i progetti archiviati non vengono offerti.
 
 ### Eliminazione {#deleting}
 
@@ -268,8 +267,29 @@ Epic                  – a large piece of work
 - Su una **segnalazione standard**, scegli **Crea una sottoattività** per suddividere il lavoro in passaggi.
 - Su un'**epica**, scegli **Aggiungi una segnalazione all’epic** per creare una storia, una funzione, un compito o un bug all'interno di essa.
 
-I figli vengono elencati sulla pagina del genitore con il loro stato, e il genitore viene visualizzato
+I figli vengono elencati sulla pagina del genitore con lo stato, e il genitore viene visualizzato
 nei breadcrumb di ciascun figlio.
+
+Quando crei una storia, una funzione, un compito o un bug con **Crea segnalazione**, puoi scegliere subito la sua
+**Epic**.
+
+### Modificare il tipo o il padre {#changing-the-type-or-parent}
+
+Una segnalazione che dovrebbe essere un sottotitolo, o che dovrebbe appartenere a un'epica, può essere corretta in seguito. Seleziona **Tipo o padre** sulla segnalazione (o la penna accanto al suo tipo, o l'icona dell'albero accanto alla sua scheda sul consiglio). Il dialogo mostra il **Tipo**, e sotto di esso il campo che corrisponde al tipo:
+
+- **Epica** per una storia, funzione, compito o bug: l'epica a cui appartiene, o vuoto se non ce n'è;
+- **Segnalazione padre** per un sottotitolo: la storia, funzione, compito o bug di cui è un passo;
+- niente per un'epica, che non ha padre.
+
+Entrambi i campi suggeriscono solo segnalazioni dello stesso progetto che corrispondono. Un compito diventa un sottotitolo scegliendo *Sottotitolo* e il padre in un'unica operazione; un sottotitolo diventa un compito scegliendo *Compito* (e un'epica, se si vuole). Sotto i campi, il dialogo dice cosa cambierà. Entrambi i cambi appaiono nella cronologia della segnalazione.
+
+Alcuni tipi non possono essere scelti; vengono visualizzati in grigio con la ragione:
+
+- una segnalazione con sottotitoli (o un'epica con segnalazioni) mantiene il suo livello finché non li elimina;
+- un'esecuzione del test rimane un'esecuzione del test, un processo rimane un processo, e nessun'altra segnalazione diventa una di queste; un passo di un processo rimane un sottotitolo del processo;
+- un tipo il cui flusso di lavoro non include lo stato corrente della segnalazione.
+
+Su un'epica, **Aggiungi una segnalazione esistente** inserisce una storia, funzione, compito o bug del progetto nell'epica; se si trova in un'altra epica, il dialogo lo indica prima del trasferimento. Modificare il tipo o il padre richiede il permesso *Modifica segnalazioni*.
 
 ## Osservazioni {#comments}
 
@@ -553,28 +573,24 @@ progetto, cambiare il loro tipo, o uscire dal processo.
 
 ### Esportazione e importazione {#export-and-import}
 
-Una definizione di processo può essere scritta in un file e letta nuovamente, per modificarla in un editor di testo, conservarla nel controllo delle versioni o utilizzarla in un altro progetto o installazione. Il file è YAML e non contiene ID dei record: i passi si riferiscono l'uno all'altro tramite la **chiave**, le persone e i gruppi tramite il nome utente e il nome del gruppo, i casi di prova tramite il nome.
+Una definizione di processo può essere scritta in un file e letta nuovamente, per modificarla in un editor di testo, conservarla nel controllo delle versioni o utilizzarla in un altro progetto o installazione. Il file è in YAML e non contiene ID dei record: i passaggi si riferiscono l'uno all'altro tramite la **chiave**, le persone e i gruppi tramite il nome utente e il nome del gruppo, i casi di prova tramite il nome.
 
-Ogni passo ha una **chiave**, mostrata accanto al suo sommario nell'editor: lettere minuscole, cifre e `-`, al massimo 50 caratteri, unica all'interno della definizione. Lasciala vuota e BuggyWuggy ne crea una dal sommario (*Prepara il laptop* diventa `prepare-the-laptop`; un secondo
-`prepare-the-laptop-2`). La chiave rimane invariata anche se il sommario cambia, così l'importazione sa che un passo è stato modificato piuttosto che sostituito.
+Ogni passaggio ha una **chiave**, visualizzata accanto al suo sommario nell'editor: lettere minuscole, cifre e `-`, al massimo 50 caratteri, unica all'interno della definizione. Lasciala vuota e BuggyWuggy ne crea una dal sommario (*Prepara il laptop* diventa `prepare-the-laptop`; un secondo
+`prepare-the-laptop-2`). La chiave rimane invariata anche se il sommario cambia, così l'importazione sa che un passaggio è stato modificato piuttosto che sostituito.
 
 Nel menu **⋯** di una definizione:
 
-- **Esportazione come YAML** scarica `<name>.process.yaml` (persone con *Creatore di processo* nel
+- **Esporta come YAML** scarica `<name>.process.yaml` (persone con *Creatore di processo* nel
   progetto, anche in un progetto archiviato);
-- **Importa su questo...** sostituisce i passi, la descrizione e l'auto-risoluzione di questa definizione con
+- **Importa su questo...** sostituisce i passaggi, la descrizione e l'auto-risoluzione di questa definizione con
   un file; il nome rimane;
-- **Salva come modello** aggiunge la definizione alla [libreria](#process-templates) (solo per gli amministratori).
+- **Salva come modello** aggiunge la definizione alla [libreria](#process-templates) (solo gli amministratori).
 
 **Importa...** accanto a **Nuovo processo** crea una nuova definizione da un file. Nella finestra di importazione,
-scegli un file o incolla il YAML e fai clic su **Verifica**. Niente cambia ancora: la finestra elenca ogni
-problema con la sua riga nel file, o cosa farebbe l'importazione: passi aggiunti, rimossi e modificati
-(con i campi che cambiano) e quanti processi in esecuzione ci sono; questi mantengono i propri
-passi. **Importa** (o **Sostituisci**) diventa disponibile solo dopo una verifica riuscita.
+scegli un file o incolla il YAML e fai clic su **Verifica**. Niente cambia ancora: la finestra elenca ogni problema con la sua riga nel file, o cosa farebbe l'importazione: passaggi aggiunti, rimossi e modificati (con i campi che cambiano) e quanti processi in esecuzione ci sono; questi mantengono i propri passaggi. **Importa** (o **Sostituisci**) diventa disponibile solo dopo una verifica riuscita.
 
 Un file da un'altra installazione spesso nomina persone, gruppi, ruoli o casi di prova che non esistono qui, e allora l'importazione viene rifiutata. Segna **Chiedi utenti, gruppi e ruoli mancanti all'inizio** per
-trasformare quei passi in *scelti all'inizio* invece; un caso di prova mancante viene omesso nel
-suo passo. La verifica elenca quali passi questo influisce.
+trasformare quei passaggi in *scelti all'inizio* invece; un caso di prova mancante viene allora omesso nel suo passaggio. La verifica elenca quali passaggi questo influisce.
 
 Il file:
 
@@ -610,15 +626,15 @@ steps:
 | Campo | |
 |---|---|
 | `format`, `version` | Sempre `buggywuggy-process` e `1`. |
-| `name`, `description`, `autoResolve` | Come nell'editor. `name` è utilizzato solo per una nuova definizione e deve essere libero nel progetto. |
-| `steps` | 1 a 100 passi, nell'ordine dell'editor. |
+| `name`, `description`, `autoResolve` | Come nell'editor. `name` viene utilizzato solo per una nuova definizione e non deve essere ancora in uso nel progetto. |
+| `steps` | 1 a 100 passaggi, nell'ordine dell'editor. |
 | `key` | Opzionale; creato dal sommario quando non è presente. |
-| `summary`, `description` | Obbligatori e opzionali, Markdown. |
+| `summary`, `description` | Obbligatori e opzionali, in formato Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` o `chosen-at-start`. |
-| `after` | Le chiavi dei passi per cui attende; `[]` o omesso: inizia subito. |
+| `after` | Le chiavi dei passaggi per cui attende; `[]` o lasciato vuoto: inizia subito. |
 | `duration` | Opzionale: `<n>h` o `<n>d`; un giorno è 24 ore di tempo calendario. |
 | `test` | Opzionale: il nome di un caso di prova del progetto. |
-| `hidden` | `true` per un passo nascosto; predefinito `false`. |
+| `hidden` | `true` per un passaggio nascosto; predefinito `false`. |
 
 Un campo sconosciuto (un errore di battitura come `afer`) è un problema, non viene ignorato. Per sicurezza BuggyWuggy rifiuta i file più grandi di 1 MB, con più di un documento, YAML anchor e alias, e tag come
 `!!java…`.
@@ -636,22 +652,22 @@ ha ancora è richiesto all'inizio. *Nuovo dipendente* e *Dipendente che lascia* 
 Gli amministratori gestiscono la libreria in **Amministrazione → Modelli di processo**; vedi la
 [Guida all'installazione](installation.md#process-templates).
 
-## Ricerca di segnalazioni {#searching-for-issues}
+## Ricerca delle segnalazioni {#searching-for-issues}
 
 Apri **Segnalazioni** nella barra superiore. La pagina mostra un elenco di segnalazioni e, sopra, le condizioni di ricerca. Ogni segnalazione mostra la *urgenza* di TaskWarrior (vedi [TaskWarrior urgency](taskwarrior.md)). Ogni modifica viene applicata immediatamente.
 
 | Condizione | |
 |---|---|
 | **Testo** | Parole da cercare nel sommario, nella descrizione e nelle osservazioni. Ogni parola deve apparire; le parole corrispondono anche all'inizio di una parola più lunga (`migr` trova *migration*). Una chiave di segnalazione come `BUG-12` trova quella segnalazione. |
-| **Progetto, Tipo, Stato, Priorità** | Scegli uno o più valori. |
+| **Progetto, Tipo, Stato, Priorità** | Scegli uno o più valori. Il filtro stato include gli stati personalizzati dei progetti selezionati, o da tutti i progetti a cui puoi accedere se non ne sono selezionati. Uno stato personalizzato è contrassegnato con la chiave del progetto. |
 | **Assegnata a** | **L'utente corrente** (chiunque utilizzi la ricerca), **Non assegnata**, o persone nominate. |
 | **Risoluzione** | **Irrisolto** (lavoro ancora aperto), **Risolta**, o qualsiasi. |
 | **Etichette** | Una o più etichette; le segnalazioni con qualsiasi di esse corrispondono. |
 | **Altro** | **Autore della segnalazione**, **Gruppo assegnato** (**Nei miei gruppi**, **Nessun gruppo** o uno dei tuoi gruppi), e intervalli di data per **Creato** e **Aggiornato**. |
 
-All'interno di una condizione, i valori sono alternative (stato *Aperto* **o** *Riaperto*). Diverse condizioni devono corrispondere tutte (stato … **e** assegnata a …).
+All'interno di una singola condizione, i valori sono alternative (stato *Aperto* **o** *Riaperto*). Diverse condizioni devono corrispondere tutte (stato … **e** assegnata a …).
 
-**Ordina per** sceglie l'ordine: rilevanza (quando si cerca un testo), aggiornato, creato, chiave, priorità, stato, data di scadenza o urgenza. Il pulsante accanto a esso passa tra crescente e decrescente.
+**Ordina per** sceglie l'ordine: rilevanza (quando si cerca del testo), aggiornato, creato, chiave, priorità, stato, data di scadenza o urgenza. Il pulsante accanto a esso passa tra crescente e decrescente.
 **Condizioni chiare** rimuove tutte le condizioni.
 
 Le condizioni di ricerca fanno parte dell'indirizzo della pagina, quindi puoi segnare un bookmark di una ricerca o inviare il suo link a un collega. Vedranno la stessa ricerca, limitata ai progetti a cui hanno accesso.
@@ -682,6 +698,22 @@ Hai bisogno degli stessi permessi per lo stesso cambiamento sulla pagina della s
 Gli amministratori del progetto impostano le colonne del consiglio sotto
 [Impostazioni del progetto → Consiglio](#project-settings).
 
+### Stati personalizzati {#custom-statuses}
+
+Sotto **Impostazioni del progetto → Consiglio**, scegli **Aggiungi stato** per definire una fase come *In revisione*
+o *Pronta per i test*. Sceglielo nel campo **Stati** di una colonna e salva. Puoi metterlo in
+una sua colonna o condividere una colonna con altri stati.
+
+Il primo stato personalizzato dà al progetto la sua copia del piano di lavoro condiviso. Gli stati personalizzati sono incompleti e appartengono solo a questo progetto. Appaiono nelle impostazioni del consiglio, nelle transizioni delle segnalazioni e nel [filtro di ricerca delle segnalazioni](#searching-for-issues). Da uno stato Done, riapri la segnalazione prima di spostarla a uno stato personalizzato.
+
+Rimuovere una colonna lascia gli stati nel flusso di lavoro. Se rimuovi uno stato personalizzato che
+le segnalazioni ancora utilizzano, scegli uno stato incompleto rimanente mappato a una colonna; quelle segnalazioni vengono
+reassegnate e il cambiamento viene registrato nella loro cronologia. Per ripristinare il consiglio predefinito, prima
+rimuovi gli stati personalizzati e salva. Il progetto mantiene il proprio schema del piano di lavoro.
+
+Quando una segnalazione in uno stato personalizzato [si sposta in un altro progetto](#moving-an-issue-to-another-project),
+assume lo stato iniziale del piano di lavoro della destinazione.
+
 ## Filtri salvati {#saved-filters}
 
 Un **filtro** è una ricerca salvata.
@@ -699,6 +731,40 @@ Un **filtro** è una ricerca salvata.
 - **Rinomina, condividi o elimina** il tuo filtro con il menu **⋯** accanto al titolo.
 
 Un filtro con **Assegnata a: Utente corrente** mostra a ciascuna persona le proprie segnalazioni. Un filtro condiviso come *Le mie segnalazioni aperte* funziona quindi per tutti.
+
+## Esportazione e stampa {#exporting-and-printing}
+
+BuggyWuggy genera report in **PDF** o **ODT**. Un PDF è adatto per la stampa e l'invio; un ODT si apre in LibreOffice, Word e altri programmi per la gestione di testi, quindi puoi modificarlo prima di stamparlo.
+
+| Report | Dove | Cosa contiene |
+|---|---|---|
+| **Script di test** | scheda *Tests* di un progetto → **⋯** accanto a un caso di prova → **Print test script** | I passi con caselle vuote da contrassegnare come *Passed* o *Failed*, spazio per le note, e campi per il tester, data, ambiente e firma. Da compilare su carta. |
+| **Report di test** | un'esecuzione del test → **Export** | I passi dell'esecuzione con i loro risultati, le note e chi li ha impostati quando. |
+| **Panoramica dei test** | un progetto → **Reports** → **Test overview** | Tutte le esecuzioni dei test, opzionalmente di una versione di correzione o di un processo: totali, l'ultimo risultato per ogni caso di test e ogni esecuzione. |
+| **Elenco segnalazioni** | **Issues** → **Export** | Le segnalazioni del risultato della ricerca corrente, con le colonne che hai scelto. |
+| **Segnalazione** | una segnalazione → **Export** | I suoi campi, descrizione, sottotitoli, collegamenti e osservazioni, e se lo desideri la sua cronologia. |
+| **Report delle ore** | un progetto → **Reports** → **Time report** | Ore registrate in un periodo, per persona, per segnalazione e per giorno o settimana. |
+| **Note di rilascio** | un progetto → **Reports** → **Release notes** | Le segnalazioni di una versione di correzione, raggruppate per tipo. |
+
+Ogni esportazione apre una finestra di dialogo con le opzioni del report e:
+
+- **Formato**: PDF o ODT.
+- **PDF/A per l'archiviazione**: un PDF che mostrerà sempre lo stesso aspetto anche tra molti anni; disponibile solo per
+  PDF.
+
+Un report contiene solo ciò che puoi vedere in BuggyWuggy:
+
+- Le segnalazioni **accesso limitato** che non puoi vedere vengono escluse da ogni report.
+- **Costi** nel report delle ore sono visibili solo per i **Direttori di bilancio** del progetto; per tutti gli altri
+  l'opzione è disabilitata. Le ore sono visibili a tutti.
+- **Note di rilascio** escludono di default le segnalazioni accesso limitato (*Solo le segnalazioni visibili a tutti*), quindi
+  puoi condividerle con i clienti.
+
+Ogni pagina ha il logo e il nome dell'organizzazione in alto, e in basso chi ha creato il report quando, il numero della pagina e che è stato creato con BuggyWuggy.
+
+Le immagini nelle descrizioni e nelle osservazioni vengono incluse quando sono allegati della segnalazione.
+Elenco segnalazioni e report delle ore molto grandi vengono rifiutati; restringi la ricerca o il periodo. L'amministratore imposta il nome dell'organizzazione, il logo e la dimensione del foglio; vedi *Reports* in
+[Guida all'installazione](installation.md#reports).
 
 ## Il tuo profilo {#your-profile}
 
@@ -828,6 +894,12 @@ il tuo nome, nome utente e indirizzo e-mail, in modo che gli sviluppatori possan
 
 Gli sviluppatori non possono garantire di agire entro un giorno, ma il feedback dei donatori va in cima
 alla loro lista di cose da fare. Quando questa BuggyWuggy non può ancora inviare e-mail, la pagina mostra la mail, per inviarla con il tuo programma di posta.
+
+## Supporto e formazione {#support-and-training}
+
+**Aiuto → Supporto e formazione** richiede servizi a pagamento a Coderial BV, l'azienda commerciale dietro BuggyWuggy (installazione, aggiornamento, migrazione, configurazione di BuggyWuggy) o formazione (per gli utenti o gli amministratori, online o in loco). È accessibile a ogni utente, indipendentemente dal fatto che l'organizzazione doni o meno: le donazioni e i servizi a pagamento sono separati.
+
+Scegli *Richiesta di servizio* o *Richiesta di formazione*, scrivi un oggetto e un messaggio (con [Markdown](#formatting-text-with-markdown)); organizzazione e telefono sono opzionali. La mail va a sales@coderial.com con il tuo nome, nome utente e indirizzo e-mail, in modo che Coderial possa risponderti direttamente, e l'indirizzo e la versione di questa BuggyWuggy. Quando questa BuggyWuggy non può ancora inviare e-mail, la pagina mostra la mail, per inviarla con il tuo programma di posta.
 
 ## Non disponibile ancora {#not-available-yet}
 

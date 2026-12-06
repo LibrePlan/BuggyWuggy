@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guide utilisateur de BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy est un outil de suivi des problèmes : un endroit où une équipe enregistre, discute et suit les bugs,
@@ -19,7 +19,7 @@ les tâches et d'autres travaux. Si vous avez déjà utilisé Jira, beaucoup de 
 8. [Sous-tâches et épopées](#sub-tasks-and-epics)
 9. [Commentaires](#comments)
 10. [Suivi du temps](#time-tracking)
-11. [Mettre en forme du texte avec Markdown](#formatting-text-with-markdown)
+11. [Mise en forme du texte avec Markdown](#formatting-text-with-markdown)
 12. [Pièces jointes](#attachments)
 13. [Lier des tickets](#linking-issues)
 14. [Suivre des tickets](#watching-issues)
@@ -29,12 +29,13 @@ les tâches et d'autres travaux. Si vous avez déjà utilisé Jira, beaucoup de 
 18. [Rechercher des tickets](#searching-for-issues)
 19. [Le tableau](#the-board)
 20. [Filtres enregistrés](#saved-filters)
-21. [Votre profil](#your-profile)
-22. [Notifications par e-mail](#e-mail-notifications)
-23. [Paramètres du projet](#project-settings)
-24. [Autorisations : pourquoi ne puis-je pas… ?](#permissions-why-cant-i)
-25. [Envoyer des retours aux développeurs](#sending-feedback-to-the-developers)
-26. [Non disponible pour le moment](#not-available-yet)
+21. [Exporter et imprimer](#exporting-and-printing)
+22. [Votre profil](#your-profile)
+23. [Notifications par e-mail](#e-mail-notifications)
+24. [Paramètres du projet](#project-settings)
+25. [Autorisations : pourquoi ne puis-je pas… ?](#permissions-why-cant-i)
+26. [Envoyer des retours aux développeurs](#sending-feedback-to-the-developers)
+27. [Non disponible pour le moment](#not-available-yet)
 
 ## Concepts {#concepts}
 
@@ -91,13 +92,14 @@ La barre en haut de chaque page contient :
 - **Aide** : ce guide utilisateur, le guide administrateur (pour les administrateurs), la licence de
   BuggyWuggy (la GNU AGPL) et **À propos de BuggyWuggy** : la version, où obtenir le code source,
   et si cette installation prend en charge le projet, et
-  [**Envoyer des commentaires**](#sending-feedback-to-the-developers). Chacun s'ouvre dans un nouvel onglet. Le
+  [**Envoyer des commentaires**](#sending-feedback-to-the-developers) et
+  [**Support et formation**](#support-and-training). Chacun s'ouvre dans un nouvel onglet. Le
   champ de recherche en haut (appuyez sur **/** pour y accéder) liste les sections qui
   contiennent toutes les mots que vous tapez et marque chaque occurrence dans le texte ; **Entrée**
   et **Maj+Entrée** vont au suivant et au précédent.
 - **Votre nom** : le menu avec **Profil** et **Se déconnecter**.
 
-Chaque ticket et chaque recherche a son propre adresse (URL). Vous pouvez le marquer comme favori ou le transmettre à
+Chaque ticket et chaque recherche a son propre adresse (URL). Vous pouvez la sauvegarder en signet ou la transmettre à
 un collègue.
 
 ## Projets {#projects}
@@ -126,18 +128,19 @@ Vous devenez le responsable du projet.
 
 ## Créer un ticket {#creating-an-issue}
 
-Choisissez **Créer un ticket** sur la page du projet. Remplissez les champs suivants :
+Choisissez **Créer un ticket** sur une page de projet. Remplissez les champs suivants :
 
 | Champ | |
 |---|---|
 | **Type** | Obligatoire. La tâche est préselectionnée. |
+| **Épopée** | Pour une histoire, une fonctionnalité, une tâche ou un bug : l'épopée à laquelle il appartient. Facultatif ; il peut également être défini plus tard ([Changer le type ou le parent](#changing-the-type-or-parent)). |
 | **Résumé** | Obligatoire. Une ligne qui indique de quoi le ticket traite. |
-| **Désignation des marchandises** | Détails : étapes pour reproduire, comportement attendu et comportement réel, contexte. |
-| **Priorité** | Moyenne, sauf si vous choisissez autre chose. |
+| **Désignation des marchandises** | Détails : étapes pour reproduire, comportement attendu et réel, contexte. |
+| **Priorité** | Moyenne sauf si vous choisissez autre chose. |
 | **Assigné à** | Affiché uniquement si vous pouvez assigner des tickets. Laissez vide pour ne pas assigner le ticket. |
 | **Étiquettes** | Mots libres sans espaces. Appuyez sur Entrée, espace ou virgule après chaque étiquette. |
 | **Composantes**, **Correction des versions** | Affichés uniquement si le projet les a. |
-| **Date d'échéance** | Optionnel. |
+| **Date d'échéance** | Facultatif. |
 
 Choisissez **Créer**. Le nouveau ticket s'ouvre, avec l'état **Ouvert**. Vous et l'auteur du ticket le suivez automatiquement.
 
@@ -228,20 +231,17 @@ Lorsque vous résolvez ou fermez un ticket, BuggyWuggy demande la **résolution*
 
 ### Déplacer un ticket vers un autre projet {#moving-an-issue-to-another-project}
 
-Choisissez **Bouge** pour déplacer un ticket vers un autre projet, par exemple lorsqu'il a été signalé au mauvais endroit. Choisissez le projet ; la boîte de dialogue montre les changements qui interviennent, et **Bouge** déplace le ticket.
+Choisissez **Déplacer** pour transférer un ticket vers un autre projet, par exemple lorsqu'il a été signalé dans le mauvais endroit. Choisissez le projet ; la boîte de dialogue montre les changements qui interviennent, et **Déplacer** déplace le ticket.
 
-- Le ticket obtient une **nouvelle clé** dans le projet concerné (`BUG-12` devient, disons, `SUP-48`). Il garde
-  ses commentaires, pièces jointes, historique, liens, personnes qui le suivent, auteur du ticket, état et priorité.
+- Le ticket obtient une **nouvelle clé** dans le projet cible (`BUG-12` devient, disons, `SUP-48`). Il garde
+  ses commentaires, pièces jointes, historique, liens, personnes qui le suivent, auteur du ticket et priorité. Les états partagés restent les mêmes. Un [état personnalisé](#custom-statuses) appartient au projet source, donc le ticket prend l'état de départ du workflow de destination (normalement *Ouvert*). La boîte de dialogue affiche un aperçu du changement, et l'historique du ticket le note.
 - Dans son ancien emplacement reste un **ticket fermé avec l'ancienne clé**, le même résumé et résolution
-  *Déplacé*. Il a un commentaire *Déplacé vers SUP-48.*, un lien *déplacé vers*, et une notice en haut, afin que
-  les anciens liens et signets mènent toujours au ticket. Ce ticket est fermé définitivement : il ne peut pas être
-  rouvert ou déplacé lui-même. *Déplacé* n'est pas proposé comme résolution lorsqu'on résout un ticket
-  soi-même.
-- **Composantes et versions** sont conservées lorsqu'il y a une composante ou version portant le même nom dans le projet cible ; sinon, elles sont supprimées. L'**assigné à** est conservé lorsqu'il peut être assigné des tickets dans le projet cible ; sinon, le ticket devient non assigné. Un ticket dans une **épopée** quitte l'épopée.
-- Les personnes qui suivent le ticket reçoivent une notification concernant le déplacement.
-- Pour un ticket qui est arrivé **par e-mail**, les réponses par e-mail passent maintenant par la boîte aux lettres du nouveau projet ; lorsqu'il n'y a pas de boîte aux lettres dans ce projet, elles continuent à passer par l'ancienne. Les réponses aux e-mails plus anciens, avec l'ancienne clé dans leur objet, continuent à atteindre le ticket. La boîte de dialogue indique quelle boîte aux lettres est utilisée.
+  *Déplacé*. Il a un commentaire *Déplacé vers SUP-48.*, un lien *déplacé vers*, et une notice en haut, donc les anciens liens et signets mènent toujours au ticket. Ce ticket est fermé définitivement : il ne peut pas être rouvert ou déplacé lui-même. *Déplacé* n'est pas proposé comme résolution lorsqu'on résout un ticket soi-même.
+- **Composantes et versions** sont conservées si le projet cible en a une avec le même nom ; sinon elles sont supprimées. L'**assigné à** est conservé s'il peut être assigné des tickets dans le projet cible ; sinon le ticket devient non assigné. Un ticket dans une **épopée** quitte l'épopée.
+- Les personnes qui suivent le ticket reçoivent une notification du déplacement.
+- Pour un ticket qui est arrivé **par e-mail**, les réponses par e-mail passent maintenant par la boîte aux lettres du nouveau projet ; si ce projet n'a pas de boîte aux lettres, elles continuent à passer par l'ancienne. Les réponses aux anciens e-mails, avec l'ancienne clé dans leur objet, atteignent toujours le ticket. La boîte de dialogue indique quelle boîte aux lettres est utilisée.
 
-Tous les tickets ne peuvent pas être déplacés. Le bouton **Bouge** est alors gris ; pointez le **?** à côté
+Tous les tickets ne peuvent pas être déplacés. Le bouton **Déplacer** est alors gris ; pointez le **?** à côté
 pour voir pourquoi, ou cliquez dessus pour venir ici :
 
 - Un ticket qui a déjà été **déplacé** (le ticket fermé avec l'ancienne clé) ne peut pas être déplacé.
@@ -270,10 +270,31 @@ Epic                  – a large piece of work
 ```
 
 - Sur un **ticket standard**, choisissez **Créer une sous-tâche** pour diviser le travail en étapes.
-- Sur une **épopée**, choisissez **Ajouter un ticket à l’épopée** pour créer une histoire, une fonctionnalité, une tâche ou un bug à l'intérieur. 
+- Sur une **épopée**, choisissez **Ajouter un ticket à l’épopée** pour créer une histoire, une fonctionnalité, une tâche ou un bug à l’intérieur.
 
 Les enfants sont listés sur la page du parent avec leur état, et le parent est affiché dans
-les éléments de navigation de chaque enfant.
+les fil d’ariane de chaque enfant.
+
+Lorsque vous créez une histoire, une fonctionnalité, une tâche ou un bug avec **Créer un ticket**, vous pouvez choisir son
+**Épopée** dès le départ.
+
+### Changer le type ou le parent {#changing-the-type-or-parent}
+
+Un ticket qui aurait dû être une sous-tâche, ou qui aurait dû appartenir à une épopée, peut être corrigé ultérieurement. Choisissez **Type ou parent** sur le ticket (ou le stylo à côté de son type, ou l'icône d'arbre sur sa carte sur le conseil). Le dialogue affiche le **Type**, et en dessous le champ qui correspond au type :
+
+- **Épopée** pour une histoire, fonctionnalité, tâche ou bug : l'épopée à laquelle il appartient, ou vide s'il n'en a pas ;
+- **Ticket parent** pour une sous-tâche : l'histoire, fonctionnalité, tâche ou bug dont elle est une étape ;
+- rien pour une épopée, qui n'a pas de parent.
+
+Les deux champs suggèrent uniquement les tickets du même projet qui correspondent. Une tâche devient une sous-tâche en choisissant *Sous-tâche* et son parent en une seule fois ; une sous-tâche devient une tâche en choisissant *Tâche* (et une épopée, si vous le souhaitez). En dessous des champs, le dialogue indique ce qui changera. Les deux changements apparaissent dans l'historique du ticket.
+
+Certains types ne peuvent pas être choisis ; ils sont affichés en gris avec la raison :
+
+- un ticket avec des sous-tâches (ou une épopée avec des tickets) garde son niveau tant qu'il en a ;
+- une exécution de test reste une exécution de test, un processus reste un processus, et aucun autre ticket ne devient un processus ; une étape d'un processus reste une sous-tâche de ce processus ;
+- un type dont le workflow n'a pas l'état actuel du ticket.
+
+Sur une épopée, **Ajouter un ticket existant** place une histoire, fonctionnalité, tâche ou bug du projet dans l'épopée ; si elle est dans une autre épopée, le dialogue le précise avant de la déplacer. Le changement de type ou de parent nécessite l'autorisation *Modifier les tickets*.
 
 ## Commentaires {#comments}
 
@@ -532,20 +553,20 @@ projet, changer leur type, ou quitter le processus.
 
 ### Exportation et importation {#export-and-import}
 
-Une définition de processus peut être écrite dans un fichier et lue à nouveau, afin de la modifier dans un éditeur de texte, de la conserver dans le contrôle de version, ou de l'utiliser dans un autre projet ou installation. Le fichier est au format YAML et ne contient aucun identifiant de registre : les étapes se réfèrent les unes aux autres par leur **clé**, les personnes et les groupes par leur nom d'utilisateur et leur nom de groupe, les cas d'essai par leur nom.
+Une définition de processus peut être écrite dans un fichier et lue à nouveau, afin de la modifier dans un éditeur de texte, de la conserver dans un contrôle de version, ou de l'utiliser dans un autre projet ou installation. Le fichier est au format YAML et ne contient aucun identifiant de registre : les étapes se réfèrent les unes aux autres par leur **clé**, les personnes et les groupes par leur nom d'utilisateur et leur nom de groupe, les cas d'essai par leur nom.
 
 Chaque étape a une **clé**, affichée à côté de son résumé dans l'éditeur : lettres minuscules, chiffres et `-`, au maximum 50 caractères, uniques dans la définition. Laissez-la vide et BuggyWuggy en crée une à partir du résumé (*Préparer l'ordinateur* devient `prepare-the-laptop` ; une deuxième `prepare-the-laptop-2`). La clé reste la même même si le résumé change, donc l'import sait qu'une étape a été modifiée plutôt que remplacée.
 
 Dans le menu **⋯** d'une définition :
 
 - **Exportation en tant que YAML** télécharge `<name>.process.yaml` (les personnes avec *Créateur de processus* dans le projet, également dans un projet archivé) ;
-- **Importer sur ça...** remplace les étapes, la description et la résolution automatique de cette définition avec un fichier ; son nom reste le même ;
+- **Importer sur ça...** remplace les étapes, la description et la résolution automatique de cette définition par un fichier ; son nom reste le même ;
 - **Enregistrer comme modèle** ajoute la définition à la [bibliothèque](#process-templates) (uniquement les administrateurs).
 
 **Importer...** à côté de **Nouveau processus** crée une nouvelle définition à partir d'un fichier. Dans la boîte de dialogue d'importation, choisissez un fichier ou collez le YAML et cliquez sur **Vérifier**. Rien ne change encore : la boîte de dialogue liste chaque problème avec sa ligne dans le fichier, ou ce que l'importation ferait : étapes ajoutées, supprimées et modifiées (avec les champs modifiés) et combien de processus en cours d'exécution il y a ; ceux-ci conservent leurs propres étapes. **Importer** (ou **Remplacer**) n'est disponible qu'après une vérification réussie.
 
 Un fichier d'une autre installation nomme souvent des personnes, des groupes, des rôles ou des cas d'essai qui n'existent pas ici, et alors l'importation est refusée. Cochez **Demander les utilisateurs, groupes et rôles manquants au début** pour
-transformer ces étapes en *choisissez au début* au lieu de cela ; un cas d'essai manquant est alors omis dans son étape. La vérification liste les étapes concernées.
+transformer ces étapes en *choisissez au début* à la place ; un cas d'essai manquant est alors omis dans son étape. La vérification liste les étapes concernées.
 
 Le fichier :
 
@@ -581,17 +602,17 @@ steps:
 | Champ | |
 |---|---|
 | `format`, `version` | Toujours `buggywuggy-process` et `1`. |
-| `name`, `description`, `autoResolve` | Comme dans l'éditeur. `name` est uniquement utilisé pour une nouvelle définition et doit être libre dans le projet. |
+| `name`, `description`, `autoResolve` | Comme dans l'éditeur. `name` est uniquement utilisé pour une nouvelle définition et ne doit pas être utilisé encore dans le projet. |
 | `steps` | 1 à 100 étapes, dans l'ordre de l'éditeur. |
 | `key` | Optionnel ; créé à partir du résumé s'il est omis. |
 | `summary`, `description` | Obligatoires et optionnels, Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` ou `chosen-at-start`. |
 | `after` | Les clés des étapes pour lesquelles il attend ; `[]` ou omis : il commence immédiatement. |
-| `duration` | Optionnel : `<n>h` ou `<n>d` ; un jour est 24 heures de temps calendaire. |
+| `duration` | Optionnel : `<n>h` ou `<n>d` ; une journée est 24 heures de temps calendaire. |
 | `test` | Optionnel : le nom d'un cas d'essai du projet. |
-| `hidden` | `true` pour une étape masquée ; par défaut `false`. |
+| `hidden` | `true` pour une étape cachée ; par défaut `false`. |
 
-Un champ inconnu (une erreur de frappe telle que `afer`) est un problème, non ignoré. Pour la sécurité, BuggyWuggy refuse les fichiers plus grands que 1 Mo, plus d'un document, les ancrages et alias YAML, et les balises telles que
+Un champ inconnu (une erreur de frappe telle que `afer`) est un problème, pas ignoré. Pour la sécurité, BuggyWuggy refuse les fichiers plus grands que 1 Mo, plus d'un document, les ancrages et alias YAML, et les balises telles que
 `!!java…`.
 
 ### Modèles de processus {#process-templates}
@@ -605,12 +626,12 @@ Les administrateurs gèrent la bibliothèque dans **Administration → Modèles 
 
 ## Recherche de tickets {#searching-for-issues}
 
-Ouvrez **Tickets** dans la barre supérieure. La page affiche une liste de tickets et, au-dessus, les conditions de recherche. Chaque ticket affiche son *urgence* de TaskWarrior (voir [TaskWarrior urgency](taskwarrior.md)). Toute modification est appliquée immédiatement.
+Ouvrez **Tickets** dans la barre supérieure. La page affiche une liste de tickets et, au-dessus, les conditions de recherche. Chaque ticket affiche son *urgence* de TaskWarrior (voir [TaskWarrior urgency](taskwarrior.md)). Chaque modification est appliquée immédiatement.
 
 | Condition | |
 |---|---|
 | **Texte** | Mots à rechercher dans le résumé, la désignation des marchandises et les commentaires. Chaque mot doit apparaître ; les mots correspondent également au début d'un mot plus long (`migr` trouve *migration*). Une clé de ticket telle que `BUG-12` trouve ce ticket. |
-| **Projet, Type, État, Priorité** | Choisissez une ou plusieurs valeurs. |
+| **Projet, Type, État, Priorité** | Choisissez une ou plusieurs valeurs. Le filtre d'état inclut les états personnalisés des projets sélectionnés, ou de tous les projets auxquels vous pouvez accéder si aucun n'est sélectionné. Un état personnalisé est étiqueté avec la clé du projet. |
 | **Assigné à** | **Utilisateur actuel** (celui qui utilise la recherche), **Non assigné**, ou des personnes nommées. |
 | **Résolution** | **Non résolu** (travail toujours ouvert), **Résolu**, ou tout. |
 | **Étiquettes** | Une ou plusieurs étiquettes ; les tickets avec l'une d'entre elles correspondent. |
@@ -650,6 +671,16 @@ Vous avez besoin des mêmes autorisations que pour la même modification sur la 
 Les administrateurs de projet définissent les colonnes du conseil sous
 [Paramètres du projet → Conseil](#project-settings).
 
+### Statuts personnalisés {#custom-statuses}
+
+Sous **Paramètres du projet → Conseil**, choisissez **Ajouter un statut** pour définir une étape telle que *En revue* ou *Prêt pour les tests*. Choisissez-le dans le champ **Statuts** d'une colonne et enregistrez. Vous pouvez le placer dans sa propre colonne ou le partager avec d'autres statuts dans une colonne.
+
+Le premier statut personnalisé donne au projet sa propre copie du schéma de workflow partagé. Les statuts personnalisés sont incomplets et appartiennent uniquement à ce projet. Ils apparaissent dans les paramètres du tableau, les transitions des tickets et le [filtre de recherche des tickets](#searching-for-issues). À partir d'un statut *Terminé*, rouvrez le ticket avant de le déplacer vers un statut personnalisé.
+
+La suppression d'une colonne laisse ses statuts dans le workflow. Si vous supprimez un statut personnalisé que des tickets utilisent encore, choisissez un statut incomplet restant mappé à une colonne ; ces tickets sont réaffectés et le changement est enregistré dans leur historique. Pour restaurer le tableau par défaut, supprimez d'abord les statuts personnalisés et enregistrez. Le projet conserve son propre schéma de workflow.
+
+Lorsqu'un ticket dans un statut personnalisé [se déplace vers un autre projet](#moving-an-issue-to-another-project), il prend le statut de départ du workflow de destination.
+
 ## Filtres enregistrés {#saved-filters}
 
 Un **filtre** est une recherche enregistrée.
@@ -667,6 +698,42 @@ Un **filtre** est une recherche enregistrée.
 - **Renommer, partager ou supprimer** votre propre filtre avec le menu **⋯** à côté de son titre.
 
 Un filtre avec **Assigné à : utilisateur actuel** affiche à chaque personne ses propres tickets. Un filtre partagé tel que *Mes tickets ouverts* fonctionne donc pour tout le monde.
+
+## Exportation et impression {#exporting-and-printing}
+
+BuggyWuggy génère des rapports au format **PDF** ou **ODT**. Un PDF est destiné à l'impression et à l'envoi ; un ODT s'ouvre dans LibreOffice, Word et autres logiciels de traitement de texte, donc vous pouvez le modifier avant l'impression.
+
+| Rapport | Où | Ce qu'il contient |
+|---|---|---|
+| **Script de test** | Onglet *Tests* d'un projet → **⋯** à côté d'un cas d'essai → **Print test script** | Les étapes avec des cases vides à cocher *Passed* ou *Failed*, de la place pour les notes, et des champs pour le testeur, la date, l'environnement et la signature. À remplir sur papier. |
+| **Rapport de test** | Une exécution de test → **Export** | Les étapes de l'exécution avec leurs résultats, les notes, et qui les a définis quand. |
+| **Vue d'ensemble des tests** | Un projet → **Reports** → **Test overview** | Toutes les exécutions de tests, éventuellement d'une version de correction ou d'un processus : totaux, le dernier résultat par cas d'essai, et chaque exécution. |
+| **Liste de tickets** | **Issues** → **Export** | Les tickets du résultat de la recherche actuelle, avec les colonnes que vous avez choisies. |
+| **Ticket** | Un ticket → **Export** | Ses champs, sa désignation des marchandises, ses sous-tâches, ses liens et ses commentaires, et si vous le souhaitez, son historique. |
+| **Rapport de temps** | Un projet → **Reports** → **Time report** | Les heures enregistrées pendant une période, par personne, par ticket et par jour ou par semaine. |
+| **Notes de version** | Un projet → **Reports** → **Release notes** | Les tickets d'une version de correction, groupés par type. |
+
+Chaque exportation ouvre une boîte de dialogue avec les options du rapport et :
+
+- **Format** : PDF ou ODT.
+- **PDF/A pour l'archivage** : un PDF qui restera le même dans de nombreuses années ; uniquement pour
+  PDF.
+
+Un rapport ne contient que ce que vous pouvez voir dans BuggyWuggy :
+
+- Les tickets restreints que vous ne pouvez pas voir sont exclus de tous les rapports.
+- **Les coûts** dans le rapport de temps ne sont visibles que par les directeurs budgétaires du projet ; pour tout le monde d'autre
+  l'option est désactivée. Les heures sont visibles par tous.
+- **Les notes de version** excluent par défaut les tickets restreints (*Seuls les tickets visibles par tout le monde*), donc
+  vous pouvez les partager avec les clients.
+
+Chaque page a le logo et le nom de l'organisation en haut, et en bas qui a généré le
+rapport quand, le numéro de page, et qu'il a été généré avec BuggyWuggy.
+
+Les images dans les désignations des marchandises et les commentaires sont incluses lorsqu'elles sont des pièces jointes du ticket.
+Les listes de tickets et les rapports de temps très volumineux sont refusés ; restreignez la recherche ou la période. L'
+administrateur définit le nom de l'organisation, le logo et la taille du papier ; voir *Reports* dans le
+[Guide d'installation](installation.md#reports).
 
 ## Votre profil {#your-profile}
 
@@ -792,6 +859,19 @@ votre nom, votre nom d'utilisateur et votre adresse e-mail, afin que les dévelo
 
 Les développeurs ne peuvent pas promettre d'agir dans la journée, mais les commentaires des donateurs arrivent en tête
 de leur liste de tâches. Lorsque ce BuggyWuggy ne peut pas encore envoyer d'e-mail, la page affiche le courriel, afin de l'envoyer avec votre propre programme de messagerie.
+
+## Support and training {#support-and-training}
+
+**Aide → Support et formation** demande à Coderial BV, la partie commerciale derrière BuggyWuggy, des
+services payants (installation, mise à niveau, migration, configuration de BuggyWuggy) ou de la formation (pour les utilisateurs
+ou les administrateurs, en ligne ou sur site). Il est ouvert à tout utilisateur, que votre
+organisation fasse des dons ou non : les dons et les services payants sont séparés.
+
+Choisissez *Demande de service* ou *Demande de formation*, écrivez un objet et un message (avec
+[Markdown](#formatting-text-with-markdown)); l'organisation et le téléphone sont optionnels. Le courriel est envoyé
+à sales@coderial.com avec votre nom, votre nom d'utilisateur et votre adresse e-mail, afin que Coderial puisse vous répondre
+directement, ainsi que l'adresse et la version de ce BuggyWuggy. Lorsque ce BuggyWuggy ne peut pas encore envoyer
+des e-mails, la page affiche le courriel, afin de l'envoyer avec votre propre programme de messagerie.
 
 ## Pas disponible pour le moment {#not-available-yet}
 

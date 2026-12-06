@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: Novo funcionário
+description: |
+  Tudo que deve ser organizado antes e na primeira semana de um novo colega.
+  Inicie com o nome e o primeiro dia de trabalho do novo funcionário no resumo.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Criar as contas
+    description: E-mail, login de rede e acesso aos sistemas que o novo colega precisa.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Organizar o local de trabalho
+    description: Mesa, cadeira, crachá de acesso e chaves.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Preparar o laptop e o telefone
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Introdução no primeiro dia
+    description: Bem-vindo, tour pela empresa, a equipe e o plano para as primeiras semanas.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Verificar se tudo funciona
+    description: Entrar com a nova conta e abrir cada sistema da lista.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Départ d'un employé
+description: |
+  Tout ce qui doit être organisé lors du départ d'un collègue.
+  Commencez par le nom et la dernière journée de travail de l'employé dans le résumé.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Transférer le travail
+    description: Les tâches ouvertes, les documents et les contacts passent à un collègue.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Récupérer l'ordinateur, le téléphone et le badge
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Révoquer les comptes
+    description: Le jour de la dernière journée de travail, et non avant. Rediriger le courriel là où cela est nécessaire.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Vérification finale
+    description: Tout a été rendu, tous les comptes ont été révoqués, l'adieu organisé.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

@@ -1,0 +1,30 @@
+format: buggywuggy-process
+version: 1
+name: Richiesta di acquisto
+description: |
+  Acquistare qualcosa: da un preventivo alla consegna. Metti cosa e perché nella descrizione del processo.
+autoResolve: true
+steps:
+  - key: quote
+    summary: Ottenere un preventivo
+    assignee: initiator
+    hidden: false
+    duration: 5d
+    after: []
+  - key: budget
+    summary: Approvare il budget
+    assignee: { role: Budget managers }
+    hidden: false
+    duration: 3d
+    after: [quote]
+  - key: order
+    summary: Predisporre l'ordine
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [budget]
+  - key: receive
+    summary: Ricevere e verificare la consegna
+    assignee: initiator
+    hidden: false
+    after: [order]

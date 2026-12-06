@@ -11,9 +11,11 @@ MantisBT, Redmine and Trac.
 
 ## Getting BuggyWuggy
 
+- **Getting started:** [GETTING-STARTED.md](GETTING-STARTED.md) runs BuggyWuggy on your own
+  machine in a few steps, with example projects to look around in.
 - **Download:** the jar of every release, with its checksum and SBOMs, is on the
-  [releases page](https://github.com/LibrePlan/BuggyWuggy/releases). The first public release
-  is 1.4.9 (November 2026).
+  [releases page](https://github.com/LibrePlan/BuggyWuggy/releases); a container image is
+  `ghcr.io/libreplan/buggywuggy`. What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 - **Try it first:** the demo server at https://demo.buggywuggy.org (log in as demo / demo).
 - **Install it:** follow the [installation guide](docs/installation.md).
 - **Courses and support:** [Coderial BV](https://coderial.com) offers training and commercial
@@ -22,14 +24,15 @@ MantisBT, Redmine and Trac.
 ## Documentation
 
 - Features: [docs/features.md](docs/features.md)
-- What is new in 2.0: [docs/release-notes-2.0.md](docs/release-notes-2.0.md)
+- Getting started: [GETTING-STARTED.md](GETTING-STARTED.md)
+- What changed in each release: [CHANGELOG.md](CHANGELOG.md)
 - Installation guide: [docs/installation.md](docs/installation.md)
 - User guide: [docs/user-guide.md](docs/user-guide.md)
 - Single sign-on (OpenID Connect): [docs/single-sign-on.md](docs/single-sign-on.md)
 - TaskWarrior urgency: [docs/taskwarrior.md](docs/taskwarrior.md)
 - Scope and decisions: [docs/scope.md](docs/scope.md)
 - Domain model: [docs/domain-model.md](docs/domain-model.md)
-- Branches, versions and releases: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Contributing, branches, versions and releases: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Requirements
 
@@ -223,5 +226,5 @@ vulnerability scanners such as Dependency-Track or Grype.
 
 ## License
 
-BuggyWuggy is free software, licensed under the
+BuggyWuggy is open source software, licensed under the
 [GNU Affero General Public License v3.0 or later](LICENSE).

@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Lançamento
+description: |
+  De congelamento do código até a divulgação de uma nova versão. Coloque o número da versão no resumo.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Congelamento do código e ramo de lançamento
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Teste o candidato ao lançamento
+    description: Testes de regressão e novas funcionalidades, no ambiente de teste.
+    assignee: { role: Testers }
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Escreva as notas do lançamento
+    assignee: { role: Developers }
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Aprovar o lançamento
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Implantar em produção
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Anunciar o lançamento
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]
