@@ -33,3 +33,12 @@ Manual test of [plan-board-statuses.md](../plan-board-statuses.md) with `scripts
 - [ ] **Administration → Board** (the default board) has no **Add status**.
 - [ ] **Administration → Backup**: download a backup and restore it; TRY still has its custom
       statuses and board.
+
+## Example projects (fresh installation)
+
+- [ ] A new installation with the example projects: the EX board has a column *Review* before
+      *Done*; EX-1 is in *Ready for testing*, Robin's task about the e-mail text in *In review*.
+      The description of EX mentions both. In Dutch: column *Controle*, *Klaar voor test* and
+      *Ter beoordeling*.
+- [ ] **Administration → Import → Remove the example projects**: no error; adding them again
+      gives the same board.

@@ -7,6 +7,7 @@ package org.buggywuggy.example;
 
 import static org.buggywuggy.common.ApiException.conflict;
 
+import jakarta.persistence.EntityManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -26,6 +27,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.buggywuggy.board.BoardDtos.BoardConfigRequest;
+import org.buggywuggy.board.BoardDtos.BoardConfigResponse;
+import org.buggywuggy.board.BoardDtos.ColumnRequest;
+import org.buggywuggy.board.BoardDtos.CustomStatusRequest;
+import org.buggywuggy.board.BoardService;
 import org.buggywuggy.common.TimeTravel;
 import org.buggywuggy.issue.CollaborationDtos.CreateCommentRequest;
 import org.buggywuggy.issue.CollaborationDtos.CreateLinkRequest;
@@ -109,6 +115,8 @@ public class ExampleData {
     private final ProcessEngine processes;
     private final InboundMailService inbound;
     private final BudgetService budgets;
+    private final BoardService boards;
+    private final EntityManager entities;
     private final YAMLMapper yaml = YAMLMapper.builder().build();
     private final TransactionTemplate transactions;
 
@@ -117,7 +125,7 @@ public class ExampleData {
             ProjectRoleService roles, IssueService issues, IssueWorkflowService workflow, CommentService comments,
             IssueLinkService links, TestCaseService testCases, TestRunService testRuns,
             ProcessTemplateService processFiles, ProcessEngine processes, InboundMailService inbound, BudgetService budgets,
-            PlatformTransactionManager transactionManager) {
+            BoardService boards, EntityManager entities, PlatformTransactionManager transactionManager) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.userService = userService;
@@ -135,6 +143,8 @@ public class ExampleData {
         this.processes = processes;
         this.inbound = inbound;
         this.budgets = budgets;
+        this.boards = boards;
+        this.entities = entities;
         this.transactions = new TransactionTemplate(transactionManager);
     }
 
@@ -296,6 +306,7 @@ public class ExampleData {
         private final Map<String, String> testCaseNames = new HashMap<>();
         private final Map<String, Long> definitionIds = new HashMap<>();
         private final Map<String, Long> runIds = new HashMap<>();
+        private final Map<String, Long> statusIds = new HashMap<>();
         private final List<String[]> defaultedColumns = new ArrayList<>();
         private Timestamp start;
         private long outboxBefore;
@@ -421,7 +432,8 @@ public class ExampleData {
                 case "update" -> update(a);
                 case "comment" -> comment(a);
                 case "transition" -> transition(issueKey(a, "issue"), person(a.get("by").asString()),
-                        Status.Category.valueOf(a.get("to").asString()), text(a, "resolution"));
+                        a.get("to").asString(), text(a, "resolution"));
+                case "board" -> board(a);
                 case "link" -> link(a);
                 case "test-case" -> testCase(a);
                 case "test-run" -> testRun(a);
@@ -494,8 +506,49 @@ public class ExampleData {
                     new CreateCommentRequest(a.get("text").asString(), external, minutes(a)), false);
         }
 
-        private void transition(String key, BuggyWuggyPrincipal by, Status.Category to, String resolution) {
-            TransitionResponse t = workflow.available(by, key).stream().filter(x -> x.to().category() == to)
+        /**
+         * A column of custom statuses (docs/plan-board-statuses.md) on the project's board, before
+         * the first column with a done status; {@code statuses} are referred to by {@code ref}.
+         */
+        private void board(JsonNode a) {
+            String project = a.get("project").asString();
+            BuggyWuggyPrincipal by = person(a.get("by").asString());
+            BoardConfigResponse current = boards.projectConfig(by, project);
+            List<String> refs = new ArrayList<>();
+            List<CustomStatusRequest> custom = new ArrayList<>();
+            for (JsonNode s : a.get("statuses")) {
+                refs.add(s.get("ref").asString());
+                custom.add(new CustomStatusRequest((long) -refs.size(), s.get("name").asString()));
+            }
+            List<Long> done = current.availableStatuses().stream()
+                    .filter(s -> s.category() == Status.Category.DONE).map(s -> s.id()).toList();
+            List<ColumnRequest> columns = new ArrayList<>();
+            for (var c : current.columns()) {
+                columns.add(new ColumnRequest(c.name(), c.statusIds()));
+            }
+            int at = 0;
+            while (at < columns.size() && columns.get(at).statusIds().stream().noneMatch(done::contains)) {
+                at++;
+            }
+            columns.add(at, new ColumnRequest(a.get("column").asString(),
+                    custom.stream().map(CustomStatusRequest::id).toList()));
+            List<Long> created = boards.saveProject(by, project, new BoardConfigRequest(current.swimlanes(),
+                    current.resolvedDays(), columns, custom, null, null)).customStatusIds();
+            for (int i = 0; i < refs.size(); i++) {
+                statusIds.put(refs.get(i), created.get(i));
+            }
+            // The project got its own workflow scheme in SQL; the story is one transaction, so the
+            // project loaded before must not be used with the shared scheme any more.
+            entities.flush();
+            entities.clear();
+        }
+
+        /** To the first status of a category ({@code DONE}), or to a custom status by its ref. */
+        private void transition(String key, BuggyWuggyPrincipal by, String to, String resolution) {
+            Long status = statusIds.get(to);
+            Status.Category category = status == null ? Status.Category.valueOf(to) : null;
+            TransitionResponse t = workflow.available(by, key).stream()
+                    .filter(x -> status == null ? x.to().category() == category : x.to().id() == status)
                     .findFirst().orElseThrow(() -> new IllegalStateException("No transition of " + key + " to " + to));
             Long resolutionId = !t.setsResolution() ? null
                     : resolution != null ? lookup("resolution", resolution)
@@ -610,7 +663,7 @@ public class ExampleData {
                 comments.create(by, key, new CreateCommentRequest(a.get("text").asString(), false, minutes(a)), false);
             }
             // With an unsuccessful resolution (Won't Fix) the step is rejected: the process escalates.
-            transition(key, by, Status.Category.DONE, text(a, "resolution"));
+            transition(key, by, "DONE", text(a, "resolution"));
         }
 
         // --- lookups ------------------------------------------------------------------

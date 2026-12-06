@@ -1,8 +1,9 @@
 # The example projects of a new installation (docs/plan-example-data.md).
 #
 # A translation (example-data/<language>/examples.yaml) has exactly the same structure: the same
-# people, projects and story actions with the same keys and values, except the texts
-# (name, description, summary, text, subject, action, expected, note). TranslationsTest checks it.
+# people, projects and story actions with the same keys and values, except the texts (name,
+# description, summary, text, subject, action, expected, note, reason, column). TranslationsTest
+# checks it.
 #
 # "at": days before today and the time of day, in the installation's time zone (UTC).
 # "by": the username of an example person, or "admin" for the administrator who adds them.
@@ -26,9 +27,10 @@ projects:
   - key: EX
     name: Example project
     description: >-
-      An example: a customer reports by e-mail that the confirmation of the contact form does
-      not arrive. Robin answers from support, Tess reproduces it, Daan fixes it. Remove the
-      example projects under Administration → Import.
+      An example: a customer reports by e-mail that the confirmation of the contact form does not
+      arrive. Robin answers from support, Tess reproduces it, Daan fixes it. The board has a column
+      Review with two statuses of this project's own: the fix waits in Ready for testing, Robin's
+      draft text in In review. Remove the example projects under Administration → Import.
   - key: TEST
     name: Example with tests
     description: >-
@@ -201,6 +203,16 @@ story:
 
         Is this all right?
   - link: { issue: mail-text, to: contact, type: Relates, at: -8d 10:02, by: ex.robin }
+  # A column with two statuses of EX's own (docs/plan-board-statuses.md).
+  - board:
+      project: EX
+      at: -8d 09:30
+      by: admin
+      column: Review
+      statuses:
+        - { ref: in-review, name: In review }
+        - { ref: ready-for-testing, name: Ready for testing }
+  - transition: { issue: mail-text, at: -8d 10:05, by: ex.robin, to: in-review }
   - comment:
       issue: opening-hours
       at: -6d 16:10
@@ -329,6 +341,7 @@ story:
   - comment: { issue: contact, at: -8d 16:30, by: ex.daan, time: 3h, text: 'Found the cause: the mail job stops at a sender address the mail server does not accept. The submission itself is stored.' }
   - comment: { issue: contact, at: -7d 11:30, by: ex.daan, time: 4h30m, text: 'Fix ready: the confirmation uses the verified sender address, and a failed send is retried and logged.' }
   - comment: { issue: contact, at: -4d 10:15, by: ex.daan, time: 1h, text: 'On demo-1 and demo-2 with 2.4.0-rc3; ready for the retest.' }
+  - transition: { issue: contact, at: -4d 10:16, by: ex.daan, to: ready-for-testing }
   - comment: { issue: keyboard, at: -8d 11:00, by: ex.daan, time: 2h, text: 'Tab order of the main menu analysed: the language switch comes before the logo.' }
   - comment: { issue: run-valid, at: -9d 13:35, by: ex.tess, time: 1h, text: 'Run on release candidate 2.4: step 1 passed, step 2 failed (no e-mail, see EX-1).' }
   - comment: { issue: run-invalid, at: -9d 13:46, by: ex.tess, time: 20m, text: 'Passed; the error text is clear.' }

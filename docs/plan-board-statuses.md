@@ -43,7 +43,9 @@ our commit on top:
    status (its own workflow scheme points back to the project: restore drops the foreign keys
    first, so the cycle is no problem).
 3. Seed `scripts/seed/board-statuses.sh`, checklist `docs/checklists/board-statuses.md`.
-4. Version 3.10.0 (database change).
+4. The example project EX shows two custom statuses (column *Review*); see
+   [plan-example-data.md](plan-example-data.md#custom-statuses-2026-12-06).
+5. Version 3.10.0 (database change).
 
 Decisions of the user (2026-12-06): no mail or webhooks when a removed status moves issues;
 custom statuses are always *in progress* for now.
