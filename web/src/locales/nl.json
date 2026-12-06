@@ -1356,7 +1356,7 @@
       "chooseCountry": "Kies eerst een land.",
       "start": "Doneren via Open Collective",
       "how": "De knop opent {{site}}, dat je doorstuurt naar Open Collective met het bedrag en een referentie van deze installatie. Daarna kom je hier terug, en BuggyWuggy haalt de donatiecode zelf op.",
-      "redirect": "Na de betaling vraagt Open Collective of je verder wilt naar {{host}} („Wees alstublieft voorzichtig … uw verzoek wordt momenteel omgeleid”). Kies Doorgaan: die pagina brengt je hier terug."
+      "redirect": "Na de betaling kan Open Collective vragen of je verder wilt naar {{host}} („Wees alstublieft voorzichtig … uw verzoek wordt momenteel omgeleid”). Kies dan Doorgaan: die pagina brengt je hier terug."
     },
     "requests": {
       "title": "Gestarte donaties",

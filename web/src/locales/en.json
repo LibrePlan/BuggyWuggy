@@ -1356,7 +1356,7 @@
       "chooseCountry": "Choose a country first.",
       "start": "Donate through Open Collective",
       "how": "The button opens {{site}}, which passes you on to Open Collective with the amount and a reference of this installation. Afterwards you come back here, and BuggyWuggy fetches the donation code by itself.",
-      "redirect": "After the payment, Open Collective asks whether you want to go on to {{host}} (“Please be careful … your request is currently being redirected”). Choose Continue: that page brings you back here."
+      "redirect": "After the payment, Open Collective may ask whether you want to go on to {{host}} (“Please be careful … your request is currently being redirected”). If so, choose Continue: that page brings you back here."
     },
     "requests": {
       "title": "Started donations",
