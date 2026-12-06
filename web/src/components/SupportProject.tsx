@@ -23,8 +23,11 @@ export function SupportProject({
   collapsible = true,
   wide = false,
   thanksOnly = false,
+  supporter,
 }: {
   status: SupportStatus;
+  /** The company given with the valid donation, for the thank-you line. */
+  supporter?: string | null;
   requestLink?: ReactNode;
   hint?: string;
   defaultOpen?: boolean;
@@ -39,7 +42,7 @@ export function SupportProject({
     // A supporter is not asked again: only the thank-you, as large as the title would be.
     return (
       <Box mt="xl">
-        <SupportStatusLine status={status} large />
+        <SupportStatusLine status={status} supporter={supporter} large />
       </Box>
     );
   }
@@ -83,7 +86,7 @@ export function SupportProject({
           {hint}
         </Text>
       )}
-      <SupportStatusLine status={status} />
+      <SupportStatusLine status={status} supporter={supporter} />
       {collapsible ? (
         <>
           <Anchor component="button" type="button" onClick={toggleMoreInfo} aria-expanded={moreInfo} ta="center">
@@ -101,7 +104,15 @@ export function SupportProject({
 const SUPPORT_COLORS: Record<SupportStatus, string> = { NONE: 'blue', ACTIVE: 'green', EXPIRED: 'orange' };
 
 /** Whether this installation supports the project: never, with a valid donation code, or no longer. */
-function SupportStatusLine({ status, large = false }: { status: SupportStatus; large?: boolean }) {
+function SupportStatusLine({
+  status,
+  supporter,
+  large = false,
+}: {
+  status: SupportStatus;
+  supporter?: string | null;
+  large?: boolean;
+}) {
   const { t } = useTranslation();
   const key = status.toLowerCase() as Lowercase<SupportStatus>;
   return (
@@ -117,7 +128,9 @@ function SupportStatusLine({ status, large = false }: { status: SupportStatus; l
           {t(`donate.status.${key}.title`)}
         </Text>
         {' — '}
-        {t(`donate.status.${key}.text`)}
+        {status === 'ACTIVE' && supporter
+          ? t('donate.status.active.supporter', { company: supporter })
+          : t(`donate.status.${key}.text`)}
       </Text>
     </Alert>
   );

@@ -104,6 +104,15 @@ buggywuggy:
       # from imgs.xkcd.com into data-dir/cache/xkcd and serves it itself; false: never download
       # it (the page then shows only its attribution).
       download: ${BUGGYWUGGY_DONATION_COMIC_DOWNLOAD:true}
+    # Donations go through Open Collective via this site: /start passes the browser on, and
+    # /codes/<reference> holds the signed donation codes, which BuggyWuggy fetches by itself
+    # after an administrator started a donation (code-fetch false: only by hand).
+    site: ${BUGGYWUGGY_DONATION_SITE:https://donate.buggywuggy.org}
+    code-fetch: ${BUGGYWUGGY_DONATION_CODE_FETCH:true}
+  support:
+    # Help → Support and training mails requests for paid services and training here (Coderial
+    # BV, the commercial party behind BuggyWuggy; apart from donations).
+    address: ${BUGGYWUGGY_SUPPORT_ADDRESS:sales@coderial.com}
   setup:
     # Optional fixed setup token (e.g. for automated installs). When empty, a random
     # token is generated and written to the log at startup while setup is required.

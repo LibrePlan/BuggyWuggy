@@ -56,7 +56,7 @@ export function AdminLayout() {
           <Text size="sm">
             {t(donation.status === 'EXPIRED' ? 'license.expiredText' : 'license.unlicensedText')}{' '}
             <Anchor component={Link} to="/admin/donation" size="sm">
-              {t('license.requestQuotation')}
+              {t('license.donate')}
             </Anchor>
           </Text>
         </Alert>

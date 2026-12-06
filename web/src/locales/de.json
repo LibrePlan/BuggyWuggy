@@ -1283,8 +1283,8 @@
     "freedom": "BuggyWuggy ist freie Software. Frei wie in Freiheit, nicht wie kostenlos: Sie können sie unter der GNU Affero General Public License verwenden, studieren, ändern und teilen. Diese Freiheit bedeutet nicht, dass es nichts kostet, sie zu machen.",
     "people": "Echte Menschen arbeiten an BuggyWuggy. Sie schreiben und überprüfen den Code, beheben Fehler, beantworten Fragen und halten ihn sicher und auf dem neuesten Stand, oft in ihrer eigenen Zeit.",
     "continuity": "Ihre Spende hält das Projekt am Laufen und ermöglicht neue Funktionen.",
-    "request": "Angebot anfordern",
-    "loginAsAdmin": "Melden Sie sich als BuggyWuggy Administrator an, um den vorgeschlagenen jährlichen Beitrag für Ihre Organisation anzuzeigen und ein Angebot anzufordern.",
+    "request": "Spenden",
+    "loginAsAdmin": "Melden Sie sich als BuggyWuggy Administrator an, um den vorgeschlagenen Jahresbeitrag für Ihre Organisation zu sehen und über Open Collective zu spenden.",
     "comicAlt": "xkcd 2347, Dependency: Die gesamte moderne digitale Infrastruktur beruht auf einem Projekt, das eine zufällige Person in Nebraska seit 2003 undankbar unterhält.",
     "comicAttribution": "<work>„Dependency“ (xkcd 2347)</work> von Randall Munroe, lizenziert unter <license>CC BY-NC 2.5</license>.",
     "status": {
@@ -1294,7 +1294,8 @@
       },
       "active": {
         "title": "Aktive Unterstützung",
-        "text": "Vielen Dank, dass Sie BuggyWuggy unterstützt haben!"
+        "text": "Vielen Dank, dass Sie BuggyWuggy unterstützt haben!",
+        "supporter": "Danke, {{company}}, dass Sie BuggyWuggy unterstützen! Wir lieben Sie."
       },
       "expired": {
         "title": "Support abgelaufen",
@@ -1308,14 +1309,11 @@
     "thanks": "Vielen Dank für Ihre Unterstützung BuggyWuggy!",
     "validUntil": "Der Spendencode ist gültig bis {{date}}.",
     "attribution": "Die Preise basieren auf dem Big Mac-Index von The Economist (Quelldaten lizenziert unter CC BY 4.0).",
-    "challenge": "Herausforderung:",
     "copy": "Kopieren",
     "copied": "kopiert",
     "requested": "Gefordert",
     "yearlyTotal": "pro Jahr",
     "quotation": {
-      "title": "Angebot anfordern",
-      "intro": "Wählen Sie Ihr Land und die Anzahl der Benutzer, um den vorgeschlagenen jährlichen Beitrag zu sehen. Es folgt den Lebenshaltungskosten in Ihrem Land, gemessen am Big Mac-Index. Senden Sie die Anfrage, und Sie werden von uns mit einer Rechnung und einem Spendencode hören.",
       "country": "Land",
       "countryPlaceholder": "Typ der Suche",
       "users": "Zahl der Verwender",
@@ -1323,26 +1321,19 @@
       "company": "Name des Unternehmens",
       "contact": "Kontaktbezeichnung",
       "email": "Kontakt-E-Mail-Adresse",
-      "phone": "Kontaktnummer",
-      "send": "E-Mail-Anfrage senden"
+      "phone": "Kontaktnummer"
     },
     "quote": {
       "perUser": "{{price}} pro Nutzer und Monat",
       "yearly_one": "{{amount}} pro Jahr für {{count}} Benutzer",
       "yearly_other": "{{amount}} pro Jahr für {{count}} Nutzer",
       "calculation": "{{base}} pro Benutzer und Monat in den Niederlanden × der Preis eines Big Mac in {{country}} ({{bigMac}}) / in den Niederlanden ({{reference}}), Big Mac Index von {{date}}.",
-      "noIndex": "{{base}} pro Nutzer und Monat: Der Big Mac Index hat keinen Preis für dieses Land."
-    },
-    "sent": {
-      "title": "Versendeter Angebotsantrag",
-      "text": "Ihre Anfrage wurde an {{to}} gesendet; Sie erhalten einen Spendencode für die unten stehende Herausforderung.",
-      "queuedTitle": "BuggyWuggy kann noch keine Mail senden",
-      "queued": "Die Anfrage bleibt in der Warteschlange, bis der E-Mail-Versand eingerichtet ist (Verwaltung → E-Mail). Sie können sie auch selbst an {{to}} senden:",
-      "mailto": "Öffnen Sie es in Ihrem Mail-Programm"
+      "noIndex": "{{base}} pro Nutzer und Monat: Der Big Mac Index hat keinen Preis für dieses Land.",
+      "donation": "Auf Open Collective: {{amount}} pro Jahr"
     },
     "activate": {
       "title": "Geben Sie den Spendencode ein",
-      "intro": "Geben Sie den Spendencode ein, den Sie für eine der folgenden Herausforderungen erhalten haben.Die Anmeldeseite zeigt diese Installation dann als aktiven Unterstützer an, bis der Spendencode abläuft.",
+      "intro": "Geben Sie einen Spendencode von Hand ein, zum Beispiel wenn diese Installation die Spendenseite nicht erreicht. Codes von Angebotsanfragen aus der Zeit vor Open Collective funktionieren ebenfalls. Die Anmeldeseite zeigt diese Installation dann als aktiven Unterstützer, bis der Spendencode abläuft.",
       "code": "Spendencode",
       "submit": "Aktivieren"
     },
@@ -1350,7 +1341,39 @@
     "unlicensedText": "Bei freier Software geht es um Freiheit. Die Entwicklung und Betreuung von BuggyWuggy kosten Zeit. Bitte unterstützen Sie das Projekt mit einer jährlichen Spende.",
     "expired": "Die Unterstützung dieser BuggyWuggy Installation ist abgelaufen",
     "expiredText": "Erneuern Sie Ihren jährlichen Beitrag, um die Entwicklung BuggyWuggy weiter zu unterstützen.",
-    "requestQuotation": "Angebot anfordern"
+    "donate": "Spenden",
+    "supporter": "Unterstützt von {{company}}.",
+    "returned": {
+      "title": "Vielen Dank für Ihre Spende!",
+      "text": "Sobald die Spende bezahlt ist, holt BuggyWuggy den Spendencode selbst ab; das dauert meist einige Minuten. Sie müssen nicht auf dieser Seite bleiben."
+    },
+    "donation": {
+      "title": "Über Open Collective spenden",
+      "intro": "Wählen Sie Ihr Land und die Anzahl der Benutzer, um den vorgeschlagenen Jahresbeitrag zu sehen. Er folgt den Lebenshaltungskosten in Ihrem Land, gemessen am Big-Mac-Index. Die Spende geht an das BuggyWuggy-Kollektiv auf Open Collective, das veröffentlicht, was eingeht und wofür es ausgegeben wird.",
+      "optional": "Optional: Mit einem Firmennamen dankt die Anmeldeseite dieser Installation Ihrer Organisation namentlich; Kontaktdaten helfen dem Projekt, Sie wegen der Spende zu erreichen. Lassen Sie die Felder leer, um anonym zu spenden.",
+      "companyHelp": "Nur auf der Anmeldeseite dieser Installation angezeigt.",
+      "emailInvalid": "Keine gültige E-Mail-Adresse",
+      "chooseCountry": "Wählen Sie zuerst ein Land.",
+      "start": "Über Open Collective spenden",
+      "how": "Die Schaltfläche öffnet {{site}}, das Sie mit dem Betrag und einer Referenz dieser Installation an Open Collective weiterleitet. Danach kommen Sie hierher zurück, und BuggyWuggy holt den Spendencode selbst ab.",
+      "redirect": "Nach der Zahlung fragt Open Collective möglicherweise, ob Sie zu {{host}} weitergehen möchten (ein Hinweis zur Vorsicht bei der Weiterleitung). Bestätigen Sie dann mit der Schaltfläche zum Fortfahren: Diese Seite bringt Sie hierher zurück."
+    },
+    "requests": {
+      "title": "Begonnene Spenden",
+      "intro": "BuggyWuggy sucht den Spendencode dieser Spenden selbst, bis 30 Tage nach dem Start, und vor dem Ablauf eines Codes nach der Verlängerung.",
+      "introNoFetch": "Diese Installation holt keine Spendencodes ab (BUGGYWUGGY_DONATION_CODE_FETCH): Geben Sie den Code unten von Hand ein.",
+      "reference": "Referenz",
+      "state": "Status",
+      "quotation": "Angebotsanfrage aus der Zeit vor Open Collective",
+      "notReturned": "Noch nicht von Open Collective zurück",
+      "returned": "Von Open Collective zurück am {{date}}",
+      "lastFetch": "Zuletzt geprüft am {{date}}: {{result}}",
+      "again": "Weiter auf Open Collective",
+      "codeLink": "Den Code auf der Spendenseite anzeigen",
+      "check": "Jetzt prüfen",
+      "fetchOff": "Das Abholen von Spendencodes ist ausgeschaltet (BUGGYWUGGY_DONATION_CODE_FETCH=false).",
+      "manual": "Diese Installation erreicht das Internet nicht? Öffnen Sie nach der Zahlung auf einem anderen Computer {{site}}/codes/ gefolgt von der Referenz, oder mailen Sie die Referenz an {{to}}, und geben Sie den Code unten ein."
+    }
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Login einrichten",
@@ -1379,25 +1402,19 @@
     "type": {
       "COMPLIMENT": "Kompliment",
       "BUG": "Bug-Bericht",
-      "FEATURE": "Feature Request",
-      "SERVICE": "Serviceanfrage",
-      "TRAINING": "Antrag auf Schulung"
+      "FEATURE": "Feature Request"
     },
     "subject": "Thema",
     "subjectPlaceholder": {
       "COMPLIMENT": "Was gefällt dir?",
       "BUG": "Was schief geht, in wenigen Worten",
-      "FEATURE": "Was möchten Sie BuggyWuggy tun?",
-      "SERVICE": "Was können wir für Sie tun?",
-      "TRAINING": "Was würdest du gerne lernen?"
+      "FEATURE": "Was möchten Sie BuggyWuggy tun?"
     },
     "message": "Nachricht",
     "messageHelp": {
       "COMPLIMENT": "Sagen Sie uns, was für Sie gut funktioniert: Es hilft uns, es so zu halten.",
       "BUG": "Was hast du gemacht, was hast du erwartet und was ist stattdessen passiert? Schritte, um es zu reproduzieren, helfen am meisten.",
-      "FEATURE": "Was wollen Sie erreichen und warum? Eine Beschreibung des Problems hilft mehr als eine Lösung.",
-      "SERVICE": "Wofür benötigen Sie Hilfe, wie z.B. Installation, Upgrade, Migration oder Konfiguration BuggyWuggy? Erzählen Sie uns von Ihrer Situation und wann Sie sie brauchen.",
-      "TRAINING": "Wer ist das Training für (Benutzer, Administratoren), wie viele Personen und welche Themen? Sagen Sie, ob Sie online oder vor Ort bevorzugen."
+      "FEATURE": "Was wollen Sie erreichen und warum? Eine Beschreibung des Problems hilft mehr als eine Lösung."
     },
     "privacy": "Mit Ihrer Nachricht gesendet: Ihr Name, Benutzername und E-Mail-Adresse, die Adresse und Version davon BuggyWuggy und die Spende Ihrer Organisation.",
     "send": "Feedback senden",
@@ -1421,7 +1438,8 @@
       "title": "Noch nicht gesendet",
       "text": "Diese BuggyWuggy-Instanz kann noch keine E-Mails versenden. Ihre Rückmeldung steht in der Warteschlange und wird versendet, sobald der E-Mail-Versand eingerichtet ist. Wenn Sie sie sofort senden möchten, verwenden Sie Ihr eigenes E-Mail-Programm und senden Sie sie an {{to}}:",
       "mailto": "Öffnen Sie in Ihrem E-Mail-Programm"
-    }
+    },
+    "supportHint": "Suchen Sie bezahlte Hilfe bei Installation, Migration oder Schulung? Das ist kein Feedback, siehe"
   },
   "help": {
     "title": "BuggyWuggy Hilfe",
@@ -1447,7 +1465,8 @@
     "untranslated": "noch nicht übersetzt, auf Englisch angezeigt",
     "outdated": "aus einer älteren englischen Version übersetzt; der englische Text kann mehr enthalten",
     "readEnglish": "Die englische Version lesen",
-    "machine": "maschinell übersetzt und noch nicht von einem Menschen geprüft; Korrekturen sind willkommen"
+    "machine": "maschinell übersetzt und noch nicht von einem Menschen geprüft; Korrekturen sind willkommen",
+    "support": "Support und Schulung"
   },
   "about": {
     "tagline": "Open Source, selbst gehosteter Issue Tracker",
@@ -2252,6 +2271,42 @@
       "defaultLogo": "Das BuggyWuggy-Logo (Standard)",
       "restoreLogo": "BuggyWuggy-Logo verwenden",
       "isDefault": "Das BuggyWuggy-Logo wird bereits verwendet."
+    }
+  },
+  "support": {
+    "type": {
+      "SERVICE": "Serviceanfrage",
+      "TRAINING": "Antrag auf Schulung"
+    },
+    "subjectPlaceholder": {
+      "SERVICE": "Was können wir für Sie tun?",
+      "TRAINING": "Was würdest du gerne lernen?"
+    },
+    "messageHelp": {
+      "SERVICE": "Wofür benötigen Sie Hilfe, wie z.B. Installation, Upgrade, Migration oder Konfiguration BuggyWuggy? Erzählen Sie uns von Ihrer Situation und wann Sie sie brauchen.",
+      "TRAINING": "Wer ist das Training für (Benutzer, Administratoren), wie viele Personen und welche Themen? Sagen Sie, ob Sie online oder vor Ort bevorzugen."
+    },
+    "title": "Support und Schulung",
+    "offeredBy": "Angeboten von Coderial BV",
+    "intro": "Coderial BV, die kommerzielle Partei hinter BuggyWuggy, bietet bezahlte Dienstleistungen (BuggyWuggy installieren, aktualisieren, migrieren und konfigurieren) und Schulungen für Benutzer und Administratoren. Ihre Anfrage geht an {{to}}, mit Ihrem Namen und Ihrer E-Mail-Adresse, damit Coderial Ihnen antworten kann.",
+    "separate": "Das ist unabhängig von Spenden: Jeder Benutzer kann Dienstleistungen und Schulungen anfragen, ob Ihre Organisation spendet oder nicht.",
+    "demo": "Das gemeinsame Konto dieser Demo kann keine Anfragen senden.",
+    "typeLabel": "Was benötigen Sie?",
+    "subject": "Betreff",
+    "message": "Nachricht",
+    "organisation": "Organisation",
+    "phone": "Telefonnummer",
+    "privacy": "Mit Ihrer Anfrage gesendet: Ihr Name, Benutzername und Ihre E-Mail-Adresse sowie Adresse und Version dieses BuggyWuggy.",
+    "send": "Anfrage senden",
+    "sent": {
+      "title": "Anfrage gesendet",
+      "text": "Ihre Anfrage ist an {{to}} gegangen. Coderial BV wird sich bei Ihnen melden."
+    },
+    "more": "Weitere Anfrage senden",
+    "manual": {
+      "title": "Noch nicht gesendet",
+      "text": "Dieses BuggyWuggy kann noch keine E-Mails senden: Ihre Anfrage wartet und geht hinaus, sobald ein Administrator E-Mail einrichtet. Um sie jetzt zu senden, verwenden Sie Ihr eigenes Mailprogramm, an {{to}}:",
+      "mailto": "In Ihrem Mailprogramm öffnen"
     }
   }
 }

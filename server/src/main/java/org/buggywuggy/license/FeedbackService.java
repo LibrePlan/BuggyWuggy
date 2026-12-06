@@ -41,7 +41,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Feedback of the users of a supporting installation (Help → Send feedback): compliments, bug
- * reports, feature requests, service requests and training requests, mailed to {@link #TO}. Only
+ * reports and feature requests, mailed to {@link #TO}. Requests for services and training go to
+ * Coderial BV instead, without a donation ({@code org.buggywuggy.support.SupportService}). Only
  * while a donation is valid today.
  *
  * <p>The mail proves where it comes from: it carries the challenge and the signed donation code
@@ -68,9 +69,7 @@ public class FeedbackService {
     public enum FeedbackType {
         COMPLIMENT("Compliment"),
         BUG("Bug report"),
-        FEATURE("Feature request"),
-        SERVICE("Service request"),
-        TRAINING("Training request");
+        FEATURE("Feature request");
 
         private final String label;
 
@@ -156,7 +155,7 @@ public class FeedbackService {
         fields.put("Subject", summary);
         fields.put("From", user.displayName() + " (" + user.getUsername() + ")"
                 + replyTo.map(a -> " <" + a + ">").orElse(", no e-mail address"));
-        fields.put("Company", donor.companyName());
+        fields.put("Company", donor.companyName() == null ? "–" : donor.companyName());
         fields.put("Installation", baseUrl);
         fields.put("Version", buildVersion);
         fields.put("Donation valid until", donor.validUntil().toString());

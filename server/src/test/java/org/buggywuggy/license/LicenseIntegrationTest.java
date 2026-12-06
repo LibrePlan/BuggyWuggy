@@ -7,8 +7,16 @@ package org.buggywuggy.license;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.buggywuggy.ApiClient;
 import org.buggywuggy.IntegrationTest;
 import org.junit.jupiter.api.AfterEach;
@@ -16,27 +24,56 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.util.ReflectionTestUtils;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
-/** Quotation requests, donation codes and the support status, with a key pair of the test. */
+/**
+ * Donations through Open Collective: starting one, the return, fetching the code from a donation
+ * site (a small HTTP server of the test), renewal, the reminder to the administrators, and
+ * entering codes by hand, with a key pair of the test.
+ */
 class LicenseIntegrationTest extends IntegrationTest {
 
     @Autowired
     private LicenseService licenses;
 
     @Autowired
+    private DonationSite site;
+
+    @Autowired
+    private DonationProperties donation;
+
+    @Autowired
     private LicenseCode realCodes;
 
-    /** The test's key instead of the one in the source code, without a context of its own. */
+    /** What the donation site serves under /codes/, and the paths it was asked for. */
+    private final Map<String, String> served = new ConcurrentHashMap<>();
+    private final List<String> asked = new CopyOnWriteArrayList<>();
+    private HttpServer server;
+    private String realSite;
+
     @BeforeEach
-    void useTestKey() {
+    void useTestKeyAndSite() throws IOException {
         removeLicenses();
         ReflectionTestUtils.setField(licenses, "codes", new LicenseCode(LicenseKeys.PUBLIC));
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/codes/", exchange -> {
+            String reference = exchange.getRequestURI().getPath().substring("/codes/".length());
+            asked.add(exchange.getRequestURI().getPath());
+            String code = served.get(reference);
+            byte[] body = (code == null ? "Not found" : code + "\n").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(code == null ? 404 : 200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+        });
+        server.start();
+        realSite = donation.site();
+        ReflectionTestUtils.setField(donation, "site", "http://127.0.0.1:" + server.getAddress().getPort());
     }
 
     @AfterEach
     void restore() {
+        server.stop(0);
+        ReflectionTestUtils.setField(donation, "site", realSite);
         ReflectionTestUtils.setField(licenses, "codes", realCodes);
         removeLicenses();
     }
@@ -47,109 +84,141 @@ class LicenseIntegrationTest extends IntegrationTest {
         jdbc.update("delete from mail_message");
     }
 
-    private int mailsToSales() {
-        return jdbc.queryForObject("select count(*) from mail_message where to_address = 'sales@buggywuggy.org'",
-                Integer.class);
-    }
-
-    /** The {@value LicenseService#ATTACHMENT} of the last mail. */
-    private JsonNode attachedDetails() {
-        Map<String, Object> row = jdbc.queryForMap(
-                "select attachment_name, attachment_type, attachment_data from mail_message order by id desc limit 1");
-        assertThat(row.get("attachment_name")).isEqualTo(LicenseService.ATTACHMENT);
-        assertThat(row.get("attachment_type")).isEqualTo("application/json");
-        return JsonMapper.builder().build().readTree((byte[]) row.get("attachment_data"));
+    private String challengeOf(String reference) {
+        return jdbc.queryForObject("select challenge from license_request where reference = ?", String.class,
+                reference);
     }
 
     @Test
-    void donationCodeMakesAnActiveSupporterUntilItExpires() {
-        assertThat((Boolean) client().get("/api/v1/donation").json("$.show")).isTrue();
+    void aDonationThroughOpenCollectiveFetchesItsCodeAndRenews() {
         assertThat((String) client().get("/api/v1/donation").json("$.status")).isEqualTo("NONE");
         ApiClient admin = setupAndLoginAdmin();
-        createUser(admin, "otto", "otto-password-12");
 
+        var quote = admin.get("/api/v1/admin/license/quote?country=NL&users=2");
+        assertThat(((Number) quote.json("$.donationAmount")).doubleValue()).isEqualTo(168.0);
+        assertThat((String) quote.json("$.donationCurrency")).isEqualTo("EUR");
+
+        // Anonymous: no company, contact or e-mail.
+        var start = admin.post("/api/v1/admin/license/donations", """
+                {"country": "NL", "users": 2}""");
+        assertThat(start.status()).as(start.toString()).isEqualTo(200);
+        String reference = start.json("$.reference");
+        assertThat(reference).matches(LicenseCode.REFERENCE);
+        assertThat(LicenseCode.reference(challengeOf(reference))).isEqualTo(reference);
+        assertThat((String) start.json("$.startUrl")).isEqualTo(donation.site() + "/start?ref=" + reference
+                + "&amount=168.00&currency=EUR&interval=year&return=http%3A%2F%2Fbugs.test%2Fadmin%2Fdonation");
+
+        // The page shows the reference, never the challenge (it proves the donation).
         var status = admin.get("/api/v1/admin/license");
-        assertThat(status.status()).as(status.toString()).isEqualTo(200);
-        assertThat((Boolean) status.json("$.licensed")).isFalse();
-        assertThat((Integer) status.json("$.userCount")).isEqualTo(2);
-        assertThat((String) admin.get("/api/v1/admin/license/countries").json("$[?(@.code == 'NL')].dialCode")
-                .toString()).contains("+31");
+        assertThat((String) status.json("$.requests[0].reference")).isEqualTo(reference);
+        assertThat((Object) status.json("$.requests[0].challenge")).isNull();
+        assertThat((Boolean) status.json("$.requests[0].fetching")).isTrue();
+        assertThat(status.body()).doesNotContain(challengeOf(reference));
 
-        var quote = admin.get("/api/v1/admin/license/quote?country=NL");
-        assertThat(quote.status()).as(quote.toString()).isEqualTo(200);
-        assertThat((Integer) quote.json("$.users")).isEqualTo(2);
-        assertThat(((Number) quote.json("$.yearlyTotal")).doubleValue()).isEqualTo(168.0);
+        // Back from Open Collective before the desk signed: nothing yet.
+        var back = admin.post("/api/v1/admin/license/donations/return", """
+                {"reference": "%s", "query": "ref=%s&transactionid=123&status=PAID"}""".formatted(reference, reference));
+        assertThat(back.status()).as(back.toString()).isEqualTo(200);
+        assertThat((Boolean) back.json("$.licensed")).isFalse();
+        assertThat((String) back.json("$.requests[0].lastFetchResult")).isEqualTo("404 no code yet");
+        assertThat(asked).containsExactly("/codes/" + reference);
+        assertThat(admin.post("/api/v1/admin/license/donations/return", """
+                {"reference": "D-0000-0000-0000-0000"}""").status()).isEqualTo(404);
 
-        var request = admin.post("/api/v1/admin/license/requests", """
-                {"country": "NL", "users": 25, "companyName": "Acme <BV>", "contactName": "Ada",
-                 "contactEmail": "ada@acme.example", "contactPhone": "+31 20 123 4567"}""");
-        assertThat(request.status()).as(request.toString()).isEqualTo(200);
-        String challenge = request.json("$.challenge");
-        assertThat((String) request.json("$.text")).contains(challenge, "Acme <BV>", "2100.00 EUR", "+31 20 123 4567");
-        assertThat(mailsToSales()).isEqualTo(1);
-        assertThat(jdbc.queryForObject("select html_body from mail_message", String.class))
-                .contains("Acme &lt;BV&gt;").doesNotContain("<BV>");
-        assertThat((String) admin.get("/api/v1/admin/license").json("$.requests[0].challenge")).isEqualTo(challenge);
-        assertThat(jdbc.queryForObject("select reply_to from mail_message order by id desc limit 1", String.class))
-                .isEqualTo("ada@acme.example");
-        // Not automatic mail: a mailbox that makes issues of mail must not ignore it.
-        assertThat(jdbc.queryForObject("select headers from mail_message order by id desc limit 1", String.class))
-                .contains("Auto-Submitted").contains("no");
-        JsonNode details = attachedDetails();
-        assertThat(details.path("format").asString()).isEqualTo(LicenseService.FORMAT);
-        assertThat(details.path("kind").asString()).isEqualTo("quotation");
-        assertThat(details.path("challenge").asString()).isEqualTo(challenge);
-        assertThat(details.path("company").asString()).isEqualTo("Acme <BV>");
-        assertThat(details.path("contact").path("email").asString()).isEqualTo("ada@acme.example");
-        assertThat(details.path("contact").path("phone").asString()).isEqualTo("+31 20 123 4567");
-        assertThat(details.path("country").path("code").asString()).isEqualTo("NL");
-        assertThat(details.path("users").asInt()).isEqualTo(25);
-        assertThat(details.path("currency").asString()).isEqualTo("EUR");
-        assertThat(details.path("yearlyTotal").decimalValue()).isEqualByComparingTo("2100.00");
-        assertThat(details.path("requestedBy").asString()).isEqualTo("admin");
-        assertThat(details.path("price").path("calculation").asString()).isNotBlank();
-        assertThat(details.path("installation").path("version").asString()).isNotBlank();
-
-        // A code for another challenge, or one that has expired.
-        assertThat(admin.post("/api/v1/admin/license", """
-                {"code": "%s"}""".formatted(LicenseKeys.sign("BW-0000-0000-0000-0000", LocalDate.now().plusYears(1))))
-                .status()).isEqualTo(400);
-        assertThat(admin.post("/api/v1/admin/license", """
-                {"code": "%s"}""".formatted(LicenseKeys.sign(challenge, LocalDate.now().minusDays(1))))
-                .status()).isEqualTo(400);
-
-        LocalDate until = LocalDate.now().plusYears(1);
-        var activated = admin.post("/api/v1/admin/license", """
-                {"code": "%s"}""".formatted(LicenseKeys.sign(challenge, until)));
-        assertThat(activated.status()).as(activated.toString()).isEqualTo(200);
-        assertThat((Boolean) activated.json("$.licensed")).isTrue();
-        assertThat((String) activated.json("$.validUntil")).isEqualTo(until.toString());
-        assertThat((Boolean) client().get("/api/v1/donation").json("$.show")).isFalse();
+        // The desk signed: "Check now" fetches it.
+        LocalDate until = LocalDate.now().plusYears(1).plusMonths(1);
+        served.put(reference, LicenseKeys.signV2(reference, until));
+        var fetched = admin.post("/api/v1/admin/license/donations/fetch", "{}");
+        assertThat(fetched.status()).as(fetched.toString()).isEqualTo(200);
+        assertThat((Boolean) fetched.json("$.licensed")).isTrue();
+        assertThat((String) fetched.json("$.validUntil")).isEqualTo(until.toString());
         assertThat((String) client().get("/api/v1/donation").json("$.status")).isEqualTo("ACTIVE");
+        assertThat((Object) client().get("/api/v1/donation").json("$.supporter")).isNull();
+        assertThat(jdbc.queryForObject("select fetch_until from license_request", Object.class)).isNull();
+        // Nothing to fetch any more until the renewal is near.
+        asked.clear();
+        site.fetchDue();
+        assertThat(asked).isEmpty();
 
-        // No reminder yet; one, once, when the license ends within a month.
-        licenses.remindBeforeExpiry();
-        assertThat(mailsToSales()).isEqualTo(1);
+        // A second donation, with a company; a code of another reference at its address is refused.
+        var second = admin.post("/api/v1/admin/license/donations", """
+                {"country": "NL", "users": 2, "companyName": "Acme & Co"}""");
+        String other = second.json("$.reference");
+        assertThat((String) second.json("$.startUrl")).endsWith("&name=Acme+%26+Co");
+        served.put(other, served.get(reference));
+        assertThat(site.fetch(other)).isEqualTo(LicenseService.CodeOutcome.NOT_FOR_US);
+        assertThat(jdbc.queryForObject("select last_fetch_result from license_request where reference = ?",
+                String.class, other)).isEqualTo("200 refused: not signed for this installation");
+        jdbc.update("delete from license_request where reference = ?", other);
+
+        // Renewal: a month before the end, the new code (same reference, later date) is fetched daily.
         jdbc.update("update license set valid_until = current_date + 20");
-        licenses.remindBeforeExpiry();
-        licenses.remindBeforeExpiry();
-        assertThat(mailsToSales()).isEqualTo(2);
-        assertThat(jdbc.queryForObject("select subject from mail_message order by id desc limit 1", String.class))
-                .startsWith("BuggyWuggy donation expires on");
-        JsonNode renewal = attachedDetails();
-        assertThat(renewal.path("kind").asString()).isEqualTo("renewal");
-        assertThat(renewal.path("challenge").asString()).isEqualTo(challenge);
-        assertThat(renewal.path("validUntil").asString()).isEqualTo(LocalDate.now().plusDays(20).toString());
-        assertThat(renewal.path("country").path("name").asString()).isEqualTo("Netherlands");
+        jdbc.update("update license_request set last_fetch_at = null");
+        LocalDate renewed = LocalDate.now().plusYears(1).plusDays(20);
+        served.put(reference, LicenseKeys.signV2(reference, renewed));
+        site.fetchDue();
+        assertThat(jdbc.queryForObject("select valid_until from license", LocalDate.class)).isEqualTo(renewed);
+        assertThat(jdbc.queryForObject("select count(*) from license", Integer.class)).isEqualTo(1);
 
-        // After the last day, the support has expired and the request to donate is back.
+        // No new code two weeks before the end: the administrators are told, once.
+        jdbc.update("update license set valid_until = current_date + 10");
+        licenses.remindBeforeExpiry();
+        licenses.remindBeforeExpiry();
+        List<Map<String, Object>> reminders = jdbc.queryForList(
+                "select to_address, subject, text_body from mail_message where subject like 'Your BuggyWuggy donation%'");
+        assertThat(reminders).hasSize(1);
+        assertThat((String) reminders.getFirst().get("subject"))
+                .isEqualTo("Your BuggyWuggy donation ends on " + LocalDate.now().plusDays(10));
+        assertThat((String) reminders.getFirst().get("text_body")).contains("http://bugs.test/admin/donation",
+                "Open Collective");
+
+        // After the last day, the support has expired.
         jdbc.update("update license set valid_until = current_date - 1");
-        assertThat((Boolean) client().get("/api/v1/donation").json("$.show")).isTrue();
         assertThat((String) client().get("/api/v1/donation").json("$.status")).isEqualTo("EXPIRED");
 
         // Only for administrators.
+        createUser(admin, "otto", "otto-password-12");
         ApiClient otto = loginAs("otto", "otto-password-12");
         assertThat(otto.get("/api/v1/admin/license").status()).isEqualTo(403);
-        assertThat(client().post("/api/v1/admin/license/requests", "{}").status()).isIn(401, 403);
+        assertThat(otto.post("/api/v1/admin/license/donations", "{\"country\": \"NL\", \"users\": 1}").status())
+                .isEqualTo(403);
+    }
+
+    @Test
+    void codesCanBeEnteredByHandAlsoForAQuotationOfBefore() {
+        ApiClient admin = setupAndLoginAdmin();
+        // The manual route: a v2 code for a started donation.
+        assertThat(admin.post("/api/v1/admin/license/donations", """
+                {"country": "NL", "users": 3, "contactEmail": "not an address"}""").status()).isEqualTo(400);
+        var start = admin.post("/api/v1/admin/license/donations", """
+                {"country": "NL", "users": 3, "companyName": "Acme BV", "contactName": "Ada",
+                 "contactEmail": "ada@acme.example", "contactPhone": "+31 20 123 4567"}""");
+        String reference = start.json("$.reference");
+        LocalDate until = LocalDate.now().plusYears(1);
+        assertThat(admin.post("/api/v1/admin/license", """
+                {"code": "%s"}""".formatted(LicenseKeys.signV2(reference, LocalDate.now().minusDays(1)))).status())
+                .isEqualTo(400);
+        var entered = admin.post("/api/v1/admin/license", """
+                {"code": "%s"}""".formatted(LicenseKeys.signV2(reference, until)));
+        assertThat(entered.status()).as(entered.toString()).isEqualTo(200);
+        assertThat((String) entered.json("$.companyName")).isEqualTo("Acme BV");
+        assertThat((String) client().get("/api/v1/donation").json("$.supporter")).isEqualTo("Acme BV");
+
+        // A quotation request of before Open Collective still takes its v1 code.
+        jdbc.update("""
+                insert into license_request (challenge, created_at, country_code, users, currency, yearly_total,
+                                             company_name, contact_name, contact_email)
+                values ('BW-1111-2222-3333-4444', now(), 'NL', 5, 'EUR', 420, 'Old BV', 'Bo', 'bo@old.example')""");
+        assertThat((String) admin.get("/api/v1/admin/license").json("$.requests[0].challenge"))
+                .isEqualTo("BW-1111-2222-3333-4444");
+        var old = admin.post("/api/v1/admin/license", """
+                {"code": "%s"}""".formatted(LicenseKeys.sign("BW-1111-2222-3333-4444", until.plusDays(1))));
+        assertThat(old.status()).as(old.toString()).isEqualTo(200);
+        assertThat((String) old.json("$.validUntil")).isEqualTo(until.plusDays(1).toString());
+
+        // A code of another installation.
+        assertThat(admin.post("/api/v1/admin/license", """
+                {"code": "%s"}""".formatted(LicenseKeys.signV2("D-0000-0000-0000-0000", until))).status())
+                .isEqualTo(400);
     }
 }

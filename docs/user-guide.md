@@ -99,7 +99,8 @@ The bar at the top of every page contains:
 - **Help**: this user guide, the administrator guide (for administrators), the license of
   BuggyWuggy (the GNU AGPL) and **About BuggyWuggy**: the version, where to get the source
   code, and whether this installation supports the project, and
-  [**Send feedback**](#sending-feedback-to-the-developers). Each opens in a new tab. The
+  [**Send feedback**](#sending-feedback-to-the-developers) and
+  [**Support and training**](#support-and-training). Each opens in a new tab. The
   search field at the top (press **/** to jump to it) lists the sections that
   contain all the words you type and marks every occurrence in the text; **Enter**
   and **Shift+Enter** go to the next and previous one.
@@ -1116,6 +1117,19 @@ address and version of this BuggyWuggy, and the donation of your organisation.
 The developers cannot promise to act within a day, but feedback of donors goes to the top of
 their to-do list. When this BuggyWuggy cannot send e-mail yet, the page shows the mail, to send
 it with your own mail program.
+
+## Support and training
+
+**Help → Support and training** asks Coderial BV, the commercial party behind BuggyWuggy, for
+paid services (installing, upgrading, migrating, configuring BuggyWuggy) or training (for users
+or administrators, online or on site). It is open to every user, whether or not your
+organisation donates: donations and paid services are separate.
+
+Choose *Service request* or *Training request*, write a subject and a message (with
+[Markdown](#formatting-text-with-markdown)); organisation and phone are optional. The mail goes
+to sales@coderial.com with your name, user name and e-mail address, so that Coderial can answer
+you directly, and the address and version of this BuggyWuggy. When this BuggyWuggy cannot send
+e-mail yet, the page shows the mail, to send it with your own mail program.
 
 ## Not available yet
 

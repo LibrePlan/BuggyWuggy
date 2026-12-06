@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
+import org.buggywuggy.common.ApiNullable;
 import org.buggywuggy.license.LicenseService.SupportStatus;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -30,9 +31,10 @@ public class DonationController {
 
     /**
      * {@code show}: whether to ask for a donation (no valid donation code); {@code status}: whether
-     * this installation has never entered a donation code, has a valid one, or only expired ones.
+     * this installation has never entered a donation code, has a valid one, or only expired ones;
+     * {@code supporter}: the company given with the donation that is valid, if any.
      */
-    public record DonationResponse(boolean show, SupportStatus status) {
+    public record DonationResponse(boolean show, SupportStatus status, @ApiNullable String supporter) {
     }
 
     /** The served names of the comic files ({@link DonationComic#FILES}). */
@@ -50,7 +52,8 @@ public class DonationController {
     @GetMapping("/api/v1/donation")
     public DonationResponse donation() {
         SupportStatus status = licenses.supportStatus();
-        return new DonationResponse(status != SupportStatus.ACTIVE, status);
+        return new DonationResponse(status != SupportStatus.ACTIVE, status,
+                status == SupportStatus.ACTIVE ? licenses.supporter().orElse(null) : null);
     }
 
     /**
