@@ -217,7 +217,7 @@ function DonationForm({ status }: { status: LicenseStatus }) {
       <Text size="xs" c="dimmed">
         {t('license.donation.how', { site: status.donationSite })}
       </Text>
-      {/* Open Collective asks before it sends the browser to a site that is not on its own list. */}
+      {/* Open Collective asks before it sends the browser to a site that is not on its own list (TRUSTED_DOMAINS). */}
       <Alert color="blue" variant="light" icon={<IconInfoCircle size={18} />} py="xs">
         <Text size="sm">{t('license.donation.redirect', { host: hostOf(status.donationSite) })}</Text>
       </Alert>

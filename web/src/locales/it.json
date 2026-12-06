@@ -1367,7 +1367,7 @@
       "chooseCountry": "Scegli prima un paese.",
       "start": "Dona tramite Open Collective",
       "how": "Il pulsante apre {{site}}, che ti porta a Open Collective con l'importo e un riferimento di questa installazione. Dopo torni qui, e BuggyWuggy recupera da solo il codice di donazione.",
-      "redirect": "Dopo il pagamento, Open Collective chiede se vuoi proseguire verso {{host}} (un avviso di prudenza sul reindirizzamento). Conferma con il pulsante per continuare: quella pagina ti riporta qui."
+      "redirect": "Dopo il pagamento, Open Collective può chiedere se vuoi proseguire verso {{host}} (un avviso di prudenza sul reindirizzamento). In tal caso, conferma con il pulsante per continuare: quella pagina ti riporta qui."
     },
     "requests": {
       "title": "Donazioni avviate",
