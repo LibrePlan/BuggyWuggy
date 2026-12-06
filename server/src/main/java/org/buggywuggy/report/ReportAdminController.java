@@ -75,6 +75,12 @@ public class ReportAdminController {
         return branding.removeLogo(user);
     }
 
+    /** Back to the BuggyWuggy logo that a new installation has. */
+    @PostMapping("/logo/default")
+    public BrandingResponse defaultLogo(@AuthenticationPrincipal BuggyWuggyPrincipal user) {
+        return branding.defaultLogo(user);
+    }
+
     @GetMapping("/logo")
     public ResponseEntity<byte[]> logo() {
         ReportDocument.Image logo = branding.branding().logo();

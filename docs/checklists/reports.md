@@ -7,11 +7,18 @@ the script. Open every PDF in a PDF viewer and every ODT in LibreOffice.
 ## As admin: Administration → Reports
 
 - [ ] The tab **Reports** is between *Time tracking* and *E-mail*.
-- [ ] **Sample** → *PDF*: one page, the footer has *Made on … by …* and *Page 1 of 1*.
+- [ ] A new installation shows the BuggyWuggy logo with *(default)* and the organisation
+      *BuggyWuggy*; **Use the BuggyWuggy logo** is disabled with a **?**.
+- [ ] **Sample** → *PDF*: one page, the BuggyWuggy logo top left with *BuggyWuggy* next to it.
+      The footer has *Made on … by …*, *Page 1 of 1* and on a second line *Made with
+      BuggyWuggy, open source software · buggywuggy.org*.
 - [ ] Enter *Acme Testing* as organisation, **Save**, upload a PNG logo. The logo shows on
       the page; the sample now has the logo and the name at the top.
 - [ ] Upload an SVG or a text file renamed to `.png`: refused with a message.
 - [ ] **Remove logo**: the logo is gone; the button is disabled with a **?**.
+- [ ] **Use the BuggyWuggy logo**: the default logo is back.
+- [ ] Enter a donation code (Administration → Donation): the second footer line now says
+      *This organisation supports the project with a donation. Thank you!*.
 - [ ] Paper *Letter*: the sample PDF is 8.5 × 11 inch. Back to *Automatic*.
 
 ## As anna (administrator of TRY, budget manager)

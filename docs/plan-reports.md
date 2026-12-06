@@ -209,3 +209,13 @@ Where the build differs from the plan above:
 - Not built: disabling the overview when there are no runs, and the time report when nothing
   was booked. These reports say so in the document instead; finding out before would cost a
   query per page view.
+- **Default branding (2026-12-06, user):** a new installation has the organisation name
+  *BuggyWuggy* and the BuggyWuggy logo (`report/default-logo.png`, now the logo mark of the
+  web). The logo is not copied into the database: `report_branding.logo_default` says to use
+  the file of the server, so an update brings a newer logo. Upload or *Remove logo* switch it
+  off; *Use the BuggyWuggy logo* (`POST /api/v1/admin/reports/logo/default`) switches it on.
+- **Donation line in the footer (2026-12-06, user):** a second footer line, *Made with
+  BuggyWuggy, open source software*, followed by *This organisation supports the project with a
+  donation. Thank you!* while a donation code is valid, and by `buggywuggy.org` otherwise
+  (also after a donation expired). Deliberately no "not a donor yet": reports go to customers,
+  and blaming the organisation in front of them would make people avoid the reports.

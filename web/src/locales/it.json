@@ -2265,7 +2265,10 @@
       "replaceLogo": "Sostituisci logo",
       "removeLogo": "Rimuovi logo",
       "sample": "Esempio",
-      "sampleHelp": "Scarica un esempio di una pagina per controllare intestazione, piè di pagina e carta."
+      "sampleHelp": "Scarica un esempio di una pagina per controllare intestazione, piè di pagina e carta.",
+      "defaultLogo": "Il logo di BuggyWuggy (predefinito)",
+      "restoreLogo": "Usa il logo di BuggyWuggy",
+      "isDefault": "Il logo di BuggyWuggy è già in uso."
     }
   }
 }

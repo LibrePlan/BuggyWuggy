@@ -2248,7 +2248,10 @@
       "replaceLogo": "Replace logo",
       "removeLogo": "Remove logo",
       "sample": "Sample",
-      "sampleHelp": "Download a one-page sample to check the header, footer and paper."
+      "sampleHelp": "Download a one-page sample to check the header, footer and paper.",
+      "defaultLogo": "The BuggyWuggy logo (default)",
+      "restoreLogo": "Use the BuggyWuggy logo",
+      "isDefault": "The BuggyWuggy logo is already in use."
     }
   }
 }

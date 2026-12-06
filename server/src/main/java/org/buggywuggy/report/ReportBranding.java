@@ -11,6 +11,8 @@ import jakarta.validation.constraints.Size;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Map;
@@ -37,8 +39,13 @@ public class ReportBranding {
 
     public enum PaperSetting { AUTO, A4, LETTER }
 
-    public record BrandingResponse(@ApiNullable String organisation, boolean logo, @ApiNullable Integer logoWidth,
-            @ApiNullable Integer logoHeight, PaperSetting paper, @ApiNullable Instant updatedAt) {
+    /**
+     * {@code logo}: whether reports have a logo; {@code logoDefault}: the BuggyWuggy logo of the
+     * server, not an uploaded one.
+     */
+    public record BrandingResponse(@ApiNullable String organisation, boolean logo, boolean logoDefault,
+            @ApiNullable Integer logoWidth, @ApiNullable Integer logoHeight, PaperSetting paper,
+            @ApiNullable Instant updatedAt) {
     }
 
     public record UpdateBrandingRequest(@ApiNullable @Size(max = 200) String organisation,
@@ -58,6 +65,22 @@ public class ReportBranding {
         }
     }
 
+    /** The BuggyWuggy logo that a new installation starts with. */
+    static final ReportDocument.Image DEFAULT_LOGO = loadDefaultLogo();
+
+    private static ReportDocument.Image loadDefaultLogo() {
+        try (InputStream in = ReportBranding.class.getResourceAsStream("/report/default-logo.png")) {
+            if (in == null) {
+                throw new IllegalStateException("report/default-logo.png is missing");
+            }
+            byte[] data = in.readAllBytes();
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+            return new ReportDocument.Image(data, "image/png", image.getWidth(), image.getHeight(), "logo");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private final NamedParameterJdbcTemplate jdbc;
 
     public ReportBranding(NamedParameterJdbcTemplate jdbc) {
@@ -67,22 +90,24 @@ public class ReportBranding {
     @Transactional(readOnly = true)
     public BrandingResponse get() {
         return jdbc.queryForObject("""
-                select organisation, logo is not null as has_logo, logo_width, logo_height, paper, updated_at
+                select organisation, logo is not null as has_logo, logo_default, logo_width, logo_height, paper, updated_at
                 from report_branding where id = 1""", Map.of(), (rs, n) -> {
                     Timestamp updated = rs.getTimestamp("updated_at");
-                    return new BrandingResponse(rs.getString("organisation"), rs.getBoolean("has_logo"),
-                            (Integer) rs.getObject("logo_width"), (Integer) rs.getObject("logo_height"),
+                    boolean byDefault = rs.getBoolean("logo_default");
+                    return new BrandingResponse(rs.getString("organisation"), byDefault || rs.getBoolean("has_logo"),
+                            byDefault, byDefault ? Integer.valueOf(DEFAULT_LOGO.width()) : (Integer) rs.getObject("logo_width"),
+                            byDefault ? Integer.valueOf(DEFAULT_LOGO.height()) : (Integer) rs.getObject("logo_height"),
                             PaperSetting.valueOf(rs.getString("paper")), updated == null ? null : updated.toInstant());
                 });
     }
 
     @Transactional(readOnly = true)
     public Branding branding() {
-        return jdbc.queryForObject("select organisation, logo, logo_type, logo_width, logo_height, paper"
+        return jdbc.queryForObject("select organisation, logo, logo_default, logo_type, logo_width, logo_height, paper"
                 + " from report_branding where id = 1", Map.of(), (rs, n) -> {
                     byte[] logo = rs.getBytes("logo");
                     return new Branding(rs.getString("organisation"),
-                            logo == null ? null : new ReportDocument.Image(logo, rs.getString("logo_type"),
+                            rs.getBoolean("logo_default") ? DEFAULT_LOGO : logo == null ? null : new ReportDocument.Image(logo, rs.getString("logo_type"),
                                     rs.getInt("logo_width"), rs.getInt("logo_height"), "logo"),
                             PaperSetting.valueOf(rs.getString("paper")));
                 });
@@ -122,18 +147,29 @@ public class ReportBranding {
         }
         jdbc.update("""
                 update report_branding set logo = :logo, logo_type = :type, logo_width = :width, logo_height = :height,
-                    updated_by = :user, updated_at = :now
+                    logo_default = false, updated_by = :user, updated_at = :now
                 where id = 1""", new MapSqlParameterSource("logo", data).addValue("type", type)
                 .addValue("width", image.getWidth()).addValue("height", image.getHeight()).addValue("user", user.id())
                 .addValue("now", Timestamp.from(Instant.now())));
         return get();
     }
 
+    /** No logo at all on reports. */
     public BrandingResponse removeLogo(BuggyWuggyPrincipal user) {
+        return clearLogo(user, false);
+    }
+
+    /** Back to the BuggyWuggy logo of the server; an uploaded logo is deleted. */
+    public BrandingResponse defaultLogo(BuggyWuggyPrincipal user) {
+        return clearLogo(user, true);
+    }
+
+    private BrandingResponse clearLogo(BuggyWuggyPrincipal user, boolean byDefault) {
         jdbc.update("""
                 update report_branding set logo = null, logo_type = null, logo_width = null, logo_height = null,
-                    updated_by = :user, updated_at = :now
-                where id = 1""", new MapSqlParameterSource("user", user.id()).addValue("now", Timestamp.from(Instant.now())));
+                    logo_default = :byDefault, updated_by = :user, updated_at = :now
+                where id = 1""", new MapSqlParameterSource("user", user.id()).addValue("byDefault", byDefault)
+                .addValue("now", Timestamp.from(Instant.now())));
         return get();
     }
 

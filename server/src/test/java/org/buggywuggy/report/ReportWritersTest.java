@@ -111,7 +111,8 @@ class ReportWritersTest {
 
     static ReportFrame frame(Locale locale) {
         return new ReportFrame(ReportFrame.Paper.A4, locale, "Coderial & Co", png(300, 100), "Web Shop (SHOP)",
-                "Made on 5 Dec 2026, 15:00 by Ада Лавлейс", "Page {0} of {1}");
+                "Made on 5 Dec 2026, 15:00 by Ада Лавлейс", "Page {0} of {1}",
+                "Gemaakt met BuggyWuggy, open source software · Deze organisatie steunt het project met een donatie. Dank je wel!");
     }
 
     @Test
@@ -198,7 +199,7 @@ class ReportWritersTest {
     @Test
     void htmlCannotBeBrokenByNames() {
         ReportFrame frame = new ReportFrame(ReportFrame.Paper.LETTER, Locale.ENGLISH, null, null, "x",
-                "Made by </style><script>\"", "Page {0} of {1}");
+                "Made by </style><script>\"", "Page {0} of {1}", "</style>");
         String html = PdfWriter.html(new ReportDocument("T"), frame);
         assertThat(html).doesNotContain("</style><script>").contains("215.90mm");
     }

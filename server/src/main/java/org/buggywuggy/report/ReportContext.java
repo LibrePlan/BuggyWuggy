@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Currency;
 import java.util.Locale;
+import org.buggywuggy.license.LicenseService.SupportStatus;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.buggywuggy.timetracking.TimeSpent;
 import org.springframework.context.MessageSource;
@@ -23,7 +24,8 @@ import org.springframework.context.MessageSource;
  * when, the branding and the paper. Texts come from {@code report.*} in the server messages.
  */
 public record ReportContext(BuggyWuggyPrincipal user, String userName, Locale locale, ZoneId zone, Instant now,
-        ReportBranding.Branding branding, ReportFrame.Paper paper, String baseUrl, MessageSource messages) {
+        ReportBranding.Branding branding, ReportFrame.Paper paper, String baseUrl, MessageSource messages,
+        SupportStatus support) {
 
     public String t(String key, Object... args) {
         return messages.getMessage(key, args, key, locale);
@@ -84,6 +86,7 @@ public record ReportContext(BuggyWuggyPrincipal user, String userName, Locale lo
     /** The frame of a report about {@code context} (e.g. the project), made by this user now. */
     public ReportFrame frame(String context) {
         return new ReportFrame(paper, locale, branding.organisation(), branding.logo(), context,
-                t("report.made", dateTime(now), userName), t("report.page"));
+                t("report.made", dateTime(now), userName), t("report.page"),
+                t(support == SupportStatus.ACTIVE ? "report.support.donor" : "report.support.none"));
     }
 }

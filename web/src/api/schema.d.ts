@@ -1300,6 +1300,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/logo/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["defaultLogo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/project-roles": {
         parameters: {
             query?: never;
@@ -3700,6 +3716,7 @@ export interface components {
         BrandingResponse: {
             organisation: string | null;
             logo: boolean;
+            logoDefault: boolean;
             /** Format: int32 */
             logoWidth: number | null;
             /** Format: int32 */
@@ -8631,6 +8648,26 @@ export interface operations {
         };
     };
     removeLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandingResponse"];
+                };
+            };
+        };
+    };
+    defaultLogo: {
         parameters: {
             query?: never;
             header?: never;

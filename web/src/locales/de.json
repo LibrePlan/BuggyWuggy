@@ -2248,7 +2248,10 @@
       "replaceLogo": "Logo ersetzen",
       "removeLogo": "Logo entfernen",
       "sample": "Beispiel",
-      "sampleHelp": "Laden Sie ein einseitiges Beispiel herunter, um Kopf, Fuß und Papier zu prüfen."
+      "sampleHelp": "Laden Sie ein einseitiges Beispiel herunter, um Kopf, Fuß und Papier zu prüfen.",
+      "defaultLogo": "Das BuggyWuggy-Logo (Standard)",
+      "restoreLogo": "BuggyWuggy-Logo verwenden",
+      "isDefault": "Das BuggyWuggy-Logo wird bereits verwendet."
     }
   }
 }

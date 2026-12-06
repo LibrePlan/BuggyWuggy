@@ -13,9 +13,11 @@ import java.util.Locale;
  *
  * @param pageLabel the text of "page x of y" with {@code {0}} for the page and {@code {1}} for
  *     the number of pages
+ * @param supportLine the second line of the footer: made with BuggyWuggy, and whether this
+ *     installation supports the project with a donation (null: none)
  */
 public record ReportFrame(Paper paper, Locale locale, String organisation, ReportDocument.Image logo,
-        String context, String madeBy, String pageLabel) {
+        String context, String madeBy, String pageLabel, String supportLine) {
 
     /** Paper sizes in millimetres. */
     public enum Paper {

@@ -2248,7 +2248,10 @@
       "replaceLogo": "Logo vervangen",
       "removeLogo": "Logo verwijderen",
       "sample": "Voorbeeld",
-      "sampleHelp": "Download een voorbeeld van één pagina om kop, voet en papier te controleren."
+      "sampleHelp": "Download een voorbeeld van één pagina om kop, voet en papier te controleren.",
+      "defaultLogo": "Het BuggyWuggy-logo (standaard)",
+      "restoreLogo": "BuggyWuggy-logo gebruiken",
+      "isDefault": "Het BuggyWuggy-logo wordt al gebruikt."
     }
   }
 }

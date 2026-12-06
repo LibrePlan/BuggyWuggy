@@ -190,6 +190,47 @@ class ReportIntegrationTest extends IssueTestSupport {
     }
 
     @Test
+    void aNewInstallationHasTheBuggyWuggyLogoAndName() {
+        setUp();
+        var branding = admin.get("/api/v1/admin/reports");
+        assertThat(branding.<String>json("$.organisation")).isEqualTo("BuggyWuggy");
+        assertThat(branding.<Boolean>json("$.logo")).isTrue();
+        assertThat(branding.<Boolean>json("$.logoDefault")).isTrue();
+        var sample = admin.download("/api/v1/admin/reports/sample?format=PDF");
+        assertThat(pdfText(sample)).contains("BuggyWuggy", "Made with BuggyWuggy, open source software · buggywuggy.org");
+        assertThat(images(sample)).isEqualTo(1);
+        assertThat(admin.download("/api/v1/admin/reports/logo").header("Content-Type")).isEqualTo("image/png");
+
+        // Removed: no logo; back to the default: the BuggyWuggy logo again.
+        assertThat(admin.delete("/api/v1/admin/reports/logo").<Boolean>json("$.logoDefault")).isFalse();
+        assertThat(images(admin.download("/api/v1/admin/reports/sample?format=PDF"))).isZero();
+        var restored = admin.post("/api/v1/admin/reports/logo/default", null);
+        assertThat(restored.<Boolean>json("$.logoDefault")).isTrue();
+        assertThat(vic.post("/api/v1/admin/reports/logo/default", null).status()).isEqualTo(403);
+    }
+
+    @Test
+    void theFooterThanksAnInstallationThatDonates() {
+        setUp();
+        jdbc.update("""
+                insert into license_request (challenge, created_at, country_code, users, currency, yearly_total,
+                    company_name, contact_name, contact_email)
+                values ('report-test', now(), 'NL', 5, 'EUR', 100, 'Acme', 'Ann', 'ann@example.org')""");
+        jdbc.update("insert into license (challenge, valid_until, activated_at) values ('report-test', current_date + 30, now())");
+        try {
+            assertThat(pdfText(vic.download("/api/v1/projects/RP/reports/tests?format=PDF")))
+                    .contains("This organisation supports the project with a donation. Thank you!");
+            assertThat(odtStyles(vic.download("/api/v1/projects/RP/reports/tests?format=ODT")))
+                    .contains("This organisation supports the project with a donation. Thank you!");
+            assertThat(pdfText(vic.withAcceptLanguage("nl").download("/api/v1/projects/RP/reports/tests?format=PDF")))
+                    .contains("Deze organisatie steunt het project met een donatie. Dank je wel!");
+        } finally {
+            jdbc.update("delete from license where challenge = 'report-test'");
+            jdbc.update("delete from license_request where challenge = 'report-test'");
+        }
+    }
+
+    @Test
     void brandingIsForAdministratorsAndOnEveryPage() {
         setUp();
         assertThat(vic.get("/api/v1/admin/reports").status()).isEqualTo(403);
@@ -199,6 +240,7 @@ class ReportIntegrationTest extends IssueTestSupport {
         var uploaded = admin.upload("/api/v1/admin/reports/logo", List.of(new ApiClient.FilePart("logo.png", "image/png", logo)));
         assertThat(uploaded.status()).as(uploaded.toString()).isEqualTo(200);
         assertThat(uploaded.<Boolean>json("$.logo")).isTrue();
+        assertThat(uploaded.<Boolean>json("$.logoDefault")).isFalse();
         var notAnImage = admin.upload("/api/v1/admin/reports/logo",
                 List.of(new ApiClient.FilePart("logo.png", "image/png", "<svg/>".getBytes(StandardCharsets.UTF_8))));
         assertThat(notAnImage.status()).isEqualTo(400);
@@ -215,6 +257,32 @@ class ReportIntegrationTest extends IssueTestSupport {
         // Every report has the header.
         assertThat(pdfText(vic.download("/api/v1/projects/RP/reports/tests?format=PDF"))).contains("Acme Testing");
         assertThat(admin.delete("/api/v1/admin/reports/logo").<Boolean>json("$.logo")).isFalse();
+    }
+
+    private static int images(ApiClient.Download download) {
+        try (PDDocument doc = Loader.loadPDF(download.body())) {
+            // The header is repeated on every page; the first page is enough.
+            int count = 0;
+            for (var ignored : doc.getPage(0).getResources().getXObjectNames()) {
+                count++;
+            }
+            return count;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String odtStyles(ApiClient.Download download) {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(download.body()))) {
+            for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
+                if (entry.getName().equals("styles.xml")) {
+                    return new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        throw new AssertionError("no styles.xml");
     }
 
     private long projectId() {

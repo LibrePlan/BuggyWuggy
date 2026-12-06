@@ -216,7 +216,10 @@ public final class OdtWriter {
                 + "</office:automatic-styles>"
                 + "<office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"pm1\">"
                 + "<style:header><text:p text:style-name=\"Header\">" + header + "</text:p></style:header>"
-                + "<style:footer><text:p text:style-name=\"Footer\">" + footer + "</text:p></style:footer>"
+                + "<style:footer><text:p text:style-name=\"Footer\">" + footer + "</text:p>"
+                + (frame.supportLine() == null ? ""
+                        : "<text:p text:style-name=\"Footer\">" + text(frame.supportLine()) + "</text:p>")
+                + "</style:footer>"
                 + "</style:master-page></office:master-styles></office:document-styles>";
     }
 

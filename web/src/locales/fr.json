@@ -2265,7 +2265,10 @@
       "replaceLogo": "Remplacer le logo",
       "removeLogo": "Supprimer le logo",
       "sample": "Exemple",
-      "sampleHelp": "Téléchargez un exemple d'une page pour vérifier l'en-tête, le pied de page et le papier."
+      "sampleHelp": "Téléchargez un exemple d'une page pour vérifier l'en-tête, le pied de page et le papier.",
+      "defaultLogo": "Le logo BuggyWuggy (par défaut)",
+      "restoreLogo": "Utiliser le logo BuggyWuggy",
+      "isDefault": "Le logo BuggyWuggy est déjà utilisé."
     }
   }
 }

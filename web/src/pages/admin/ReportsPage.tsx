@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Button, FileButton, Group, Image, Paper, Select, Stack, Text, TextInput, Title } from '@mantine/core';
-import { IconDownload, IconTrash, IconUpload } from '@tabler/icons-react';
+import { IconDownload, IconRestore, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { del, download, put, upload } from '../../api/client';
+import { del, download, post, put, upload } from '../../api/client';
 import { keys, useReportBranding } from '../../api/queries';
 import type { ReportBranding } from '../../api/types';
 import { HelpHint } from '../../components/HelpHint';
@@ -49,6 +49,11 @@ function ReportsForm({ branding }: { branding: ReportBranding }) {
   });
   const removeLogo = useMutation({
     mutationFn: () => del<ReportBranding>('/api/v1/admin/reports/logo'),
+    onSuccess: saved,
+    onError: notifyError,
+  });
+  const defaultLogo = useMutation({
+    mutationFn: () => post<ReportBranding>('/api/v1/admin/reports/logo/default'),
     onSuccess: saved,
     onError: notifyError,
   });
@@ -96,14 +101,20 @@ function ReportsForm({ branding }: { branding: ReportBranding }) {
             {t('report.admin.logoHelp')}
           </Text>
           {branding.logo ? (
-            <Image
-              src={`/api/v1/admin/reports/logo?v=${logoVersion}`}
-              alt={t('report.admin.logo')}
-              h={60}
-              w="auto"
-              fit="contain"
-              style={{ alignSelf: 'flex-start' }}
-            />
+            <Group gap="sm" align="center">
+              <Image
+                src={`/api/v1/admin/reports/logo?v=${logoVersion}`}
+                alt={t('report.admin.logo')}
+                h={60}
+                w="auto"
+                fit="contain"
+              />
+              {branding.logoDefault && (
+                <Text size="sm" c="dimmed">
+                  {t('report.admin.defaultLogo')}
+                </Text>
+              )}
+            </Group>
           ) : (
             <Text size="sm">{t('report.admin.noLogo')}</Text>
           )}
@@ -127,6 +138,18 @@ function ReportsForm({ branding }: { branding: ReportBranding }) {
                 {t('report.admin.removeLogo')}
               </Button>
               {!branding.logo && <HelpHint label={t('report.admin.noLogo')} />}
+            </Group>
+            <Group gap={4}>
+              <Button
+                variant="default"
+                leftSection={<IconRestore size={16} />}
+                disabled={branding.logoDefault}
+                loading={defaultLogo.isPending}
+                onClick={() => defaultLogo.mutate()}
+              >
+                {t('report.admin.restoreLogo')}
+              </Button>
+              {branding.logoDefault && <HelpHint label={t('report.admin.isDefault')} />}
             </Group>
           </Group>
         </Stack>

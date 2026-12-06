@@ -912,6 +912,9 @@ A report holds only what you may see in BuggyWuggy:
 - **Release notes** leave out restricted issues by default (*Only issues everyone may see*), so
   you can share them with customers.
 
+Every page has the organisation's logo and name at the top, and at the bottom who made the
+report when, the page number, and that it was made with BuggyWuggy.
+
 Images in descriptions and comments are included when they are attachments of the issue.
 Very large issue lists and time reports are refused; narrow the search or the period. The
 administrator sets the organisation name, logo and paper size; see *Reports* in the

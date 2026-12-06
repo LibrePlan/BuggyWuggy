@@ -7,6 +7,9 @@ create table report_branding (
     logo_type    text,
     logo_width   integer,
     logo_height  integer,
+    -- true: the BuggyWuggy logo of the server (report/default-logo.png) instead of logo; a
+    -- new installation starts with it, and an update of BuggyWuggy brings its newer version.
+    logo_default boolean     not null default true,
     -- AUTO: Letter for the United States and Canada (by the browser's language), else A4.
     paper        text        not null default 'AUTO',
     updated_by   bigint      references user_account (id) on delete set null,
@@ -16,4 +19,4 @@ create table report_branding (
     constraint report_branding_logo_type_ck check (logo_type is null or logo_type in ('image/png', 'image/jpeg'))
 );
 
-insert into report_branding (id) values (1);
+insert into report_branding (id, organisation) values (1, 'BuggyWuggy');

@@ -2265,7 +2265,10 @@
       "replaceLogo": "Substituir logótipo",
       "removeLogo": "Remover logótipo",
       "sample": "Exemplo",
-      "sampleHelp": "Transfira um exemplo de uma página para verificar o cabeçalho, o rodapé e o papel."
+      "sampleHelp": "Transfira um exemplo de uma página para verificar o cabeçalho, o rodapé e o papel.",
+      "defaultLogo": "O logótipo do BuggyWuggy (predefinido)",
+      "restoreLogo": "Usar o logótipo do BuggyWuggy",
+      "isDefault": "O logótipo do BuggyWuggy já está a ser usado."
     }
   }
 }

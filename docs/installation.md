@@ -959,13 +959,22 @@ PDF or ODT; see *Exporting and printing* in the
 [User Guide](user-guide.md#exporting-and-printing). **Administration → Reports** sets what
 every report has in common:
 
-- **Organisation**: the name at the top of every page. Leave it empty to show no name.
-- **Logo**: a PNG or JPEG of at most 512 KB, shown at most 10 mm high and 60 mm wide next to
-  the name. Use an image with a transparent or white background.
+- **Organisation**: the name at the top of every page, next to the logo. A new installation
+  has *BuggyWuggy*; leave it empty to show no name.
+- **Logo**: top left on every page. A new installation has the BuggyWuggy logo. **Upload logo**
+  replaces it with your own: a PNG or JPEG of at most 512 KB, shown at most 10 mm high and
+  60 mm wide. Use an image with a transparent or white background, at least 300 pixels high
+  for sharp prints. **Remove logo** leaves the logo out; **Use the BuggyWuggy logo** brings
+  back the default (an update of BuggyWuggy may bring a newer version of it).
 - **Paper size**: *Automatic* takes Letter for users whose browser language is from the United
   States or Canada (`en-US`, `fr-CA`, …) and A4 for everyone else. Choose *A4* or *Letter* to
   use one size for everybody.
 - **Sample**: a one-page PDF or ODT to check the header, footer and paper.
+
+The footer of every page says who made the report when, the page number, and *Made with
+BuggyWuggy, open source software*. While the installation supports the project with a donation
+(see [Donation](#donation)), it adds *This organisation supports the project with a donation.
+Thank you!*; otherwise it adds `buggywuggy.org`.
 
 Every report holds only what its user may see on the screens: restricted issues the user
 cannot see are left out, and costs are only shown to the budget managers of the project.

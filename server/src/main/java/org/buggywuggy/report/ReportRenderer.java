@@ -13,6 +13,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.buggywuggy.license.LicenseService;
 import org.buggywuggy.security.BuggyWuggyPrincipal;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -58,10 +59,12 @@ public class ReportRenderer {
     private final ReportBranding branding;
     private final MessageSource messages;
     private final String baseUrl;
+    private final LicenseService licenses;
 
     public ReportRenderer(NamedParameterJdbcTemplate jdbc, ReportBranding branding, MessageSource messages,
-            @Value("${buggywuggy.base-url}") String baseUrl) {
+            LicenseService licenses, @Value("${buggywuggy.base-url}") String baseUrl) {
         this.jdbc = jdbc;
+        this.licenses = licenses;
         this.branding = branding;
         this.messages = messages;
         this.baseUrl = baseUrl;
@@ -82,7 +85,7 @@ public class ReportRenderer {
         }
         ReportBranding.Branding brand = branding.branding();
         return new ReportContext(user, (String) row.get("display_name"), LocaleContextHolder.getLocale(), zone,
-                Instant.now(), brand, brand.paperFor(browserCountry()), baseUrl, messages);
+                Instant.now(), brand, brand.paperFor(browserCountry()), baseUrl, messages, licenses.supportStatus());
     }
 
     /** The country of the first language the browser asks for, e.g. US for en-US; null when none. */
