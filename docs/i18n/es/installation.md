@@ -1,4 +1,4 @@
-<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
+<!-- source: installation.md 52a4bc3a9d4e690f4e0615386253c05054c60816 machine -->
 # Guía de instalación de BuggyWuggy {#buggywuggy-installation-guide}
 
 Esta guía explica cómo instalar, configurar, ejecutar, hacer copias de seguridad y actualizar un servidor de BuggyWuggy.
@@ -1720,52 +1720,63 @@ Pruebe regularmente su procedimiento de restauración.
 ### Desde la interfaz web {#from-the-web-interface}
 
 **Administración → Copia de seguridad** crea y restaura una copia de seguridad completa sin necesidad de acceso al shell: para mover
-BuggyWuggy a otro servidor, para hacer una copia de prueba de producción o para retroceder después de un error.
+BuggyWuggy a otro servidor, para hacer una copia de prueba de la producción o para retroceder después de un error.
 Para copias de seguridad programadas, siga usando `pg_dump` y una copia del directorio de datos como se describe anteriormente.
 
 **Datos de copia de seguridad** descarga `buggywuggy-<host>-<date>.zip` mientras BuggyWuggy sigue funcionando. Contiene:
 
 - `database/<table>.copy`: cada tabla, leída en una captura de pantalla coherente, en el formato `COPY` de PostgreSQL;
-  BuggyWuggy no necesita `pg_dump` para ello. Se omiten las sesiones de inicio de sesión.
+  BuggyWuggy no necesita `pg_dump` para ello. Las sesiones de inicio de sesión se omiten.
 - `attachments/`: cada archivo adjunto de esa captura de pantalla.
-- `manifest.json`, escrito por último: la versión de BuggyWuggy y de la base de datos, si es una instalación de demostración, quién realizó la copia de seguridad y cuándo, un checksum SHA-256 de cada otro archivo, y un hash SHA-256 de cada [clave para secretos](#keys-for-secrets) (no las claves mismas). Una descarga
+- `manifest.json`, escrito por último: la versión de BuggyWuggy y de la base de datos, si es una
+  instalación de demostración, quién realizó la copia de seguridad y cuándo, un checksum SHA-256 de cada otro archivo, y un
+  hash SHA-256 de cada [clave para secretos](#keys-for-secrets) (no las claves en sí mismas). Una descarga
   que se interrumpió no tiene manifestación y no puede restaurarse.
 
-Debajo del botón, *Claves para secretos* enumera las cuatro claves (inicio de sesión de segundo factor, webhooks, servidor de IA) y de dónde proviene cada una: *Variable de entorno*, *Archivo (…_FILE)* o *Carpeta de secretos*,
-con la variable o archivo. Las claves mismas nunca se muestran y no están en la copia de seguridad: manténgalas seguras por separado.
+Debajo del botón, *Claves para secretos* enumera las claves (inicio de sesión de segundo factor, webhooks, servidor de IA,
+almacenamiento de adjuntos e importaciones) y de dónde proviene cada una: *Variable de entorno*, *Archivo (…_FILE)* o *Carpeta de secretos*,
+con la variable o archivo. Las claves en sí mismas nunca se muestran y no están en la copia de seguridad: manténgalas seguras por separado.
 
-El archivo zip contiene cada hash de contraseña, dirección de correo electrónico e incidencia restringida: guárdelo tan seguro como el servidor.
+El archivo zip contiene cada hash de contraseña, dirección de correo electrónico e incidencia restringida: guárdelo tan seguro como el
+servidor.
 
 **Recuperar datos** solicita tal zip y verifica todo antes de que cambie algo: el formato,
-cada checksum, que la copia de seguridad no sea de una versión más reciente de BuggyWuggy (una copia de seguridad de una versión anterior se actualiza mediante las migraciones normales), que una copia de seguridad de demostración vaya a una instalación de demostración y una normal a una instalación normal, y que haya suficiente espacio en disco. La página luego dice qué contiene la copia de seguridad y qué ocurre con el inicio de sesión de segundo factor y los webhooks:
+cada checksum, que la copia de seguridad no sea de una versión más reciente de BuggyWuggy (una copia de seguridad de una versión más antigua
+se actualiza mediante las migraciones normales), que una copia de seguridad de demostración vaya a una instalación de demostración y una normal
+a una instalación normal, y que haya suficiente espacio en disco. Luego, la página indica qué contiene la copia de seguridad y qué ocurre con el inicio de sesión de segundo factor y los webhooks:
 
-- **Las mismas claves** (siempre cuando restaure en el servidor que realizó la copia de seguridad): todos
-  conservan su inicio de sesión de segundo factor, los webhooks conservan sus secretos, y el servidor de IA conserva su clave API. Todos son como eran en el momento de la copia de seguridad.
-- **Otras claves** (otro servidor): el inicio de sesión de segundo factor se restablece (los usuarios lo configuran nuevamente en su próximo inicio de sesión), los webhooks se desactivan sin un secreto, y la clave API del servidor de IA se
+- **Las mismas claves** (siempre que realice la restauración en el servidor que realizó la copia de seguridad): todos
+  conservan su inicio de sesión de segundo factor, los webhooks conservan sus secretos y el servidor de IA conserva su clave API.
+  Todo es como estaba en el momento de la copia de seguridad.
+- **Otras claves** (otro servidor): el inicio de sesión de segundo factor se restablece (los usuarios lo configuran nuevamente en su
+  próximo inicio de sesión), los webhooks se desactivan sin un secreto, y la clave API del servidor de IA se
   elimina (introduzca de nuevo bajo **Administración → Servidor de IA**; las copias de seguridad de BuggyWuggy 3.2.3 y
-  versiones anteriores no registran esta clave, y entonces la clave API se mantiene). Para evitar esto, dé al nuevo
+  versiones anteriores no registran esta clave, y en ese caso, la clave API se mantiene). Para evitar esto, proporcione al nuevo
   servidor las claves del antiguo antes de restaurar, con BuggyWuggy detenido: copie el directorio `secrets`,
-  o use `secrets export` (ver [Claves para secretos](#keys-for-secrets)).
+  o use `secrets export` (vea [Claves para secretos](#keys-for-secrets)).
 
 Después de una restauración, BuggyWuggy sigue verificando sus propias claves al iniciar, no las de la copia de seguridad.
 
 Para confirmar, escriba `RESTORE` y su contraseña (y el código de su segundo factor si tiene
-uno; los administradores que inician sesión con sign-on único solo deben haber iniciado sesión hace como máximo 15 minutos). Durante la restauración, cada página muestra su progreso y la API responde 503; los trabajos en segundo plano se pausan. BuggyWuggy carga la copia de seguridad en un esquema separado `bw_restore` primero, la actualiza allí,
-almacena los archivos adjuntos de la copia de seguridad junto a los actuales (omitidos aquellos que ya tiene), y
-luego reemplaza todos los datos en una transacción. Solo después elimina los archivos adjuntos que solo el dato reemplazado tenía. Si algo falla, los datos y los archivos adjuntos permanecen como estaban. Los correos,
-notificaciones y llamadas de webhook que aún estaban pendientes en la copia de seguridad no se envían. Después, todos salen deslogueados, y se inician sesión con las cuentas de la copia de seguridad.
+uno; los administradores que inician sesión con sign-on único deben haber iniciado sesión como máximo 15 minutos
+antes). Durante la restauración, cada página muestra su progreso y la API responde 503; los trabajos en segundo plano
+se detienen. BuggyWuggy carga la copia de seguridad en un esquema separado `bw_restore` primero, la actualiza allí,
+almacena los adjuntos de la copia de seguridad junto a los actuales (omitidos aquellos que ya tiene), y
+luego reemplaza todos los datos en una transacción. Solo después elimina los adjuntos que solo tenía los datos reemplazados. Si algo falla, los datos y los adjuntos permanecen como estaban. Los correos,
+notificaciones y llamadas de webhook que aún estaban pendientes en la copia de seguridad no se envían. Después de eso,
+todos los usuarios se desloguean y se inician sesión con las cuentas de la copia de seguridad.
 
-**Verificar adjuntos existentes con SHA-256.** Un adjunto que ya se almacena con el tamaño del archivo de la copia de seguridad se considera ese archivo: su nombre es una clave aleatoria que nunca se usa
+**Verificar adjuntos existentes con SHA-256.** Un adjunto que ya se almacena con el
+tamaño del archivo de la copia de seguridad se considera ese archivo: su nombre es una clave aleatoria que nunca se usa
 para otros contenidos. Un archivo que se dañó sin cambiar su tamaño (un disco fallido, un bloque medio sobrescrito) así permanecería dañado. Marque *Verificar adjuntos existentes con SHA-256*
-para leer cada tal archivo, compararlo con el checksum en la copia de seguridad y reemplazar uno dañado con la copia de la copia de seguridad. La restauración entonces toma más tiempo: todos los adjuntos se leen una vez, desde el
-bucket con [S3](#attachment-storage). La última restauración en la página dice cuántos archivos se
+para leer cada uno de esos archivos, compararlo con el checksum en la copia de seguridad y reemplazar uno dañado
+con la copia de la copia de seguridad. La restauración tomará más tiempo: todos los adjuntos se leen una vez, desde el
+bucket con [S3](#attachment-storage). La última restauración en la página indica cuántos archivos se
 reemplazaron.
 
-**Dónde espera la subida.** El zip subido se mantiene en `<data directory>/restore/` hasta que
-comienza la restauración o elija otro archivo. Con [adjuntos en S3](#attachment-storage) se
+**Dónde se detiene la subida.** El zip subido se mantiene en `<data directory>/restore/` hasta que
+comience la restauración o elija otro archivo. Con [adjuntos en S3](#attachment-storage) se
 almacena en el bucket también, bajo `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), con una copia de trabajo en el directorio temporal: en una plataforma sin disco persistente no se necesita volumen para ello. Una nueva subida elimina la anterior.
-
-Requisitos:
 
 - el usuario de la base de datos puede crear un esquema en la base de datos (es el propietario, como se describe en [Preparando la base de datos](#preparing-the-database)); la verificación indica cuando no puede hacerlo;
 - espacio libre en el disco para el zip subido (en el directorio de datos, o con S3 en el directorio temporal) y, cuando los archivos adjuntos se almacenan en el directorio de datos, para los archivos adjuntos de la copia de seguridad, que se almacenan junto a los actuales;

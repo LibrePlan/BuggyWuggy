@@ -1,4 +1,4 @@
-<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
+<!-- source: installation.md 52a4bc3a9d4e690f4e0615386253c05054c60816 machine -->
 # Guida all'installazione di BuggyWuggy {#buggywuggy-installation-guide}
 
 Questa guida spiega come installare, configurare, eseguire, creare un backup e aggiornare un server BuggyWuggy.
@@ -1713,44 +1713,54 @@ Per i backup programmatori, continua a usare `pg_dump` e una copia della directo
 **Backup data** scarica `buggywuggy-<host>-<date>.zip` mentre BuggyWuggy continua a funzionare. Contiene:
 
 - `database/<table>.copy`: ogni tabella, letta in uno snapshot coerente, nel formato `COPY` di PostgreSQL;
-  BuggyWuggy non ha bisogno di `pg_dump` per questo. Le sessioni di login vengono escluse.
+  BuggyWuggy non ha bisogno di `pg_dump` per esso. Le sessioni di login vengono escluse.
 - `attachments/`: ogni file allegato di quel snapshot.
 - `manifest.json`, scritto per ultimo: la versione di BuggyWuggy e del database, se è un'installazione demo, chi ha creato il backup e quando, un checksum SHA-256 di ogni altro file, e un
   hash SHA-256 di ogni [chiave per i segreti](#keys-for-secrets) (non le chiavi stesse). Un download
-  che si interrompe non ha manifest e non può essere ripristinato.
+  interrotto non ha manifest e non può essere ripristinato.
 
-Sotto il pulsante, *Chiavi per i segreti* elenca le quattro chiavi (autenticazione a due fattori, webhook, server di IA)
-e da dove provengono ciascuna: *Variabile ambiente*, *File (…_FILE)* o *Cartella dei segreti*,
-con la variabile o il file. Le chiavi stesse non vengono mai mostrate e non sono nel backup: tienile al sicuro separatamente.
+Sotto il pulsante, *Chiavi per i segreti* elenca le chiavi (autenticazione a due fattori, webhook, server di IA,
+archiviazione degli allegati e importazioni) e da dove proviene ciascuna: *Variabile ambiente*, *File (…_FILE)* o *Cartella dei segreti*,
+con la variabile o il file. Le chiavi stesse non vengono mai mostrate e non sono nel backup: tienile
+sicure separatamente.
 
-Il file zip contiene ogni hash della password, indirizzo e-mail e segnalazione con accesso limitato: tienilo altrettanto sicuro del server.
+Il file zip contiene ogni hash della password, indirizzo e-mail e segnalazione con accesso limitato: tienilo
+altrettanto sicuro del server.
 
-**Ripristina dati** chiede un tale zip e controlla tutto prima che cambi qualcosa: il formato,
-ogni checksum, che il backup non sia di una versione più recente di BuggyWuggy (un backup di una versione più vecchia viene aggiornato dalle normali migrazioni), che un backup demo vada a un'installazione demo e uno normale a un'installazione normale, e che ci sia abbastanza spazio su disco. La pagina dice poi cosa contiene il backup e cosa succede all'autenticazione a due fattori e ai webhook:
+**Ripristina dati** chiede un tale zip e controlla tutto prima che qualsiasi cambiamento avvenga: il formato,
+ogni checksum, che il backup non sia di una versione più recente di BuggyWuggy (un backup di una versione più vecchia
+viene aggiornato dalle normali migrazioni), che un backup demo vada a un'installazione demo e uno normale a un'installazione normale, e che ci sia abbastanza spazio su disco. La pagina dice poi cosa
+contiene il backup e cosa succede all'autenticazione a due fattori e ai webhook:
 
 - **Le stesse chiavi** (sempre quando ripristini sul server che ha creato il backup): tutti
-  mantengono l'autenticazione a due fattori, i webhook mantengono i loro segreti, e il server di IA mantiene la sua chiave API. Tutte sono come erano al momento del backup.
-- **Altre chiavi** (un altro server): l'autenticazione a due fattori viene reimpostata (gli utenti la reimpostano al prossimo login), i webhook vengono disattivati senza un segreto, e la chiave API del server di IA viene
-  rimossa (inseriscila nuovamente sotto **Amministrazione → Server di IA**; i backup di BuggyWuggy 3.2.3 e
-  versioni più vecchie non registrano questa chiave, e allora la chiave API viene mantenuta). Per evitare questo, dà le chiavi del vecchio server al nuovo prima del ripristino, con BuggyWuggy fermo: copia la directory `secrets`,
+  mantengono l'autenticazione a due fattori, i webhook mantengono i loro segreti, e il server di IA mantiene la sua chiave API.
+  Tutte sono come erano al momento del backup.
+- **Altre chiavi** (un altro server): l'autenticazione a due fattori viene reimpostata (gli utenti la reimpostano al loro
+  prossimo login), i webhook vengono disattivati senza un segreto, e la chiave API del server di IA
+  viene rimossa (inseriscila nuovamente sotto **Amministrazione → Server di IA**; i backup di BuggyWuggy 3.2.3 e
+  versioni più vecchie non registrano questa chiave, e allora la chiave API viene mantenuta). Per evitare questo, dà al nuovo
+  server le chiavi dell'antico prima del ripristino, con BuggyWuggy fermo: copia la directory `secrets`,
   o usa `secrets export` (vedi [Chiavi per i segreti](#keys-for-secrets)).
 
 Dopo un ripristino, BuggyWuggy continua a controllare le proprie chiavi all'avvio, non quelle del backup.
 
 Per confermare, digita `RESTORE` e la tua password (e il codice del tuo secondo fattore se ne hai
-uno; gli amministratori che si loggano con single sign-on devono aver effettuato l'accesso al massimo 15 minuti fa). Durante il ripristino ogni pagina mostra il suo progresso e l'API risponde 503; i lavori in background si sospendono. BuggyWuggy carica il backup in uno schema separato `bw_restore`, lo aggiorna lì,
-memorizza gli allegati del backup accanto a quelli correnti (saltando quelli che già ha), e
-poi sostituisce tutti i dati in una transazione. Solo dopo elimina gli allegati che aveva solo i dati sostituiti. Se qualcosa fallisce, i dati e gli allegati rimangono come erano. Le mail,
-le notifiche e le chiamate webhook che erano ancora in sospeso nel backup non vengono inviate. Dopo il ripristino tutti vengono disconnessi, e si loggano con gli account del backup.
+uno; gli amministratori che si loggano con il segnale singolo devono aver effettuato l'accesso al massimo 15 minuti
+fa). Durante il ripristino ogni pagina mostra il suo progresso e l'API risponde 503; i lavori in background
+si sospendono. BuggyWuggy carica il backup in uno schema separato `bw_restore`, lo aggiorna lì,
+poi memorizza gli allegati del backup accanto a quelli correnti (saltando quelli che già ha), e
+poi sostituisce tutti i dati in una transazione. Solo dopo ciò elimina gli allegati che aveva solo i dati sostituiti. Se qualcosa fallisce, i dati e gli allegati rimangono come erano. Le mail,
+le notifiche e le chiamate webhook che erano ancora in attesa nel backup non vengono inviate. Dopo ciò tutti vengono disconnessi, e si loggano con gli account del backup.
 
-**Verifica gli allegati esistenti con SHA-256.** Un allegato che è già archiviato con la dimensione del file del backup è considerato quel file: il suo nome è una chiave casuale che non viene mai usata
-per altri contenuti. Un file che è stato danneggiato senza cambiare la sua dimensione (un disco guasto, un blocco mezzo sovrascritto) rimarrebbe danneggiato. Seleziona *Verifica gli allegati esistenti con SHA-256*
-per leggere ogni tale file, confrontarlo con il checksum nel backup e sostituire uno danneggiato con la copia del backup. Il ripristino dura quindi più a lungo: tutti gli allegati vengono letti una volta, dal bucket con [S3](#attachment-storage). L'ultimo ripristino sulla pagina dice quanti file sono stati
-sostituiti.
+**Verifica gli allegati esistenti con SHA-256.** Un allegato che è già archiviato con la dimensione del file del backup
+viene contato come quel file: il suo nome è una chiave casuale che non viene mai usata
+per altri contenuti. Un file che è stato danneggiato senza cambiare la sua dimensione (un disco difettoso, un blocco mezzo sovrascritto) rimarrebbe danneggiato. Seleziona *Verifica gli allegati esistenti con SHA-256*
+per leggere ogni tale file, confrontarlo con il checksum nel backup e sostituire uno danneggiato con la copia del backup. Il ripristino dura quindi più a lungo: tutti gli allegati vengono letti una volta, dal bucket con [S3](#attachment-storage). L'ultimo ripristino sulla pagina dice quanti file sono
+stati sostituiti.
 
-**Dove l'upload attende.** Il zip caricato viene conservato in `<data directory>/restore/` fino a quando
+**Dove l'upload attende.** Il zip caricato viene conservato in `<data directory>/restore/` finché
 il ripristino non inizia o scegli un altro file. Con [allegati in S3](#attachment-storage) viene
-archiviato nel bucket, sotto `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), con una copia di lavoro nella directory temporanea: su una piattaforma senza disco persistente non è necessario un volume per esso. Un nuovo upload rimuove il precedente.
+archiviato nel bucket, sotto `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), con una copia funzionante nella directory temporanea: su una piattaforma senza disco persistente non è necessario un volume per esso. Un nuovo upload elimina il precedente.
 
 Requisiti:
 

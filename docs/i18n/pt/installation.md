@@ -1,4 +1,4 @@
-<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
+<!-- source: installation.md 52a4bc3a9d4e690f4e0615386253c05054c60816 machine -->
 # Guia de Instalação do BuggyWuggy {#buggywuggy-installation-guide}
 
 Este guia explica como instalar, configurar, executar, fazer backup e atualizar um servidor BuggyWuggy.
@@ -1712,16 +1712,17 @@ Para backups programados, continue usando `pg_dump` e uma cópia do diretório d
 **Backup de dados** baixa `buggywuggy-<host>-<date>.zip` enquanto BuggyWuggy continua em execução. Ele contém:
 
 - `database/<table>.copy`: cada tabela, lida em um único snapshot consistente, no formato `COPY`
-  de PostgreSQL; BuggyWuggy não precisa de `pg_dump` para isso. Sessões de login são excluídas.
+  da PostgreSQL; BuggyWuggy não precisa de `pg_dump` para isso. Sessões de login são omitidas.
 - `attachments/`: cada arquivo anexado desse snapshot.
 - `manifest.json`, escrito por último: a versão de BuggyWuggy e do banco de dados, se é uma
   instalação de demonstração, quem fez o backup e quando, um checksum SHA-256 de cada outro arquivo, e um
   hash SHA-256 de cada [chave para segredos](#keys-for-secrets) (não as chaves em si). Um download
   que foi interrompido não tem manifesto e não pode ser restaurado.
 
-Abaixo do botão, *Chaves para segredos* lista as quatro chaves (autenticação de dois fatores, webhooks, servidor de IA)
-e de onde cada uma vem: *Variável de ambiente*, *Arquivo (…_FILE)* ou *Pasta de segredos*,
-com a variável ou arquivo. As chaves em si nunca são mostradas e não estão no backup: mantenha-as seguras separadamente.
+Abaixo do botão, *Chaves para segredos* lista as chaves (autenticação de dois fatores, webhooks, servidor de IA,
+armazenamento de anexos e importações) e de onde cada uma vem: *Variável de ambiente*, *Arquivo (…_FILE)* ou *Pasta de segredos*,
+com a variável ou arquivo. As chaves em si nunca são mostradas e não estão no backup: mantenha-as
+seguras separadamente.
 
 O zip contém cada hash de senha, endereço de e-mail e ocorrência com acesso restrito: mantenha-o tão seguro quanto o
 servidor.
@@ -1730,7 +1731,7 @@ servidor.
 cada checksum, que o backup não é de uma versão mais nova de BuggyWuggy (um backup de uma versão mais antiga é
 atualizado pelas migrações normais), que um backup de demonstração vai para uma instalação de demonstração e um normal
 para uma instalação normal, e que há espaço em disco suficiente. A página então diz o que o
-backup contém e o que acontece com a autenticação de dois fatores e os webhooks:
+backup contém e o que acontece com a autenticação de dois fatores e webhooks:
 
 - **As mesmas chaves** (sempre quando você restaura no servidor que fez o backup): todos
   mantêm sua autenticação de dois fatores, os webhooks mantêm seus segredos, e o servidor de IA mantém sua chave de API.
@@ -1742,27 +1743,31 @@ backup contém e o que acontece com a autenticação de dois fatores e os webhoo
   servidor as chaves do antigo antes de restaurar, com BuggyWuggy parado: copie o diretório `secrets`
   ou use `secrets export` (veja [Chaves para segredos](#keys-for-secrets)).
 
-Após a restauração, BuggyWuggy continua verificando suas próprias chaves no início, não as do backup.
+Após uma restauração, BuggyWuggy continua verificando suas próprias chaves no início, não as do backup.
 
 Para confirmar, digite `RESTORE` e sua senha (e o código do seu segundo fator, se tiver
-um; administradores que entram com sinal único só precisam ter entrado no máximo 15 minutos
+um; administradores que se logam com sinal único só precisam ter se logado no máximo 15 minutos
 antes). Durante a restauração, cada página mostra seu progresso e a API responde 503; trabalhos em segundo plano
 pausam. BuggyWuggy carrega o backup em um esquema separado `bw_restore` primeiro, atualiza-o lá,
-armazena os anexos do backup ao lado dos atuais (ignorando aqueles que já possui), e depois substitui todos os dados em uma transação. Apenas depois disso ele deleta os anexos que só o dado substituído tinha. Se algo falhar, os dados e os anexos permanecem como estavam. E-mails,
+armazena os anexos do backup ao lado dos atuais (ignorando aqueles que já possui), e
+depois substitui todos os dados em uma transação. Apenas depois disso ele deleta os anexos que
+só o dado substituído tinha. Se algo falhar, os dados e os anexos ficam como estavam. E-mails,
 notificações e chamadas de webhook que ainda estavam pendentes no backup não são enviadas. Depois disso
 todo mundo é deslogado, e loga com as contas do backup.
 
-**Verifique os anexos existentes com SHA-256.** Um anexo que já está armazenado com o
+**Verificar anexos existentes com SHA-256.** Um anexo que já está armazenado com o
 tamanho do arquivo do backup conta como esse arquivo: seu nome é uma chave aleatória que nunca é usada
 para outros conteúdos. Um arquivo que foi danificado sem mudar seu tamanho (um disco falhando, um
-bloco meio sobrescrito) permaneceria danificado. Marque *Verifique os anexos existentes com SHA-256*
-para ler cada um desses arquivos, compará-lo com o checksum no backup e substituir um danificado com a cópia do backup. A restauração então leva mais tempo: todos os anexos são lidos uma vez, do
+bloco meio sobrescrito) permaneceria danificado. Marque *Verificar anexos existentes com SHA-256*
+para ler cada um desses arquivos, compará-lo com o checksum no backup e substituir um danificado
+com a cópia do backup. A restauração então leva mais tempo: todos os anexos são lidos uma vez, do
 bucket com [S3](#attachment-storage). A última restauração na página diz quantos arquivos foram
 substituídos.
 
 **Onde o upload aguarda.** O zip carregado é mantido em `<data directory>/restore/` até que a
 restauração comece ou você escolha outro arquivo. Com [anexos em S3](#attachment-storage) ele também é
-armazenado no bucket, sob `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), com uma cópia de trabalho no diretório temporário: em uma plataforma sem um disco persistente nenhum volume é necessário para ele. Um novo upload remove o anterior.
+armazenado no bucket, sob `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), com uma cópia de trabalho no diretório temporário: em uma plataforma sem um disco persistente nenhum volume é necessário
+para ele. Um novo upload remove o anterior.
 
 Requisitos:
 
