@@ -1,4 +1,4 @@
-<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
+<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
 # Guía de instalación de BuggyWuggy {#buggywuggy-installation-guide}
 
 Esta guía explica cómo instalar, configurar, ejecutar, hacer copias de seguridad y actualizar un servidor de BuggyWuggy.
@@ -1413,19 +1413,45 @@ cada incidencia una vez más para sus notas, historial y relaciones, y cada adju
 #### Un servidor completo {#a-whole-server}
 
 Para mover todos los proyectos de un servidor, use una **migración de servidor** en lugar del asistente por proyecto:
-una página que enumera cada proyecto del servidor, los importa uno a la vez y muestra en cualquier momento (también después de una recarga y para otros administradores) cuáles proyectos están terminados, fallidos, esperando o aún no iniciados. Una falla detiene solo ese proyecto; inténtelo de nuevo cuando se resuelva la causa.
+una página que enumera cada proyecto del servidor, los importa uno a la vez y muestra en cualquier momento
+(también después de una recarga, y para otros administradores) qué proyectos están terminados, fallidos,
+esperando o aún no iniciados. Una falla detiene solo ese proyecto; inténtelo de nuevo cuando se resuelva la causa.
 
-1. **Administración → Importación → Migraciones de servidor → Nueva migración de servidor.** Elija el tipo de servidor (cada rastreador anterior), ingrese su dirección y token (como en su asistente) y haga clic en **Prueba de conexión**, luego en **Crear**. *Crear proyectos durante la importación* está activado por defecto.
-2. **La página de la migración** enumera todos los proyectos del servidor, incluyendo subproyectos, con por proyecto:
-   - el **destino**: un nuevo proyecto, con una clave y nombre propuestos que son gratuitos (éditalos en la fila), o un proyecto existente;
-   - el **acceso** de un nuevo proyecto: *Todo el mundo* (los roles por defecto, como para cualquier nuevo proyecto) o *Solo personas propias* para un proyecto que era privado en la fuente. Entonces el proyecto no obtiene el grupo *usuarios* en el rol Usuarios; en su lugar, después de cada importación, las personas que aparecen en él (persona que informa, persona asignada, comentarios) y pueden iniciar sesión obtienen el rol Usuarios. Agregue a otros después bajo los roles del proyecto;
-   - el **estado**: no iniciado, esperando (con su lugar en la cola), en ejecución, terminado, terminado con advertencias, fallido o omitido, con los contadores y el registro de su última importación.
-3. **Importar** un proyecto, o marque varios y **Importar seleccionados**. Las importaciones se ejecutan **una a la vez** en el orden en que las inició, también cuando abandone la página; después de un reinicio de BuggyWuggy, la cola continúa, y una importación que estaba en ejecución termina como fallida: **De nuevo** la ejecuta una vez más y solo agrega lo que falta. **Omitir** marca proyectos que no quiere.
-4. **El mapeo** (pestaña *Mapeo*) se comparte entre todos los proyectos de la migración y se llena a medida que avanza: las etiquetas que una importación encuentra obtienen la sugerencia del asistente (`type:bug` → tipo de incidencia Bugg, `priority/high` → prioridad Alta, `component/…` → componente), y las personas de la fuente se coinciden una vez (por dirección de correo electrónico, de lo contrario como marcadores de posición) y luego se usan para cada siguiente proyecto, por lo que nadie obtiene un segundo marcador de posición. Los cambios se aplican a las próximas importaciones; lo que se importó permanece como estaba.
-5. **Actualizar referencias.** Una referencia a una incidencia de un proyecto que aún no se importó se convierte en un enlace a la fuente, y un enlace o dependencia a ella espera. **Actualizar referencias** convierte esos enlaces en enlaces a las incidencias importadas y hace las dependencias esperando, sin leer la fuente nuevamente. Úselo cuando el último proyecto esté terminado (la página muestra cuántos enlaces esperan), o entre medias.
+1. **Administración → Importación → Migraciones de servidor → Nueva migración de servidor.** Elija el tipo de
+   servidor (cada rastreador anterior), ingrese su dirección y token (como en su asistente) y haga clic
+   en **Prueba de conexión**, luego en **Crear**. *Crear proyectos durante la importación* está activado por defecto.
+2. **La página de la migración** enumera todos los proyectos del servidor, incluidos los subproyectos, con
+   por proyecto:
+   - el **destino**: un nuevo proyecto, con una clave y nombre propuestos que aún no se utilizan (éditalos en la
+     fila), o un proyecto existente;
+   - **acceso** de un nuevo proyecto: *Todo el mundo* (los roles por defecto, como para cualquier nuevo proyecto) o
+     *Solo personas propias* para un proyecto que era privado en la fuente. Entonces el proyecto no
+     obtiene el grupo *usuarios* en el rol Usuarios; en su lugar, después de cada importación, las personas que aparecen
+     en él (persona que informa, persona asignada, comentarista) y pueden iniciar sesión obtienen el rol Usuarios. Agregue a otros
+     después bajo los roles del proyecto;
+   - el **estado**: no iniciado, esperando (con su lugar en la cola), en ejecución, terminado, terminado con
+     advertencias, fallido o omitido, con los contadores y el registro de su última importación.
+3. **Importar** un proyecto, o marque varios y **Importar seleccionados**. Las importaciones se ejecutan **una a la vez**
+   en el orden en que las inició, también cuando abandone la página; después de un reinicio de BuggyWuggy
+   la cola continúa, e una importación que estaba en ejecución termina como fallida: **De nuevo** la ejecuta una vez más
+   y solo agrega lo que falta. **Omitir** marca proyectos que no desea.
+4. **El mapeo** (pestaña *Mapeo*) se comparte entre todos los proyectos de la migración y se llena a medida que
+   avanza: las etiquetas que una importación encuentra obtienen la sugerencia del asistente (`type:bug` → tipo de incidencia Error,
+   `priority/high` → prioridad Alta, `component/…` → componente), y las personas de la fuente
+   se coinciden una vez (por dirección de correo electrónico, de lo contrario como marcadores de posición) y luego se usan para cada siguiente
+   proyecto, por lo que nadie obtiene un segundo marcador de posición. Los cambios se aplican a las próximas importaciones; lo que se
+   importó permanece como estaba.
+5. **Actualizar referencias.** Una referencia a una incidencia de un proyecto que aún no se importó
+   se convierte en un enlace a la fuente, y un enlace o dependencia a ella espera. **Actualizar referencias**
+   convierte esos enlaces en enlaces a las incidencias importadas y hace las dependencias en espera,
+   sin leer la fuente nuevamente. Úselo cuando el último proyecto esté terminado (la página muestra cuántos enlaces esperan),
+   o entre medias.
 6. **Finalizar la migración** cuando esté listo: la página permanece como un registro, de solo lectura.
 
-**El token de una migración** se mantiene, encriptado con la [clave de importación](#keys-for-secrets), para que las importaciones puedan ejecutarse mientras usted está ausente. Se elimina después de 24 horas sin uso y cuando la migración se completa o se elimina; la página luego le pide que lo ingrese nuevamente. Eliminar una migración nunca elimina los proyectos que importó.
+**El token de una migración** se mantiene, encriptado con la [clave de importación](#keys-for-secrets), para
+que las importaciones puedan ejecutarse mientras usted está ausente. Se elimina después de 24 horas sin uso y cuando la
+migración se completa o se elimina; la página luego le pide que lo ingrese nuevamente. Eliminar una migración nunca
+elimina los proyectos que importó.
 
 #### Progreso, línea de estado y log {#progress-status-line-and-log}
 

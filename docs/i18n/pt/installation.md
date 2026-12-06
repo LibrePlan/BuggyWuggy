@@ -1,4 +1,4 @@
-<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
+<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
 # Guia de Instalação do BuggyWuggy {#buggywuggy-installation-guide}
 
 Este guia explica como instalar, configurar, executar, fazer backup e atualizar um servidor BuggyWuggy.
@@ -1398,7 +1398,7 @@ cada ocorrência uma vez mais para suas notas, histórico e relações, e cada a
 
 Para mover todos os projetos de um servidor, use uma **migração de servidor** em vez do assistente por projeto:
 uma página que lista todos os projetos do servidor, importa-os um por um e mostra, a qualquer momento
-(também após um recarregamento e para outros administradores) quais projetos estão concluídos, falhados,
+(também após um recarregamento e para outros administradores), quais projetos estão concluídos, falhados,
 aguardando ou ainda não iniciados. Uma falha interrompe apenas aquele projeto; tente novamente quando a causa for
 resolvida.
 
@@ -1407,7 +1407,7 @@ resolvida.
    **Testar conexão**, depois **Criar**. *Criar projetos durante a importação* está ativado por padrão.
 2. **A página da migração** lista todos os projetos do servidor, incluindo subprojetos, com
    por projeto:
-   - o **destino**: um novo projeto, com uma chave e nome propostos que são livres (edite-os na
+   - o **destino**: um novo projeto, com uma chave e nome propostos que ainda não estão em uso (edite-os na
      linha), ou um projeto existente;
    - **acesso** de um novo projeto: *Todo mundo* (os papéis padrão, como para qualquer novo projeto) ou
      *Apenas as pessoas do próprio projeto* para um projeto que era privado na fonte. Nesse caso, o projeto não
@@ -1416,11 +1416,11 @@ resolvida.
      depois, sob os papéis do projeto;
    - o **status**: não iniciado, aguardando (com sua posição na fila), em execução, concluído, concluído com
      avisos, falhado ou ignorado, com os contadores e o log da última importação.
-3. **Importar** um projeto, ou marcar vários e **Importar selecionados**. As importações são executadas **uma por vez**
+3. **Importar** um projeto, ou marcar vários e **Importar selecionados**. As importações executam **uma por vez**
    na ordem em que você as iniciou, também quando você sair da página; após um reinício do BuggyWuggy
    a fila continua, e uma importação que estava em execução termina como falhada: **De novo** executa uma vez mais
    e adiciona apenas o que falta. **Ignorar** marca projetos que você não quer.
-4. **O mapeamento** (aba *Mapeamento*) é compartilhado por todos os projetos da migração e preenchido conforme você
+4. **A mapeamento** (aba *Mapeamento*) é compartilhada por todos os projetos da migração e preenchida conforme você
    avança: as legendas que uma importação encontra recebem a sugestão do assistente (`type:bug` → tipo de ocorrência Bug,
    `priority/high` → prioridade Alta, `component/…` → componente), e as pessoas da fonte
    são correspondidas uma vez (pelo endereço de e-mail, caso contrário como espaços reservados) e depois usadas para cada próximo
@@ -1428,14 +1428,14 @@ resolvida.
    importado permanece como estava.
 5. **Atualizar referências.** Uma referência a uma ocorrência de um projeto que ainda não foi importado
    se torna um link para a fonte, e um link ou dependência para ele aguarda. **Atualizar referências**
-   transforma esses links em links para as ocorrências importadas e faz os links e dependências pendentes,
-   sem ler a fonte novamente. Use-o quando o último projeto estiver concluído (a página mostra quantos links estão pendentes),
+   transforma esses links em links para as ocorrências importadas e faz os links e dependências aguardando,
+   sem ler a fonte novamente. Use-o quando o último projeto estiver concluído (a página mostra quantos links aguardam),
    ou entre eles.
 6. **Concluir a migração** quando você estiver pronto: a página permanece como um registro, somente leitura.
 
 **O token de uma migração** é mantido, criptografado com a [chave de importação](#keys-for-secrets), para
-que as importações possam ser executadas enquanto você estiver ausente. Ele é removido após 24 horas sem uso e quando a
-migração for concluída ou excluída; a página então pede-o novamente. Excluir uma migração nunca
+que as importações possam ser executadas enquanto você está ausente. Ele é removido após 24 horas sem uso e quando a
+migração é concluída ou excluída; a página então pede-o novamente. Excluir uma migração nunca
 exclui os projetos que ela importou.
 
 #### Progresso, linha de estado e log {#progress-status-line-and-log}

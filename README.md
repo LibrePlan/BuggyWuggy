@@ -226,5 +226,5 @@ vulnerability scanners such as Dependency-Track or Grype.
 
 ## License
 
-BuggyWuggy is free software, licensed under the
+BuggyWuggy is open source software, licensed under the
 [GNU Affero General Public License v3.0 or later](LICENSE).

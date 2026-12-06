@@ -1,4 +1,4 @@
-<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
+<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
 # Installatiehandleiding van BuggyWuggy {#buggywuggy-installation-guide}
 
 Deze handleiding legt uit hoe je een BuggyWuggy-server kunt installeren, configureren, draaien, back-uppen en upgraden.
@@ -1419,25 +1419,25 @@ elke issue nogmaals voor zijn notities, geschiedenis en relaties, en elke bijlag
 #### Een hele server {#a-whole-server}
 
 Om alle projecten van een server te verplaatsen, gebruik dan een **servermigratie** in plaats van de wizard per project:
-één pagina die alle projecten van de server op een lijst zet, ze één voor één importeert en op elk moment (ook na een herlaad en voor andere beheerders) aangeeft welke projecten klaar zijn, gefaald zijn, wachten of nog niet zijn begonnen. Een fout stopt alleen dat project; probeer het opnieuw wanneer de oorzaak is opgelost.
+één pagina die alle projecten van de server oplost, ze één voor één importeert en op elk moment (ook na een herlaad, en voor andere beheerders) aangeeft welke projecten klaar zijn, gefaald zijn, wachten of nog niet zijn begonnen. Een fout stopt alleen dat project; probeer het opnieuw wanneer de oorzaak is opgelost.
 
-1. **Beheer → Importeren → Servermigraties → Nieuwe servermigratie.** Kies het type server (elk tracker hierboven), voer het adres en token in (zoals in de wizard van de server) en klik op **Verbinding testen**, dan op **Aanmaken**. *Projecten aanmaken bij import* is standaard aan.
+1. **Beheer → Importeren → Servermigraties → Nieuwe servermigratie.** Kies het type server (elke tracker hierboven), voer het adres en token in (zoals in de wizard van de server) en klik op **Verbinding testen**, dan op **Aanmaken**. *Projecten aanmaken bij import* is standaard aan.
 2. **De pagina van de migratie** toont alle projecten van de server, inclusief subprojecten, met per project:
-   - de **doel**: een nieuw project, met een voorgesteld sleutel en naam die vrij zijn (bewerk ze in de rij), of een bestaand project;
+   - de **doel**: een nieuw project, met een voorgesteld sleutel en naam die nog niet in gebruik zijn (bewerk ze in de rij), of een bestaand project;
    - **toegang** van een nieuw project: *Iedereen* (de standaardrollen, zoals voor elk nieuw project) of
-     *Alleen eigen mensen* voor een project dat privé was in de bron. Dan krijgt het project de groep *gebruikers* niet in de rol Gebruikers; in plaats daarvan krijgen na elke import de mensen die erin voorkomen (melder, toegewezene, reagerende) en kunnen inloggen de rol Gebruikers. Voeg anderen later toe onder de projectrollen;
+     *Alleen eigen mensen* voor een project dat privé was in de bron. Dan krijgt het project de groep *gebruikers* niet in de rol Gebruikers; in plaats daarvan krijgen na elke import de mensen die in het project verschijnen (melder, toegewezene, reagerende) en kunnen inloggen de rol Gebruikers. Voeg anderen later toe onder de projectrollen;
    - de **status**: niet begonnen, wachten (met zijn plaats in de wachtrij), actief, klaar, klaar met waarschuwingen, gefaald of overgeslagen, met de tellers en de log van de laatste import.
-3. **Importeer** een project, of selecteer er meerdere en klik op **Geselecteerde importeren**. Imports worden **één voor één** uitgevoerd in de volgorde waarin je ze hebt gestart, ook als je de pagina verlaat; na een herstart van BuggyWuggy gaat de wachtrij verder, en een import die actief was eindigt als gefaald: **Opnieuw** voert het één keer opnieuw uit en voegt alleen wat ontbreekt toe. **Overslaan** markeert projecten die je niet wilt.
-4. **Het toewijzen** (tabblad *Toewijzen*) is gedeeld door alle projecten van de migratie en wordt ingevuld terwijl je doorgaat: de labels die een import tegenkomt krijgen de suggestie van de wizard (`type:bug` → issue type Bug,
+3. **Importeer** een project, of kies er meerdere en klik op **Geselecteerde importeren**. Imports worden **één voor één** uitgevoerd in de volgorde waarin je ze hebt gestart, ook als je de pagina verlaat; na een herstart van BuggyWuggy gaat de wachtrij verder, en een import die actief was eindigt als gefaald: **Opnieuw** voert het één keer opnieuw uit en voegt alleen wat ontbreekt toe. **Overslaan** markeert projecten die je niet wilt.
+4. **De toewijzing** (tabblad *Toewijzing*) is gedeeld door alle projecten van de migratie en wordt opgevuld terwijl je doorgaat: de labels die een import tegenkomt krijgen de suggestie van de wizard (`type:bug` → issue type Bug,
    `priority/high` → prioriteit Hoog, `component/…` → component), en de mensen van de bron
-   worden één keer gematcht (via e-mailadres, anders als tijdelijke namen) en daarna gebruikt voor elk volgend project, zodat niemand een tweede tijdelijke naam krijgt. Wijzigingen gelden voor de volgende imports; wat is geïmporteerd blijft zoals het was.
+   worden één keer gematcht (via e-mailadres, anders als tijdelijke namen) en daarna gebruikt voor elk volgend project, zodat niemand een tweede tijdelijke naam krijgt. Veranderingen gelden voor de volgende imports; wat is geïmporteerd blijft zoals het was.
 5. **Verwijzingen bijwerken.** Een verwijzing naar een issue van een project dat nog niet is geïmporteerd wordt een link naar de bron, en een link of afhankelijkheid van het wachtend. **Verwijzingen bijwerken**
-   zet die links om in links naar de geïmporteerde issues en maakt de wachtende links en
+   verandert die links in links naar de geïmporteerde issues en maakt de wachtende links en
    afhankelijkheden, zonder de bron opnieuw te lezen. Gebruik het wanneer het laatste project klaar is (de pagina laat zien hoeveel links wachten), of ertussenin.
 6. **Migratie afronden** wanneer je klaar bent: de pagina blijft als een record, alleen-lezen.
 
 **Het token van een migratie** wordt bewaard, versleuteld met de [import sleutel](#keys-for-secrets), zodat imports kunnen lopen terwijl je er niet bent. Het wordt verwijderd na 24 uur zonder gebruik en wanneer de
-migratie is afgerond of verwijderd; de pagina vraagt dan opnieuw om het token. Verwijderen van een migratie verwijdert nooit de projecten die ze heeft geïmporteerd.
+migratie is afgerond of verwijderd; de pagina vraagt het dan opnieuw. Verwijderen van een migratie verwijdert nooit de projecten die ze heeft geïmporteerd.
 
 #### Vooruitgang, statusregel en log {#progress-status-line-and-log}
 

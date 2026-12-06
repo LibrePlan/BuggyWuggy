@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guia do Usuário do BuggyWuggy {#buggywuggy-user-guide}
 
 O BuggyWuggy é um rastreador de ocorrências: um lugar onde uma equipe registra, discute e acompanha bugs,
@@ -577,7 +577,7 @@ projeto, alterar seu tipo ou sair do processo.
 
 Uma definição de processo pode ser escrita em um arquivo e lida novamente, para alterá-la em um editor de texto, mantê-la em controle de versão ou usá-la em outro projeto ou instalação. O arquivo é YAML e não contém IDs de registros: os passos se referem uns aos outros por sua **chave**, pessoas e grupos pelo nome de usuário e nome do grupo, casos de teste pelo nome.
 
-Cada passo tem uma **chave**, mostrada ao lado do seu resumo no editor: letras minúsculas, dígitos e `-`, no máximo 50 caracteres, únicas dentro da definição. Deixe-a vazia e o BuggyWuggy cria uma a partir do resumo (*Prepare the laptop* se torna `prepare-the-laptop`; uma segunda `prepare-the-laptop-2`). A chave permanece quando o resumo muda, então uma importação sabe que um passo foi alterado em vez de substituído.
+Cada passo tem uma **chave**, mostrada ao lado do seu resumo no editor: letras minúsculas, dígitos e `-`, no máximo 50 caracteres, únicas dentro da definição. Deixe-a vazia e o BuggyWuggy cria uma a partir do resumo (*Prepare o laptop* se torna `prepare-the-laptop`; uma segunda `prepare-the-laptop-2`). A chave permanece quando o resumo muda, então uma importação sabe que um passo foi alterado em vez de substituído.
 
 No menu **⋯** de uma definição:
 
@@ -585,7 +585,7 @@ No menu **⋯** de uma definição:
 - **Importar sobre isto...** substitui os passos, descrição e auto-resolução dessa definição com um arquivo; seu nome permanece;
 - **Salvar como modelo** adiciona a definição à [biblioteca](#process-templates) (apenas administradores).
 
-**Importar...** ao lado de **Novo processo** cria uma nova definição a partir de um arquivo. Na janela de importação, escolha um arquivo ou cole o YAML e clique em **Verificar**. Nada muda ainda: a janela lista cada problema com sua linha no arquivo, ou o que a importação faria: passos adicionados, removidos e alterados (com os campos que mudam) e quantos processos em execução existem; esses mantêm seus próprios passos. **Importar** (ou **Substituir**) só fica disponível após uma verificação bem-sucedida.
+**Importar...** ao lado de **Novo processo** cria uma nova definição a partir de um arquivo. Na janela de importação, escolha um arquivo ou cole o YAML e clique em **Verificar**. Nada muda ainda: a janela lista cada problema com sua linha no arquivo, ou o que a importação faria: passos adicionados, removidos e alterados (com os campos que mudam) e quantos processos em execução existem; esses mantêm seus próprios passos. **Importar** (ou **Substituir**) só se torna disponível após uma verificação bem-sucedida.
 
 Um arquivo de outra instalação frequentemente nomeia pessoas, grupos, funções ou casos de teste que não existem aqui, e então a importação é recusada. Marque **Perguntar sobre usuários, grupos e funções ausentes no início** para
 transformar esses passos em *escolhidos no início* em vez disso; um caso de teste ausente é então omitido de seu passo. A verificação lista quais passos isso afeta.
@@ -624,13 +624,13 @@ steps:
 | Campo | |
 |---|---|
 | `format`, `version` | Sempre `buggywuggy-process` e `1`. |
-| `name`, `description`, `autoResolve` | Como no editor. `name` é usado apenas para uma nova definição e deve estar livre no projeto. |
+| `name`, `description`, `autoResolve` | Como no editor. `name` é usado apenas para uma nova definição e não deve estar em uso ainda no projeto. |
 | `steps` | 1 a 100 passos, na ordem do editor. |
 | `key` | Opcional; feito a partir do resumo quando omitido. |
-| `summary`, `description` | Obrigatório e opcional, Markdown. |
+| `summary`, `description` | Obrigatório e opcional, em formato Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` ou `chosen-at-start`. |
-| `after` | As chaves dos passos para os quais ele aguarda; `[]` ou omitido: ele começa imediatamente. |
-| `duration` | Opcional: `<n>h` ou `<n>d`; um dia é 24 horas de tempo calendário. |
+| `after` | As chaves dos passos para os quais ele espera; `[]` ou omitido: ele começa imediatamente. |
+| `duration` | Opcional: `<n>h` ou `<n>d`; um dia é 24 horas de tempo no calendário. |
 | `test` | Opcional: o nome de um caso de teste do projeto. |
 | `hidden` | `true` para um passo oculto; padrão `false`. |
 

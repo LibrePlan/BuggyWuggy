@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # BuggyWuggy Gebruikershandleiding {#buggywuggy-user-guide}
 
 BuggyWuggy is een issue tracker: een plek waar een team bugs, taken en andere werkzaamheden registreert, bespreekt en volgt. Als je al ervaring hebt met Jira, zal veel van dit je bekend voorkomen.
@@ -580,13 +580,14 @@ Wanneer de initiator is gedeactiveerd, nemen de projectbeheerders deze acties en
 
 ### Exporteren en importeren {#export-and-import}
 
-Een procesdefinitie kan worden geschreven naar een bestand en weer gelezen, om het te wijzigen in een teksteditor, het in versiebeheer te houden, of het in een ander project of installatie te gebruiken. Het bestand is YAML en bevat geen record-ids: stappen verwijzen naar elkaar via hun **sleutel**, personen en groepen via gebruikersnaam en groepsnaam, testcases via naam.
+Een procesdefinitie kan worden geschreven naar een bestand en teruggelezen, om het te wijzigen in een teksteditor, het in versiebeheer te houden of het in een ander project of installatie te gebruiken. Het bestand is YAML en bevat geen record-ids: stappen verwijzen naar elkaar via hun **sleutel**, personen en groepen via gebruikersnaam en groepsnaam, testcases via naam.
 
-Elke stap heeft een **sleutel**, die naast de samenvatting in de editor wordt weergegeven: kleine letters, cijfers en `-`, maximaal 50 tekens, uniek binnen de definitie. Laat het leeg en maakt BuggyWuggy er een van de samenvatting (*Prepare the laptop* wordt `prepare-the-laptop`; een tweede `prepare-the-laptop-2`). De sleutel blijft behouden als de samenvatting verandert, zodat een import weet dat een stap gewijzigd is in plaats van vervangen.
+Elke stap heeft een **sleutel**, die naast de samenvatting in de editor wordt getoond: kleine letters, cijfers en `-`, maximaal 50 tekens, uniek binnen de definitie. Laat het leeg en maakt BuggyWuggy er een van de samenvatting (*Prepare the laptop* wordt `prepare-the-laptop`; een tweede
+`prepare-the-laptop-2`). De sleutel blijft behouden als de samenvatting verandert, zodat een import weet dat een stap gewijzigd is in plaats van vervangen.
 
 In het **⋯** menu van een definitie:
 
-- **Exporteren als YAML** downloadt `<name>.process.yaml` (personen met *Process creator* in het
+- **Exporteren als YAML** downloadt `<name>.process.yaml` (personen met *Procesauteur* in het
   project, ook in een gearchiveerd project);
 - **Hieroverheen importeren…** vervangt de stappen, omschrijving en automatisch oplossen van deze definitie met
   een bestand; de naam blijft hetzelfde;
@@ -595,9 +596,11 @@ In het **⋯** menu van een definitie:
 **Importeren…** naast **Nieuw proces** maakt een nieuwe definitie vanuit een bestand. In het importdialoogvenster,
 kies een bestand of plak de YAML en klik op **Controleren**. Er gebeurt nog niets: het dialoogvenster lijst elke
 probleem op met zijn regel in het bestand, of wat de import zou doen: stappen toegevoegd, verwijderd en gewijzigd
-(met de velden die veranderen) en hoeveel lopende processen er zijn; die houden hun eigen stappen. **Importeren** (of **Vervangen**) wordt pas beschikbaar na een succesvolle controle.
+(met de velden die veranderen) en hoeveel lopende processen er zijn; die behouden hun eigen
+stappen. **Importeren** (of **Vervangen**) wordt pas beschikbaar na een succesvolle controle.
 
-Een bestand van een andere installatie noemt vaak personen, groepen, rollen of testcases die hier niet bestaan, en dan wordt de import geweigerd. Klik op **Vraag ontbrekende gebruikers, groepen en rollen aan het begin** om
+Een bestand van een andere installatie noemt vaak personen, groepen, rollen of testcases die hier niet
+bestaan, en dan wordt de import geweigerd. Klik op **Vraag ontbrekende gebruikers, groepen en rollen aan het begin** om
 die stappen in plaats daarvan te maken als *gekozen aan het begin*; een ontbrekende testcase wordt dan uit zijn
 stap weggelaten. De controle lijst welke stappen dit beïnvloedt.
 
@@ -635,7 +638,7 @@ steps:
 | Veld | |
 |---|---|
 | `format`, `version` | Altijd `buggywuggy-process` en `1`. |
-| `name`, `description`, `autoResolve` | Zoals in de editor. `name` wordt alleen gebruikt voor een nieuwe definitie en moet vrij zijn in het project. |
+| `name`, `description`, `autoResolve` | Zoals in de editor. `name` wordt alleen gebruikt voor een nieuwe definitie en mag nog niet in gebruik zijn in het project. |
 | `steps` | 1 tot 100 stappen, in de volgorde van de editor. |
 | `key` | Optioneel; wordt gemaakt vanuit de samenvatting als het leeg is. |
 | `summary`, `description` | Vereist en optioneel, Markdown. |

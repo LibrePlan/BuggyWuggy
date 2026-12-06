@@ -1,4 +1,4 @@
-<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
+<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
 # Guide d'installation de BuggyWuggy {#buggywuggy-installation-guide}
 
 Ce guide explique comment installer, configurer, exécuter, sauvegarder et mettre à niveau un serveur BuggyWuggy.
@@ -869,7 +869,7 @@ tous les rapports ont en commun :
 - **Exemple** : un PDF ou ODT d'une seule page pour vérifier l'en-tête, le pied de page et le format du papier.
 
 Le pied de page de chaque page indique qui a généré le rapport, quand, le numéro de page, et *Créé avec
-BuggyWuggy, logiciel libre*. Bien que l'installation soutienne le projet par un don
+BuggyWuggy, logiciel open source*. Bien que l'installation soutienne le projet par un don
 (voir [Donation](#donation)), il ajoute *Cette organisation soutient le projet par un don.
 Merci !* ; sinon, il ajoute `buggywuggy.org`.
 
@@ -1362,15 +1362,15 @@ une page qui liste chaque projet du serveur, les importe un par un, et affiche �
 
 1. **Administration → Import → Migrations de serveur → Nouvelle migration de serveur.** Choisissez le type de serveur (tous les trackers ci-dessus), entrez son adresse et son jeton (comme dans son assistant) et cliquez sur **Test connection**, puis **Créer**. *Créer des projets lors de l'import* est activé par défaut.
 2. **La page de la migration** liste tous les projets du serveur, y compris les sous-projets, avec par projet :
-   - la **destination** : un nouveau projet, avec une clé et un nom proposés qui sont libres (éditez-les dans la ligne), ou un projet existant ;
-   - l'**accès** d'un nouveau projet : *Tout le monde* (les rôles par défaut, comme pour tout nouveau projet) ou *Seulement les personnes propres* pour un projet qui était privé dans la source. Ensuite, le projet ne reçoit pas le groupe *utilisateurs* dans le rôle Utilisateurs ; au lieu de cela, après chaque import, les personnes qui apparaissent dedans (auteur du ticket, assigné à, commentaires) et peuvent se connecter obtiennent le rôle Utilisateurs. Ajoutez d'autres personnes ultérieurement sous les rôles du projet ;
-   - l'**état** : non commencé, en attente (avec sa place dans la file d'attente), en cours, terminé, terminé avec des avertissements, échoué ou ignoré, avec les compteurs et le journal de l'importation précédente.
-3. **Importer** un projet, ou cochez plusieurs et **Importer sélectionnés**. Les importations s'exécutent **une par une** dans l'ordre où vous les avez lancées, même si vous quittez la page ; après un redémarrage de BuggyWuggy, la file d'attente continue, et une importation en cours se termine comme un échec : **À nouveau** l'exécute une fois de plus et n'ajoute que ce qui manque. **Ignorer** marque les projets que vous ne souhaitez pas.
-4. **La correspondance** (onglet *Correspondance*) est partagée par tous les projets de la migration et remplie au fur et à mesure : les étiquettes rencontrées par une importation reçoivent la suggestion de l'assistant (`type:bug` → type de ticket Bug, `priority/high` → priorité Élevée, `component/…` → composante), et les personnes de la source sont correspondantes une fois (par adresse e-mail, sinon comme des placeholders) et ensuite utilisées pour chaque projet suivant, donc personne n'obtient un second placeholder. Les modifications s'appliquent aux prochaines importations ; ce qui a été importé reste comme il était.
-5. **Mettre à jour les références.** Une référence à un ticket d'un projet qui n'a pas encore été importé devient un lien vers la source, et un lien ou une dépendance à celui-ci attend. **Mettre à jour les références** transforme ces liens en liens vers les tickets importés et rend les liens en attente et les dépendances, sans relire la source. Utilisez-le lorsque le dernier projet est terminé (la page indique combien de liens attendent), ou entre-temps.
-6. **Terminer la migration** lorsque vous êtes terminé : la page reste comme un enregistrement, en lecture seule.
+   - la **destination** : un nouveau projet, avec une clé et un nom proposés qui ne sont pas encore utilisés (éditez-les dans la ligne), ou un projet existant ;
+   - l'**accès** d'un nouveau projet : *Tout le monde* (les rôles par défaut, comme pour tout nouveau projet) ou *Seulement les personnes propres* pour un projet qui était privé dans la source. Ensuite, le projet ne reçoit pas le groupe *utilisateurs* dans le rôle Utilisateurs ; au lieu de cela, après chaque import, les personnes qui apparaissent dans celui-ci (auteur du ticket, assigné à, commentaires) et peuvent se connecter obtiennent le rôle Utilisateurs. Ajoutez d'autres personnes ultérieurement sous les rôles du projet ;
+   - l'**état** : non commencé, en attente (avec sa place dans la file d'attente), en cours, terminé, terminé avec des avertissements, échoué ou ignoré, avec les compteurs et le journal de son dernier import.
+3. **Importer** un projet, ou cochez plusieurs et **Importer les sélectionnés**. Les importations s'exécutent **une par une** dans l'ordre où vous les avez lancées, même si vous quittez la page ; après un redémarrage de BuggyWuggy, la file d'attente continue, et un import en cours se termine comme un échec : **À nouveau** l'exécute une fois de plus et n'ajoute que ce qui manque. **Ignorer** marque les projets que vous ne souhaitez pas.
+4. **Le mappage** (onglet *Mapping*) est partagé par tous les projets de la migration et rempli au fur et à mesure : les étiquettes rencontrées par un import reçoivent la suggestion de l'assistant (`type:bug` → type de ticket Bug, `priority/high` → priorité Élevée, `component/…` → composante), et les personnes de la source sont associées une fois (par adresse e-mail, sinon comme des espaces réservés) et utilisées pour chaque projet suivant, donc personne n'obtient un second espace réservé. Les modifications s'appliquent aux prochains imports ; ce qui a été importé reste comme il était.
+5. **Mettre à jour les références.** Une référence à un ticket d'un projet non encore importé devient un lien vers la source, et un lien ou une dépendance à celui-ci attend. **Mettre à jour les références** transforme ces liens en liens vers les tickets importés et fait les liens et dépendances en attente, sans relire la source. Utilisez-le lorsque le dernier projet est terminé (la page indique combien de liens attendent), ou entre-temps.
+6. **Terminer la migration** une fois que vous avez terminé : la page reste comme un enregistrement, en lecture seule.
 
-**Le jeton d'une migration** est conservé, chiffré avec la [clé d'import](#keys-for-secrets), afin que les importations puissent s'exécuter pendant que vous n'êtes pas là. Il est supprimé après 24 heures sans utilisation et lorsque la migration est terminée ou supprimée ; la page demande alors à nouveau le jeton. La suppression d'une migration ne supprime jamais les projets qu'elle a importés.
+**Le jeton d'une migration** est conservé, chiffré avec la [clé d'import](#keys-for-secrets), afin que les imports puissent s'exécuter pendant votre absence. Il est supprimé après 24 heures sans utilisation et lorsque la migration est terminée ou supprimée ; la page demande alors à nouveau le jeton. Supprimer une migration ne supprime jamais les projets qu'elle a importés.
 
 #### Progrès, ligne d'état et journal {#progress-status-line-and-log}
 
@@ -1408,7 +1408,7 @@ Sous **Administration → Importation → Projets d'exemple**, vous pouvez les s
 
 ### Dons {#donation}
 
-BuggyWuggy est un logiciel libre, mais son développement et son soutien prennent du temps. Les organisations peuvent le soutenir via un don annuel optionnel via
+BuggyWuggy est un logiciel open source, mais son développement et son soutien prennent du temps. Les organisations peuvent le soutenir via un don annuel optionnel via
 [Open Collective](https://opencollective.com/buggywuggy), qui tient un registre public de ce qui entre et ce pour quoi il paie, et envoie les reçus. Un don vient avec un *code de don* pour une année. En dessous du formulaire de connexion, **Soutenir le développement continu de BuggyWuggy** indique si cette installation soutient le projet :
 
 - *Pas encore de soutien — Devenez un souteneur de BuggyWuggy !* lorsque aucun code de don n'a jamais été saisi ;

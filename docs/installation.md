@@ -1498,7 +1498,7 @@ solved.
    **Test connection**, then **Create**. *Create projects on import* is on by default.
 2. **The page of the migration** lists all projects of the server, subprojects included, with
    per project:
-   - the **target**: a new project, with a proposed key and name that are free (edit them in the
+   - the **target**: a new project, with a proposed key and name that are not in use yet (edit them in the
      row), or an existing project;
    - **access** of a new project: *Everyone* (the default roles, as for any new project) or
      *Own people only* for a project that was private in the source. Then the project does not

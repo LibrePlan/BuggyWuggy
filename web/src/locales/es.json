@@ -1300,10 +1300,11 @@
   },
   "donate": {
     "title": "Apoyo al desarrollo continuado BuggyWuggy",
-    "intro": "BuggyWuggy es software libre y de código abierto. Las organizaciones pueden ayudar a mantener su desarrollo y mantenimiento mediante una contribución anual opcional.",
+    "intro": "BuggyWuggy es software de código abierto. Las organizaciones pueden ayudar a mantener su desarrollo y mantenimiento mediante una contribución anual opcional.",
+    "disappears": "Este mensaje desaparece en las instalaciones donde se registra una donación.",
     "moreInfo": "Haga clic aquí para obtener más información.",
     "lessInfo": "Ocultar esta información.",
-    "freedom": "BuggyWuggy es software libre. Libre como en libertad, no de forma gratuita: puede utilizar, estudiar, cambiar y compartirlo bajo la Licencia Pública General de GNU Affero. Esa libertad no significa que hacerlo no cueste nada.",
+    "freedom": "BuggyWuggy es software de código abierto: usted puede usar, estudiar, cambiar y compartirlo bajo la Licencia Pública General Affero de GNU. Esa libertad no significa que hacerlo no cueste nada.",
     "people": "La gente real trabaja en BuggyWuggy. Escriben y revisan el código, fijan errores, contestan preguntas y lo mantienen seguro y actualizado, a menudo en su propio tiempo.",
     "continuity": "Su donación mantiene el proyecto en marcha y hace posibles nuevas características.",
     "request": "Donar",
@@ -1327,7 +1328,7 @@
     }
   },
   "license": {
-    "why": "El software libre es sobre libertad, no precio",
+    "why": "El software de código abierto es sobre libertad, no sobre precio",
     "whyText": "Desarrollar y apoyar BuggyWuggy toma tiempo. Si su organización lo utiliza, por favor apoye el proyecto con una donación anual: mantiene BuggyWuggy mantenido, y la página de inicio de sesión muestra esta instalación como soporte activo mientras que el código de donación es válido.",
     "thanks": "Gracias por apoyar BuggyWuggy!",
     "validUntil": "El código de donación es válido hasta {{date}}.",
@@ -1362,7 +1363,7 @@
       "submit": "Activar"
     },
     "unlicensed": "Esta instalación BuggyWuggy aún no admite el proyecto",
-    "unlicensedText": "El software libre es sobre libertad, no precio: desarrollar y apoyar BuggyWuggy toma tiempo. Por favor, apoye el proyecto con una donación anual.",
+    "unlicensedText": "El software de código abierto es sobre libertad, no sobre precio: desarrollar y soportar BuggyWuggy toma tiempo. Por favor, apoye el proyecto con una donación anual.",
     "expired": "El apoyo de esta instalación BuggyWuggy ha expirado",
     "expiredText": "Renovar su contribución anual para continuar apoyando el desarrollo BuggyWuggy.",
     "donate": "Donar",
@@ -1445,7 +1446,7 @@
     "more": "Enviar más comentarios",
     "blocked": {
       "title": "La retroalimentación es para los partidarios",
-      "none": "Enviar comentarios directamente a los desarrolladores es un agradecimiento a las organizaciones que apoyan BuggyWuggy con una donación anual. Su organización no dona todavía, por lo que el formulario está desactivado. BuggyWuggy es software libre, hecho por personas que también podrían pasar su tiempo de otra manera: las donaciones hacen posible trabajar en los deseos de quienes lo apoyan.",
+      "none": "Enviar comentarios directamente a los desarrolladores es una forma de agradecer a las organizaciones que apoyan BuggyWuggy con una donación anual. Su organización aún no dona, por lo que el formulario está deshabilitado. BuggyWuggy es software de código abierto, hecho por personas que también podrían pasar su tiempo de otra manera: las donaciones hacen posible trabajar en las solicitudes de quienes lo apoyan.",
       "expired": "Enviar comentarios directamente a los desarrolladores es un agradecimiento a las organizaciones que apoyan BuggyWuggy con una donación anual. La donación de su organización ha expirado, por lo que la forma está desactivada hasta que se renueva.",
       "codeMissing": "Su organización apoya BuggyWuggy, pero su código de donación fue introducido antes BuggyWuggy lo mantuvo, y el código prueba de dónde proviene la retroalimentación. Un administrador sólo necesita introducir el mismo código una vez más.",
       "demo": "La cuenta demo compartida no puede enviar comentarios.",
@@ -1495,7 +1496,7 @@
   },
   "about": {
     "tagline": "Fuente abierta, rastreador de emisión auto hospedado",
-    "license": "BuggyWuggy es software libre bajo la Licencia Pública General de GNU Affero, versión 3 o posterior:",
+    "license": "BuggyWuggy es software de código abierto bajo la Licencia Pública General Affero de GNU, versión 3 o posterior:",
     "licenseLink": "leer la licencia",
     "source": "Código fuente:",
     "askAdmin": "Su administrador puede solicitar una cita de donación bajo Administración → Donación."

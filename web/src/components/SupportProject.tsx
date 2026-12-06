@@ -11,7 +11,8 @@ import type { SupportStatus } from '../api/types';
 
 /**
  * Why supporting BuggyWuggy matters and whether this installation does, on the login page and
- * under Help → About. {@code collapsible}: the explanation is behind "more information".
+ * under Help → About. Where a donation is registered (status ACTIVE) only the thank-you line is
+ * shown, nothing that asks for a donation. {@code collapsible}: the explanation is behind "more information".
  * {@code wide}: for a wide column (the login page): the explanation left of the comic, on
  * screens wide enough for that.
  */
@@ -22,7 +23,6 @@ export function SupportProject({
   defaultOpen = false,
   collapsible = true,
   wide = false,
-  thanksOnly = false,
   supporter,
 }: {
   status: SupportStatus;
@@ -33,12 +33,10 @@ export function SupportProject({
   defaultOpen?: boolean;
   collapsible?: boolean;
   wide?: boolean;
-  /** For a supporter (status ACTIVE) only the thank-you line, nothing that asks for a donation. */
-  thanksOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [moreInfo, { toggle: toggleMoreInfo }] = useDisclosure(defaultOpen);
-  if (thanksOnly && status === 'ACTIVE') {
+  if (status === 'ACTIVE') {
     // A supporter is not asked again: only the thank-you, as large as the title would be.
     return (
       <Box mt="xl">
@@ -78,7 +76,7 @@ export function SupportProject({
         {t('donate.title')}
       </Title>
       <Text size="sm" ta="center" maw={640} mx="auto">
-        {t('donate.intro')}
+        {t('donate.intro')} {t('donate.disappears')}
       </Text>
       {requestLink}
       {hint && (

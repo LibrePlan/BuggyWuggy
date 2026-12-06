@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guide utilisateur de BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy est un outil de suivi des problèmes : un endroit où une équipe enregistre, discute et suit les bugs,
@@ -553,20 +553,20 @@ projet, changer leur type, ou quitter le processus.
 
 ### Exportation et importation {#export-and-import}
 
-Une définition de processus peut être écrite dans un fichier et lue à nouveau, afin de la modifier dans un éditeur de texte, de la conserver dans le contrôle de version, ou de l'utiliser dans un autre projet ou installation. Le fichier est au format YAML et ne contient aucun identifiant de registre : les étapes se réfèrent les unes aux autres par leur **clé**, les personnes et les groupes par leur nom d'utilisateur et leur nom de groupe, les cas d'essai par leur nom.
+Une définition de processus peut être écrite dans un fichier et lue à nouveau, afin de la modifier dans un éditeur de texte, de la conserver dans un contrôle de version, ou de l'utiliser dans un autre projet ou installation. Le fichier est au format YAML et ne contient aucun identifiant de registre : les étapes se réfèrent les unes aux autres par leur **clé**, les personnes et les groupes par leur nom d'utilisateur et leur nom de groupe, les cas d'essai par leur nom.
 
 Chaque étape a une **clé**, affichée à côté de son résumé dans l'éditeur : lettres minuscules, chiffres et `-`, au maximum 50 caractères, uniques dans la définition. Laissez-la vide et BuggyWuggy en crée une à partir du résumé (*Préparer l'ordinateur* devient `prepare-the-laptop` ; une deuxième `prepare-the-laptop-2`). La clé reste la même même si le résumé change, donc l'import sait qu'une étape a été modifiée plutôt que remplacée.
 
 Dans le menu **⋯** d'une définition :
 
 - **Exportation en tant que YAML** télécharge `<name>.process.yaml` (les personnes avec *Créateur de processus* dans le projet, également dans un projet archivé) ;
-- **Importer sur ça...** remplace les étapes, la description et la résolution automatique de cette définition avec un fichier ; son nom reste le même ;
+- **Importer sur ça...** remplace les étapes, la description et la résolution automatique de cette définition par un fichier ; son nom reste le même ;
 - **Enregistrer comme modèle** ajoute la définition à la [bibliothèque](#process-templates) (uniquement les administrateurs).
 
 **Importer...** à côté de **Nouveau processus** crée une nouvelle définition à partir d'un fichier. Dans la boîte de dialogue d'importation, choisissez un fichier ou collez le YAML et cliquez sur **Vérifier**. Rien ne change encore : la boîte de dialogue liste chaque problème avec sa ligne dans le fichier, ou ce que l'importation ferait : étapes ajoutées, supprimées et modifiées (avec les champs modifiés) et combien de processus en cours d'exécution il y a ; ceux-ci conservent leurs propres étapes. **Importer** (ou **Remplacer**) n'est disponible qu'après une vérification réussie.
 
 Un fichier d'une autre installation nomme souvent des personnes, des groupes, des rôles ou des cas d'essai qui n'existent pas ici, et alors l'importation est refusée. Cochez **Demander les utilisateurs, groupes et rôles manquants au début** pour
-transformer ces étapes en *choisissez au début* au lieu de cela ; un cas d'essai manquant est alors omis dans son étape. La vérification liste les étapes concernées.
+transformer ces étapes en *choisissez au début* à la place ; un cas d'essai manquant est alors omis dans son étape. La vérification liste les étapes concernées.
 
 Le fichier :
 
@@ -602,17 +602,17 @@ steps:
 | Champ | |
 |---|---|
 | `format`, `version` | Toujours `buggywuggy-process` et `1`. |
-| `name`, `description`, `autoResolve` | Comme dans l'éditeur. `name` est uniquement utilisé pour une nouvelle définition et doit être libre dans le projet. |
+| `name`, `description`, `autoResolve` | Comme dans l'éditeur. `name` est uniquement utilisé pour une nouvelle définition et ne doit pas être utilisé encore dans le projet. |
 | `steps` | 1 à 100 étapes, dans l'ordre de l'éditeur. |
 | `key` | Optionnel ; créé à partir du résumé s'il est omis. |
 | `summary`, `description` | Obligatoires et optionnels, Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` ou `chosen-at-start`. |
 | `after` | Les clés des étapes pour lesquelles il attend ; `[]` ou omis : il commence immédiatement. |
-| `duration` | Optionnel : `<n>h` ou `<n>d` ; un jour est 24 heures de temps calendaire. |
+| `duration` | Optionnel : `<n>h` ou `<n>d` ; une journée est 24 heures de temps calendaire. |
 | `test` | Optionnel : le nom d'un cas d'essai du projet. |
-| `hidden` | `true` pour une étape masquée ; par défaut `false`. |
+| `hidden` | `true` pour une étape cachée ; par défaut `false`. |
 
-Un champ inconnu (une erreur de frappe telle que `afer`) est un problème, non ignoré. Pour la sécurité, BuggyWuggy refuse les fichiers plus grands que 1 Mo, plus d'un document, les ancrages et alias YAML, et les balises telles que
+Un champ inconnu (une erreur de frappe telle que `afer`) est un problème, pas ignoré. Pour la sécurité, BuggyWuggy refuse les fichiers plus grands que 1 Mo, plus d'un document, les ancrages et alias YAML, et les balises telles que
 `!!java…`.
 
 ### Modèles de processus {#process-templates}

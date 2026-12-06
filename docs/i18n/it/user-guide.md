@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guida all'uso di BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy è un tracker di problemi: un posto dove un team registra, discute e segue i bug,
@@ -573,28 +573,24 @@ progetto, cambiare il loro tipo, o uscire dal processo.
 
 ### Esportazione e importazione {#export-and-import}
 
-Una definizione di processo può essere scritta in un file e letta nuovamente, per modificarla in un editor di testo, conservarla nel controllo delle versioni o utilizzarla in un altro progetto o installazione. Il file è YAML e non contiene ID dei record: i passi si riferiscono l'uno all'altro tramite la **chiave**, le persone e i gruppi tramite il nome utente e il nome del gruppo, i casi di prova tramite il nome.
+Una definizione di processo può essere scritta in un file e letta nuovamente, per modificarla in un editor di testo, conservarla nel controllo delle versioni o utilizzarla in un altro progetto o installazione. Il file è in YAML e non contiene ID dei record: i passaggi si riferiscono l'uno all'altro tramite la **chiave**, le persone e i gruppi tramite il nome utente e il nome del gruppo, i casi di prova tramite il nome.
 
-Ogni passo ha una **chiave**, mostrata accanto al suo sommario nell'editor: lettere minuscole, cifre e `-`, al massimo 50 caratteri, unica all'interno della definizione. Lasciala vuota e BuggyWuggy ne crea una dal sommario (*Prepara il laptop* diventa `prepare-the-laptop`; un secondo
-`prepare-the-laptop-2`). La chiave rimane invariata anche se il sommario cambia, così l'importazione sa che un passo è stato modificato piuttosto che sostituito.
+Ogni passaggio ha una **chiave**, visualizzata accanto al suo sommario nell'editor: lettere minuscole, cifre e `-`, al massimo 50 caratteri, unica all'interno della definizione. Lasciala vuota e BuggyWuggy ne crea una dal sommario (*Prepara il laptop* diventa `prepare-the-laptop`; un secondo
+`prepare-the-laptop-2`). La chiave rimane invariata anche se il sommario cambia, così l'importazione sa che un passaggio è stato modificato piuttosto che sostituito.
 
 Nel menu **⋯** di una definizione:
 
-- **Esportazione come YAML** scarica `<name>.process.yaml` (persone con *Creatore di processo* nel
+- **Esporta come YAML** scarica `<name>.process.yaml` (persone con *Creatore di processo* nel
   progetto, anche in un progetto archiviato);
-- **Importa su questo...** sostituisce i passi, la descrizione e l'auto-risoluzione di questa definizione con
+- **Importa su questo...** sostituisce i passaggi, la descrizione e l'auto-risoluzione di questa definizione con
   un file; il nome rimane;
-- **Salva come modello** aggiunge la definizione alla [libreria](#process-templates) (solo per gli amministratori).
+- **Salva come modello** aggiunge la definizione alla [libreria](#process-templates) (solo gli amministratori).
 
 **Importa...** accanto a **Nuovo processo** crea una nuova definizione da un file. Nella finestra di importazione,
-scegli un file o incolla il YAML e fai clic su **Verifica**. Niente cambia ancora: la finestra elenca ogni
-problema con la sua riga nel file, o cosa farebbe l'importazione: passi aggiunti, rimossi e modificati
-(con i campi che cambiano) e quanti processi in esecuzione ci sono; questi mantengono i propri
-passi. **Importa** (o **Sostituisci**) diventa disponibile solo dopo una verifica riuscita.
+scegli un file o incolla il YAML e fai clic su **Verifica**. Niente cambia ancora: la finestra elenca ogni problema con la sua riga nel file, o cosa farebbe l'importazione: passaggi aggiunti, rimossi e modificati (con i campi che cambiano) e quanti processi in esecuzione ci sono; questi mantengono i propri passaggi. **Importa** (o **Sostituisci**) diventa disponibile solo dopo una verifica riuscita.
 
 Un file da un'altra installazione spesso nomina persone, gruppi, ruoli o casi di prova che non esistono qui, e allora l'importazione viene rifiutata. Segna **Chiedi utenti, gruppi e ruoli mancanti all'inizio** per
-trasformare quei passi in *scelti all'inizio* invece; un caso di prova mancante viene omesso nel
-suo passo. La verifica elenca quali passi questo influisce.
+trasformare quei passaggi in *scelti all'inizio* invece; un caso di prova mancante viene allora omesso nel suo passaggio. La verifica elenca quali passaggi questo influisce.
 
 Il file:
 
@@ -630,15 +626,15 @@ steps:
 | Campo | |
 |---|---|
 | `format`, `version` | Sempre `buggywuggy-process` e `1`. |
-| `name`, `description`, `autoResolve` | Come nell'editor. `name` è utilizzato solo per una nuova definizione e deve essere libero nel progetto. |
-| `steps` | 1 a 100 passi, nell'ordine dell'editor. |
+| `name`, `description`, `autoResolve` | Come nell'editor. `name` viene utilizzato solo per una nuova definizione e non deve essere ancora in uso nel progetto. |
+| `steps` | 1 a 100 passaggi, nell'ordine dell'editor. |
 | `key` | Opzionale; creato dal sommario quando non è presente. |
-| `summary`, `description` | Obbligatori e opzionali, Markdown. |
+| `summary`, `description` | Obbligatori e opzionali, in formato Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` o `chosen-at-start`. |
-| `after` | Le chiavi dei passi per cui attende; `[]` o omesso: inizia subito. |
+| `after` | Le chiavi dei passaggi per cui attende; `[]` o lasciato vuoto: inizia subito. |
 | `duration` | Opzionale: `<n>h` o `<n>d`; un giorno è 24 ore di tempo calendario. |
 | `test` | Opzionale: il nome di un caso di prova del progetto. |
-| `hidden` | `true` per un passo nascosto; predefinito `false`. |
+| `hidden` | `true` per un passaggio nascosto; predefinito `false`. |
 
 Un campo sconosciuto (un errore di battitura come `afer`) è un problema, non viene ignorato. Per sicurezza BuggyWuggy rifiuta i file più grandi di 1 MB, con più di un documento, YAML anchor e alias, e tag come
 `!!java…`.

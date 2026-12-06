@@ -1,4 +1,4 @@
-<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
+<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
 # Guida all'installazione di BuggyWuggy {#buggywuggy-installation-guide}
 
 Questa guida spiega come installare, configurare, eseguire, creare un backup e aggiornare un server BuggyWuggy.
@@ -1402,20 +1402,47 @@ ogni segnalazione una volta di più per le sue note, cronologia e relazioni, e o
 
 #### Un intero server {#a-whole-server}
 
-Per spostare tutti i progetti di un server, utilizza una **migrazione del server** invece del wizard per progetto:
-una pagina che elenca ogni progetto del server, li importa uno alla volta e mostra in ogni momento (anche dopo un ripristino e per altri amministratori) quali progetti sono completi, falliti, in attesa o non ancora iniziati. Un fallimento interrompe solo quel progetto; riprova quando la causa è risolta.
+Per spostare tutti i progetti di un server, usa una **migrazione del server** invece del wizard per progetto:
+una pagina che elenca ogni progetto del server, li importa uno alla volta e mostra in ogni momento
+(anche dopo un ripristino e per altri amministratori) quali progetti sono completi, falliti,
+in attesa o non ancora iniziati. Un fallimento interrompe solo quel progetto; riprova quando la causa è
+risolta.
 
-1. **Amministrazione → Importazioni → Migrazioni di server → Nuova migrazione del server.** Scegli il tipo di server (ogni tracker sopra), inserisci l'indirizzo e il token (come nel wizard) e clicca **Collegamento di prova**, quindi **Crea**. *Crea progetti all'importazione* è attivo per default.
-2. **La pagina della migrazione** elenca tutti i progetti del server, inclusi i sottoprogetti, con per progetto:
-   - il **target**: un nuovo progetto, con una chiave e un nome proposti che sono liberi (modificali nella riga), o un progetto esistente;
-   - **accesso** di un nuovo progetto: *Tutti* (i ruoli predefiniti, come per qualsiasi nuovo progetto) o *Solo le persone proprie* per un progetto che era privato nella fonte. In tal caso, il progetto non riceve il gruppo *utenti* nel ruolo Utenti; invece, dopo ogni importazione, le persone che appaiono in esso (autore della segnalazione, assegnata a, osservazioni) e possono accedere ricevono il ruolo Utenti. Aggiungi altri successivamente sotto i ruoli del progetto;
-   - lo **stato**: non iniziato, in attesa (con la sua posizione nella coda), in esecuzione, completato, completato con avvisi, fallito o saltato, con i contatori e il log dell'ultima importazione.
-3. **Importa** un progetto, o seleziona diversi e **Importa selezionati**. Le importazioni vengono eseguite **una alla volta** nell'ordine in cui le hai avviate, anche quando lasci la pagina; dopo un riavvio di BuggyWuggy, la coda continua, e un'importazione in corso finisce come fallita: **Di nuovo** la esegue una volta di più e aggiunge solo ciò che manca. **Salta** segna i progetti che non vuoi.
-4. **La mappatura** (scheda *Mapping*) è condivisa da tutti i progetti della migrazione e viene compilata man mano che procedi: le etichette che un'importazione incontra ricevono la proposta del wizard (`type:bug` → tipo di segnalazione Bug, `priority/high` → priorità Alta, `component/…` → componente), e le persone della fonte vengono abbinate una volta (per indirizzo e-mail, altrimenti come postille) e poi utilizzate per ogni prossimo progetto, così nessuno riceve una seconda postilla. Le modifiche si applicano alle prossime importazioni; ciò che è stato importato rimane come era.
-5. **Aggiorna i riferimenti.** Un riferimento a una segnalazione di un progetto che non è stato importato ancora diventa un collegamento alla fonte, e un collegamento o una dipendenza da esso attende. **Aggiorna i riferimenti** trasforma quei collegamenti in collegamenti alle segnalazioni importate e rende i collegamenti in attesa e le dipendenze, senza leggere nuovamente la fonte. Utilizzalo quando l'ultimo progetto è completato (la pagina mostra quanti collegamenti attendono), o in mezzo.
-6. **Concludi la migrazione** quando sei finito: la pagina rimane come un record, in sola lettura.
+1. **Amministrazione → Importazioni → Migrazioni di server → Nuova migrazione del server.** Scegli il tipo di
+   server (ogni tracker sopra), inserisci l'indirizzo e il token (come nel suo wizard) e clicca
+   **Collegamento di prova**, quindi **Crea**. *Crea progetti all'importazione* è attivo per default.
+2. **La pagina della migrazione** elenca tutti i progetti del server, inclusi i sottoprogetti, con
+   per progetto:
+   - il **target**: un nuovo progetto, con una chiave e un nome proposti che non sono ancora in uso (modificali nella
+     riga), o un progetto esistente;
+   - **accesso** di un nuovo progetto: *Tutti* (i ruoli predefiniti, come per qualsiasi nuovo progetto) o
+     *Solo le persone proprie* per un progetto che era privato nella fonte. In tal caso, il progetto non
+     riceve il gruppo *utenti* nel ruolo Utenti; invece, dopo ogni importazione, le persone che appaiono
+     in esso (autore della segnalazione, assegnata a, osservazioni) e possono accedere ricevono il ruolo Utenti. Aggiungi altri
+     successivamente nei ruoli del progetto;
+   - lo **stato**: non iniziato, in attesa (con la sua posizione nella coda), in esecuzione, completato, completato con
+     avvisi, fallito o saltato, con i contatori e il log dell'ultima importazione.
+3. **Importa** un progetto, o seleziona diversi e **Importa selezionati**. Le importazioni vengono eseguite **una alla volta**
+   nell'ordine in cui le hai avviate, anche quando lasci la pagina; dopo un riavvio di BuggyWuggy
+   la coda continua, e un'importazione in corso finisce come fallita: **Di nuovo** la esegue una volta di più
+   e aggiunge solo ciò che manca. **Salta** segna i progetti che non vuoi.
+4. **La mappatura** (scheda *Mapping*) è condivisa da tutti i progetti della migrazione e viene compilata man mano che
+   vai: le etichette che un'importazione incontra ricevono la proposta del wizard (`type:bug` → tipo di segnalazione Bug,
+   `priority/high` → priorità Alta, `component/…` → componente), e le persone della fonte
+   vengono abbinate una volta (per indirizzo e-mail, altrimenti come placeholder) e poi vengono utilizzate per ogni prossimo
+   progetto, così nessuno riceve un secondo placeholder. Le modifiche si applicano alle prossime importazioni; ciò che è
+   stato importato rimane come era.
+5. **Aggiorna i riferimenti.** Un riferimento a una segnalazione di un progetto che non è stato ancora importato
+   diventa un collegamento alla fonte, e un collegamento o una dipendenza da esso attende. **Aggiorna i riferimenti**
+   trasforma quei collegamenti in collegamenti alle segnalazioni importate e rende i collegamenti in attesa e
+   le dipendenze, senza leggere nuovamente la fonte. Usalo quando l'ultimo progetto è completato (la pagina mostra quanti collegamenti attendono),
+   o in mezzo.
+6. **Concludi la migrazione** quando sei pronto: la pagina rimane come un record, in sola lettura.
 
-**Il token di una migrazione** viene conservato, crittografato con la [chiave di importazione](#keys-for-secrets), in modo che le importazioni possano procedere anche quando sei lontano. Viene rimosso dopo 24 ore senza utilizzo e quando la migrazione è completata o eliminata; la pagina chiede nuovamente il token. Eliminare una migrazione non elimina mai i progetti che ha importato.
+**Il token di una migrazione** viene conservato, crittografato con la [chiave di importazione](#keys-for-secrets), in modo
+che le importazioni possano procedere mentre sei lontano. Viene rimosso dopo 24 ore senza utilizzo e quando la
+migrazione è completata o eliminata; la pagina chiede nuovamente il token. Eliminare una migrazione non elimina mai
+i progetti che ha importato.
 
 #### Progresso, riga di stato e registro {#progress-status-line-and-log}
 

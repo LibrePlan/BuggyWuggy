@@ -762,7 +762,7 @@ steps:
 | Field | |
 |---|---|
 | `format`, `version` | Always `buggywuggy-process` and `1`. |
-| `name`, `description`, `autoResolve` | As in the editor. `name` is only used for a new definition and must be free in the project. |
+| `name`, `description`, `autoResolve` | As in the editor. `name` is only used for a new definition and must not be in use yet in the project. |
 | `steps` | 1 to 100 steps, in the order of the editor. |
 | `key` | Optional; made from the summary when left out. |
 | `summary`, `description` | Required and optional, Markdown. |

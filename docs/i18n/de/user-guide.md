@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # BuggyWuggy Benutzerhandbuch {#buggywuggy-user-guide}
 
 BuggyWuggy ist ein Vorgangssystem: ein Ort, an dem ein Team Fehler, Aufgaben und andere Arbeiten aufzeichnet, bespricht und verfolgt. Wenn Sie bereits Jira verwendet haben, wird Ihnen vieles vertraut vorkommen.
@@ -529,13 +529,13 @@ Jeder Schritt hat einen **Schlüssel**, der neben seiner Zusammenfassung im Edit
 
 Im **⋯**-Menü einer Definition:
 
-- **Export als YAML** lädt `<name>.process.yaml` herunter (Personen mit *Prozess-Ersteller* im Projekt, auch in einem archivierten Projekt);
-- **Import über diese...** ersetzt die Schritte, Beschreibung und automatische Auflösung dieser Definition mit einer Datei; der Name bleibt;
-- **Als Vorlage speichern** fügt die Definition in die [Bibliothek](#process-templates) hinzu (nur für Administratoren).
+- **Export as YAML** lädt `<name>.process.yaml` herunter (Personen mit *Process creator* im Projekt, auch in einem archivierten Projekt);
+- **Import over this…** ersetzt die Schritte, Beschreibung und automatische Auflösung dieser Definition mit einer Datei; der Name bleibt bestehen;
+- **Save as template** fügt die Definition in die [Bibliothek](#process-templates) hinzu (nur für Administratoren).
 
-**Importieren...** neben **Neuer Prozess** erstellt eine neue Definition aus einer Datei. Im Importdialog können Sie eine Datei auswählen oder den YAML einfügen und auf **Überprüfen** klicken. Nichts ändert sich noch: der Dialog listet jedes Problem mit der Zeile in der Datei oder was der Import tun würde: Schritte, die hinzugefügt, entfernt und geändert werden (mit den Feldern, die sich ändern) und wie viele laufende Prozesse vorhanden sind; diese behalten ihre eigenen Schritte. **Importieren** (oder **Ersetzen**) wird erst nach einer erfolgreichen Überprüfung verfügbar.
+**Import…** neben **New process** erstellt eine neue Definition aus einer Datei. Im Importdialog können Sie eine Datei auswählen oder YAML einfügen und auf **Check** klicken. Nichts ändert sich noch: der Dialog listet jedes Problem mit der Zeile in der Datei oder was der Import tun würde: Schritte, die hinzugefügt, entfernt und geändert werden (mit den Feldern, die sich ändern) und wie viele laufende Prozesse vorhanden sind; diese behalten ihre eigenen Schritte. **Import** (oder **Replace**) wird erst nach einem erfolgreichen Check verfügbar.
 
-Eine Datei aus einer anderen Installation benennt oft Personen, Gruppen, Rollen oder Testfälle, die hier nicht existieren, und der Import wird dann abgelehnt. Klicken Sie auf **Fehlende Benutzer, Gruppen und Rollen am Anfang anfragen**, um diese Schritte stattdessen in *zurückgegeben am Anfang* umzuwandeln; ein fehlender Testfall wird dann aus dem Schritt ausgelassen. Die Überprüfung listet auf, welche Schritte davon betroffen sind.
+Eine Datei aus einer anderen Installation benennt oft Personen, Gruppen, Rollen oder Testfälle, die hier nicht existieren, und dann wird der Import abgelehnt. Klicken Sie auf **Ask for missing users, groups and roles at the start**, um diese Schritte stattdessen in *chosen at the start* umzuwandeln; ein fehlender Testfall wird dann aus dem Schritt ausgelassen. Der Check listet auf, welche Schritte davon betroffen sind.
 
 Die Datei:
 
@@ -571,7 +571,7 @@ steps:
 | Feld | |
 |---|---|
 | `format`, `version` | Immer `buggywuggy-process` und `1`. |
-| `name`, `description`, `autoResolve` | Wie im Editor. `name` wird nur für eine neue Definition verwendet und muss im Projekt frei sein. |
+| `name`, `description`, `autoResolve` | Wie im Editor. `name` wird nur für eine neue Definition verwendet und darf in dem Projekt noch nicht in Verwendung sein. |
 | `steps` | 1 bis 100 Schritte, in der Reihenfolge des Editors. |
 | `key` | Optional; wird aus der Zusammenfassung erstellt, wenn sie weggelassen wird. |
 | `summary`, `description` | Erforderlich und optional, Markdown. |
@@ -579,9 +579,9 @@ steps:
 | `after` | Die Schlüssel der Schritte, auf die gewartet wird; `[]` oder weggelassen: es startet sofort. |
 | `duration` | Optional: `<n>h` oder `<n>d`; ein Tag sind 24 Stunden Kalenderzeit. |
 | `test` | Optional: der Name eines Testfalls des Projekts. |
-| `hidden` | `true` für einen versteckten Schritt; Standard `false`. |
+| `hidden` | `true` für einen versteckten Schritt; Standardwert `false`. |
 
-Ein unbekanntes Feld (z. B. ein Tippfehler wie `afer`) ist ein Problem, nicht ignoriert. Aus Sicherheitsgründen lehnt BuggyWuggy Dateien ab, die größer als 1 MB sind, mehrere Dokumente enthalten, YAML-Anker und Aliase sowie Tags wie `!!java…`.
+Ein unbekanntes Feld (z. B. ein Tippfehler wie `afer`) ist ein Problem, nicht ignoriert. Für Sicherheit lehnt BuggyWuggy Dateien ab, die größer als 1 MB sind, mehr als ein Dokument enthalten, YAML-Anker und Aliase sowie Tags wie `!!java…`.
 
 ### Prozessvorlagen {#process-templates}
 

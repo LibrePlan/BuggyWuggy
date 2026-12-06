@@ -1,4 +1,4 @@
-<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
+<!-- source: user-guide.md 3df722c5cee389322e46abd3e2fc6c5418106c0c machine -->
 # Guía del usuario de BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy es un sistema de seguimiento de incidencias: un lugar donde un equipo registra, discute y sigue el avance de errores,
@@ -593,9 +593,9 @@ proyecto, cambiar su tipo, ni salir del proceso.
 
 ### Exportar e importar {#export-and-import}
 
-Una definición de proceso puede escribirse en un archivo y leerse de nuevo, para cambiarla en un editor de texto, mantenerla en control de versiones, o usarla en otro proyecto o instalación. El archivo es YAML y no contiene identificadores de registros: los pasos se refieren entre sí por su **clave**, las personas y grupos por nombre de usuario y nombre de grupo, los casos de prueba por nombre.
+Una definición de proceso puede escribirse en un archivo y leerse de nuevo, para cambiarla en un editor de texto, mantenerla en control de versiones, o usarla en otro proyecto o instalación. El archivo es YAML y no contiene identificadores de registros: los pasos se refieren entre sí por su **clave**, las personas y grupos por nombre de usuario y nombre de grupo, y los casos de prueba por nombre.
 
-Cada paso tiene una **clave**, mostrada junto al resumen en el editor: letras minúsculas, dígitos y `-`, máximo 50 caracteres, únicos dentro de la definición. Deje que esté vacía y BuggyWuggy la genera a partir del resumen (*Preparar la laptop* se convierte en `prepare-the-laptop`; un segundo uno `prepare-the-laptop-2`). La clave permanece cuando el resumen cambia, por lo que una importación sabe que un paso fue modificado en lugar de reemplazado.
+Cada paso tiene una **clave**, mostrada junto al resumen en el editor: letras minúsculas, dígitos y `-`, como máximo 50 caracteres, únicos dentro de la definición. Deje que esté vacía y BuggyWuggy la genera desde el resumen (*Preparar la laptop* se convierte en `prepare-the-laptop`; un segundo uno `prepare-the-laptop-2`). La clave permanece cuando el resumen cambia, por lo que una importación sabe que un paso fue modificado en lugar de reemplazado.
 
 En el menú **⋯** de una definición:
 
@@ -611,8 +611,9 @@ problema con su línea en el archivo, o qué haría la importación: pasos añad
 (con los campos que cambian) y cuántos procesos en ejecución hay; estos mantienen sus propios
 pasos. **Importar** (o **Reemplazar**) solo se vuelve disponible después de una verificación exitosa.
 
-Un archivo de otra instalación suele nombrar a personas, grupos, roles o casos de prueba que no existen aquí, y entonces la importación se rechaza. Marque **Preguntar por usuarios, grupos y roles faltantes al inicio** para
-convertir esos pasos en *elegidos al inicio* en su lugar; un caso de prueba faltante se omite en su
+Un archivo de otra instalación suele nombrar a personas, grupos, roles o casos de prueba que no
+existen aquí, y entonces la importación se rechaza. Marque **Preguntar por usuarios, grupos y roles faltantes al inicio** para
+convertir esos pasos en *elegidos al inicio* en su lugar; un caso de prueba faltante se omite de su
 paso. La verificación enumera qué pasos afecta esto.
 
 El archivo:
@@ -649,12 +650,12 @@ steps:
 | Campo | |
 |---|---|
 | `format`, `version` | Siempre `buggywuggy-process` y `1`. |
-| `name`, `description`, `autoResolve` | Como en el editor. `name` se usa solo para una nueva definición y debe estar libre en el proyecto. |
+| `name`, `description`, `autoResolve` | Como en el editor. `name` solo se usa para una nueva definición y no debe estar en uso aún en el proyecto. |
 | `steps` | 1 a 100 pasos, en el orden del editor. |
-| `key` | Opcional; se genera a partir del resumen cuando se omite. |
+| `key` | Opcional; se genera desde el resumen cuando se omite. |
 | `summary`, `description` | Obligatorios y opcionales, en formato Markdown. |
 | `assignee` | `{ user: <username> }`, `{ group: <group name> }`, `{ role: <role name> }`, `initiator` o `chosen-at-start`. |
-| `after` | Las claves de los pasos que espera; `[]` o omitida: comienza de inmediato. |
+| `after` | Las claves de los pasos para los que espera; `[]` o omitida: comienza de inmediato. |
 | `duration` | Opcional: `<n>h` o `<n>d`; un día es 24 horas de tiempo calendario. |
 | `test` | Opcional: el nombre de un caso de prueba del proyecto. |
 | `hidden` | `true` para un paso oculto; valor predeterminado `false`. |
