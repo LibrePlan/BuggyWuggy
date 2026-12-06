@@ -37,5 +37,5 @@ is right.
 - New source files in this repository (Java, TypeScript, shell scripts) start with the AGPL header used by the files next to them.
 - An action that is not available is shown disabled, with a circled "?" (`HelpHint`) that explains why; it is never hidden.
 - Call BuggyWuggy "open source software", not "free software".
-- A feature or a change that users notice adds a line under *Unreleased* in `CHANGELOG.md`, in the same branch.
+- A feature or a change that users notice adds a line under *Unreleased* in `CHANGELOG.md`, in the same branch. In a release's *Contributors*, every contributor gets what they contributed, not only a name (CONTRIBUTING.md, *Releasing*).
 - A feature or a change in behaviour comes with: a plan in `docs/plan-<topic>.md`, a checklist for manual testing in `docs/checklists/<topic>.md`, seed data in `scripts/seed/<topic>.sh` (used by `scripts/try-branch.sh`), and, where it fits, a place in the story of the example projects.

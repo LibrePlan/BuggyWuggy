@@ -168,7 +168,9 @@ tag. A plan reaches `main` like this:
    a version set by hand). For a release that is published (tagged), the same commit turns
    *Unreleased* in [CHANGELOG.md](CHANGELOG.md) into the version with its date, with the
    contributors from `scripts/release-contributors.sh <previous tag>`, and starts a new, empty
-   *Unreleased*. The text of the GitHub release is that section.
+   *Unreleased*. Each contributor gets a line with what they contributed: an outside
+   contributor with the pull requests, the maintainer with "everything not credited below" and
+   the main items. The text of the GitHub release is that section.
 3. Run `scripts/ci-local.sh` on that commit.
 4. Merge into `main` without further changes: `git switch main`, then
    `git merge --no-ff plan/<topic>`. The merge has exactly the content that passed, so it needs
