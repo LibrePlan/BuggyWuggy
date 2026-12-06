@@ -197,7 +197,16 @@ class BoardStatuses {
     private void update(long project, long status, String name, int position) {
         checkName(project, status, name);
         var params = Map.of("status", status, "name", name, "position", position);
+        boolean renamed = !name.equals(jdbc.queryForObject("select name from status where id = :status", params,
+                String.class));
         jdbc.update("update status set name = :name, position = :position where id = :status", params);
+        if (renamed) {
+            // The issues themselves do not change; an AI server re-reads them for the new name
+            // (V200__ai_read.sql). No mail or webhook: it is a change of configuration.
+            jdbc.update("""
+                    insert into integration_change (kind, issue_id, project_id)
+                    select 'CHANGED', id, project_id from issue where status_id = :status""", params);
+        }
         jdbc.update("""
                 update workflow_transition set name = :name, position = 100 + :position
                 where to_status_id = :status""", params);

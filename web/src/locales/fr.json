@@ -511,7 +511,8 @@
       "PRIVATE": "Seulement moi",
       "LOGGED_IN": "Tous les utilisateurs connectés",
       "PROJECT": "Membres d'un projet"
-    }
+    },
+    "unknownStatus": "Statut inconnu"
   },
   "admin": {
     "title": "Administration",

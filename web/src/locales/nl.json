@@ -505,7 +505,8 @@
       "PRIVATE": "Alleen ik",
       "LOGGED_IN": "Alle ingelogde gebruikers",
       "PROJECT": "Leden van een project"
-    }
+    },
+    "unknownStatus": "Onbekende status"
   },
   "admin": {
     "title": "Beheer",

@@ -505,7 +505,8 @@
       "PRIVATE": "Nur ich",
       "LOGGED_IN": "Alle angemeldeten Benutzer",
       "PROJECT": "Mitglieder eines Projekts"
-    }
+    },
+    "unknownStatus": "Unbekannter Status"
   },
   "admin": {
     "title": "Verwaltung",

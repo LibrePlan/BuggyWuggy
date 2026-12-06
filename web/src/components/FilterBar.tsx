@@ -20,7 +20,9 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
   const { t } = useTranslation();
   const projects = useAllProjects().data ?? [];
   const types = useIssueTypes().data ?? [];
-  const statuses = useSearchStatuses().data ?? [];
+  const searchStatuses = useSearchStatuses();
+  const statuses = searchStatuses.data ?? [];
+  const statusesLoaded = searchStatuses.isSuccess;
   const priorities = usePriorities().data ?? [];
   const [text, setText] = useState(query.text ?? '');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -101,10 +103,17 @@ export function FilterBar({ query, onChange }: { query: IssueQuery; onChange: (q
         />
         <MultiSelect
           label={t('issue.status')}
-          data={statuses
-            .filter((s) => !s.project || !query.projectIds?.length || query.projectIds.includes(s.project.id)
-              || query.statusIds?.includes(s.id))
-            .map((s) => ({ value: String(s.id), label: s.project ? `${s.name} (${s.project.key})` : s.name }))}
+          data={[
+            ...statuses
+              .filter((s) => !s.project || !query.projectIds?.length || query.projectIds.includes(s.project.id)
+                || query.statusIds?.includes(s.id))
+              .map((s) => ({ value: String(s.id), label: s.project ? `${s.name} (${s.project.key})` : s.name })),
+            // A status of a saved filter that was removed, or of a project the user cannot see:
+            // shown, so it can be taken out, instead of filtering invisibly.
+            ...(statusesLoaded ? query.statusIds ?? [] : [])
+              .filter((id) => !statuses.some((s) => s.id === id))
+              .map((id) => ({ value: String(id), label: t('filter.unknownStatus') })),
+          ]}
           value={strs(query.statusIds)}
           onChange={(v) => set('statusIds', ids(v))}
           searchable

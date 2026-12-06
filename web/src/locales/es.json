@@ -511,7 +511,8 @@
       "PRIVATE": "Sólo yo",
       "LOGGED_IN": "Todos los usuarios conectados",
       "PROJECT": "Miembros de un proyecto"
-    }
+    },
+    "unknownStatus": "Estado desconocido"
   },
   "admin": {
     "title": "Administración",

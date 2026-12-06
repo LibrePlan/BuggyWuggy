@@ -358,4 +358,37 @@ class BoardIntegrationTest extends IssueTestSupport {
         assertThat(jdbc.queryForObject("select count(*) from workflow where project_id = ?", Integer.class, project))
                 .isZero();
     }
+
+    @Test
+    void renamingACustomStatusMarksItsIssuesChangedForAnAiServer() {
+        ApiClient admin = setupAndLoginAdmin();
+        createProject(admin, "REN", "Rename");
+        String inReview = createIssue(admin, "REN", "Task", "Waits for a review");
+        String open = createIssue(admin, "REN", "Task", "Not started");
+        String config = "/api/v1/projects/REN/board/config";
+        String columns = """
+                {"swimlanes": "NONE", "resolvedDays": 14, "columns": [{"name": "To Do", "statusIds": [%d]},
+                 {"name": "Review", "statusIds": [%s]}], "customStatuses": [{"id": %s, "name": "%s"}]}""";
+        var created = admin.put(config, columns.formatted(statusId("Open"), "-1", "-1", "Review"));
+        assertThat(created.status()).as(created.toString()).isEqualTo(200);
+        long review = ((Number) created.json("$.customStatusIds[0]")).longValue();
+        move(admin, "REN", """
+                {"issue": "%s", "transitionId": %d}""".formatted(inReview, transitionId(admin, inReview, "Review")),
+                204);
+
+        long before = jdbc.queryForObject("select coalesce(max(seq), 0) from integration_change", Long.class);
+        // Saving without a change of name marks nothing.
+        assertThat(admin.put(config, columns.formatted(statusId("Open"), review, review, "Review")).status())
+                .isEqualTo(200);
+        assertThat(changedSince(before)).isEmpty();
+        assertThat(admin.put(config, columns.formatted(statusId("Open"), review, review, "In review")).status())
+                .isEqualTo(200);
+        assertThat(changedSince(before)).containsExactly(inReview).doesNotContain(open);
+    }
+
+    private List<String> changedSince(long seq) {
+        return jdbc.queryForList("""
+                select distinct p.key || '-' || i.number from integration_change c join issue i on i.id = c.issue_id
+                join project p on p.id = i.project_id where c.seq > ? and c.kind = 'CHANGED'""", String.class, seq);
+    }
 }

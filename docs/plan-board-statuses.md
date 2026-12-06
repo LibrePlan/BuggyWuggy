@@ -47,6 +47,14 @@ our commit on top:
    [plan-example-data.md](plan-example-data.md#custom-statuses-2026-12-06).
 5. Version 3.10.0 (database change).
 
+Found in a check of the other places (2026-12-06), fixed on this branch:
+
+- A status filter with a status that is gone (a saved filter after the status was removed) or
+  that the user cannot see (a shared filter): the filter showed no chip but still filtered. It now
+  shows a chip *Unknown status* that can be removed (`FilterBar.tsx`).
+- Renaming a custom status changes no issue, so an AI server kept the old name in its index. The
+  rename now puts its issues in the change feed (`integration_change`); no mail or webhook.
+
 Decisions of the user (2026-12-06): no mail or webhooks when a removed status moves issues;
 custom statuses are always *in progress* for now.
 

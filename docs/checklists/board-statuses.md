@@ -23,6 +23,10 @@ Manual test of [plan-board-statuses.md](../plan-board-statuses.md) with `scripts
 - [ ] OTHER → **Project settings → Board**: no custom statuses; its issues have no transition to
       the statuses of TRY.
 
+- [ ] Save a filter with status *Ready for QA*, then remove that status (replacement *In
+      Progress*). Open the saved filter: the status field shows *Unknown status*, which can be
+      removed with its ×.
+
 ## As piet (developer)
 
 - [ ] TRY board: piet can drag cards into the custom statuses; **Project settings** is not
