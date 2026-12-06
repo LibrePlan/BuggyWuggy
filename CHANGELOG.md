@@ -7,7 +7,7 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ## Unreleased
 
-## [3.11.0](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.11.0) — 2026-12-06 (GitHub release)
+## [3.11.1](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.11.1) — 2026-12-06 (GitHub release)
 
 ### Added
 
@@ -50,10 +50,13 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ### Contributors
 
-- Jeroen Baten
-- Richard Klein Leugemors ([#1](https://github.com/LibrePlan/BuggyWuggy/pull/1),
-  [#4](https://github.com/LibrePlan/BuggyWuggy/pull/4))
-- Erik van Zijst ([#3](https://github.com/LibrePlan/BuggyWuggy/pull/3))
+- Jeroen Baten (maintainer): everything not credited below, among which reports, the
+  container image, the example projects, server migrations, the MantisBT import and all
+  translations
+- Richard Klein Leugemors: custom statuses ([#1](https://github.com/LibrePlan/BuggyWuggy/pull/1)),
+  `AGENTS.md` ([#4](https://github.com/LibrePlan/BuggyWuggy/pull/4))
+- Erik van Zijst: attachments in S3-compatible object storage
+  ([#3](https://github.com/LibrePlan/BuggyWuggy/pull/3))
 
 ## [3.1.0](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.1.0) — 2026-11-29 (GitHub release)
 
@@ -64,7 +67,7 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [3.0.8](https://github.com/LibrePlan/BuggyWuggy/tree/v3.0.8) — 2026-11-29
 
@@ -74,7 +77,7 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [3.0.7](https://github.com/LibrePlan/BuggyWuggy/tree/v3.0.7) — 2026-11-28
 
@@ -97,7 +100,7 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [2.0.14](https://github.com/LibrePlan/BuggyWuggy/tree/v2.0.14) — 2026-11-27
 
@@ -115,7 +118,7 @@ The 2.0 release, built on its own branch next to 1.4.x. Upgrade guide and detail
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [1.4.18](https://github.com/LibrePlan/BuggyWuggy/tree/v1.4.18) — 2026-11-27
 
@@ -129,7 +132,7 @@ A maintenance release of 1.4; these changes are also in 3.0.7.
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [1.4.9](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v1.4.9) — 2026-11-21 (GitHub release)
 
@@ -141,7 +144,7 @@ The first public stable release.
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [1.4.7](https://github.com/LibrePlan/BuggyWuggy/tree/v1.4.7) — 2026-11-21
 
@@ -153,7 +156,7 @@ The first public stable release.
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
 
 ## [1.3.24](https://github.com/LibrePlan/BuggyWuggy/tree/v1.3.24) — 2026-11-19
 
@@ -177,4 +180,4 @@ The first tagged version: everything BuggyWuggy started with.
 
 ### Contributors
 
-- Jeroen Baten
+- Jeroen Baten (maintainer)
