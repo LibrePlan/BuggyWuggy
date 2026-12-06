@@ -116,7 +116,7 @@ A small new admin page *Reports*:
 - **Paper size:** *per language* (default), *A4* or *Letter*.
 - A **sample** button: a one-page PDF and ODT with the header and footer.
 
-Migration `V207__reports.sql`: the table `report_branding (id, organisation, logo, logo_type,
+Migration `V208__reports.sql`: the table `report_branding (id, organisation, logo, logo_type,
 paper, updated_by, updated_at)` with a check that there is only one row.
 
 ## UI
