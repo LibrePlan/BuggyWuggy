@@ -12,8 +12,6 @@ spring:
   flyway:
     # db/ai-read: the schema ai_read for an AI server, not data, so not in the migrations of a restore.
     locations: classpath:db/migration,classpath:db/ai-read
-    # V110 must also run on 3.x databases that already applied the V200-series migrations.
-    out-of-order: true
   messages:
     basename: i18n/messages
     fallback-to-system-locale: false

@@ -1,3 +1,5 @@
+-- Custom statuses per project, set on the project board (docs/plan-board-statuses.md; GitHub PR #1
+-- by Richard Klein Leugemors).
 -- Existing statuses and workflow schemes remain shared until a project adds a custom status.
 alter table status add column project_id bigint references project (id) on delete cascade;
 drop index status_name_uk;

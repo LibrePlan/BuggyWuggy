@@ -121,12 +121,12 @@ final class DatabaseSchema {
         return result;
     }
 
-    /** The highest successfully applied version, even when a migration ran out of order. */
+    /** The version of the last successful migration, e.g. "105". */
     static String flywayVersion(Connection c, String schema) throws SQLException {
         try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("""
                 select version from %s.flyway_schema_history
                 where success and version is not null
-                order by string_to_array(version, '.')::int[] desc limit 1""".formatted(q(schema)))) {
+                order by installed_rank desc limit 1""".formatted(q(schema)))) {
             return rs.next() ? rs.getString(1) : null;
         }
     }

@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardConfigRequest, BoardConfigResponse, Swimlanes } from '../api/types';
 import { moved } from '../lib/order';
+import { HelpHint } from './HelpHint';
 
 export const SWIMLANES: Swimlanes[] = ['NONE', 'ASSIGNEE', 'EPIC', 'PRIORITY'];
 
@@ -144,6 +145,14 @@ export function BoardConfigEditor({
             />
           ))}
         </Stack>
+      )}
+      {!allowCustomStatuses && !readOnly && (
+        <Group gap={4}>
+          <Button variant="default" leftSection={<IconPlus size={16} />} disabled>
+            {t('board.config.addStatus')}
+          </Button>
+          <HelpHint anchor="custom-statuses" label={t('board.config.customStatusesPerProject')} />
+        </Group>
       )}
       {allowCustomStatuses && <Title order={4}>{t('board.config.columns')}</Title>}
       <Stack gap="xs">

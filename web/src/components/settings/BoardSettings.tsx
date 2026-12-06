@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The BuggyWuggy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Alert, Anchor, Button, Stack, Text } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Stack, Text } from '@mantine/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -11,6 +11,7 @@ import { keys, useBoardConfig } from '../../api/queries';
 import type { BoardConfigRequest, BoardConfigResponse } from '../../api/types';
 import { notifyError, notifySaved } from '../../lib/notify';
 import { BoardConfigEditor } from '../BoardConfigEditor';
+import { HelpHint } from '../HelpHint';
 import { ErrorAlert, PageLoader } from '../QueryState';
 
 /** The columns of the project's board: the default board, or columns of its own. */
@@ -67,10 +68,21 @@ export function BoardSettings({ projectKey, readOnly }: { projectKey: string; re
         readOnly={readOnly}
         onSave={(request) => save.mutate(request)}
         extraActions={
-          c.own && c.customStatusIds.length === 0 && (
-            <Button variant="subtle" color="gray" loading={reset.isPending} onClick={() => reset.mutate()}>
-              {t('board.config.useDefault')}
-            </Button>
+          c.own && (
+            <Group gap={4}>
+              <Button
+                variant="subtle"
+                color="gray"
+                disabled={c.customStatusIds.length > 0}
+                loading={reset.isPending}
+                onClick={() => reset.mutate()}
+              >
+                {t('board.config.useDefault')}
+              </Button>
+              {c.customStatusIds.length > 0 && (
+                <HelpHint anchor="custom-statuses" label={t('board.config.useDefaultCustom')} />
+              )}
+            </Group>
           )
         }
       />

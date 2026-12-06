@@ -74,6 +74,13 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
         ApiClient admin = setupAndLoginAdmin();
         createProject(admin, "BUG", "Bug Tracker");
         String key = createIssue(admin, "BUG", "Bug", "Broken layout");
+        // A custom status gives BUG a workflow scheme of its own, which points back to the project.
+        long open = jdbc.queryForObject("select id from status where name = 'Open' and project_id is null", Long.class);
+        var board = admin.put("/api/v1/projects/BUG/board/config", """
+                {"swimlanes": "NONE", "resolvedDays": 14, "columns": [{"name": "To Do", "statusIds": [%d]},
+                 {"name": "Review", "statusIds": [-1]}], "customStatuses": [{"id": -1, "name": "Review"}]}"""
+                .formatted(open));
+        assertThat(board.status()).as(board.toString()).isEqualTo(200);
         var uploaded = admin.upload("/api/v1/issues/" + key + "/attachments",
                 List.of(new FilePart("notes.txt", "text/plain", FILE),
                         new FilePart("removed.txt", "text/plain", FILE)));
@@ -144,6 +151,12 @@ class BackupRestoreIntegrationTest extends IssueTestSupport {
                 .isEqualTo(1);
         // The sequences continue after the restored rows.
         assertThat(createIssue(again, "BUG", "Task", "After the restore")).isEqualTo("BUG-2");
+        // The custom status and the project's own workflow scheme are back.
+        assertThat(again.get("/api/v1/issues/" + key + "/transitions").<List<String>>json("$[*].to.name"))
+                .contains("Review");
+        assertThat(jdbc.queryForObject("""
+                select count(*) from project p join workflow_scheme s on s.id = p.workflow_scheme_id
+                where p.key = 'BUG' and s.project_id = p.id""", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select value->>'restoredBy' from application_setting"
                 + " where key = 'backup.last-restore'", String.class)).isEqualTo(ADMIN);
         assertThat(jdbc.queryForObject("select count(*) from pg_namespace where nspname = 'bw_restore'",
