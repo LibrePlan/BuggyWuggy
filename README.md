@@ -48,10 +48,12 @@ Node.js 26 (e.g. via nvm) is convenient.
 The version is `x.y.z` (major, minor, patch) and is in the three `pom.xml` files and in
 `web/package.json` (with its lock file); the login page
 shows it with the commit the build was made from. The patch version goes up by one with every
-commit, through a git hook in the repository. Switch it on once per clone:
+commit, through a git hook in the repository. Switch the hooks on once per clone; this also
+makes every push wait for a green `scripts/ci-local.sh` (see
+[CONTRIBUTING.md](CONTRIBUTING.md#before-you-push-scriptsci-localsh-mandatory)):
 
 ```sh
-git config core.hooksPath .githooks
+scripts/setup-git.sh
 ```
 
 Major and minor versions are set by hand, e.g. a new minor version for a database change:
@@ -180,16 +182,10 @@ in `target/ci-local/<commit>/`. `try-branch.sh` always starts from an empty data
 `docs/checklists/<topic>.md`. While building, `scripts/try-branch.sh --working-tree` starts
 the jar of the working tree instead.
 
-To allow pushes of `develop/*` and `plan/*` branches to a remote only after a green local
-run, set this once per clone (other branches and tags are not affected):
-
-```sh
-git config bwflow.requireCi "origin"          # add other remotes that require CI, space separated
-git config bwflow.ciCheck.origin "scripts/ci-local.sh check"
-```
-
-A merge into `develop/*` creates a new commit, unless it is a fast-forward: run
-`scripts/ci-local.sh` on it before pushing.
+Running `ci-local.sh` before every push is mandatory: `scripts/setup-git.sh` (once per clone)
+makes the pre-push hook refuse any branch or tag whose commit has not passed. Development
+happens on branches; `main` only gets merges of a branch that passed, and refuses ordinary
+commits. See [CONTRIBUTING.md](CONTRIBUTING.md#working-on-a-branch).
 
 ### Working on the web UI
 
