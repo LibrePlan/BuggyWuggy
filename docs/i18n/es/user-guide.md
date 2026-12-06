@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
 # Guía del usuario de BuggyWuggy {#buggywuggy-user-guide}
 
 BuggyWuggy es un sistema de seguimiento de incidencias: un lugar donde un equipo registra, discute y sigue el avance de errores,
@@ -21,7 +21,7 @@ tareas y otros trabajos. Si ha utilizado Jira, la mayoría de las funciones le r
 10. [Seguimiento del tiempo](#time-tracking)
 11. [Formato de texto con Markdown](#formatting-text-with-markdown)
 12. [Adjuntos](#attachments)
-13. [Enlazar incidencias](#linking-issues)
+13. [Vincular incidencias](#linking-issues)
 14. [Seguir incidencias](#watching-issues)
 15. [Incidencias restringidas](#restricted-issues)
 16. [Pruebas](#tests)
@@ -29,12 +29,13 @@ tareas y otros trabajos. Si ha utilizado Jira, la mayoría de las funciones le r
 18. [Buscar incidencias](#searching-for-issues)
 19. [La junta](#the-board)
 20. [Filtros guardados](#saved-filters)
-21. [Su perfil](#your-profile)
-22. [Notificaciones por correo electrónico](#e-mail-notifications)
-23. [Configuración del proyecto](#project-settings)
-24. [Permisos: ¿por qué no puedo…?](#permissions-why-cant-i)
-25. [Enviar comentarios a los desarrolladores](#sending-feedback-to-the-developers)
-26. [No disponible aún](#not-available-yet)
+21. [Exportar e imprimir](#exporting-and-printing)
+22. [Su perfil](#your-profile)
+23. [Notificaciones por correo electrónico](#e-mail-notifications)
+24. [Configuración del proyecto](#project-settings)
+25. [Permisos: ¿por qué no puedo…?](#permissions-why-cant-i)
+26. [Enviar comentarios a los desarrolladores](#sending-feedback-to-the-developers)
+27. [No disponible aún](#not-available-yet)
 
 ## Conceptos {#concepts}
 
@@ -74,24 +75,25 @@ La primera vez, BuggyWuggy muestra un asistente:
 
 Después de eso, cada inicio de sesión solicita el código actual de la aplicación. En su lugar, puede ingresar un código de recuperación; BuggyWuggy le informa cuántos le quedan. Perdió su teléfono o agotó sus códigos de recuperación? Pregúntele a su administrador para restablecer su autenticación de dos factores: luego, al iniciar sesión nuevamente, volverá a pasar por el asistente.
 
-## Encontrando su camino {#finding-your-way-around}
+## Encontrar su camino {#finding-your-way-around}
 
 La barra en la parte superior de cada página contiene:
 
 - **BuggyWuggy** (el logotipo): volver a la página principal.
 - **Proyectos**: todos los proyectos que puede ver.
 - **Incidencias**: la página de búsqueda, abierta con las incidencias asignadas a usted que aún no están resueltas.
-- **El cuadro de búsqueda**: escriba una clave de incidencia como `BUG-12` y presione Enter para abrir esa incidencia
+- **La caja de búsqueda**: escriba una clave de incidencia como `BUG-12` y presione Enter para abrir esa incidencia
   de inmediato. Escriba cualquier otra cosa para buscarla.
-- **Administración**: solo para administradores de BuggyWuggy; vea la
+- **Administración**: solo para administradores de BuggyWuggy; consulte la
   [Guía de instalación](installation.md#administration).
-- **Ayuda**: esta guía para usuarios, la guía para administradores (para administradores), la licencia de
+- **Ayuda**: esta guía del usuario, la guía del administrador (para administradores), la licencia de
   BuggyWuggy (GNU AGPL) y **Sobre BuggyWuggy**: la versión, dónde obtener el código fuente,
   y si esta instalación admite el proyecto, y
-  [**Enviar comentarios**](#sending-feedback-to-the-developers). Cada uno se abre en una nueva pestaña. El
+  [**Enviar comentarios**](#sending-feedback-to-the-developers) y
+  [**Soporte y formación**](#support-and-training). Cada uno se abre en una nueva pestaña. El
   campo de búsqueda en la parte superior (presione **/** para ir a él) enumera las secciones que
   contienen todas las palabras que escribe y marca cada ocurrencia en el texto; **Enter**
-  y **Shift+Enter** van a la siguiente y anterior respectivamente.
+  y **Shift+Enter** van al siguiente y anterior.
 - **Su nombre**: el menú con **Perfil** y **Cerrar sesión**.
 
 Cada incidencia y cada búsqueda tiene su propia dirección (URL). Puede marcarla como favorita o enviarla a
@@ -131,10 +133,11 @@ Elija **Crear incidencia** en la página del proyecto. Rellene:
 | Campo | |
 |---|---|
 | **Tipo** | Obligatorio. Tarea está preseleccionada. |
+| **Épica** | Para una historia, característica, tarea o error: la épica a la que pertenece. Opcional; también se puede establecer más tarde ([Cambiar el tipo o el principal](#changing-the-type-or-parent)). |
 | **Resumen** | Obligatorio. Una línea que indica de qué trata la incidencia. |
 | **Descripción** | Detalles: pasos para reproducir, comportamiento esperado y real, contexto. |
 | **Prioridad** | Media, a menos que elija lo contrario. |
-| **Persona asignada** | Solo se muestra si puede asignar incidencias. Deje vacío para dejar la incidencia sin asignar. |
+| **Persona asignada** | Solo se muestra si puede asignar incidencias. Dejar vacío para dejar la incidencia sin asignar. |
 | **Etiquetas** | Palabras libres sin espacios. Presione Enter, espacio o coma después de cada etiqueta. |
 | **Componentes**, **Versiones fijas** | Solo se muestran cuando el proyecto las tiene. |
 | **Fecha prevista** | Opcional. |
@@ -228,35 +231,34 @@ Cuando resuelve o cierra una incidencia, BuggyWuggy le pide la **resolución** (
 
 ### Mover una incidencia a otro proyecto {#moving-an-issue-to-another-project}
 
-Elija **Move** para llevar una incidencia a otro proyecto, por ejemplo cuando fue informada en el
-lugar equivocado. Elija el proyecto; el diálogo muestra qué cambios ocurren en el camino, y **Move** mueve
-la incidencia.
+Elija **Move** para trasladar una incidencia a otro proyecto, por ejemplo cuando fue informada en el lugar equivocado. Elija el proyecto; el diálogo muestra qué cambios ocurren durante el proceso, y **Move** traslada la incidencia.
 
-- La incidencia recibe una **nueva clave** en el otro proyecto (`BUG-12` se convierte, digamos, en `SUP-48`). Mantiene
-  sus comentarios, adjunciones, historia, enlaces, seguidores, persona que informa, situación y prioridad.
-- En su lugar antiguo queda una **incidencia cerrada con la clave antigua**, el mismo resumen y resolución
-  *Moved*. Tiene un comentario *Moved to SUP-48.*, un enlace *moved to*, y una notificación en la parte superior, así
-  que los enlaces y marcadores antiguos aún llevan a la incidencia. Esta incidencia está cerrada para siempre: no puede
-  reabrirse ni moverse ella misma. *Moved* no se ofrece como resolución cuando usted resuelve una incidencia
+- La incidencia recibe una **nueva clave** en el otro proyecto (`BUG-12` se convierte, por ejemplo, en `SUP-48`). Mantiene
+  sus comentarios, adjunciones, historia, enlaces, personas que siguen, persona que informa y prioridad. Las situaciones compartidas
+  permanecen iguales. Un [estado personalizado](#custom-statuses) pertenece al proyecto de origen, por lo tanto la incidencia
+  adopta el estado inicial del flujo de trabajo del destino (normalmente *Abierta*). El diálogo de traslado previene
+  el cambio, y la historia de la incidencia lo registra.
+- En su lugar antiguo permanece una **incidencia cerrada con la clave antigua**, el mismo resumen y resolución
+  *Movida*. Tiene un comentario *Movida a SUP-48.*, un enlace *movida a*, y una notificación en la parte superior, por lo tanto
+  los enlaces y marcadores antiguos aún llevan a la incidencia. Esta incidencia está cerrada para siempre: no puede ser
+  reabierta ni trasladada ella misma. *Movida* no se ofrece como resolución cuando usted resuelve una incidencia
   por sí mismo.
 - **Componentes y versiones** se mantienen cuando el otro proyecto tiene uno con el mismo nombre;
   de lo contrario se eliminan. El **persona asignada** se mantiene cuando pueden asignársele incidencias en el
-  otro proyecto; de lo contrario la incidencia se vuelve sin asignar. Una incidencia en una **épica** deja la épica.
-- Los seguidores de la incidencia reciben una notificación del movimiento.
-- Para una incidencia que llegó **por correo electrónico**, las respuestas por correo electrónico ahora pasan por la bandeja de entrada del nuevo proyecto; cuando ese proyecto no tiene bandeja de entrada, siguen pasando por la antigua. Las respuestas a
-  correos antiguos, con la clave antigua en su asunto, aún llegan a la incidencia. El diálogo indica qué
-  bandeja de entrada se usa.
+  otro proyecto; de lo contrario la incidencia se vuelve sin asignar. Una incidencia en una **épica** abandona la épica.
+- Las personas que siguen la incidencia reciben una notificación del traslado.
+- Para una incidencia que llegó **por correo electrónico**, las respuestas por correo electrónico ahora pasan por la bandeja de entrada del nuevo proyecto; cuando ese proyecto no tiene bandeja de entrada, siguen pasando por la antigua. Las respuestas a correos antiguos, con la clave antigua en su asunto, aún llegan a la incidencia. El diálogo indica qué bandeja de entrada se usa.
 
-No toda incidencia puede moverse. El botón **Move** está entonces en gris; señale el **?** junto a
+No toda incidencia puede ser trasladada. El botón **Move** está entonces en gris; señale el **?** junto a
 él para ver por qué, o haga clic en él para venir aquí:
 
-- Una incidencia que ya fue **movida** (la incidencia cerrada con la clave antigua) no puede moverse.
-- **Épicas** no pueden moverse, ni **subtareas**, ni incidencias que **tienen subtareas**: un padre y
+- Una incidencia que ya fue **trasladada** (la incidencia cerrada con la clave antigua) no puede ser trasladada.
+- **Épicas** no pueden ser trasladadas, ni **subtareas**, ni incidencias que **tienen subtareas**: un padre y
   sus hijos siempre están en el mismo proyecto.
-- Necesita el derecho para **eliminar incidencias** en el proyecto donde está la incidencia (por defecto
+- Necesita el derecho para **eliminar incidencias** en el proyecto donde se encuentra la incidencia (por defecto
   *Administradores* del proyecto), y para **crear incidencias** en el proyecto al que va. Solo
   tales proyectos se ofrecen.
-- Las incidencias en un **proyecto archivado** no pueden moverse, y los proyectos archivados no se ofrecen.
+- Las incidencias en un **proyecto archivado** no pueden ser trasladadas, y los proyectos archivados no se ofrecen.
 
 ### Eliminando {#deleting}
 
@@ -280,7 +282,28 @@ Epic                  – a large piece of work
 - En una **épica**, elija **Añadir una incidencia a la épica** para crear una historia, característica, tarea o error en ella.
 
 Los elementos secundarios se muestran en la página del elemento principal con su situación, y el elemento principal se muestra en
-las direcciones de navegación de cada elemento secundario.
+los elementos de navegación de cada elemento secundario.
+
+Cuando crea una historia, característica, tarea o error con **Crear incidencia**, puede elegir su
+**Épica** de inmediato.
+
+### Cambiando el tipo o el padre {#changing-the-type-or-parent}
+
+Una incidencia que debería haber sido una subtarea, o debería haber estado en una épica, puede corregirse después. Elija **Tipo o padre** en la incidencia (o el lápiz junto a su tipo, o el icono pequeño de árbol en su tarjeta en la junta). El diálogo tiene el **Tipo**, y debajo el campo que se ajusta al tipo:
+
+- **Épica** para una historia, característica, tarea o error: la épica a la que pertenece, o vacío para ninguna;
+- **Incidencia principal** para una subtarea: la historia, característica, tarea o error de la cual es un paso;
+- nada para una épica, que no tiene padre.
+
+Ambos campos sugieren solo incidencias del mismo proyecto que se ajustan. Una tarea se convierte en una subtarea eligiendo *Subtarea* y su padre de inmediato; una subtarea se convierte en una tarea eligiendo *Tarea* (y una épica, si lo desea). Debajo de los campos, el diálogo dice qué cambiará. Ambios cambios aparecen en el historial de la incidencia.
+
+Algunos tipos no pueden elegirse; se muestran en gris con la razón:
+
+- una incidencia con subtareas (o una épica con incidencias) mantiene su nivel mientras las tenga;
+- una ejecución de prueba permanece una ejecución de prueba, un proceso permanece un proceso, y ninguna otra incidencia se convierte en una; un paso de un proceso permanece una subtarea de su proceso;
+- un tipo cuyo flujo de trabajo no tiene el estado actual de la incidencia.
+
+En una épica, **Añadir una incidencia existente** coloca una historia, característica, tarea o error del proyecto en la épica; si está en otra épica, el diálogo lo dice antes de moverla. Cambiar el tipo o el padre requiere el permiso *Editar incidencias*.
 
 ## Comentarios {#comments}
 
@@ -658,12 +681,12 @@ Los administradores gestionan la biblioteca en **Administración → Plantillas 
 
 ## Búsqueda de incidencias {#searching-for-issues}
 
-Abra **Incidencias** en la barra superior. La página muestra una lista de incidencias y, encima de ella, las condiciones de búsqueda. Cada incidencia muestra su *urgencia* de TaskWarrior (ver [TaskWarrior urgency](taskwarrior.md)). Cada cambio se aplica inmediatamente.
+Abra **Incidencias** en la barra superior. La página muestra una lista de incidencias y, encima de ella, las condiciones de búsqueda. Cada incidencia muestra su *urgencia* de TaskWarrior (ver [urgencia de TaskWarrior](taskwarrior.md)). Cada cambio se aplica inmediatamente.
 
 | Condición | |
 |---|---|
 | **Texto** | Palabras para buscar en el resumen, descripción y comentarios. Cada palabra debe aparecer; las palabras también coinciden como el comienzo de una palabra más larga (`migr` encuentra *migration*). Una clave de incidencia como `BUG-12` encuentra esa incidencia. |
-| **Proyecto, Tipo, Situación, Prioridad** | Elija uno o más valores. |
+| **Proyecto, Tipo, Situación, Prioridad** | Elija uno o más valores. El filtro de situación incluye situaciones personalizadas de los proyectos seleccionados, o de todos los proyectos que puede navegar si ninguno está seleccionado. Una situación personalizada se etiqueta con su clave de proyecto. |
 | **Persona asignada** | **Usuario actual** (quienquiera que realice la búsqueda), **Sin asignar**, o personas con nombre. |
 | **Resolución** | **No resuelta** (trabajo aún abierto), **Resuelta**, o cualquier. |
 | **Etiquetas** | Una o más etiquetas; las incidencias con cualquiera de ellas coinciden. |
@@ -671,12 +694,13 @@ Abra **Incidencias** en la barra superior. La página muestra una lista de incid
 
 Dentro de una condición, los valores son alternativas (situación *Abierta* **o** *Reabierta*). Diferentes condiciones deben coincidir todas (situación … **y** persona asignada …).
 
-**Ordenar por** elige el orden: relevancia (cuando se busca texto), actualizado, creado, clave, prioridad, situación, fecha prevista o urgencia. El botón junto a él cambia entre ascendente y descendente.
+**Ordenar por** elige el orden: relevancia (al buscar texto), actualizado, creado, clave, prioridad, situación, fecha prevista o urgencia. El botón junto a él cambia entre ascendente y descendente.
 **Condiciones claras** elimina todas las condiciones.
 
-Las condiciones de búsqueda forman parte de la dirección de la página, por lo que puede guardar una búsqueda como favorita o enviar su enlace a un compañero. Verán la misma búsqueda, limitada a los proyectos a los que tengan acceso.
+Las condiciones de búsqueda forman parte de la dirección de la página, por lo que puede guardar una búsqueda o enviar su enlace a un compañero. Verán la misma búsqueda, limitada a los proyectos a los que tengan acceso.
 
-Solo encontrará incidencias en proyectos que pueda ver, y de las [incidencias restringidas](#restricted-issues) solo las que pueda ver.
+Solo encontrará incidencias en proyectos que pueda ver, y de las [incidencias restringidas](#restricted-issues)
+solo aquellas que pueda ver.
 
 ## La junta {#the-board}
 
@@ -702,6 +726,22 @@ Necesita los mismos permisos que para el mismo cambio en la página de la incide
 Los administradores de proyectos establecen las columnas de la junta bajo
 [Configuración del proyecto → Junta](#project-settings).
 
+### Estados personalizados {#custom-statuses}
+
+Bajo **Ajustes de los proyectos → Junta**, elija **Añadir estado** para definir una etapa como *En revisión*
+o *Listo para pruebas*. Elija en el campo **Situación** de una columna y guárdelo. Puede colocarlo en
+su propia columna o compartir una columna con otros estados.
+
+El primer estado personalizado le da al proyecto su propia copia del esquema de flujo de trabajo compartido. Los estados personalizados son incompletos y pertenecen solo a este proyecto. Aparecen en los ajustes de la junta, las transiciones de incidencias y el [filtro de búsqueda de incidencias](#searching-for-issues). Desde un estado *Finalizado*, reabra la incidencia antes de moverla a un estado personalizado.
+
+Eliminar una columna deja sus estados en el flujo de trabajo. Si elimina un estado personalizado que
+todavía usan incidencias, elija un estado incompleto restante asignado a una columna; esas incidencias se
+reasignan y el cambio se registra en su historial. Para restaurar la junta predeterminada, primero
+elimine los estados personalizados y guárdelos. El proyecto mantiene su propio esquema de flujo de trabajo.
+
+Cuando una incidencia en un estado personalizado [se mueve a otro proyecto](#moving-an-issue-to-another-project),
+lleva el estado de inicio del flujo de trabajo del destino.
+
 ## Filtros guardados {#saved-filters}
 
 Un **filtro** es una búsqueda guardada.
@@ -721,6 +761,38 @@ Un **filtro** es una búsqueda guardada.
 - **Renombrar, compartir o eliminar** su propio filtro con el menú **⋯** junto a su título.
 
 Un filtro con **Persona asignada: Usuario actual** muestra a cada persona sus propias incidencias. Un filtro compartido como *Mis incidencias abiertas* por lo tanto funciona para todos.
+
+## Exportar e imprimir {#exporting-and-printing}
+
+BuggyWuggy genera informes en formato **PDF** o **ODT**. Un PDF es para imprimir y enviar; un ODT se abre en LibreOffice, Word y otros procesadores de texto, por lo que puede modificarlo antes de imprimirlo.
+
+| Informe | Dónde | Qué contiene |
+|---|---|---|
+| **Guion de prueba** | Pestaña *Pruebas* de un proyecto → **⋯** junto a un caso de prueba → **Imprimir guion de prueba** | Los pasos con casillas vacías para marcar *Aprobado* o *Fallido*, espacio para notas, y campos para el probador, fecha, entorno y firma. Para rellenar en papel. |
+| **Informe de prueba** | Una ejecución de prueba → **Exportar** | Los pasos de la ejecución con sus resultados, notas y quién los estableció y cuándo. |
+| **Resumen de pruebas** | Un proyecto → **Informes** → **Resumen de pruebas** | Todas las ejecuciones de prueba, opcionalmente de una versión de corrección o un proceso: totales, el último resultado por caso de prueba y cada ejecución. |
+| **Lista de incidencias** | **Incidencias** → **Exportar** | Las incidencias de la búsqueda actual, con las columnas que elija. |
+| **Incidencia** | Una incidencia → **Exportar** | Sus campos, descripción, subtareas, enlaces y comentarios, y si lo desea su historial. |
+| **Informe de tiempo** | Un proyecto → **Informes** → **Informe de tiempo** | Horas registradas en un período, por persona, por incidencia y por día o semana. |
+| **Notas de la versión** | Un proyecto → **Informes** → **Notas de la versión** | Las incidencias de una versión de corrección, agrupadas por tipo. |
+
+Cada exportación abre un diálogo con las opciones del informe y:
+
+- **Formato**: PDF o ODT.
+- **PDF/A para archivo**: un PDF que seguirá mostrándose igual en muchos años; solo disponible
+  para PDF.
+
+Un informe solo contiene lo que puede ver en BuggyWuggy:
+
+- Las incidencias restringidas que no puede ver se omiten en todos los informes.
+- **Costos** en el informe de tiempo solo están disponibles para los administradores de presupuestos del proyecto; para todos los demás, la opción está deshabilitada. Las horas son visibles para todos.
+- **Notas de la versión** omiten por defecto las incidencias restringidas (*Solo las incidencias que todos pueden ver*), por lo que puede compartirlas con clientes.
+
+Cada página tiene el logotipo y el nombre de la organización en la parte superior, y en la parte inferior quién realizó el informe y cuándo, el número de página y que fue creado con BuggyWuggy.
+
+Las imágenes en descripciones y comentarios se incluyen cuando son adjuntos de la incidencia.
+Listas de incidencias y informes de tiempo muy grandes se rechazan; estreche la búsqueda o el período. El administrador establece el nombre de la organización, el logotipo y el tamaño del papel; consulte *Informes* en la
+[Guía de instalación](installation.md#reports).
 
 ## Su perfil {#your-profile}
 
@@ -853,6 +925,12 @@ dirección y versión de esta BuggyWuggy, y la donación de su organización.
 Los desarrolladores no pueden garantizar actuar dentro de un día, pero los comentarios de los donantes van a la parte superior de
 su lista de tareas pendientes. Cuando esta BuggyWuggy aún no puede enviar correo electrónico, la página muestra el correo, para enviarlo
 con su propio programa de correo.
+
+## Soporte y formación {#support-and-training}
+
+**Ayuda → Soporte y formación** solicita a Coderial BV, la parte comercial detrás de BuggyWuggy, servicios pagos (instalación, actualización, migración, configuración de BuggyWuggy) o formación (para usuarios o administradores, en línea o en el lugar). Está disponible para cada usuario, independientemente de si su organización dona o no: las donaciones y los servicios pagos son independientes.
+
+Elija *Solicitud de servicio* o *Solicitud de formación*, escriba un asunto y un mensaje (con [Markdown](#formatting-text-with-markdown)); la organización y el teléfono son opcionales. El correo se envía a sales@coderial.com con su nombre, nombre de usuario y dirección de correo electrónico, para que Coderial pueda responderle directamente, junto con la dirección y la versión de este BuggyWuggy. Cuando este BuggyWuggy aún no puede enviar correo electrónico, la página muestra el correo, para que lo envíe con su propio programa de correo.
 
 ## No disponible aún {#not-available-yet}
 

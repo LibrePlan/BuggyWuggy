@@ -13,6 +13,9 @@
 # skipped. The CI of the project itself runs on Forgejo (.forgejo/workflows/ci.yml); this
 # workflow does nothing else.
 #
+# The text of the release is the section of its version in CHANGELOG.md
+# (scripts/changelog-section.sh); the run fails before publishing anything when it is missing.
+#
 # Making a release: push the version tag to GitHub, e.g. git push <github remote> v1.2.3.
 # Running it again for the same tag (Re-run jobs) replaces the files of that release.
 
@@ -108,6 +111,10 @@ jobs:
           (cd release && sha256sum "buggywuggy-$VERSION.jar" > "buggywuggy-$VERSION.jar.sha256")
           ls -l release
 
+      - name: Take the release text from CHANGELOG.md
+        shell: bash
+        run: scripts/changelog-section.sh "$VERSION" > release-notes.md
+
       # --verify-tag: never let GitHub create a missing tag on another commit.
       - name: Publish the release
         shell: bash
@@ -116,8 +123,9 @@ jobs:
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
           else
-            gh release create "$TAG" release/* --verify-tag --title "BuggyWuggy $VERSION" --generate-notes
+            gh release create "$TAG" release/* --verify-tag --title "BuggyWuggy $VERSION" --notes-file release-notes.md
           fi
 
       # The image holds exactly the jar of the release. Checked on this runner (amd64) first.

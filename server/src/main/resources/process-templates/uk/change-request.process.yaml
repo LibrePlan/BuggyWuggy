@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Заявка на зміну
+description: |
+  Зміна системи або способу роботи: оцінюється та затверджується перед виконанням.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Оцініть наслідки
+    description: Які зміни, для кого, ризики, витрати та як повернутися назад.
+    assignee: { role: Developers }
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Затвердіть зміну
+    assignee: { role: Process owners }
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Виконайте зміну
+    assignee: { role: Developers }
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Перевірте результат
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

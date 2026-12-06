@@ -1,4 +1,4 @@
-<!-- source: installation.md d702e7814cd5b20346e5a5b3d25e477034523790 machine -->
+<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
 # BuggyWuggy-Installationsanleitung {#buggywuggy-installation-guide}
 
 Diese Anleitung erklärt, wie Sie einen BuggyWuggy-Server installieren, konfigurieren, ausführen, sichern und aktualisieren.
@@ -18,17 +18,21 @@ Diese Anleitung erklärt, wie Sie einen BuggyWuggy-Server installieren, konfigur
    - [Eine Version herunterladen](#downloading-a-release)
    - [Aus der Quelle bauen](#building-from-source)
 5. [Konfiguration](#configuration)
+   - [Speicherung von Anlagen](#attachment-storage)
+     - [Anlagen manuell verschieben](#moving-attachments-by-hand)
    - [E-Mail](#e-mail)
-   - [Vorgänge per E-Mail](#issues-from-e-mail)
+   - [Vorgänge aus E-Mail](#issues-from-e-mail)
    - [Zwei-Faktor-Login](#two-factor-login)
    - [Schlüssel für Geheimnisse](#keys-for-secrets)
    - [Single Sign-on](#single-sign-on)
-6. [BuggyWuggy ausführen](#running-buggywuggy)
+6. [BuggyWuggy starten](#running-buggywuggy)
 7. [Erste Schritte](#first-time-setup)
-8. [Als Dienst ausführen (systemd)](#running-as-a-service-systemd)
+8. [Als Dienst starten (systemd)](#running-as-a-service-systemd)
 9. [HTTPS mit einem Reverse Proxy](#https-with-a-reverse-proxy)
-10. [Auf Kubernetes ausführen](#running-on-kubernetes)
+10. [In einem Container laufen lassen](#running-in-a-container)
+    - [Auf Kubernetes laufen lassen](#running-on-kubernetes)
 11. [Verwaltung](#administration)
+    - [Speicher](#storage)
     - [Sprachen](#languages)
     - [Von anderen Trackern importieren](#importing-from-other-trackers)
     - [Beispielprojekte](#example-projects)
@@ -142,30 +146,36 @@ BuggyWuggy wird mit Umgebungsvariablen oder einer [Konfigurationsdatei](#configu
 | `BUGGYWUGGY_DB_PASSWORD` | `buggywuggy` | Datenbankpasswort. **Immer in der Produktion festlegen.** |
 | `BUGGYWUGGY_PORT` | `8080` | HTTP-Port, auf dem die Anwendung lauscht. |
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | Wie lange eine inaktive Anmeldung gültig bleibt, z. B. `30m`, `8h`, `7d`. |
-| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Auf `true` setzen, wenn Benutzer über HTTPS auf BuggyWuggy zugreifen (empfohlen). Das Session-Cookie wird dann nur über HTTPS gesendet. |
-| `BUGGYWUGGY_SETUP_TOKEN` | *(zufällig, in den Log geschrieben)* | Festes Token für die erste Einrichtung. Nützlich für automatisierte Installationen. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relativ zum Arbeitsverzeichnis) | Verzeichnis für Anlagen und, sofern nicht anders angegeben, die [Schlüssel für Geheimnisse](#keys-for-secrets). Es wird angelegt, wenn es nicht vorhanden ist, und muss von BuggyWuggy beschreibbar sein. Verwenden Sie in der Produktion einen absoluten Pfad, z. B. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Auf `true` setzen, wenn Benutzer über HTTPS auf BuggyWuggy zugreifen (empfohlen). Dann wird das Session-Cookie nur über HTTPS gesendet. |
+| `BUGGYWUGGY_SETUP_TOKEN` | *(zufällig, in den Log geschrieben)* | Fixer Token für die erste Einrichtung. Nützlich für automatisierte Installationen. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relativ zum Arbeitsverzeichnis) | Verzeichnis für Anlagen, Backup-Dateien, es sei denn, sie werden in [S3](#attachment-storage) gespeichert, und, es sei denn, anders angegeben, die [Schlüssel für Geheimnisse](#keys-for-secrets). Es wird erstellt, wenn es benötigt wird, und muss von BuggyWuggy beschreibbar sein. Verwenden Sie in der Produktion einen absoluten Pfad, z. B. `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | Wo Anlagen gespeichert werden: `file` (im Datenverzeichnis) oder `s3` (in S3-kompatibler Objekt-Speicher); siehe [Anlagen-Speicher](#attachment-storage). |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Größte Datei, die angehängt werden kann, z. B. `10MB`, `1GB`. |
-| `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Größte Gesamtgröße der Dateien in einem Upload. |
-| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Wo Benutzer die Quellcode erhalten, angezeigt unter Hilfe → Über. Die AGPL erfordert, die Quelle der Version anzubieten, die Sie ausführen: richten Sie sie auf Ihr eigenes Repository, wenn Sie BuggyWuggy geändert haben. |
+| `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Größte Gesamtgröße der Dateien in einer Upload-Operation. |
+| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Wo Benutzer die Quellcode erhalten, angezeigt unter Hilfe → Über. Die AGPL erfordert, die Quelle der Version anzubieten, die Sie laufen: richten Sie sie auf Ihr eigenes Repository, wenn Sie BuggyWuggy geändert haben. |
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | Die maximale Anzahl von Vorgängen, die eine PDF- oder ODT-Liste von Vorgängen haben kann; siehe [Berichte](#reports). |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | Die maximale Anzahl von Zeiteinträgen, die ein Zeiterfassungsbericht haben kann. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | Bei Single Sign-on: wer sich mit einem Passwort anmelden darf (`all`, `system-admins`, `none`); siehe [Single Sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: jeder Benutzer meldet sich mit einem Code aus einer Authenticator-App an, zusätzlich zum Passwort; siehe [Zwei-Faktor-Anmeldung](#two-factor-login). |
-| `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | Der Name, den Authenticator-Apps mit dem Code anzeigen, z. B. `BuggyWuggy ACME`, wenn Benutzer mehrere Installationen haben. |
-| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(die Dateien in `<data directory>/secrets/`)* | Die Schlüssel für Geheimnisse in der Datenbank, in Base64; siehe [Schlüssel für Geheimnisse](#keys-for-secrets). |
-| `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Erstelle einen fehlenden Schlüssel für Geheimnisse, wenn dadurch nichts verloren geht (neue Installation). Auf `false` setzen, wenn der Datenträger nicht beibehalten wird, z. B. auf [Kubernetes](#running-on-kubernetes); BuggyWuggy startet dann nicht ohne die Schlüssel. |
-| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Schreibe eine [Konfigurationsdateivorlage](#configuration-file) beim ersten Start, wenn keine vorhanden ist. Auf `false` setzen in Containern. |
-| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Lade das xkcd-Comic des Spenden-Textes auf der Anmeldeoberfläche einmal von imgs.xkcd.com herunter (siehe [Spende](#donation)). `false`: BuggyWuggy kontaktiert xkcd.com nie, und die Anmeldeoberfläche zeigt nur die Attribuierung des Comics an. |
+| `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | Der Name, den Authenticator-Apps mit dem Code zeigen, z. B. `BuggyWuggy ACME`, wenn Benutzer mehrere Installationen haben. |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY`, `BUGGYWUGGY_STORAGE_KEY` | *(die Dateien in `<data directory>/secrets/`)* | Die Schlüssel für Geheimnisse in der Datenbank, in Base64; siehe [Schlüssel für Geheimnisse](#keys-for-secrets). |
+| `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Erstelle einen fehlenden Schlüssel für Geheimnisse, wenn dadurch nichts verloren geht (neue Installation). Setze auf `false`, wenn der Datenträger nicht beibehalten wird, z. B. auf [Kubernetes](#running-on-kubernetes); BuggyWuggy startet dann nicht ohne die Schlüssel. |
+| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Schreibe bei der ersten Start ein [Konfigurationsdateivorlage](#configuration-file), wenn keine vorhanden ist. Setze auf `false` in Containern. |
+| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Lade das xkcd-Comic des Spenden-Textes auf der Anmeldeoberfläche einmal von imgs.xkcd.com herunter (siehe [Spenden](#donation)). `false`: BuggyWuggy kontaktiert niemals xkcd.com, und die Anmeldeoberfläche zeigt nur die Attribuierung des Comics. |
+| `BUGGYWUGGY_DONATION_SITE` | `https://donate.buggywuggy.org` | Die Spendenseite: ihr `/start` leitet den Browser an Open Collective weiter, und `/codes/<reference>` enthält die unterschriebenen Spendencodes (siehe [Spenden](#donation)). |
+| `BUGGYWUGGY_DONATION_CODE_FETCH` | `true` | Lade den Spendencode einer von einem Administrator gestarteten Spende von der Spendenseite selbst herunter. `false`: BuggyWuggy kontaktiert niemals die Spendenseite; geben Sie den Code manuell ein. |
+| `BUGGYWUGGY_SUPPORT_ADDRESS` | `sales@coderial.com` | Wo **Hilfe → Support und Schulung** E-Mails für bezahlte Dienstleistungen und Schulungen (Coderial BV) anfordert. |
 
-**Werte aus Dateien (`_FILE`).** Jede `BUGGYWUGGY_…` Variable kann auch als denselben Namen mit `_FILE`: den Pfad einer Datei, die den Wert enthält, wie z. B. eine gemountete Kubernetes- oder Docker-Secret. Beispiel: `BUGGYWUGGY_DB_PASSWORD_FILE=/run/secrets/db-password`. Ein Zeilenumbruch am Ende der Datei wird ignoriert. Dies hält Passwörter außerhalb der Umgebung des Prozesses und außerhalb von `docker inspect`. Wenn sowohl `BUGGYWUGGY_X` als auch `BUGGYWUGGY_X_FILE` gesetzt sind, wird `BUGGYWUGGY_X` verwendet und der Log warnt; eine `_FILE`, die nicht gelesen werden kann, stoppt BuggyWuggy beim Start. (Spring Boots eigene `spring.config.import=configtree:/run/secrets/` funktioniert ebenfalls.)
+**Werte aus Dateien (`_FILE`).** Jede `BUGGYWUGGY_…` Variable kann auch als denselben Namen mit `_FILE`: den Pfad einer Datei, die den Wert enthält, wie z. B. ein gemountetes Kubernetes- oder Docker-Geheimnis. Beispiel: `BUGGYWUGGY_DB_PASSWORD_FILE=/run/secrets/db-password`. Ein Zeilenumbruch am Ende der Datei wird ignoriert. Dies hält Passwörter außerhalb der Umgebung des Prozesses und außerhalb von `docker inspect`. Wenn sowohl `BUGGYWUGGY_X` als auch `BUGGYWUGGY_X_FILE` gesetzt sind, wird `BUGGYWUGGY_X` verwendet und der Log warnt; eine `_FILE`, die nicht gelesen werden kann, verhindert den Start von BuggyWuggy; (die eigene `spring.config.import=configtree:/run/secrets/` von Spring Boot funktioniert ebenfalls.)
 
-Da BuggyWuggy eine Spring Boot-Anwendung ist, können beliebige Standard-Einstellungen von Spring Boot auch als Umgebungsvariable angegeben werden. Eine, die hinter einem Reverse Proxy nützlich ist:
+Da BuggyWuggy eine Spring Boot-Anwendung ist, können auch alle Standard-Einstellungen von Spring Boot als Umgebungsvariable angegeben werden. Eine, die hinter einem Reverse Proxy nützlich ist:
 
 | Variable | Empfohlener Wert | Beschreibung |
 |---|---|---|
-| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertraue den `X-Forwarded-*`-Headern Ihres Reverse Proxys, damit die Anwendung den ursprünglichen Schema (HTTPS) und Host kennt. Setzen Sie dies nur, wenn BuggyWuggy **nur** über den Proxy erreicht werden kann. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertraue den `X-Forwarded-*`-Header Ihres Reverse Proxys, damit die Anwendung das ursprüngliche Schema (HTTPS) und den Host kennt. Setzen Sie dies nur, wenn BuggyWuggy **nur** über den Proxy erreichbar ist. |
 
-Die Anmelde-Sicherheit ist integriert: nach 5 fehlgeschlagenen Anmeldeversuchen für denselben Benutzernamen von derselben Adresse werden weitere Versuche 15 Minuten lang abgelehnt, ebenso alle Anmeldungen von einer Adresse mit 50 fehlgeschlagenen Versuchen für beliebige Benutzernamen (Einstellungen `buggywuggy.security.login-throttle.*`).
-Hinter einem Reverse Proxy hängt dies davon ab, dass der Proxy den echten Client-Adressen weiterleitet; siehe
+Login-Schutz ist integriert: nach 5 fehlgeschlagenen Anmeldeversuchen für denselben Benutzernamen von derselben Adresse werden weitere Versuche 15 Minuten lang abgelehnt, ebenso wie alle Anmeldungen von einer Adresse mit 50 fehlgeschlagenen Versuchen für beliebige Benutzernamen (Einstellungen `buggywuggy.security.login-throttle.*`).
+Hinter einem Reverse Proxy hängt dies davon ab, dass der Proxy die echte Adresse des Clients übermittelt; siehe
 [HTTPS mit einem Reverse Proxy](#https-with-a-reverse-proxy).
 
 ### Konfigurationsdatei {#configuration-file}
@@ -226,6 +236,77 @@ lesbar (`chmod 640`, `chown root:buggywuggy`).
 
 **TaskWarrior Dringlichkeit.** Die Koeffizienten der Dringlichkeitsberechnung sind unter
 `buggywuggy.taskwarrior.urgency` festgelegt; siehe [TaskWarrior Dringlichkeit](taskwarrior.md#configuration).
+
+### Speicher für Anlagen {#attachment-storage}
+
+Standardmäßig werden angehängte Dateien im Datenverzeichnis unter `attachments/` gespeichert. Sie können stattdessen in einem Bucket eines S3-kompatiblen Objektspeichers gespeichert werden: AWS S3 oder einen anderen Dienst mit der S3-API, selbst gehostet oder nicht (die Tests laufen gegen [Garage](https://garagehq.deuxfleurs.fr)). Verwenden Sie Objektspeicher, wenn der Server keinen eigenen dauerhaften Speicher hat (eine Containerplattform) oder um große Anlagen vom Server-Speicher zu trennen. Die Datenbank bleibt in PostgreSQL, egal welchen Weg Sie wählen.
+
+| Einstellung | Umgebungsvariable | Standard | Beschreibung |
+|---|---|---|---|
+| `buggywuggy.attachment-storage.type` | `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | `file`: in `<data directory>/attachments/`. `s3`: in dem Bucket unten. |
+| `buggywuggy.attachment-storage.s3.bucket` | `BUGGYWUGGY_S3_BUCKET` | *(keine)* | Der Bucket. Er muss existieren; BuggyWuggy erstellt ihn nicht. |
+| `buggywuggy.attachment-storage.s3.prefix` | `BUGGYWUGGY_S3_PREFIX` | `attachments/` | Fügen Sie dies jedem Objektname voran, damit der Bucket auch andere Dinge enthalten kann. Kann leer sein. |
+| `buggywuggy.attachment-storage.s3.endpoint` | `BUGGYWUGGY_S3_ENDPOINT` | *(AWS S3)* | Die Adresse eines S3-kompatiblen Dienstes, z. B. `https://s3.example.org`. |
+| `buggywuggy.attachment-storage.s3.region` | `BUGGYWUGGY_S3_REGION` | *(siehe unten)* | Die Region, z. B. `eu-central-1`. Selbstgehostete Dienste haben in der Regel einen festen Namen, wie z. B. `garage` für Garage. |
+| `buggywuggy.attachment-storage.s3.path-style-access` | `BUGGYWUGGY_S3_PATH_STYLE_ACCESS` | `false` | `true`: adressieren Sie den Bucket als `<endpoint>/<bucket>` anstelle von `<bucket>.<endpoint>`. Die meisten selbstgehosteten Dienste benötigen `true`. |
+| `buggywuggy.attachment-storage.s3.access-key-id` | `BUGGYWUGGY_S3_ACCESS_KEY_ID` | *(siehe unten)* | Der Zugriffsschlüssel. |
+| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(siehe unten)* | Der Geheimtext des Zugriffsschlüssels. Am besten als Datei mit `BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE` angegeben (siehe [Konfiguration](#configuration)). |
+| `buggywuggy.backup.s3-prefix` | `BUGGYWUGGY_S3_RESTORE_PREFIX` | `restore/` | Wo ein hochgeladener Backup bis zu seiner Wiederherstellung wartet, im selben Bucket; siehe [Von der Web-Oberfläche](#from-the-web-interface). |
+
+Einstellungen, die leer gelassen werden, fallen zurück auf die Standardwerte des AWS SDKs, also funktionieren auch die Standard- AWS-Umgebungsvariablen: `AWS_ACCESS_KEY_ID` und `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, und `AWS_ENDPOINT_URL_S3` (oder `AWS_ENDPOINT_URL`) für den Endpunkt. Ohne Anmeldeinformationen in den Einstellungen oder der Umgebung versucht das SDK auch das AWS-Profil (`~/.aws/credentials`) und die Rolle einer EC2-Instanz, ECS-Aufgabe oder EKS-Pod. Ohne Region irgendwo wird `us-east-1` verwendet.
+
+Für AWS S3 mit den Anmeldeinformationen einer Instanzrolle:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: acme-buggywuggy
+      region: eu-central-1
+```
+
+Für einen selbstgehosteten Dienst:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: buggywuggy
+      endpoint: https://s3.example.org
+      region: garage
+      path-style-access: true
+      access-key-id: the-access-key-id
+      secret-access-key: the-secret-access-key
+```
+
+BuggyWuggy prüft beim Start, ob es mit diesen Einstellungen den Bucket erreichen kann, und stoppt mit einer Nachricht, die beschreibt, was falsch ist, wenn es dies nicht kann (solcher Bucket nicht vorhanden, Zugriff verweigert, falsche Region).
+
+**Von der Web-Oberfläche.** Die S3-Einstellungen können auch unter **Verwaltung → Speicher** eingegeben werden, und die Anlagen können dort von dem Datenverzeichnis (und zurück) verschoben werden, während BuggyWuggy weiterläuft; siehe [Speicher](#storage). Eine Einstellung, die in der Konfigurationsdatei oder als Umgebungsvariable angegeben wird, hat Vorrang vor der Seite, und wenn `buggywuggy.attachment-storage.type` (`BUGGYWUGGY_ATTACHMENT_STORAGE`) gesetzt ist, bewegt die Seite die Anlagen nicht: dann bewegen Sie sie [manuell](#moving-attachments-by-hand).
+
+**Der Bucket.** Halten Sie ihn privat: BuggyWuggy liefert jede Datei selbst, nachdem geprüft wurde, ob der Benutzer den Vorgang sehen darf. Der Zugriffsschlüssel benötigt diese Berechtigungen auf dem Bucket (in AWS IAM-Begriffen): `s3:ListBucket` (für die Prüfung beim Start; ohne sie liest ein fehlendes Datei als „Zugriff verweigert“ anstelle von „nicht gefunden“), und `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` und `s3:AbortMultipartUpload` auf die Objekte unter dem Präfix. Dateien größer als 8 MB werden in Teilen hochgeladen; wenn ein Upload abgebrochen wird, beendet BuggyWuggy ihn, aber eine Lebenszyklusregel, die unvollständige multipart Uploads nach einem Tag oder so entfernt, ist eine gute Schutzmaßnahme gegen Überbleibsel nach einem Absturz.
+
+**Das Datenverzeichnis ist immer noch erforderlich** mit Objektspeicher, für die [Schlüssel für Geheimnisse](#keys-for-secrets) in `secrets/`, sofern sie nicht als Variablen angegeben werden, und als Cache. Auf einer Plattform ohne dauerhaften Speicher geben Sie die Schlüssel als Variablen an (siehe [Auf Kubernetes laufen](#running-on-kubernetes)).
+
+#### Attachments manuell verschieben {#moving-attachments-by-hand}
+
+Wenn der Speichertyp in der Konfigurationsdatei oder in der Umgebung (wie bei Kubernetes) festgelegt ist,
+oder um sie in einen anderen Bucket zu verschieben: die Objekte haben die gleichen Namen wie die Dateien unter
+`<data directory>/attachments/` (`<prefix><xx>/<key>`), also reicht eine Kopie aus. Stoppen Sie
+BuggyWuggy, kopieren Sie die Dateien, ändern Sie die Einstellung und starten Sie es erneut, beispielsweise:
+
+```sh
+sudo systemctl stop buggywuggy
+aws s3 sync /var/lib/buggywuggy/attachments/ s3://acme-buggywuggy/attachments/
+# set BUGGYWUGGY_ATTACHMENT_STORAGE=s3 and the bucket settings, then:
+sudo systemctl start buggywuggy
+```
+
+Fügen Sie `--endpoint-url https://s3.example.org` hinzu, um einen Dienst anderen als AWS S3 (`rclone sync`
+funktioniert ebenfalls) zu verwenden. Das Verschieben zurück funktioniert auf die gleiche Weise, nur in die andere Richtung. Danach können Sie **Prüfen Sie die
+Anlagen** unter **Verwaltung → Speicher** ausführen: es listet jede Anlage auf, die im neuen Ort fehlt. Alternativ können Sie eine [Sicherungskopie](#from-the-web-interface) vor dem Wechsel erstellen und
+danach wiederherstellen.
 
 ### E-Mail {#e-mail}
 
@@ -354,14 +435,16 @@ einschließlich der Administratoren.
 
 ### Schlüssel für Geheimnisse {#keys-for-secrets}
 
-Einige Geheimnisse werden im Datenbank mit AES-256-GCM verschlüsselt gespeichert, sodass eine Kopie der Datenbank,
+Einige Geheimnisse werden im Datenbank mit AES-256-GCM verschlüsselt gespeichert, so dass eine Kopie der Datenbank,
 wie ein Backup, sie nicht preisgibt. Jeder Typ hat seinen eigenen Schlüssel aus 32 zufälligen Bytes:
 
 | Schlüssel | Verschlüsselt | Variable | Datei in `<data directory>/secrets/` |
 |---|---|---|---|
 | Zwei-Faktor | Die Geheimnisse der [Zwei-Faktor-Anmeldung](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
-| Webhook | Die Geheimnisse, die [Webhook](#webhooks)-Aufrufe signieren | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
+| Webhook | Die Geheimnisse, die [Webhook](#webhooks) Aufrufe signieren | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
 | AI-Server | Der API-Schlüssel des AI-Servers | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+| Speicher | Das S3-Geheimnis unter [Verwaltung → Speicher](#storage) | `BUGGYWUGGY_STORAGE_KEY` | `storage.key` |
+| Import | Der Token einer [Servermigration](#a-whole-server), solange er gespeichert ist | `BUGGYWUGGY_IMPORT_KEY` | `import.key` |
 
 BuggyWuggy nimmt jeden Schlüssel aus dem ersten dieser Orte, der ihn hat:
 
@@ -370,18 +453,22 @@ BuggyWuggy nimmt jeden Schlüssel aus dem ersten dieser Orte, der ihn hat:
    dem Schlüssel, entweder die 32 Bytes selbst oder Base64-Text;
 3. die Datei in `<data directory>/secrets/`.
 
-Ein Wert, der gesetzt, aber nicht nutzbar ist (kein Base64, nicht 32 Bytes, eine nicht lesbare Datei) stoppt
-BuggyWuggy beim Start; es wechselt nie zum nächsten Ort. **Verwaltung → Backup**
+Ein Wert, der zwar gesetzt, aber nicht nutzbar ist (kein Base64, nicht 32 Bytes, eine nicht lesbare Datei) stoppt
+BuggyWuggy beim Start; es weicht nie auf den nächsten Ort zurück. **Verwaltung → Backup**
 zeigt an, wo jeder Schlüssel herkommt, nie den Schlüssel selbst.
 
 **Eine neue Installation** erhält ihre Schlüssel in `<data directory>/secrets/` beim ersten Start,
 nur für den BuggyWuggy-Benutzer lesbar. Mit `BUGGYWUGGY_SECRETS_GENERATE=false` ist das nicht der Fall:
-dann müssen die Schlüssel gegeben werden, und BuggyWuggy startet nicht ohne sie.
+dann müssen die Schlüssel angegeben werden, und BuggyWuggy startet nicht ohne sie. Die Speicher- und
+Import-Schlüssel sind die Ausnahme: sie kamen später, also startet BuggyWuggy dennoch ohne sie (eine
+Installation, die mit drei Schlüsseln aktualisiert wird, funktioniert weiter). Ohne den Speicherschlüssel kann nur das S3-Geheimnis nicht auf der **Verwaltung → Speicher** Seite gesetzt werden; geben Sie das Geheimnis als
+`BUGGYWUGGY_S3_SECRET_ACCESS_KEY` an, oder fügen Sie den Schlüssel hinzu. Ohne den Import-Schlüssel wird der Token einer
+Servermigration nur im Arbeitsspeicher gespeichert, also wird er nach einem Neustart erneut gefordert.
 
 **Ein fehlender oder geänderter Schlüssel stoppt BuggyWuggy.** BuggyWuggy erfasst einen Fingerabdruck (SHA-256) von
-jedem Schlüssel in der Datenbank. Wenn ein Schlüssel später fehlt oder anders ist, oder wenn die Datenbank Geheimnisse enthält, aber der Schlüssel, der sie verschlüsselt hat, weg ist, startet BuggyWuggy nicht, und der Log sagt
-welcher Schlüssel und wo er gesucht wurde. In diesem Fall erstellt es nie einen neuen Schlüssel: die Geheimnisse, die mit dem alten verschlüsselt wurden, würden verloren gehen. Geben Sie den ursprünglichen Schlüssel zurück (aus einem Backup des `secrets`
-Verzeichnisses oder des Kubernetes Secrets). Nur wenn er wirklich verloren ist: entfernen Sie die Geheimnisse, die er verschlüsselt hat, und den aufgezeichneten Fingerabdruck, und starten Sie erneut, z. B. für den Zwei-Faktor-Schlüssel:
+jedem Schlüssel in der Datenbank. Wenn ein Schlüssel später fehlt oder anders ist, oder wenn die Datenbank Geheimnisse enthält, aber der Schlüssel, der sie verschlüsselt hat, nicht mehr vorhanden ist, startet BuggyWuggy nicht, und der Log sagt
+welcher Schlüssel und wo er gesucht wurde. In diesem Fall erstellt BuggyWuggy nie einen neuen Schlüssel: die Geheimnisse, die mit dem alten verschlüsselt wurden, würden verloren gehen. Geben Sie den ursprünglichen Schlüssel zurück (aus einem Backup des `secrets`
+Verzeichnisses oder des Kubernetes Secrets). Nur wenn er wirklich verloren gegangen ist: entfernen Sie die Geheimnisse, die er verschlüsselt hat, und den aufgezeichneten Fingerabdruck, und starten Sie erneut, z. B. für den Zwei-Faktor-Schlüssel:
 
 ```sql
 delete from user_recovery_code;
@@ -390,8 +477,11 @@ delete from application_setting where key = 'secrets.keys';
 ```
 
 (für den Webhook-Schlüssel: `update webhook set active = false, secret_encrypted = ''::bytea;` und
-geben Sie jedem Webhook ein neues Geheimnis; für den AI-Server-Schlüssel: `delete from application_setting where
-key = 'ai-server.api-key';` und geben Sie den API-Schlüssel erneut ein).
+geben Sie jedem Webhook ein neues Geheimnis an; für den AI-Server-Schlüssel: `delete from application_setting where
+key = 'ai-server.api-key';` und geben Sie den API-Schlüssel erneut ein; für den Speicherschlüssel: `delete from
+application_setting where key = 'storage.s3.secret';` und geben Sie das S3-Geheimnis erneut ein; für den
+Import-Schlüssel: `update import_migration set token_encrypted = null;` und geben Sie die Tokens der
+laufenden Servermigrationen erneut ein).
 
 **Erzeugen der Schlüssel** ohne BuggyWuggy zu starten, z. B. für Kubernetes:
 
@@ -400,12 +490,12 @@ java -jar buggywuggy.jar secrets generate --out bw-secrets/
 java -jar buggywuggy.jar secrets generate --format env
 ```
 
-Der erste schreibt `two-factor.key`, `webhook.key` und `ai-server.key` in `bw-secrets/`
-(nie eine Datei überschreiben); der zweite druckt `BUGGYWUGGY_TWO_FACTOR_KEY=…` Zeilen stattdessen aus.
+Die erste schreibt `two-factor.key`, `webhook.key`, `ai-server.key`, `storage.key` und `import.key` in `bw-secrets/`
+(nie eine Datei überschreiben); die zweite druckt `BUGGYWUGGY_TWO_FACTOR_KEY=…` Zeilen stattdessen aus.
 
 **Verschieben einer Installation** an einen anderen Ort, z. B. Kubernetes, ohne zweiten-Faktor
 Anmeldungen, Webhook-Geheimnisse und den API-Schlüssel des AI-Servers zu verlieren: auf dem alten Server, als BuggyWuggy-Benutzer
-und mit seiner Umgebung, drucken Sie die Schlüssel aus, die er jetzt verwendet:
+und mit seiner Umgebung, drucken Sie die Schlüssel, die er jetzt verwendet:
 
 ```sh
 java -jar buggywuggy.jar secrets export --format env --data-dir /var/lib/buggywuggy
@@ -546,7 +636,45 @@ oder älter verwendet haben, prüfen Sie, ob sie dasselbe tut.
 BuggyWuggy muss unter der Wurzel eines Hostnamens (`https://bugs.example.org/`) bereitgestellt werden. Das Bereitstellen
 unter einem Unterpfad wie `https://example.org/bugs/` wird noch nicht unterstützt.
 
-## Auf Kubernetes laufen {#running-on-kubernetes}
+## In einem Container ausführen {#running-in-a-container}
+
+Jede Veröffentlichung wird als Container-Image für amd64 und arm64 veröffentlicht:
+
+```sh
+docker pull ghcr.io/libreplan/buggywuggy:3.11
+```
+
+| Tag | Zeigt auf |
+|---|---|
+| `3.11.0` | Genau diese Veröffentlichung. Verwenden Sie dies für die Produktion und ändern Sie es absichtlich, um ein Upgrade durchzuführen. |
+| `3.11` | Die neueste Veröffentlichung von 3.11: nur Fehlerbehebungen. |
+| `3` | Die neueste Veröffentlichung von 3. |
+| `latest` | Die neueste Veröffentlichung. |
+
+Das Image enthält die jar-Datei der Veröffentlichung (`/opt/buggywuggy/buggywuggy.jar`) auf Eclipse Temurin 25 (JRE), läuft als nicht berechtigter Benutzer (uid 10001, Gruppe 0), lauscht auf Port 8080 und speichert seine Daten in `/var/lib/buggywuggy` (`BUGGYWUGGY_DATA_DIR`, ein Volume). Es schreibt keine Konfigurationsvorlage: konfigurieren Sie es mit [Umgebungsvariablen](#configuration) und Passwörtern mit `_FILE` aus einem gemounteten Geheimnis. Der Java-Heap ist maximal 75 % des Speicherlimit des Containers. Seine Quelle ist [`container/Dockerfile`](../../../container/Dockerfile); `scripts/build-image.sh`
+erstellt das gleiche Image aus einer eigenen jar-Datei.
+
+Schnellstart mit Docker, mit PostgreSQL in einem anderen Container:
+
+```sh
+docker network create buggywuggy
+docker run -d --name buggywuggy-db --network buggywuggy \
+    -e POSTGRES_DB=buggywuggy -e POSTGRES_USER=buggywuggy -e POSTGRES_PASSWORD=choose-a-password \
+    -v buggywuggy-db:/var/lib/postgresql/data postgres:16
+docker run -d --name buggywuggy --network buggywuggy -p 8080:8080 \
+    -e BUGGYWUGGY_DB_URL=jdbc:postgresql://buggywuggy-db:5432/buggywuggy \
+    -e BUGGYWUGGY_DB_PASSWORD=choose-a-password \
+    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.11
+docker logs -f buggywuggy
+```
+
+Der Log zeigt den Setup-Token für die [erste Einrichtung](#first-time-setup) an
+`http://localhost:8080`. Das Volume `buggywuggy-data` enthält die Anlagen und die
+[Schlüssel für Geheimnisse](#keys-for-secrets): behalten Sie es und sichern Sie es mit der Datenbank. Befehle von
+BuggyWuggy laufen im Image ebenfalls ab, z. B.
+`docker run --rm ghcr.io/libreplan/buggywuggy:3.11 secrets generate --format env`.
+
+### Auf Kubernetes laufen {#running-on-kubernetes}
 
 BuggyWuggy läuft in einem Container wie jede Java-Service. Auf Kubernetes und anderen Plattformen, bei denen der Speicher eines Containers bei einem Neustart verloren geht, achten Sie darauf, wo sich dessen Zustand befindet:
 
@@ -555,84 +683,101 @@ BuggyWuggy läuft in einem Container wie jede Java-Service. Auf Kubernetes und a
 | Die Datenbank | Eine PostgreSQL außerhalb des Pods (eine verwaltete Datenbank oder ein Operator), siehe [Voraussetzungen](#requirements). |
 | Einstellungen | Umgebungsvariablen aus einem ConfigMap; Passwörter aus einem Secret mit [`_FILE`](#configuration). |
 | [Schlüssel für Geheimnisse](#keys-for-secrets) | Ein Secret, erstellt einmal mit `secrets generate`. **Nicht** von BuggyWuggy erstellt: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
-| Anlagen, hochgeladene Sicherungen zum Wiederherstellen | Das Datenverzeichnis, auf einem PersistentVolumeClaim. |
-| Temporäre Dateien | `/tmp`, eine `emptyDir`. |
+| Anlagen, hochgeladene Sicherungen zum Wiederherstellen | Ein Bucket in [S3-kompatibler Objekt-Speicher](#attachment-storage) (empfohlen), oder der Datenverzeichnis auf einem PersistentVolumeClaim. |
+| Temporäre Dateien | `/tmp`, ein `emptyDir`; mit S3 enthält es die Arbeitskopie einer Sicherung während einer Wiederherstellung. |
 
-Das Repository enthält ein Beispiel: [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml)
-(ConfigMap, PersistentVolumeClaim, Deployment, Service und Ingress), und
-[`docs/kubernetes/Dockerfile`](../../kubernetes/Dockerfile) für das Bild.
+Das Repository enthält zwei Beispiele mit ConfigMap, Deployment, Service und Ingress:
 
-**1. Das Bild.** Es gibt noch kein veröffentlichtes Bild. Erstellen Sie eines aus einer Version: setzen Sie
-`buggywuggy.jar` neben `Dockerfile` und führen Sie aus
+- [`docs/kubernetes/buggywuggy-s3.yaml`](../../kubernetes/buggywuggy-s3.yaml): Anlagen in einem
+  Bucket, **kein Volume**: der Pod behält nichts, was bei einem Neustart verloren gehen könnte;
+- [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml): Anlagen auf einem
+  PersistentVolumeClaim, wenn keine Objekt-Speicher vorhanden ist.
 
-```sh
-docker build -t registry.example.org/buggywuggy:3.2.3 .
-docker push registry.example.org/buggywuggy:3.2.3
-```
+**1. Das Bild.** Die Beispiele verwenden `ghcr.io/libreplan/buggywuggy` (siehe
+[Im Container laufen](#running-in-a-container)) mit einem Release-Tag wie `3.11.0`: setzen Sie das
+Release, das Sie möchten, und ändern Sie es, um ein Upgrade durchzuführen. Mit Ihrem eigenen Registry, erstellen und pushen Sie das Bild
+mit `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.11.0`.
 
-Das Bild läuft als nicht berechtigter Benutzer (uid 10001) mit dem Datenverzeichnis
-`/var/lib/buggywuggy`, und schreibt keine Konfigurationsvorlage.
-
-**2. Die Datenbank.** Erstellen Sie die Datenbank und ihren Benutzer wie in
-[Vorbereiten der Datenbank](#preparing-the-database), einschließlich der Erweiterung `pg_trgm`, und setzen Sie
-das Passwort in ein Secret:
+**2. Die Datenbank.** Erstellen Sie die Datenbank und deren Benutzer wie in
+[Vorbereiten der Datenbank](#preparing-the-database), einschließlich der `pg_trgm` Erweiterung, und legen Sie
+das Passwort in einem Secret ab:
 
 ```sh
 kubectl create secret generic buggywuggy-db --from-literal=password='choose-a-strong-password'
 ```
 
-**3. Die Schlüssel.** Erstellen Sie sie einmal, bewahren Sie eine Kopie an einem sicheren Ort auf, und setzen Sie sie in ein Secret:
+**3. Die Schlüssel.** Erstellen Sie sie einmal, behalten Sie eine Kopie an einem sicheren Ort und legen Sie sie in einem Secret ab:
 
 ```sh
 java -jar buggywuggy.jar secrets generate --out bw-secrets/
 kubectl create secret generic buggywuggy-keys --from-file=bw-secrets/
 ```
 
-Um eine bestehende Installation zu verschieben: verwenden Sie `secrets export --out bw-secrets/` auf dem alten Server
+Bei der Migration einer bestehenden Installation: verwenden Sie `secrets export --out bw-secrets/` auf dem alten Server
 stattdessen (siehe [Schlüssel für Geheimnisse](#keys-for-secrets)), und verschieben Sie die Daten mit einer
 [Sicherung und Wiederherstellung über die Web-Oberfläche](#from-the-web-interface).
 
-**4. Anwenden** des Beispiels nachdem Sie das Bild, den Hostnamen (`bugs.example.org`), die
-Adresse der Datenbank und die Größe des Volumes geändert haben:
+**4. Der Bucket** (mit `buggywuggy-s3.yaml`). Erstellen Sie einen Bucket und einen Zugriffsschlüssel, der Lesen,
+Schreiben, Löschen und Auflisten in diesem ermöglicht, und legen Sie das Geheimnis des Schlüssels in einem Secret ab:
 
 ```sh
-kubectl apply -f buggywuggy.yaml
+kubectl create secret generic buggywuggy-s3 --from-literal=secret-access-key='the-secret'
+```
+
+Anlagen werden unter `attachments/` und hochgeladene Sicherungen unter `restore/` im Bucket abgelegt; siehe
+[Speicher für Anlagen](#attachment-storage) für die Einstellungen, auch für AWS mit einer Rolle des Pods
+statt eines Schlüssels.
+
+**5. Anwenden** des Beispiels nach dem Ändern des Bildes, des Hostnamens (`bugs.example.org`), der
+Adresse der Datenbank und der S3-Einstellungen oder der Größe des Volumes:
+
+```sh
+kubectl apply -f buggywuggy-s3.yaml
 kubectl logs deployment/buggywuggy -f
 ```
 
-Der Pod erhält die Schlüssel und das Datenbankpasswort als Dateien (`BUGGYWUGGY_…_FILE`), also
-nicht in seiner Umgebung. Der Start-Test gibt den Setup-Token für die [erste Einrichtung](#first-time-setup);
+Der Pod erhält die Schlüssel und Passwörter als Dateien (`BUGGYWUGGY_…_FILE`), also nicht in seiner
+Umgebung. Der Start-Test gibt den Setup-Token für die [erste Einrichtung](#first-time-setup) an;
 oder setzen Sie `BUGGYWUGGY_SETUP_TOKEN` (aus einem Secret) für eine automatisierte Installation.
 
 **Hinter dem Ingress.** Das Beispiel setzt `SERVER_FORWARD_HEADERS_STRATEGY=framework` und
 `BUGGYWUGGY_SECURE_COOKIES=true`; der Ingress beendet HTTPS. Tun Sie dies nur, wenn BuggyWuggy
-über den Ingress allein erreicht werden kann, und prüfen Sie, dass der Ingress-Controller `X-Forwarded-For` ersetzt
-statt was der Client gesendet hat (ingress-nginx tut dies, es sei denn
+über den Ingress allein erreichbar ist, und prüfen Sie, dass der Ingress-Controller `X-Forwarded-For` ersetzt
+statt auf das, was der Client gesendet hat (ingress-nginx tut dies, es sei denn
 `use-forwarded-headers` ist aktiv); siehe [HTTPS mit einem Reverse Proxy](#https-with-a-reverse-proxy).
-`proxy-body-size` ermöglicht große Sicherungen für eine Wiederherstellung.
+`proxy-body-size` ermöglicht große Sicherungen für eine Wiederherstellung; `/tmp` benötigt Platz für die größte
+Sicherung (`sizeLimit` im Beispiel).
 
-**Ein Replikat.** Führen Sie einen Pod mit der Strategie `Recreate` aus: das Volume ist `ReadWriteOnce`, und
-eine Wiederherstellung (ihre Upload und ihr Fortschritt) wird vom Pod bearbeitet, der sie empfangen hat. Sitzungen,
-E-Mails und geplante Aufgaben sind in der Datenbank, also setzt ein neu gestarteter Pod dort fort, wo der vorherige
-aufgehört hat.
+**Ein Replikat.** Führen Sie einen Pod mit der `Recreate` Strategie aus. Eine Wiederherstellung bringt nur den Pod, der
+sie ausführt, in Wartung: ein zweiter Pod würde während der Wiederherstellung weiter auf Anfragen antworten und Schreibvorgänge durchführen.
+Mit einem Volume ermöglicht `ReadWriteOnce` dennoch einen Pod. Sitzungen, E-Mails, geplante Aufgaben und (mit
+S3) Anlagen und hochgeladene Sicherungen befinden sich außerhalb des Pods, also fährt ein neuer Pod nach einem Neustart dort fort, wo der
+vorherige aufgehört hat.
 
-**Ein Upgrade** ist das Ändern des Bild-Labels. Der neue Pod migriert die Datenbank beim Start; erstellen Sie zuerst
-eine Datenbank-Sicherung, wie in [Ein Upgrade](#upgrading).
+**Ein Upgrade** ist das Ändern des Bildetags. Der neue Pod migriert die Datenbank beim Start; erstellen Sie zunächst eine
+Datenbank-Sicherung, wie in [Upgrade](#upgrading) beschrieben.
 
-**Sicherungen.** Sicherung der Datenbank mit Ihren PostgreSQL-Tools und des Volumes mit Ihren
-Volumensicherungen, oder laden Sie eine vollständige Sicherung unter **Verwaltung → Sicherung** herunter. Bewahren Sie den
-Secret mit den Schlüsseln getrennt von diesen auf.
+**Einstellungen ändern.** BuggyWuggy liest das ConfigMap und die Secrets nur beim Start: nach
+`kubectl apply` einer geänderten ConfigMap oder Secret, starten Sie einen neuen Pod mit
+`kubectl rollout restart deployment/buggywuggy`. (Ein geändertes Bild oder Deployment startet einen neuen Pod
+selbstständig.)
+
+**Der Bucket beim Start.** Mit S3 prüft BuggyWuggy den Bucket beim Start und startet nicht ohne ihn: Objekt-Speicher, der im selben Cluster auf einem Volume eines Knotens läuft (wie
+local-path) hält BuggyWuggy währenddessen offline, solange dieser Knoten nicht erreichbar ist.
+
+**Sicherungen.** sichern Sie die Datenbank mit Ihren PostgreSQL-Tools und den Bucket (Versionierung oder
+Replikation des Objekt-Speichers) oder das Volume (Snapshots); oder laden Sie eine vollständige Sicherung herunter unter **Verwaltung → Sicherung**. Bewahren Sie das Secret mit den Schlüsseln getrennt von diesen auf.
 
 ## Verwaltung {#administration}
 
 Nutzer mit der globalen Berechtigung *BuggyWuggy verwalten* (standardmäßig die Gruppe
-`administrators`) sehen **Verwaltung** in der oberen Leiste. Sie hat diese Seiten:
+`administrators`) sehen **Verwaltung** in der oberen Leiste. Sie enthält folgende Seiten:
 
-- **Nutzer**: Nutzer finden, erstellen und bearbeiten. Auf der Seite eines Nutzers können Sie den Namen und
-  E-Mail-Adresse ändern, das Konto deaktivieren, ein neues Passwort setzen und Gruppenmitgliedschaften ändern. Nur
+- **Nutzer**: Nutzer finden, erstellen und bearbeiten. Auf der Seite eines Nutzers können Sie den Namen und die
+  E-Mail ändern, das Konto deaktivieren, ein neues Passwort setzen und Gruppenmitgliedschaften ändern. Nur
   Systemadministratoren können andere Systemadministratoren erstellen oder verwalten.
   - Neue Nutzer werden der Gruppe `users` hinzugefügt.
-  - Deaktivierte Nutzer können sich nicht anmelden, aber ihr Name bleibt auf ihren Vorgängen und Anmerkungen.
+  - Deaktivierte Nutzer können sich nicht anmelden, ihr Name bleibt jedoch in ihren Vorgängen und Anmerkungen. 
     BuggyWuggy löscht Nutzer nicht.
   - Das Festlegen eines Passworts oder das Deaktivieren eines Nutzers meldet diesen Nutzer überall ab.
   - **Zwei-Faktor-Login zurücksetzen** verpflichtet den Nutzer, bei der nächsten Anmeldung einen neuen zweiten Faktor einzurichten;
@@ -645,20 +790,85 @@ Nutzer mit der globalen Berechtigung *BuggyWuggy verwalten* (standardmäßig die
 - **Board**: das Standardboard: die Säulen, Schwimmläufe und Anzahl der Tage, die gelöste Vorgänge bleiben,
   für jedes Projekt, das keine eigenen Säulen hat. Eine neue Installation hat *To Do*,
   *In Progress* und *Done*, eine pro Statuskategorie. Projektleiter können ihren
-  Projekt Säulen hinzufügen; siehe *Das Board* im [Benutzerhandbuch](user-guide.md#the-board).
+  Projekten eigene Säulen geben; siehe *Das Board* im [Benutzerhandbuch](user-guide.md#the-board).
 - **Zeiterfassung**: die **Währung** von Budgets, Sätzen und Kosten (ein ISO 4217-Code wie
   `EUR`; nur zur Anzeige, das Ändern bewirkt keine Umrechnung von Beträgen) und die **Stunden pro Tag**, wie viele
-  Stunden `1d` bedeuten, wenn Nutzer Zeit eingeben (Standardwert 8; es beeinflusst nur, wie Eingaben gelesen werden, gebuchte
-  Zeit wird in Minuten gespeichert). Budgets und Kostenätze werden pro Projekt von deren Haushaltsverwaltern festgelegt; siehe *Zeiterfassung* im [Benutzerhandbuch](user-guide.md#time-tracking).
-- **E-Mail**: der Status des E-Mail-Server mit **Testmail versenden** und der verwendeten Konfigurationsdatei, die E-Mail-Vorlagen, die Sprachen, in denen E-Mails verfügbar sind, und E-Mails, die nicht gesendet werden konnten. Eine Sprache kann aktiviert oder deaktiviert, zur Standard-Sprache gemacht, hinzugefügt und gelöscht werden; die Standard-Sprache kann nicht deaktiviert oder gelöscht werden. Fehlgeschlagene E-Mails können erneut gesendet oder verworfen werden.
-- **Einfuhr**: kopieren Sie die Vorgänge eines anderen Vorgangstrackers in BuggyWuggy; siehe
+  Stunden `1d` bedeuten, wenn Nutzer Zeitaufwand eingeben (Standard 8; es beeinflusst nur, wie Eingaben gelesen werden, gebuchte
+  Zeit wird in Minuten gespeichert). Budgets und Kostensätze werden pro Projekt von dessen Haushaltsverwaltern festgelegt; siehe *Zeiterfassung* im [Benutzerhandbuch](user-guide.md#time-tracking).
+- **Berichte**: der Firmenname, das Logo und die Papiergröße von PDF- und ODT-Berichten; siehe
+  [Berichte](#reports).
+- **E-Mail**: der Status des E-Mail-Servers mit **Testmail versenden** und der verwendeten Konfigurationsdatei, die E-Mail-Vorlagen, die Sprachen, in denen E-Mails verfügbar sind, und E-Mails, die nicht gesendet werden konnten. Eine Sprache kann aktiviert oder deaktiviert, als Standard gesetzt, hinzugefügt und gelöscht werden; die Standard-Sprache kann nicht deaktiviert oder gelöscht werden. Fehlgeschlagene E-Mails können erneut gesendet oder verworfen werden.
+- **Einfuhr**: Vorgänge eines anderen Vorgangstrackers in BuggyWuggy kopieren; siehe
   [Importieren von anderen Trackern](#importing-from-other-trackers).
-- **Webhooks**: posten Sie, was mit Vorgängen geschieht, in ein anderes Programm; siehe [Webhooks](#webhooks).
+- **Webhooks**: was mit Vorgängen geschieht, an ein anderes Programm übermitteln; siehe [Webhooks](#webhooks).
 - **Prozessvorlagen**: die Bibliothek, die unter *Aus Vorlage…* in jedem Projekt angeboten wird; siehe
   [Prozessvorlagen](#process-templates).
-- **Backup**: ein vollständiges Backup herunterladen oder eins wiederherstellen; siehe
+- **Speicher**: wo die Anlagen gespeichert sind; testen Sie die Verbindung, die S3-Einstellungen, verschieben Sie die
+  Anlagen zwischen dem Datenverzeichnis und S3 und prüfen Sie sie; siehe [Speicher](#storage).
+- **Backup**: ein vollständiges Backup herunterladen oder wiederherstellen; siehe
   [Von der Web-Oberfläche](#from-the-web-interface).
-- **Spende**: unterstützen Sie das Projekt; siehe [Spende](#donation).
+- **Spende**: das Projekt unterstützen; siehe [Spende](#donation).
+
+### Speicher {#storage}
+
+**Verwaltung → Speicher** zeigt an, wo die Anlagen gespeichert sind (im Datenverzeichnis oder in der S3-Objekt-Speicher), wie viele es sind und deren Größe sowie den verfügbaren Speicherplatz auf der Festplatte.
+
+**Verbindung testen** schreibt eine kleine Datei, liest sie erneut und löscht sie mit den gespeicherten Einstellungen und zeigt jeden Schritt mit der Zeit an, oder den Fehler, wie er vom Speicher gegeben wurde (solcher Bucket nicht vorhanden, Zugriff verweigert, falsche Region).
+
+**S3-Einstellungen.** Bucket, Präfix, Endpunkt, Region, Pfestil-Zugriff, Zugriffsschlüssel und dessen Geheimnis, wie in [Anlagen-Speicher](#attachment-storage). Beim Speichern werden sie zuerst getestet: Einstellungen, die nicht funktionieren, werden nicht gespeichert. Das Geheimnis wird mit dem [Schlüssel für Geheimnisse](#keys-for-secrets) des Speichers verschlüsselt gespeichert und wird nie erneut angezeigt; ohne diesen Schlüssel kann das Geheimnis nicht hier gespeichert werden (geben Sie ihn als `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` an). Eine Einstellung, die in der Konfigurationsdatei oder als Umgebungsvariable gegeben ist, wird angezeigt, kann aber nicht geändert werden, mit einem "?", das angibt, woher sie stammt. Solange die Anlagen oder alte Kopien davon in S3 sind, kann der Bucket nicht auf einen geändert werden, der sie nicht enthält.
+
+**Verschieben der Anlagen** vom Datenverzeichnis nach S3 oder umgekehrt:
+
+1. Füllen Sie die S3-Einstellungen aus und speichern Sie sie (für das Verschieben nach S3), und testen Sie sie.
+2. Klicken Sie auf **Nach S3 verschieben** (oder **In das Datenverzeichnis verschieben**). Ein Hintergrundauftrag kopiert jede Anlage und überprüft jede Kopie mit ihrem SHA-256-Prüfsummen; BuggyWuggy läuft weiter, und Anlagen, die währenddessen hinzugefügt oder gelöscht wurden, werden mitgenommen. Die Seite zeigt den Fortschritt an; der Auftrag kann abgebrochen werden und läuft nach einem Neustart weiter.
+3. Wenn alles kopiert ist, wechselt BuggyWuggy in einem Schritt zum anderen Speicher: neue Anlagen werden dort gespeichert, und das Lesen fällt zurück auf den alten Speicher für alles, was nicht gefunden wird.
+4. Die alten Kopien bleiben. Führen Sie **Anhänge prüfen** und dann **Alte Kopien entfernen** aus. Bis Sie das tun, kopiert **Verschieben** nur das, was seitdem hinzugefügt wurde.
+
+Eine fehlende Anlage oder eine Kopie mit einer anderen Prüfsumme (die Originaldatei ist beschädigt), stoppt das Verschieben vor dem Wechsel; die Seite listet sie mit ihrem Vorgang auf. Nichts wird dann gewechselt, und Sie können sie beheben und erneut verschieben: was bereits kopiert wurde, wird übersprungen.
+
+Nicht möglich während einer Wiederherstellung oder eines Imports, und eine Wiederherstellung wartet auf ein Verschieben. Wenn der Speichertyp in der Konfigurationsdatei oder in der Umgebung (`BUGGYWUGGY_ATTACHMENT_STORAGE`, wie bei Kubernetes) festgelegt ist, wird die Seite nicht verschoben: siehe [Manuelles Verschieben von Anlagen](#moving-attachments-by-hand).
+
+**Anhänge prüfen** vergleicht jede Anlage der Datenbank mit dem Speicher: vorhanden und der richtigen Größe, und mit **Auch die SHA-256-Prüfsummen vergleichen** auch den Inhalt (liest jede Datei, also langsamer). Es wird nichts geändert; die Seite listet das Falsche auf.
+
+**Eine Wiederherstellung behält die Speichereinstellungen** der Installation, auf der sie wiederhergestellt wird, nie die der Sicherungskopie: eine Testinstallation, die aus einer Produktions-Sicherungskopie wiederhergestellt wird, schreibt nicht in den Produktions-Bucket. Die Anlagen der Sicherungskopie werden im aktuellen Speicher gespeichert.
+
+### Berichte {#reports}
+
+Benutzer können Testskripte, Testberichte, Vorganglisten, Vorgänge, Zeitaufwand und Freigabehinweise als
+PDF oder ODT exportieren; siehe *Exportieren und Drucken* im
+[Benutzerhandbuch](user-guide.md#exporting-and-printing). **Verwaltung → Berichte** legt fest,
+was alle Berichte gemeinsam haben:
+
+- **Organisation**: der Name am oberen Rand jeder Seite, neben dem Logo. Eine neue Installation
+  hat *BuggyWuggy*; lassen Sie ihn leer, um keinen Namen anzuzeigen.
+- **Logo**: oben links auf jeder Seite. Eine neue Installation hat das BuggyWuggy-Logo. **Logo hochladen**
+  ersetzt es durch Ihr eigenes Logo: ein PNG oder JPEG mit maximal 512 KB, maximal 10 mm hoch und
+  60 mm breit. Verwenden Sie ein Bild mit transparentem oder weißem Hintergrund, mindestens 300 Pixel hoch
+  für scharfe Drucke. **Logo entfernen** entfernt das Logo; **BuggyWuggy-Logo verwenden** setzt
+  das Standardlogo wieder her (ein Update von BuggyWuggy kann eine neuere Version davon bringen).
+- **Papierformat**: *Automatisch* wählt Letter für Benutzer, deren Browser-Sprache aus den Vereinigten
+  Staaten oder Kanada stammt (`en-US`, `fr-CA`, …) und A4 für alle anderen. Wählen Sie *A4* oder *Letter*, um
+  ein Format für alle zu verwenden.
+- **Beispiel**: ein einseitiges PDF oder ODT, um den Kopf- und Fußzeile sowie das Papierformat zu prüfen.
+
+Der Fußzeile jeder Seite wird angezeigt, wer den Bericht erstellt hat, die Seitenzahl und *Erstellt mit
+BuggyWuggy, open source software*. Während die Installation das Projekt mit einer Spende unterstützt
+(siehe [Spende](#donation)), wird *Diese Organisation unterstützt das Projekt mit einer Spende.
+Vielen Dank!* hinzugefügt; andernfalls wird `buggywuggy.org` hinzugefügt.
+
+Jeder Bericht enthält nur, was der Benutzer auf dem Bildschirm sehen kann: Vorgänge, die der Benutzer
+nicht sehen kann, werden weggelassen, und Kosten werden nur den Haushaltsverwaltern des Projekts angezeigt.
+
+Zwei Grenzwerte verhindern, dass große Berichte den Server verlangsamen; ein Bericht, der einen Grenzwert überschreitet,
+wird mit einer Nachricht abgelehnt, die angibt, wie viele Einträge vorhanden sind:
+
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | Die maximale Anzahl an Vorgängen in einer Vorgangliste. |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | Die maximale Anzahl an Zeiteinträgen in einem Zeitsbericht. |
+
+Berichte werden mit den Noto-Schriften erstellt, die lateinische, griechische und kyrillische Schrift abdecken. **PDF/A**
+(PDF/A-2b, für Archivierung) kann bei der Exportierung eines PDFs gewählt werden; es fügt die Schriften und einen Farbprofil hinzu und ist etwas größer.
 
 ### Sprachen {#languages}
 
@@ -723,27 +933,36 @@ wechsel, eine Zuweisung, und andernfalls *Vorgang aktualisiert*.
 **Verwaltung → Prozessvorlagen** verwaltet die Bibliothek, die Personen mit *Prozessschöpfer* unter **Prozesse → Aus dem Template...** sehen (siehe *Export und Import* im
 [Benutzerhandbuch](user-guide.md#export-and-import) für das Dateiformat).
 
-- **Vorlagen von BuggyWuggy** sind auf Englisch und Niederländisch vorhanden und werden aus dem Programm selbst gelesen, also sind sie direkt nach der ersten Installation vorhanden und eine neue Version bringt neue Beispiele mit. Nutzer sehen sie in der Sprache ihres Profils, andernfalls in der Standard-Sprache, andernfalls auf Englisch. Sie können nicht geändert oder gelöscht werden: **Hüllen** beendet das Angebot einer Vorlage (**Wiedersehen** bringt sie zurück), und **Kopieren als eigene Vorlage** erstellt eine Kopie, die geändert werden kann.
-- **Eigene Vorlagen** werden in einer Sprache geschrieben, die bei der Speicherung gewählt wird, und werden allen Nutzern angeboten. **Neue Vorlage** öffnet einen YAML-Editor; die Datei wird wie bei einem Import überprüft und abgewiesen, mit der Zeile des ersten Problems, wenn sie nicht gültig ist. **Als Vorlage speichern** im **⋯** Menü einer Prozessdefinition speichert diese Definition in Ihrer Sprache. Eine eigene Vorlage kann Nutzer, Gruppen und Testfälle benennen; wenn sie in einem Projekt verwendet wird, werden sie wie bei einem Import aufgelöst.
+- **Vorlagen von BuggyWuggy** sind in allen acht Sprachen von BuggyWuggy vorhanden und werden vom Programm selbst gelesen, also
+  sind sie direkt nach der ersten Installation vorhanden und eine neue Version bringt neue Beispiele mit.
+  Nutzer sehen sie in der Sprache ihres Profils, andernfalls in der Standard-Sprache, andernfalls
+  in Englisch. Sie können nicht geändert oder gelöscht werden: **Hüllen** beendet das Angebot einer Vorlage (**Wiedersehen** bringt
+  sie zurück), und **Kopieren als eigenes Template** erstellt eine Kopie, die geändert werden kann.
+- **Eigene Vorlagen** werden in einer Sprache geschrieben, die bei der Speicherung gewählt wird, und werden allen Nutzern angeboten.
+  **Neue Vorlage** öffnet einen YAML-Editor; die Datei wird wie bei einem Import geprüft und abgewiesen, mit
+  der Zeile des ersten Problems, wenn sie nicht gültig ist. **Als Template speichern** im **⋯** Menü einer
+  Prozessdefinition speichert diese Definition in Ihrer Sprache. Eine eigene Vorlage kann Nutzer, Gruppen und Testfälle nennen; ihre Verwendung in einem Projekt löst sie wie bei einem Import.
 
 Projekteinstellungen (Details, Komponenten, Versionen und Personen in Rollen) befinden sich auf der **Projekteinstellungen**-Seite jedes Projekts; siehe das [Benutzerhandbuch](user-guide.md#project-settings). Archivieren,
 Löschen und Ändern des Schlüssels eines Projekts kann nur von BuggyWuggy-Administratoren durchgeführt werden.
 
-Globale Genehmigungen werden in der Anmelde-Sitzung gespeichert. Wenn eine Gruppe eine globale Genehmigung gewinnt oder verliert, oder jemand einer solchen Gruppe beitritt oder verlässt, werden die betroffenen Nutzer abgemeldet und erhalten die neuen Genehmigungen, wenn sie sich erneut anmelden. Dies gilt auch für Sie, wenn Sie eine Gruppe ändern, zu der Sie gehören. Um Ausfälle zu vermeiden, können Sie *BuggyWuggy verwalten* nicht von einer Gruppe entziehen, die Ihre einzige Quelle dafür ist; Systemadministratoren behalten immer jede Genehmigung.
+Globale Genehmigungen werden in der Login-Sitzung gespeichert. Wenn eine Gruppe eine globale
+Genehmigung gewinnt oder verliert oder jemand eine solche Gruppe beitritt oder verlässt, werden die betroffenen Nutzer abgemeldet und erhalten
+die neuen Genehmigungen, wenn sie sich erneut anmelden. Dies gilt auch für Sie, wenn Sie eine Gruppe ändern, zu der Sie gehören. Um Ausfälle zu vermeiden, können Sie *BuggyWuggy verwalten* nicht von einer Gruppe entziehen, die Ihre einzige Quelle dafür ist; Systemadministratoren behalten immer jede Genehmigung.
 
 ### Import aus anderen Trackern {#importing-from-other-trackers}
 
 **Verwaltung → Einfuhr** kopiert Vorgänge aus einem anderen Tracker in ein BuggyWuggy-Projekt, einschließlich
 der Anmerkungen, Anlagen und Historie. Bugzilla (5.0 und neuer), Forgejo (es umfasst auch Gitea
 und codeberg.org), GitHub (github.com und GitHub Enterprise Server), GitLab (gitlab.com und
-selbstverwaltet), Jira (Cloud, oder Server / Data Center an Ihrer eigenen Adresse), Redmine und Trac sind
-verfügbar.
+selbstverwaltet), Jira (Cloud, oder Server / Data Center an Ihrer eigenen Adresse), MantisBT (2.0 und
+neuer), Redmine und Trac sind verfügbar.
 
-**Eine Einfuhr liest nur.** Sie verändert nichts im Quellsystem: der Importer kann nur Leseanfragen (GET) senden,
-also nichts schreiben, schließen, kommentieren oder markieren. Ein Token mit
-schreibgeschützten Berechtigungen reicht aus. Die einzige Ausnahme ist Trac, dessen XML-RPC-Schnittstelle
-nur POST-Anfragen annimmt, auch zum Lesen: dort kann der Importer nur eine festgelegte Liste von Methoden
-aufrufen, die lesen (wie `ticket.get` und `ticket.changeLog`); jede andere Methode wird abgewiesen, bevor etwas
+**Eine Einfuhr liest nur.** Sie verändert nie etwas in der Quelle: der Importer kann nur
+Leseanfragen (GET) senden, also nichts schreiben, schließen, kommentieren oder beschriften. Ein Token mit
+schreibgeschützten Berechtigungen reicht aus. Die einzige Ausnahme ist Trac, dessen XML-RPC-Schnittstelle nur
+POST-Anfragen annimmt, auch zum Lesen: dort kann der Importer nur eine festgelegte Liste von Methoden aufrufen, die
+lesen (wie `ticket.get` und `ticket.changeLog`); jede andere Methode wird abgelehnt, bevor etwas
 gesendet wird.
 
 #### Forgejo {#forgejo}
@@ -834,62 +1053,62 @@ bis GitHub ihn zurücksetzt, maximal eine Stunde; die Statuszeile zeigt bis wann
 
 #### GitLab {#gitlab}
 
-Die GitLab-Importfunktion liest ein Projekt über GitLab's REST API (v4), mit demselben vierstufigen
+Die GitLab-Importfunktion liest ein Projekt über GitLab's REST API (v4) mit demselben vierstufigen
 Assistenten.
 
 1. **Verbindung.** Die Adresse ist `https://gitlab.com`, oder die Adresse Ihres eigenen GitLab
    (einschließlich des Pfades, z. B. `https://example.org/gitlab`; BuggyWuggy findet die API unter
    `/api/v4`). Ein Token ist für öffentliche Projekte auf einem eigenen GitLab optional, aber
-   gitlab.com und die meisten anderen großen öffentlichen Server (z. B. gitlab.gnome.org) zeigen Bezeichnungen,
-   Kommentare und Historie nur für angemeldete Benutzer an: dort reicht ein Token eines beliebigen kostenlosen Kontos aus.
+   gitlab.com und die meisten anderen großen öffentlichen Server (wie gitlab.gnome.org) zeigen Bezeichnungen,
+   Kommentare und Historie nur für angemeldete Benutzer an: dort reicht ein Token eines kostenlosen Kontos aus.
    *Verbindung testen* ohne Token prüft dies bereits.
-   - Erstellen Sie ein persönliches, projekt- oder gruppenbezogenes Zugriffstoken mit dem **Bereich `read_api`** unter
+   - Erstellen Sie ein persönliches, projekt- oder gruppenbasiertes Zugriffstoken mit dem **Bereich `read_api`** unter
      *Einstellungen → Zugriffstoken*. Es braucht nie mehr: der Importer liest nur.
    - Mit dem Token eines GitLab-Administrators oder für Personen, die ihre E-Mail-Adresse
      öffentlich gemacht haben, kann BuggyWuggy Personen anhand der E-Mail-Adresse auf bestehende Konten abgleichen.
 2. **Repository.** Projekte können in Untergruppen sein: suchen Sie oder geben Sie den vollständigen Pfad ein, z. B.
    `group/subgroup/project`.
-3. **Zuordnung** und 4. **Beginn** funktionieren wie bei Forgejo. Andere GitLab-Vorgangstypen als *issue*
+3. **Zuordnung** und 4. **Beginn** funktionieren wie bei Forgejo. GitLab's Vorgangstypen außer *issue*
    (*incident*, *test case*, *task*) werden als `type:Incident` usw. gelistet; sie werden nicht importiert, es sei denn,
    Sie ordnen sie einem Vorgangstyp zu.
 
-Was importiert wird, wo sich dies von Forgejo unterscheidet:
+Was importiert wird, wo sich Unterschiede zu Forgejo ergeben:
 
 | GitLab | BuggyWuggy |
 |---|---|
-| Notizen | Kommentare. **Interne Notizen werden nicht importiert**: BuggyWuggy hat keine internen Kommentare, daher wären sie für jeden sichtbar, der das Projekt durchsuchen kann. |
-| Systemnotizen und Ressourcenereignisse (Bezeichnungen, Meilenstein, Schließen, Wiederöffnen, Titel, Zugewiesene, Fälligkeitsdatum) | Historie mit dem ursprünglichen Autor und Datum. Änderungen an Titel, Zugewiesenen und Fälligkeitsdatum werden aus GitLab's (Englischen) Systemnotizen gelesen. |
-| Vertrauliche Vorgänge | Vorgänge mit der Bezeichnung `confidential`. BuggyWuggy hat keine vertraulichen Vorgänge: beschränken Sie ggf. die Personen, die das Projekt durchsuchen können. |
+| Notes | Kommentare. **Interne Notizen werden nicht importiert**: BuggyWuggy hat keine internen Kommentare, daher wären sie für jeden sichtbar, der das Projekt durchsuchen kann. |
+| Systemnotizen und Ressourcenevents (Bezeichnungen, Meilenstein, Schließen, Wiederöffnen, Titel, Zuweisungen, Fälligkeitsdatum) | Historie mit dem ursprünglichen Autor und Datum. Änderungen an Titel, Zuweisung und Fälligkeitsdatum werden aus GitLab's (Englischen) Systemnotizen gelesen. |
+| Vertrauliche Vorgänge | **Beschränkte Vorgänge**, mit dem Melder als Zuschauer; der Zuweisungsempfänger sieht den beschränkten Vorgang ohnehin, ebenso wie alle, die *Beschränkte Vorgänge ansehen* im Projekt haben. Imports vor BuggyWuggy 3.6 haben diesen Vorgängen stattdessen die Bezeichnung `confidential` gegeben und sie sichtbar gelassen. |
 | Verknüpfte Vorgänge: *is blocked by* / *relates to* | *Blocks* / *Relates* Links |
-| Merge-Anfragen, die mit dem Vorgang zusammenhängen | **Externe Links** zur Merge-Anfrage |
+| Merge-Anfragen, die mit dem Vorgang verbunden sind | **Externe Links** zur Merge-Anfrage |
 | Uploads in Texten (`/uploads/…`) | Anlagen, und der Text verlinkt auf die Kopie. BuggyWuggy verwendet die Uploads-API (GitLab 17.4 und später) und andernfalls die Webadresse des Projekts. |
 | `#12`, `group/project#12`, Links zu `…/-/issues/12` | Der Schlüssel des importierten Vorgangs; andere Referenzen werden zu Links auf GitLab. `!12` (Merge-Anfragen) bleibt so, wie es ist. |
 
 Nicht importiert: Epics, Iterationen, Gewicht, Zeiterfassung, Award-Emojis und die Aufgabenhierarchie
-(Kinderaufgaben werden als separate Vorgänge importiert, ohne Elternteil).
+(Kindaufgaben werden als separate Vorgänge importiert, ohne Elternteil). 
 
-**Grenzwerte.** gitlab.com erlaubt etwa 2000 API-Anfragen pro Minute mit einem Token. Ein Import erzeugt
+**Grenzwerte für Anfragen.** gitlab.com erlaubt etwa 2000 API-Anfragen pro Minute mit einem Token. Ein Import erzeugt
 etwa sieben Anfragen pro Vorgang, plus eine pro Anlage und eine pro Person.
 
 #### Jira {#jira}
 
 Die Jira-Importfunktion liest ein Jira-Projekt über die REST API v2, die sowohl Jira Cloud als auch Jira Server / Data Center besitzen, mit demselben vierstufigen Assistenten.
 
-1. **Verbindung.** Die Adresse Ihres Jira: `https://your-site.atlassian.net` für Jira Cloud,
+1. **Verbindung.** Die Adresse Ihrer Jira: `https://your-site.atlassian.net` für Jira Cloud,
    oder die Adresse Ihres eigenen Servers, einschließlich des Pfades (z. B. `https://example.org/jira`). Ein Link zu einer
    Seite von Jira (`…/browse/ABC-1`) funktioniert ebenfalls.
    - **Jira Cloud:** Ihre E-Mail-Adresse und ein **API-Token** (*Kontoeinstellungen → Sicherheit →
      Erstellen und verwalten von API-Token*). Wählen Sie bei Bedarf ein Token ohne Schreibrechte.
    - **Jira Server / Data Center:** ein **persönliches Zugriffstoken** (*Profil → Persönliche Zugriffstoken*,
-     Jira 8.14 und später) mit leerem Benutzername-Feld, oder Ihren Benutzernamen und
+     Jira 8.14 und später) mit leerem Benutzernamen-Feld, oder Ihren Benutzernamen und
      Ihr Passwort.
-   - Ein öffentliches Jira kann ohne Anmeldung gelesen werden.
+   - Eine öffentliche Jira kann ohne Anmeldung gelesen werden.
    Das Konto benötigt nur die Berechtigung, das Projekt zu durchsuchen; der Importer ändert nie etwas in Jira.
 2. **Projekt.** Suchen Sie nach einem Teil des Namens oder geben Sie den Projektschlüssel (`ABC`) ein. Für ein neues
    BuggyWuggy-Projekt werden der Jira-Schlüssel und der Name vorgeschlagen.
-3. **Zuordnung.** Neben den Labels von Jira listet der Assistent die **Vorgangstypen** von Jira als `type:Bug`,
-   seine **Prioritäten** als `priority/Major` und seine **Komponenten** als `component/Backend` auf. Die
-   Vorschläge ordnen Vorgangstypen und Prioritäten mit demselben (oder einem gemeinsamen) Namen, `type:Epic` zu
+3. **Zuordnung.** Neben den Labels von Jira listet der Assistent die **Issue-Typen** von Jira als `type:Bug`,
+   die **Prioritäten** als `priority/Major` und die **Komponenten** als `component/Backend` auf. Die
+   Vorschläge ordnen Issue-Typen und Prioritäten mit demselben (oder einem gemeinsamen) Namen, `type:Epic` zu
    dem Epictyp und Komponenten zu den Komponenten des Projekts; ändern Sie, was Sie möchten.
 4. **Start** funktioniert wie bei Forgejo.
 
@@ -897,27 +1116,27 @@ Was importiert wird:
 
 | Jira | BuggyWuggy |
 |---|---|
-| Zusammenfassung, Beschreibung, Gemeldet von, Zugewiesen an, Fälligkeitsdatum, erstellt, aktualisiert, aufgelöst | Die gleichen Felder. Texte werden von Jira's Wiki-Markup in Markdown konvertiert. |
-| Status | Offen oder geschlossen (Statuskategorie *Erledigt*); die Lösung setzt *Behoben/*Erledigt*, *Wird nicht behoben* oder *Doppelte*. Andere Status, wie *In Bearbeitung*, werden als offen dargestellt. |
-| Vorgangstyp, Priorität, Komponenten, Labels | Wie im Assistenten zugeordnet |
-| Fix-Versions | Versionen des Projekts; ein Vorgang erhält seine **erste** Fix-Version. Versionen behalten ihr Veröffentlichungsdatum und ihren Veröffentlichungszustand. |
+| Zusammenfassung, Beschreibung, Gemeldet von, Zugewiesen an, Fälligkeitsdatum, erstellt, aktualisiert, aufgelöst | Die gleichen Felder. Texte werden aus dem Jira-Wiki-Format in Markdown konvertiert. |
+| Status | Offen oder geschlossen (Statuskategorie *Erledigt*); die Lösung setzt *Behoben/*Erledigt*, *Wird nicht behoben* oder *Doppelte Eintragung*. Andere Status, wie *In Bearbeitung*, werden als offen dargestellt. |
+| Issue-Typ, Priorität, Komponenten, Labels | Wie im Assistenten zugeordnet |
+| Fix-Versions | Versionen des Projekts; ein Issue erhält seine **erste** Fix-Version. Versionen behalten ihr Veröffentlichungsdatum und ihren Veröffentlichungszustand. |
 | Anmerkungen | Anmerkungen. **Anmerkungen, die auf eine Rolle oder Gruppe beschränkt sind, und interne Anmerkungen von Jira Service Management, werden nicht importiert**: sie wären für jeden sichtbar, der das Projekt durchsuchen kann. |
 | Änderungsprotokoll (Zusammenfassung, Labels, Typ, Priorität, Komponenten, Zugewiesen an, Fix-Version, Fälligkeitsdatum, Status, Lösung) | Historie mit dem ursprünglichen Autor und Datum |
-| Unteraufgaben, und die Vorgänge in einem Epik | Unteraufgaben, und Vorgänge im Epik (wenn `type:Epic` auf den Epictyp abgebildet wird) |
-| Vorgangslinks | Links des Linktyps mit demselben Namen (*Blockiert*, *Doppelte*, *Kloner*, *Verknüpft*), andere Linktypen als *Verknüpft*. Links zu Vorgängen, die nicht importiert wurden, werden weggelassen. |
-| Web-Links (remote links) | **Externe Links**; Links zu Pull- oder Merge-Anfragen werden entsprechend markiert |
+| Unteraufgaben und die Issues in einem Epik | Unteraufgaben und Issues im Epik (wenn `type:Epic` auf den Epictyp abgebildet wird) |
+| Issue-Links | Links des Linktyps mit demselben Namen (*Blockiert*, *Doppelte Eintragung*, *Kloner*, *Verknüpft*), andere Linktypen als *Verknüpft*. Links zu Issues, die nicht importiert wurden, werden weggelassen. |
+| Web-Links (Remote-Links) | **Externe Links**; Links zu Pull- oder Merge-Anfragen werden entsprechend markiert |
 | Anlagen | Anlagen; `!image.png!` und `[^file.pdf]` in Texten verweisen auf die Kopie. |
-| Vorgänge mit einer Sicherheitsstufe | Vorgänge mit dem Label `restricted`. BuggyWuggy hat keine Vorgangsicherheit: beschränken Sie, wer das Projekt durchsuchen kann, wenn nötig. |
-| `ABC-12` und Links zu `…/browse/ABC-12` | Der Schlüssel des importierten Vorgangs. Schlüssel von Vorgängen, die nicht importiert wurden, verweisen auf Jira, wenn sie vom gleichen Projekt stammen, und bleiben andernfalls unverändert. |
+| Issues mit einer Sicherheitsstufe | **Beschränkte Issues**, mit dem Berichterstatter als Zuschauer; der Zugewiesene sieht eine beschränkte Issue ohnehin, und das tut jeder mit *Beschränkte Issues ansehen* im Projekt. Imports vor BuggyWuggy 3.6 haben diesen Issues stattdessen das Label `restricted` gegeben und sie sichtbar gelassen. |
+| `ABC-12` und Links zu `…/browse/ABC-12` | Der Schlüssel des importierten Issues. Schlüssel von Issues, die nicht importiert wurden, verweisen auf Jira, wenn sie vom gleichen Projekt stammen, und bleiben andernfalls so, wie sie sind. |
 | `[~user]` Erwähnungen | `@Display Name` |
 
 Nicht importiert: Sprints, Story-Punkte und andere benutzerdefinierte Felder, Arbeitsprotokolle und Zeiterfassung,
 Stimmen, Beobachter und betroffene Versionen.
 
-**Grenzwerte.** Jira Cloud begrenzt Anfragen pro Minute und bittet Clients, zu warten, wenn sie zu viele stellen;
+**Grenzwerte.** Jira Cloud begrenzt Anfragen pro Minute und bittet Clients, zu warten, wenn sie zu viele machen;
 der Import wartet dann so lange, wie Jira es verlangt. Jira Server und Data Center begrenzen
-Anfragen nur, wenn ein Administrator dies aktiviert hat. Ein Import erstellt etwa drei Anfragen pro Vorgang
-(das Änderungsprotokoll des Vorgangs, Kommentare und Web-Links), plus eine pro Anlage.
+Anfragen nur, wenn ein Administrator das aktiviert hat. Ein Import erzeugt ungefähr drei Anfragen pro Issue
+(das Änderungsprotokoll des Issues, Kommentare und Web-Links), plus eine pro Anlage.
 
 #### Redmine {#redmine}
 
@@ -929,12 +1148,12 @@ Die Redmine-Importfunktion liest ein Redmine-Projekt (ohne Unterprojekte) über 
    - Oder Ihr Benutzername und Ihr Passwort.
    - Öffentliche Projekte können ohne Anmeldung gelesen werden.
    Um sich anzumelden, muss ein Administrator von Redmine **REST-Webdienst aktivieren** (*Verwaltung → Einstellungen → API*).
-   Das Konto muss nur in der Lage sein, die Vorgänge des Projekts anzuzeigen; der Importer ändert nie etwas in
+   Das Konto muss nur die Vorgänge des Projekts einsehen; der Importer verändert nichts in
    Redmine. Mit einem Administratorschlüssel sieht der Import auch Anmeldungen und E-Mail-Adressen, was
-   hilft, Personen mit bestehenden Konten zu verknüpfen; ohne ihn werden Personen nur durch ihren Namen bekannt.
-2. **Projekt.** Suchen Sie nach einem Teil des Namens oder geben Sie den Projektkennungstext ein (`web`). Für ein neues
+   hilft, Personen mit bestehenden Konten zu verknüpfen; ohne ihn sind Personen nur durch ihren Namen bekannt.
+2. **Projekt.** Suchen Sie nach einem Teil des Namens oder geben Sie den Projektkennungstext (`web`) ein. Für ein neues
    BuggyWuggy-Projekt wird ein Name vorgeschlagen, und ein Schlüssel wird daraus erstellt.
-3. **Zuordnung.** Redmine hat keine Labels: der Assistent listet seine **Trackers** als `type:Bug`, seine
+3. **Zuordnung.** Redmine hat keine Labels: der Assistent listet seine **Tracker** als `type:Bug`, seine
    **Prioritäten** als `priority/High` und seine **Kategorien** als `component/Backend` auf, mit
    Vorschlägen wie bei Jira.
 4. **Start** funktioniert wie bei Forgejo.
@@ -943,48 +1162,48 @@ Was importiert wird:
 
 | Redmine | BuggyWuggy |
 |---|---|
-| Betreff, Beschreibung, Autor, Zugewiesen an, Fälligkeitsdatum, erstellt, aktualisiert, geschlossen | Die gleichen Felder. Textile wird in Markdown konvertiert (siehe unten). |
-| Status | Offen oder geschlossen (Status, die *Issue closed* markieren); *Abgelehnt* und ähnliche setzen *Won't Fix*, ein Vorgang, der einen anderen dupliziert, wird als *Duplicate* markiert. |
+| Betreff, Beschreibung, Autor, Zugewiesener, Fälligkeitsdatum, Erstellt, Aktualisiert, Geschlossen | Die gleichen Felder. Textile wird in Markdown konvertiert (siehe unten). |
+| Status | Offen oder geschlossen (Status, die *Vorgang geschlossen* markieren); *Abgelehnt* und ähnliche setzen *Wird nicht behoben*, ein Vorgang, der einen anderen dupliziert, wird als *Duplikat* markiert. |
 | Tracker, Priorität, Kategorie | Wie im Assistenten zugeordnet |
 | Zielversion | Die Version; Versionen behalten ihr Fälligkeitsdatum und *geschlossene* Versionen werden als veröffentlicht markiert. Versionen, die von anderen Projekten geteilt werden, werden mit einbezogen. |
-| Notizen | Kommentare. **Private Notizen werden nicht importiert**: sie würden für jeden sichtbar werden, der das Projekt durchsuchen kann. |
-| Journal (Betreff, Tracker, Priorität, Kategorie, Zugewiesen an, Zielversion, Fälligkeitsdatum, Status) | Historie mit dem ursprünglichen Autor und Datum |
-| Unteraufgaben | Unteraufgaben, eine Ebene tief (tiefer als *Relates* Links) |
-| Beziehungen | *Blocks* und *precedes* werden zu Abhängigkeiten; *is duplicate of* wird zu einem *Duplicate*-Link, *copied to* zu einem *Cloners*-Link, *related to* zu einem *Relates*-Link. Beziehungen zu Vorgängen, die nicht importiert wurden, werden ignoriert; Vorgänge anderer Projekte werden gefunden, wenn das Projekt zuvor importiert wurde. |
+| Notizen | Kommentare. **Private Notizen werden nicht importiert**: sie würden für jeden sichtbar sein, der das Projekt durchsuchen kann. |
+| Journal (Betreff, Tracker, Priorität, Kategorie, Zugewiesener, Zielversion, Fälligkeitsdatum, Status) | Historie mit dem ursprünglichen Autor und Datum |
+| Unteraufgaben | Unteraufgaben, eine Ebene tief (tiefer liegende Ebenen als *Relates*-Links) |
+| Beziehungen | *Blocks* und *precedes* werden zu Abhängigkeiten; *is duplicate of* wird zu einem *Duplicate*-Link, *copied to* zu einem *Cloners*-Link, *related to* zu einem *Relates*-Link. Beziehungen zu Vorgängen, die nicht importiert wurden, werden ignoriert; Vorgänge anderer Projekte werden gefunden, wenn das Projekt bereits importiert wurde. |
 | Dateien | Anlagen; `!image.png!`, `attachment:file.pdf` und Markdown-Links zu einem Dateinamen verweisen auf die Kopie. |
-| Private Vorgänge | Vorgänge mit dem Label `restricted`. BuggyWuggy hat keine privaten Vorgänge: beschränken Sie gegebenenfalls, wer das Projekt durchsuchen kann. |
+| Private Vorgänge | **Beschränkte Vorgänge**, mit dem Meldenden als Zuschauer; der Zugewiesene sieht eine beschränkte Vorgang sowieso, und das tut jeder mit *Beschränkte Vorgänge einsehen* im Projekt. Importe vor BuggyWuggy 3.6 haben diesen Vorgängen stattdessen das Label `restricted` gegeben und sie sichtbar gelassen. |
 | `#12` und Links zu `…/issues/12` | Der Schlüssel des importierten Vorgangs; Nummern von Vorgängen, die nicht importiert wurden, verweisen auf Redmine. |
 | `[[Wiki page]]` | Ein Link zur Seite im Wiki von Redmine |
 
 **Textformatierung.** Redmine formatiert Texte mit Textile oder Markdown, wie es der Administrator gewählt hat,
-und die API gibt nicht an, welches Format verwendet wird. Der Import erkennt es aus den Beschreibungen des Projekts
-(`h2.`, `"text":url` und `<pre>` bedeuten Textile; `[text](url)` und Code-Felder bedeuten Markdown).
+und die API sagt nicht, welches Format verwendet wird. Der Import erkennt es aus den Beschreibungen des Projekts
+(`h2.`, `"text":url` und `<pre>` bedeuten Textile; `[text](url)` und Code-Blöcke bedeuten Markdown).
 Textile wird in Markdown konvertiert; Markdown bleibt unverändert.
 
-Nicht importiert: benutzerdefinierte Felder, Startdatum, % Fertigstellung, geschätzte und geleistete Zeit, Beobachter, die
+Nicht importiert: benutzerdefinierte Felder, Startdatum, % Fertig, geschätzte und geleistete Zeit, Beobachter, die
 Historie der Beschreibung und das Wiki, Foren, Nachrichten, Dokumente und Repository des Projekts.
 
-**Grenzwerte.** Redmine hat keine eigenen. Ein Import erzeugt eine Anfrage pro Vorgang (mit seinem
+**Grenzen der Rate.** Redmine hat keine eigenen. Ein Import erzeugt eine Anfrage pro Vorgang (mit seinem
 Journal), eine pro Person und eine pro Anlage, plus eine Seite mit 100 Vorgängen auf einmal.
 
 #### Trac {#trac}
 
 Die Trac-Importfunktion liest die Tickets eines Trac-Umgebungs durch die XML-RPC-Schnittstelle von
-**TracXMLRPC plugin** (`/rpc`, und `/login/rpc` beim Anmelden), mit demselben vierstufigen Assistenten.
-Trac selbst hat keine andere Schnittstelle, die die ursprünglichen Texte und die vollständige Änderungshistorie bereitstellt.
+**TracXMLRPC plugin** (`/rpc`, und `/login/rpc` beim Anmelden), mit demselben vier-Schritt-Assistenten.
+Trac selbst hat keine andere Schnittstelle, die die Originaltexte und die vollständige Änderungshistorie bereitstellt.
 
 1. **Verbindung.** Die Adresse der Umgebung (z. B. `https://trac.example.org/project`); ein
    Link zu einem Ticket funktioniert ebenfalls. Geben Sie Ihren Trac **Benutzernamen und Passwort** ein, oder lassen Sie beide leer,
-   um anonym zu lesen. Der Benutzer (oder *anonymous*) benötigt die Berechtigungen **XML_RPC** und
-   **TICKET_VIEW** (*Admin → Berechtigungen*). Das Anmelden verwendet Basic-Authentifizierung auf `/login`; ein
-   Trac, das nur Digest-Authentifizierung oder ein Login-Formular anbietet, kann derzeit nicht so gelesen werden.
+   um als anonym zu lesen. Der Benutzer (oder *anonym*) benötigt die Berechtigungen **XML_RPC** und
+   **TICKET_VIEW** (*Admin → Berechtigungen*). Das Anmelden verwendet Basic-Authentifizierung auf `/login`; eine
+   Trac-Instanz, die nur Digest-Authentifizierung oder ein Login-Formular anbietet, kann derzeit nicht so gelesen werden.
 2. **Projekt.** Eine Umgebung ist ein Projekt: sie wird mit dem letzten Teil ihrer Adresse
    als Name aufgelistet.
-3. **Zuordnung.** Der Assistent listet Tracs **Ticket-Typen** als `type:defect`, **Prioritäten** als
+3. **Zuordnung.** Der Assistent listet Tracs **Tickettypen** als `type:defect`, **Prioritäten** als
    `priority/major`, **Komponenten** als `component/core` und **Schweregrade** als
-   `severity/blocker`; **Schlüsselwörter** sind Labels. `defect` wird als *Bug*, `enhancement`
-   als *Feature* vorgeschlagen.
-4. **Beginn** funktioniert wie bei Forgejo.
+   `severity/blocker`; **Schlüsselwörter** sind Etiketten. `defect` wird als *Bug* vorgeschlagen, `enhancement`
+   als *Feature*.
+4. **Start** funktioniert wie bei Forgejo.
 
 Was importiert wird:
 
@@ -992,7 +1211,7 @@ Was importiert wird:
 |---|---|
 | Zusammenfassung, Beschreibung, Gemeldet von, Eigentümer, erstellt, geändert | Die gleichen Felder. Texte werden von WikiFormatting in Markdown konvertiert. |
 | Status | Offen, oder geschlossen (Status *geschlossen*); die Lösung setzt *Fixed*, *Won't Fix* (*wontfix*, *invalid*, *worksforme*) oder *Duplicate*. |
-| Typ, Priorität, Komponente, Schweregrad, Schlüsselwörter | Wie in dem Assistenten abgebildet |
+| Typ, Priorität, Komponente, Schweregrad, Schlüsselwörter | Wie in dem Assistenten zugeordnet |
 | Meilenstein | Die Version; Meilensteine behalten ihr Fälligkeitsdatum und abgeschlossene Meilensteine werden als veröffentlicht markiert. |
 | Anmerkungen | Anmerkungen |
 | Änderungsprotokoll (Zusammenfassung, Typ, Priorität, Komponente, Schweregrad, Schlüsselwörter, Eigentümer, Meilenstein, Status) | Historie mit dem ursprünglichen Autor und Datum |
@@ -1001,21 +1220,21 @@ Was importiert wird:
 | `wiki:Page`, `milestone:1.0`, `source:…`, `changeset:…` | Links zur Seite in Trac |
 | *blocked by* (MasterTickets plugin) | Abhängigkeiten |
 | *parents* (Subtickets plugin) | Unteraufgaben, eine Ebene tief |
-| *sensitive* (SensitiveTickets plugin) | Vorgänge mit dem Label `restricted` |
+| *sensitive* (SensitiveTickets plugin) | **Beschränkte Vorgänge**, mit dem Meldenden als Zuschauer; der Zugewiesene sieht eine beschränkte Vorgang dennoch, und das tut jeder mit *Beschränkte Vorgänge ansehen* im Projekt. Importe vor BuggyWuggy 3.6 haben diesen Vorgängen stattdessen das Label `restricted` gegeben und sie sichtbar gelassen. |
 
 Menschen werden in Trac nur durch Benutzernamen bekannt (oder durch Namen und E-Mail-Adresse, für Tickets von Personen,
-die nicht angemeldet waren); der Import kann ihre Namen oder E-Mail-Adressen nicht lesen. Ordnen Sie sie bei Bedarf
-im Assistenten bestehenden Konten zu.
+die nicht angemeldet waren); der Import kann ihre Namen oder E-Mail-Adressen nicht lesen. Übereinstimmungen finden Sie
+im Assistenten, wo nötig, mit bestehenden Konten.
 
 Nicht importiert: CC, Version, andere benutzerdefinierte Felder, Zeiterfassung, Bearbeitungen von Anmerkungen, die
-Historie der Beschreibung, und der Wiki- und Repository-Viewer.
+Historie der Beschreibung und der Wiki- und Repository-Viewer.
 
-**Grenzwerte.** Trac hat keine. Ein Import erzeugt drei Anfragen pro Ticket (das Ticket, seine
+**Grenzen der Rate.** Trac hat keine. Ein Import macht drei Anfragen pro Ticket (das Ticket, seine
 Anlagen und sein Änderungsprotokoll), plus eine pro Anlage.
 
 #### Bugzilla {#bugzilla}
 
-Die Bugzilla-Importfunktion liest die Fehlermeldungen eines Bugzilla-**Produkts** über die REST-API von Bugzilla
+Die Bugzilla-Importfunktion liest die Fehler von einem Bugzilla-**Produkt** über die REST-API von Bugzilla
 (Bugzilla 5.0 und neuer), mit demselben vierstufigen Assistenten.
 
 1. **Verbindung.** Die Adresse Ihrer Bugzilla, einschließlich des Pfades (z. B.
@@ -1023,8 +1242,8 @@ Die Bugzilla-Importfunktion liest die Fehlermeldungen eines Bugzilla-**Produkts*
    - Ihr **API-Schlüssel** (*Einstellungen → API-Schlüssel*), wobei das Feld für die Anmeldung leer gelassen wird.
    - Oder Ihre Anmeldung und Ihr Passwort.
    - Öffentliche Produkte können ohne Anmeldung gelesen werden.
-   Bugzilla nimmt diese Daten in den eigenen Header auf (`X-BUGZILLA-API-KEY`, oder `X-BUGZILLA-LOGIN` und
-   `X-BUGZILLA-PASSWORD`), die BuggyWuggy nur an Bugzilla selbst sendet. Das Konto muss nur die Fehlermeldungen des Produkts sehen; der Importer ändert nie etwas in Bugzilla.
+   Bugzilla nimmt diese in den eigenen Header auf (`X-BUGZILLA-API-KEY`, oder `X-BUGZILLA-LOGIN` und
+   `X-BUGZILLA-PASSWORD`), wodurch BuggyWuggy nur an die Bugzilla selbst gesendet wird. Das Konto muss nur die Fehler des Produkts sehen; der Importer ändert nie etwas in Bugzilla.
 2. **Projekt.** Suchen Sie nach einem Teil des Produkt-Namens. Für ein neues BuggyWuggy-Projekt wird ein Name vorgeschlagen, und ein Schlüssel wird daraus erstellt.
 3. **Zuordnung.** Der Assistent listet den Fehler-**Typ** als `type:defect` (vor Bugzilla 5.2, das keine Typen hat: `type:enhancement` für Fehler mit Schweregrad *enhancement*), die **Priorität** als
    `priority/P1`, die **Schweregrad** als `severity/critical` und die **Komponente** als
@@ -1038,50 +1257,132 @@ Was importiert wird:
 |---|---|
 | Zusammenfassung, Gemeldet von, Zugewiesen an, Fälligkeitsdatum, geöffnet, geändert | Die gleichen Felder |
 | Kommentar 0 | Die Beschreibung |
-| Status, Lösung | Geöffnet oder geschlossen (die Status, die Bugzilla als geöffnet oder nicht markiert); *WONTFIX*, *INVALID*, *WORKSFORME* und ähnliche setzen *Won't Fix*, ein Duplikat *Duplicate*. Der Zeitpunkt, zu dem es geschlossen wurde, stammt aus der Aktivität. |
+| Status, Lösung | Offen oder geschlossen (die Status, die Bugzilla als offen oder nicht markiert); *WONTFIX*, *INVALID*, *WORKSFORME* und ähnliche setzen *Won't Fix*, eine Duplikat *Duplicate*. Der Zeitpunkt, zu dem es geschlossen wurde, stammt aus der Aktivität. |
 | Typ, Priorität, Schweregrad, Komponente, Schlüsselwörter | Wie im Assistenten zugeordnet |
 | Ziel Meilenstein | Die Version; inaktive Meilensteine sind veröffentlicht |
-| Andere Kommentare | Kommentare. **Private Kommentare werden nicht importiert**: sie wären für alle sichtbar, die das Projekt durchsuchen können. |
+| Andere Kommentare | Kommentare. **Private Kommentare werden nicht importiert**: sie würden für jeden sichtbar sein, der das Projekt durchsuchen kann. |
 | Aktivität (Zusammenfassung, Typ, Priorität, Schweregrad, Komponente, Schlüsselwörter, Zugewiesen an, Ziel Meilenstein, Fälligkeitsdatum, Status) | Historie mit dem ursprünglichen Autor und Datum |
-| Abhängig von / blockiert | Abhängigkeiten. Fehlermeldungen anderer Produkte werden gefunden, wenn das Produkt bereits importiert wurde. |
+| Abhängig von / blockiert | Abhängigkeiten. Fehler anderer Produkte werden gefunden, wenn das Produkt zuvor importiert wurde. |
 | Duplikat von | Ein *Duplicate*-Link |
-| Siehe auch (Fehlermeldungen der gleichen Bugzilla) | Ein *Relates*-Link |
+| Siehe auch (Fehler der gleichen Bugzilla) | Ein *Relates*-Link |
 | Anlagen | Anlagen, außer veraltete und private; "Anlage 12" in einem Text verweist auf die Kopie |
-| Fehlermeldungen in Gruppen | Vorgänge mit dem Label `restricted`. BuggyWuggy hat keine privaten Vorgänge: beschränken Sie, wer das Projekt durchsuchen kann, wenn nötig. |
+| Fehler in Gruppen | **Beschränkte Vorgänge**, mit dem Melder als Zuschauer; der Zugewiesene sieht einen beschränkten Vorgang dennoch, und das tut jeder mit *Beschränkte Vorgänge ansehen* im Projekt. Importe vor BuggyWuggy 3.6 haben diesen Vorgängen stattdessen das Etikett `restricted` gegeben und sie sichtbar gelassen. |
 | `bug 12` und Links zu `…/show_bug.cgi?id=12` | Der Schlüssel des importierten Vorgangs |
 
 **Text.** Bugzilla-Kommentare sind einfacher Text (Bugzilla 5.2 kann auch Markdown verwenden, das beibehalten wird).
-Der Import entflieht dem, was Markdown als Formatierung interpretieren würde, also bleiben `*`, `_`, `#` und `<b>` so, wie sie eingegeben wurden; zitierte Zeilen (`> …`) bleiben als Zitate, und eingerückte Zeilen (Stacktraces) werden als Code angezeigt.
+Der Import entflieht dem, was Markdown als Formatierung interpretieren würde, sodass `*`, `_`, `#` und `<b>` so bleiben, wie sie eingegeben wurden; zitierte Zeilen (`> …`) bleiben als Zitieren, und eingerückte Zeilen (Stacktraces) werden als
+Code angezeigt.
 
-**Personen.** Bugzilla kennt Personen über die Anmeldung, meistens ihre E-Mail-Adresse. Der Teil vor dem @
-wird zur Anmeldung eines Platzhalterkontos, die Adresse zur E-Mail-Adresse, also passt der Assistent Personen an vorhandene Konten über die E-Mail-Adresse an.
+**Personen.** Bugzilla kennt Personen über die Anmeldung, meist ihre E-Mail-Adresse. Der Teil vor dem @
+wird zur Anmeldung eines Platzhalters, die Adresse zur E-Mail-Adresse, sodass der Assistent Personen
+anhand der E-Mail-Adresse auf bestehende Konten abgleicht.
 
 Nicht importiert: CC, URL, Whiteboard, Version, Plattform, Betriebssystem, Flags, Stimmen, Zeiterfassung, benutzerdefinierte Felder und Kommentar-Labels.
 
-**Grenzwerte.** Bugzilla hat keine eigenen. Ein Import erstellt drei Anfragen pro Fehler (seine Kommentare, Aktivität und Anlagen), eine pro Person und eine pro Anlage, plus eine Seite mit 100 Fehlern auf einmal.
+**Grenzen der Rate.** Bugzilla hat keine eigenen. Ein Import macht drei Anfragen pro Fehler (seine Kommentare, Aktivität und Anlagen), eine pro Person und eine pro Anlage, plus eine Seite mit 100 Fehlern auf einmal.
+
+#### MantisBT {#mantisbt}
+
+Die MantisBT-Importfunktion liest die **Vorgänge** eines MantisBT-Projekts über die REST-API von MantisBT
+(MantisBT 2.0 und neuer; MantisBT 1.x hat nur SOAP und kann nicht gelesen werden), mit demselben
+vier-Schritte-Assistenten.
+
+1. **Verbindung.** Die Adresse Ihres MantisBT, einschließlich des Pfades (z. B.
+   `https://mantis.example.org`); ein Link zu einem Vorgang (`…/view.php?id=12`) funktioniert ebenfalls. Die API befindet sich unter
+   `/api/rest` oder, wenn der Webserver diesen Pfad nicht umschreibt, unter `/api/rest/index.php`.
+   - Ein **API-Token** (*Mein Konto → API-Token*). Das Konto muss nur die Vorgänge des Projekts
+     sehen; der Importer ändert nie etwas in MantisBT.
+   - Ohne Token werden nur die Daten gelesen, die anonyme Benutzer sehen können, wenn Ihr MantisBT
+     den anonymen Zugriff erlaubt.
+   Das Token wird als `Authorization`-Header an MantisBT selbst gesendet.
+2. **Projekt.** Suchen Sie nach einem Teil des Projektnamens. Unterprojekte werden separat aufgelistet
+   (*Unterprojekt von Web Shop*) und werden einzeln importiert: die Vorgänge eines Unterprojekts sind
+   nicht Teil des Imports seines Elternteils. Für ein neues BuggyWuggy-Projekt wird ein Name
+   vorgeschlagen, und ein Schlüssel wird aus diesem erstellt.
+3. **Zuordnung.** MantisBT hat keine Vorgangstypen: die Schweregradkategorie *Feature* wird als
+   `type:feature` (vorgeschlagen als *Feature*) gelistet, jeder andere Schweregrad als `type:bug`
+   (vorgeschlagen als *Bug*) plus `severity/major` und ähnliche. Die **Priorität** wird als `priority/high`
+   (*immediate* und *urgent* werden als *Highest*, *high*, *normal* und *low* als *High*, *Medium*
+   und *Low*) gelistet, die **Kategorie** als `component/Backend`; **Tags** sind Etiketten.
+4. **Start** funktioniert wie bei Forgejo.
+
+Was importiert wird:
+
+| MantisBT | BuggyWuggy |
+|---|---|
+| Zusammenfassung, Gemeldet von, zugewiesen an, Fälligkeitsdatum, eingereicht, aktualisiert | Die gleichen Felder |
+| Beschreibung, Schritte zur Wiederholung, zusätzliche Informationen | Die Beschreibung, die letzten beiden unter eigenen Überschriften |
+| Benutzerdefinierte Felder, Plattform, Betriebssystem, Betriebssystemversion, Produktversion, Produktbuild, Wiederholbarkeit | Eine Tabelle am Ende der Beschreibung (nur die gefüllten Felder) |
+| Status, Lösung | Geschlossen von *aufgelöst*; *doppelte* setzt *Duplicate*, *wird nicht behoben*, *nicht reproduzierbar*, *nicht behandelbar*, *keine Änderung erforderlich* und *aufgeschoben* setzt *Won't Fix*. Die Zeit, zu der es geschlossen wurde, stammt aus der Historie. |
+| Schweregrad, Priorität, Kategorie, Tags | Wie im Assistenten zugeordnet |
+| In Version behoben, andernfalls Zielversion | Die Version; veröffentlichte und veraltete Versionen werden als veröffentlichte Versionen importiert |
+| Anmerkungen | Kommentare, mit der Zeit der Anmerkung (Zeitverfolgung) als Zeitaufwand. **Private Anmerkungen werden nicht importiert**: sie würden für jeden sichtbar sein, der den Vorgang sehen kann. |
+| Private Vorgänge | **Beschränkte Vorgänge**, mit dem Melder als Zuschauer; der Zugewiesene sieht den beschränkten Vorgang dennoch, und das tut jeder, der *Beschränkte Vorgänge ansehen* in dem Projekt hat |
+| Historie (Zusammenfassung, Priorität, Schweregrad, Kategorie, zugewiesen an, Version, Fälligkeitsdatum, Status) | Historie mit dem ursprünglichen Autor und Datum |
+| Elternteil von / Kind von | Eine Abhängigkeit: das Elternteil wird vom Kind blockiert |
+| Duplikat von / hat Duplikat | Ein *Duplicate*-Link |
+| Verknüpft mit | Ein *Relates*-Link |
+| Dateien des Vorgangs und seiner Anmerkungen | Anlagen des Vorgangs |
+| `#12` und Links zu `…/view.php?id=12` | Der Schlüssel des importierten Vorgangs. Vorgänge anderer Projekte werden gefunden, wenn das Projekt bereits importiert wurde. |
+
+**Text.** MantisBT-Texte sind einfacher Text. Der Import entflieht dem, was Markdown als
+Formatierung interpretieren würde, also bleiben `*`, `_`, `#` und `<b>` so wie sie eingegeben wurden;
+zitierte Zeilen (`> …`) bleiben als Zitate, und eingerückte Zeilen (Stacktraces) werden als Code angezeigt.
+Ein Verweis auf eine Anmerkung (`~45`) bleibt Text.
+
+**Personen.** MantisBT kennt Personen über ihren Benutzernamen. Ein Platzhalter erhält diesen Benutzernamen
+und den richtigen Namen; MantisBT zeigt E-Mail-Adressen nur an, wenn sie gesehen werden dürfen
+(üblicherweise Administratoren), also kann der Assistent mit dem Token eines Administrators mehr
+Personen über ihre E-Mail-Adresse mit bestehenden Konten abgleichen.
+
+Nicht importiert: Beobachter, Sponsoring, der Ankerflag, ETA und Projektion, und die Historie von
+Tags und benutzerdefinierten Feldern.
+
+**Grenzwerte.** MantisBT hat keine eigenen. Ein Import liest die Vorgänge 50 auf einmal, dann
+jeden Vorgang noch einmal für seine Anmerkungen, Historie und Beziehungen, und jede Anlage.
+
+#### Ein ganzer Server {#a-whole-server}
+
+Um alle Projekte eines Servers zu verschieben, verwenden Sie eine **Servermigration** anstelle des Wizards pro Projekt:
+Eine Seite, die alle Projekte des Servers auflistet, sie nacheinander importiert und zu jedem Zeitpunkt (auch nach einer Neuladung und für andere Administratoren) anzeigt, welche Projekte fertig, fehlgeschlagen, wartend oder noch nicht gestartet sind. Ein Fehlschlag betrifft nur das Projekt; versuchen Sie es erneut, sobald der Grund behoben ist.
+
+1. **Verwaltung → Einfuhr → Servermigrationen → Neue Servermigration.** Wählen Sie den Typ des Servers (jeder Tracker oben), geben Sie seine Adresse und seinen Token (wie im Wizard) ein und klicken Sie auf **Prüfung der Verbindung**, dann auf **Erstellen**. *Projekte beim Import erstellen* ist standardmäßig aktiviert.
+2. **Die Seite der Migration** listet alle Projekte des Servers auf, einschließlich Unterprojekte, mit pro Projekt:
+   - das **Ziel**: ein neues Projekt mit einem vorgeschlagenen Schlüssel und Namen, die frei sind (bearbeiten Sie sie in der Zeile), oder ein bestehendes Projekt;
+   - die **Zugriffsrechte** eines neuen Projekts: *Jeder* (die Standardrollen, wie bei jedem neuen Projekt) oder
+     *Nur eigene Personen* für ein Projekt, das im Quellserver privat war. Dann erhält das Projekt nicht die Gruppe *Nutzer* in der Rolle Nutzer; stattdessen erhalten nach jedem Import die Personen, die darin auftauchen (Melder, Zugewiesener, Kommentator) und sich anmelden können, die Rolle Nutzer. Fügen Sie andere Personen anschließend unter den Projektrollen hinzu;
+   - der **Status**: nicht gestartet, wartend (mit seinem Platz in der Warteschlange), laufend, fertig, fertig mit Warnungen, fehlgeschlagen oder übersprungen, mit den Zählern und dem Protokoll des letzten Imports.
+3. **Importieren** Sie ein Projekt, oder markieren Sie mehrere und klicken Sie auf **Ausgewählte importieren**. Imports laufen **nacheinander** in der Reihenfolge, in der Sie sie gestartet haben, auch wenn Sie die Seite verlassen; nach einem Neustart von BuggyWuggy geht die Warteschlange weiter, und ein Import, der lief, endet als fehlgeschlagen: **Erneut** führt ihn einmal erneut durch und fügt nur das fehlende hinzu. **Überspringen** markiert Projekte, die Sie nicht wollen.
+4. **Die Zuordnung** (Registerkarte *Zuordnung*) wird von allen Projekten der Migration gemeinsam genutzt und wird während des Imports gefüllt: die Labels, die ein Import trifft, erhalten die Vorschläge des Wizards (`type:bug` → Vorgangstyp Fehler, `priority/high` → Priorität Hoch, `component/…` → Komponente), und die Personen des Quellservers werden einmal (per E-Mail-Adresse, andernfalls als Platzhalter) abgeglichen und dann für jedes folgende Projekt verwendet, sodass niemand einen zweiten Platzhalter erhält. Änderungen gelten für die nächsten Imports; das, was importiert wurde, bleibt so, wie es war.
+5. **Verweise aktualisieren.** Ein Verweis auf einen Vorgang eines Projekts, das noch nicht importiert wurde, wird zu einem Link auf die Quelle, und ein Link oder eine Abhängigkeit von ihm wartet. **Verweise aktualisieren** verwandelt diese Links in Links zu den importierten Vorgängen und macht die wartenden Links und Abhängigkeiten, ohne die Quelle erneut zu lesen. Verwenden Sie dies, wenn das letzte Projekt fertig ist (die Seite zeigt an, wie viele Links warten), oder dazwischen.
+6. **Migration abschließen**, wenn Sie fertig sind: die Seite bleibt als Aufzeichnung, schreibgeschützt.
+
+**Der Token einer Migration** wird gespeichert, verschlüsselt mit dem [Importschlüssel](#keys-for-secrets), damit Imports laufen können, während Sie nicht da sind. Er wird nach 24 Stunden ohne Nutzung und wenn die Migration abgeschlossen oder gelöscht wurde entfernt; die Seite fragt ihn dann erneut. Das Löschen einer Migration löscht nie die Projekte, die sie importiert hat.
 
 #### Fortschritt, Statuszeile und Log {#progress-status-line-and-log}
 
 Während eine Einfuhr läuft, **zeigt jede Verwaltungsseite eine Statuszeile**, die den Fortschritt und
-was sie tut, z. B. *Vorgang 12 von 140: #456*, oder *Warte auf die Geschwindigkeitsbegrenzung von api.github.com
+was sie tut, an, z. B. *Vorgang 12 von 140: #456*, oder *Warte auf die Ratebegrenzung von api.github.com
 bis 14:05*. Die eigene Seite der Einfuhr hat die Zähler, einen **Einfuhr abbrechen**-Button und das Log.
 
-Das Log kann als Textdatei mit **Download Log** auf der Seite der Einfuhr
-(`GET /api/v1/admin/import/jobs/{id}/log.txt`) heruntergeladen werden. Jeder Logeintrag wird auch in
-den Anwendungslog geschrieben, unter dem Logger `org.buggywuggy.import`, also mit systemd:
+Das Log kann als Textdatei heruntergeladen werden mit **Download Log** auf der Seite der Einfuhr
+(`GET /api/v1/admin/import/jobs/{id}/log.txt`). Jeder Logeintrag wird auch in das
+Anwendungslog geschrieben, unter dem Logger `org.buggywuggy.import`, also mit systemd:
 
 ```bash
 journalctl -u buggywuggy | grep "Import job"
 ```
 
 Niemand erhält E-Mails über importierte Vorgänge. Die Daten sind die ursprünglichen; der Verlaufseintrag
-*Von importiert* hat das Datum und den Autor der Einfuhr.
+*Importiert von* hat das Datum und den Autor der Einfuhr.
 
 **Erneut ausführen.** **Erneut ausführen** auf der Seite einer Einfuhr wiederholt sie mit den gleichen Einstellungen. Vorgänge,
 die bereits importiert wurden, werden nicht erneut importiert (auch nicht, wenn sie sich in der Quelle geändert haben); nur
-ihre neuen Anmerkungen werden hinzugefügt, und neue Vorgänge werden importiert. Wenn einige Vorgänge fehlgeschlagen sind, endet die Einfuhr mit *Fehlgeschlagen* und einer Warnung pro Vorgang; sie erneut auszuführen importiert nur diese. Vorgänge eines gelöschten Projekts zählen als nicht importiert.
+ihre neuen Anmerkungen werden hinzugefügt, und neue Vorgänge werden importiert. Wenn einige Vorgänge fehlgeschlagen sind, endet die Einfuhr als *Fehlgeschlagen* mit einer Warnung pro Vorgang; erneut ausführen importiert nur diese. Vorgänge eines gelöschten Projekts zählen als nicht importiert.
 
-**Der Zugriffstoken wird nie gespeichert**: nicht in der Datenbank und nicht im Log. BuggyWuggy behält ihn 24 Stunden lang im Speicher, damit **Erneut ausführen** funktioniert, ohne ihn erneut einzugeben; nach einem Neustart wird er erneut gefordert.
+**Der Zugangscode eines Assistenten wird nie gespeichert**: nicht in der Datenbank und nicht im Log.
+BuggyWuggy behält ihn 24 Stunden lang im Arbeitsspeicher, sodass **Erneut ausführen** ohne Eingabe des Codes funktioniert; nach einem Neustart wird er erneut gefordert. Eine [Servermigration](#a-whole-server) behält seinen Code verschlüsselt,
+für maximal 24 Stunden ohne Nutzung.
 
 ### Beispielprojekte {#example-projects}
 
@@ -1100,32 +1401,46 @@ oder `PROC` verwendet.
 
 ### Spende {#donation}
 
-BuggyWuggy ist freie Software, aber die Entwicklung und der Support benötigen Zeit. Organisationen können
-es mit einer optionalen jährlichen Unterstützung fördern: eine Spende, die jährlich abgerechnet wird und mit einem
-*Spendencode* verknüpft ist, der für dieses Jahr gültig ist. Unterhalb des Anmeldeformulars zeigt **Support BuggyWuggys weiteren Entwicklung** an, ob diese Installation das Projekt unterstützt:
+BuggyWuggy ist open source software, aber die Entwicklung und der Support benötigen Zeit. Organisationen können ihn mit einer optionalen jährlichen Spende über
+[Open Collective](https://opencollective.com/buggywuggy) unterstützen, was ein öffentliches Buchhaltungssystem für Einnahmen und Ausgaben und die Rechnungssendung beinhaltet. Eine Spende kommt mit einem *Spendencode* für ein Jahr. Unterhalb des Anmeldeformulars zeigt **Support BuggyWuggys Weiterentwicklung** an, ob diese Installation das Projekt unterstützt:
 
 - *Noch nicht unterstützend — Werden Sie Unterstützer von BuggyWuggy!* wenn noch nie ein Spendcode eingegeben wurde;
-- *Aktiver Unterstützer — Vielen Dank, dass Sie BuggyWuggy unterstützen!* während der Spendcode gültig ist;
-- *Unterstützung abgelaufen — Erneuern Sie Ihre jährliche Unterstützung, um BuggyWuggys Entwicklung weiter zu fördern.* wenn alle Spencodes abgelaufen sind.
+- *Aktiver Unterstützer — Vielen Dank, dass Sie BuggyWuggy unterstützen!* während ein Spendcode gültig ist, mit dem Unternehmen, wenn eines mit der Spende gegeben wurde (nur auf der Anmeldeseite dieser Installation, nie in einer öffentlichen Liste);
+- *Support abgelaufen — Erneuern Sie Ihre jährliche Spende, um die Weiterentwicklung von BuggyWuggy fortzusetzen.* wenn alle Spenden-Codes abgelaufen sind.
 
-*Hier klicken für weitere Informationen* erklärt, warum Spenden wichtig sind: freie Software geht um Freiheit, nicht um Preis; echte Menschen arbeiten an BuggyWuggy; und Spenden halten das Projekt am Laufen und finanzieren neue Funktionen. Der Link *Angebot anfordern* führt, nachdem man sich als Administrator angemeldet hat, zu **Verwaltung → Spende** (die Verwaltungsseiten zeigen denselben Antrag an, solange kein gültiger Spendcode vorhanden ist):
+*Hier klicken für weitere Informationen* erklärt, warum Spenden wichtig sind. Der Link führt, nachdem man sich als Administrator angemeldet hat, zu **Verwaltung → Spende** (die Verwaltungsseiten zeigen dieselbe Anfrage an, solange kein gültiger Spendcode vorhanden ist):
 
-- **Angebot anfordern**: wählen Sie das Land (tippen Sie zum Suchen) und die Anzahl der Nutzer (standardmäßig die Anzahl der aktiven Konten). Der vorgeschlagene Beitrag beträgt 7 € pro Nutzer pro Monat in den Niederlanden, und anderswo proportional zum Preis eines Big Macs dort (der Big Mac Index von The Economist, der mit BuggyWuggy geliefert wird, letzte Umfrage): 7 € × Big Mac im Land / Big Mac in den Niederlanden, in der lokalen Währung. Die Seite zeigt den jährlichen Gesamtbetrag in der lokalen Währung an. Geben Sie den Firmennamen, den Kontaktnamen, die E-Mail-Adresse und die Telefonnummer ein (es beginnt mit der Vorwahl des gewählten Landes) und wählen Sie **E-Mail-Anfrage senden**.
-  BuggyWuggy sendet die Anfrage mit einem eindeutigen *Challenge* an sales@buggywuggy.org über seinen eigenen E-Mail-Server. Wenn die E-Mail noch nicht konfiguriert ist, wartet die Anfrage bis dahin, und die Seite bietet den Text an, um sie selbst zu senden.
-- **Spendencode eingeben**: der Code, den Sie mit der Rechnung erhalten, beantwortet das Challenge Ihrer Anfrage. Sobald er eingegeben wurde, zeigt die Anmeldeseite diese Installation als aktiven Unterstützer, bis der Code abläuft, normalerweise nach einem Jahr. Ein Monat vorher sendet BuggyWuggy sales@buggywuggy.org einmal eine E-Mail, um eine Verlängerung zu besprechen. BuggyWuggy speichert den Code: er beweist in Feedback-E-Mails, dass sie von einer unterstützenden Installation kommen. Ein Code, der vor der Einführung des Feedback-Formulars von BuggyWuggy eingegeben wurde, wurde nicht gespeichert; **geben Sie denselben Code erneut ein**, um **Hilfe → Feedback senden** zu aktivieren.
+1. Wählen Sie das Land (tippen Sie, um zu suchen) und die Anzahl der Nutzer (standardmäßig die Anzahl der aktiven Konten). Die empfohlene Beitragsgröße beträgt 7 € pro Nutzer pro Monat in den Niederlanden, und anderswo proportional zum Preis eines Big Macs dort (The Economist's Big Mac Index, mit BuggyWuggy enthalten, neueste Umfrage). Die Seite zeigt den jährlichen Betrag in der lokalen Währung und in Euro, der Währung der Gemeinschaft (umgerechnet mit den Wechselkursen der Umfrage). Firma, Kontakt, E-Mail und Telefon sind optional: eine Spende kann anonym sein.
+2. **Über Open Collective spenden** weist dieser Spende einen neuen geheimen *Challenge*-Code und einen öffentlichen *Referenz*-Code zu, der daraus abgeleitet wird (z. B. `D-4RTA-P0ZC-7K2D-QX9M`), und öffnet die Spenseite
+(`BUGGYWUGGY_DONATION_SITE`, `/start`), die an Open Collective mit dem Betrag, einem jährlichen Intervall und dem Referenz-Code als Tag weiterleitet. Zahlen Sie dort, als Gast oder *incognito*, wenn Sie möchten; eine wiederkehrende jährliche Spende erneuert sich automatisch.
+3. Open Collective sendet den Browser zurück (über den Spendenlink `/done`) auf diese Seite.
+Vorher kann es *Vorsicht … Ihre Anfrage wird derzeit an donate.buggywuggy.org weitergeleitet* anzeigen: Open Collective fragt dies für jede Seite, die nicht in ihrer eigenen Liste vertrauenswürdiger Seiten steht; wenn dies geschieht, wählen Sie **Weiter**.
+Sobald die Spende gezahlt wurde, unterschreibt der Spendedesk des Projekts einen Code für den Referenz-Code und legt ihn auf der Spenseite ab (`/codes/<reference>`). BuggyWuggy ruft ihn selbst ab: sofort, wenn der Browser zurückkehrt, alle paar Minuten in den Stunden danach, dann täglich für 30 Tage. **Jetzt prüfen** ruft sofort ab. Der Code ist für ein Jahr gültig.
+4. **Erneuerung**: ab einem Monat vor Ablauf des Codes prüft BuggyWuggy täglich nach einem neuen Code desselben Referenz-Code (eine wiederkehrende Spende). Wenn bis zwei Wochen vor Ablauf keine neue Spende eingegangen ist, sendet es die Administratoren einmal per E-Mail.
 
-Solange der Spendcode gültig ist, kann jeder Nutzer mit **Hilfe → Feedback senden** Feedback an feedback@buggywuggy.org senden (siehe den Benutzerleitfaden). Die E-Mail wird über den eigenen E-Mail-Server von BuggyWuggy gesendet, mit Reply-To auf die E-Mail-Adresse des Nutzers gesetzt. Sie enthält den Namen des Nutzers, den Nutzernamen und die E-Mail-Adresse, den Namen des Unternehmens der Spende, die Adresse und die Version dieser Installation, sowie das Challenge und den Spendcode, im Text und in den Header `X-BuggyWuggy-Donor-Challenge`
-und `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback` ist `compliment`, `bug` oder
-`feature`. Das gemeinsame Konto einer Demo-Installation kann keine Feedback-E-Mails senden.
+BuggyWuggy kontaktiert die Spenseite nur für eine Spende, die ein Administrator gestartet hat, und nur während es auf seinen Code wartet; es sendet nichts außer dem Referenz-Code. Der Challenge-Code verlässt die Installation nur als Beweis in Rückmeldungsmails: der Referenz-Code ist öffentlich, aber nur die Installation, die den Challenge-Code besitzt, kann zeigen, dass ein Code ihr eigener ist.
 
-Die Anfrage-E-Mail enthält die von Ihnen eingegebenen Details, den Preis und die Adresse dieser
-Installation (`buggywuggy.base-url`).
+**Die manuelle Route**, wenn diese Installation das Internet nicht erreichen kann oder
+`BUGGYWUGGY_DONATION_CODE_FETCH` ist `false`: die Seite zeigt den Referenz-Code und den Open Collective-Link an, um ihn auf einem anderen Computer zu öffnen. Sobald gezahlt wurde, öffnen Sie
+`https://donate.buggywuggy.org/codes/<reference>` dort (oder senden Sie den Referenz-Code an
+sales@buggywuggy.org), und fügen Sie den Code unter **Geben Sie den Spendencode ein** ein. Codes von Zitieranfragen vor Open Collective (`BWL1-…`) können dort ebenfalls eingegeben werden.
 
-Die Erklärung auf der Anmeldeseite enthält den xkcd Comic 2347 "Dependency" von Randall Munroe,
-lizenziert unter CC BY-NC 2.5 und mit dieser Zuordnung gezeigt. Es ist nicht Teil von BuggyWuggy:
+**Protokollierung**: jeder Schritt einer Spende wird von `org.buggywuggy.license.donation` mit seinem
+Referenz-Code protokolliert: der Start-URL, die vollständige Adresse, mit der der Browser zurückgekehrt ist (was Open Collective angehängt hat), und jeder Abruf des Codes mit seiner URL, Status und Ergebnis. Mit diesem Logger auf
+`DEBUG` zeigt die Spenseite jede Adresse an, bevor sie weitergeleitet wird, zum Testen.
+
+Solange ein Spendcode gültig ist, kann jeder Nutzer Feedback an feedback@buggywuggy.org senden mit **Hilfe → Feedback senden** (siehe den Benutzerleitfaden). Die E-Mail geht über den eigenen E-Mail-Server von BuggyWuggy, mit Reply-To auf die E-Mail-Adresse des Nutzers eingestellt. Sie enthält den Namen des Nutzers, den Nutzernamen und die E-Mail-Adresse, das Unternehmen der Spende (wenn gegeben), die Adresse und Version dieser Installation, sowie den Challenge-Code und den Spendcode, im Text und in den Header `X-BuggyWuggy-Donor-Challenge` und `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback`
+ist `compliment`, `bug` oder `feature`. Das gemeinsame Konto eines Demo-Builds kann keine Rückmeldungen senden.
+
+**Support und Schulung** sind nicht an Spenden gebunden: sie werden von Coderial BV, dem kommerziellen Unternehmen hinter BuggyWuggy, angeboten. Jeder Nutzer kann sie mit
+**Hilfe → Support und Schulung** anfragen, per E-Mail an `BUGGYWUGGY_SUPPORT_ADDRESS`.
+
+Die Erklärung auf der Anmeldeseite enthält den xkcd-Comic 2347 „Dependency“ von Randall Munroe,
+lizenziert unter CC BY-NC 2.5 und mit dieser Namensgebung gezeigt. Er ist nicht Teil von BuggyWuggy:
 nach dem ersten Start lädt BuggyWuggy ihn einmal von imgs.xkcd.com in
-`<data directory>/cache/xkcd/` herunter und liefert ihn selbst, sodass Besucher niemals xkcd.com kontaktieren. Wenn
-der Download fehlschlägt (kein Internetzugang), versucht er es täglich erneut und die Anmeldeseite zeigt nur die Zuordnung an. `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD=false` deaktiviert den Download.
+`<data directory>/cache/xkcd/` herunter und stellt ihn selbst bereit, so dass Besucher niemals xkcd.com kontaktieren. Wenn
+der Download fehlschlägt (kein Internetzugang), versucht er täglich erneut und die Anmeldeseite zeigt
+in der Zwischenzeit nur die Namensgebung an. `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD=false` schaltet den Download aus.
 
 ### Automatisierung mit der REST API {#automating-with-the-rest-api}
 
@@ -1220,13 +1535,14 @@ Beachten Sie, dass gewöhnliche Nutzer jedes Projekt sehen können, aber nicht a
 
 ## Backup und Wiederherstellung {#backup-and-restore}
 
-BuggyWuggy speichert seine Daten an zwei Orten, und ein vollständiger Backup enthält beide:
+BuggyWuggy speichert seine Daten an zwei Stellen, und ein vollständiger Backup enthält beide:
 
 - die **PostgreSQL-Datenbank**: alles außer dem Inhalt der angehängten Dateien;
 - das **Datenverzeichnis** (`BUGGYWUGGY_DATA_DIR`): die angehängten Dateien und die
-  [Schlüssel für Geheimnisse](#keys-for-secrets) in `secrets/` (es sei denn, Sie geben sie als Variablen an). Das
-  `cache`-Verzeichnis muss nicht gesichert werden: BuggyWuggy lädt seinen Inhalt erneut herunter, wenn er
-  fehlt.
+  [Schlüssel für Geheimnisse](#keys-for-secrets) in `secrets/` (es sei denn, Sie geben sie als Variablen an). Sein
+  `cache`-Verzeichnis muss nicht gesichert werden: BuggyWuggy lädt den Inhalt erneut herunter, wenn er
+  fehlt. Mit [Anhängen in Objekt-Speicher](#attachment-storage) befinden sich die angehängten Dateien
+  in der Bucket-Datei.
 
 Die Schlüssel schützen die Geheimnisse in der Datenbank: sichern Sie Backups des `secrets`-Verzeichnisses (oder der
 Variablen oder Secret, die die Schlüssel enthalten) getrennt von den Datenbank-Backups, wo Sie können, und nur lesbar für root.
@@ -1255,15 +1571,23 @@ sudo systemctl start buggywuggy
 
 Dateien werden unter `<data directory>/attachments/` mit generierten Namen gespeichert; die Datenbank
 weiß, welche Datei zu welcher Anlage gehört. Dateien werden nur hinzugefügt oder gelöscht, nie
-geändert, sodass eine einfache Kopie während der Laufzeit von BuggyWuggy sicher ist. Backen Sie **zuerst** die Datenbank und die
-Dateien direkt danach auf; anschließend hat jede Anlage in der Datenbank-Sicherung ihre Datei:
+geändert, also ist eine einfache Kopie während der Laufzeit von BuggyWuggy sicher. Backen Sie **zuerst** die Datenbank und die
+Dateien direkt danach auf; dann hat jede Anlage in der Datenbank-Sicherung ihre Datei:
 
 ```sh
 rsync -a --delete /var/lib/buggywuggy/ /backup/buggywuggy-files/
 ```
 
-Stellen Sie die Dateien vor dem Start von BuggyWuggy in das Datenverzeichnis wieder her, und zwar vom
-Benutzer `buggywuggy` besitzt. Dateien, die in der Kopie vorhanden sind, aber nicht mehr in der Datenbank enthalten sind, verursachen keinen Schaden.
+Stellen Sie die Dateien vor dem Start von BuggyWuggy in das Datenverzeichnis wieder her, besitzt von dem
+`buggywuggy` Benutzer. Dateien, die in der Kopie, aber nicht mehr in der Datenbank vorhanden sind, verursachen keinen Schaden.
+
+Mit [Anlagen in Objekt-Speicher](#attachment-storage), sichern Sie den Bucket (oder den Teil
+unter dem Präfix) auf die gleiche Weise nach der Datenbank: schalten Sie die Versionierung des Buckets ein, oder
+kopieren Sie ihn in einen anderen Bucket oder auf die Festplatte. Objekte werden ebenfalls nur hinzugefügt oder gelöscht:
+
+```sh
+aws s3 sync s3://acme-buggywuggy/attachments/ /backup/buggywuggy-files/
+```
 
 Testen Sie Ihre Wiederherstellungsvorgehensweise regelmäßig.
 
@@ -1273,45 +1597,40 @@ Testen Sie Ihre Wiederherstellungsvorgehensweise regelmäßig.
 
 **Backup-Daten** lädt `buggywuggy-<host>-<date>.zip` herunter, während BuggyWuggy weiterläuft. Es enthält:
 
-- `database/<table>.copy`: jede Tabelle, in einem konsistenten Snapshot gelesen, im Format von PostgreSQLs `COPY`;
-  BuggyWuggy benötigt keinen `pg_dump` dafür. Login-Sitzungen werden ausgeschlossen.
+- `database/<table>.copy`: jede Tabelle, in einem konsistenten Snapshot gelesen, im Format `COPY` von PostgreSQL; BuggyWuggy benötigt keine `pg_dump` dafür. Login-Sitzungen werden ausgeschlossen.
 - `attachments/`: jede angehängte Datei dieses Snapshots.
-- `manifest.json`, zuletzt geschrieben: die Version von BuggyWuggy und der Datenbank, ob es sich um eine
-  Demo-Installation handelt, wer das Backup erstellt hat und wann, ein SHA-256-Prüfsumme jeder anderen Datei und eine
-  SHA-256-Hash von jedem [Schlüssel für Geheimnisse](#keys-for-secrets) (nicht die Schlüssel selbst). Ein heruntergeladenes
-  Backup, das abgebrochen wurde, hat keinen Manifest und kann nicht wiederhergestellt werden.
+- `manifest.json`, zuletzt geschrieben: die Version von BuggyWuggy und der Datenbank, ob es sich um eine Demo-Installation handelt, wer das Backup erstellt hat und wann, ein SHA-256-Prüfsumme jeder anderen Datei und ein SHA-256-Hash jedes [Schlüssels für Geheimnisse](#keys-for-secrets) (nicht die Schlüssel selbst). Ein unterbrochenes Herunterladen hat keinen Manifest und kann nicht wiederhergestellt werden.
 
-Unterhalb des Buttons listet *Schlüssel für Geheimnisse* die drei Schlüssel (Zweifaktor-Login, Webhooks, KI-Server) und den Ursprung jedes Schlüssels auf: *Umgebungsvariable*, *Datei (…_FILE)* oder *Geheimnisordner*,
-mit der Variablen oder Datei. Die Schlüssel selbst werden nie angezeigt und sind nicht im Backup enthalten: bewahren Sie sie separat sicher auf.
+Unterhalb des Buttons *Schlüssel für Geheimnisse* listet die Liste die vier Schlüssel (Zweifaktor-Login, Webhooks, KI-Server) und den Ursprung jedes Schlüssels auf: *Umgebungsvariable*, *Datei (…_FILE)* oder *Geheimnisordner*, mit der Variablen oder Datei. Die Schlüssel selbst werden nie angezeigt und sind nicht im Backup enthalten: bewahren Sie sie separat sicher auf.
 
-Das ZIP-Datei enthält jede Passwort-Hash, E-Mail-Adresse und beschränkten Vorgang: bewahren Sie es so sicher wie den Server auf.
+Das ZIP-Datei enthält jede Passwort-Hash, E-Mail-Adresse und eingeschränkten Vorgang: bewahren Sie es so sicher wie den Server auf.
 
-**Daten wiederherstellen** fragt nach solch einem ZIP-Datei und prüft alles davon, bevor etwas geändert wird: das Format,
-jede Prüfsumme, dass das Backup nicht von einer neueren BuggyWuggy-Version stammt (ein Backup einer älteren Version wird durch die normalen Migrationen aktualisiert), dass ein Demo-Backup in eine Demo-Installation geht und ein normales Backup in eine normale Installation, und dass genügend Festplattenspeicher vorhanden ist. Die Seite sagt dann, was das Backup enthält und was mit dem Zweifaktor-Login und Webhooks geschieht:
+**Daten wiederherstellen** fragt nach einer solchen ZIP-Datei und prüft alles, bevor sich etwas ändert: das Format, jede Prüfsumme, dass das Backup nicht von einer neueren BuggyWuggy-Version stammt (ein Backup einer älteren Version wird durch die normalen Migrationen aktualisiert), dass ein Demo-Backup in eine Demo-Installation und ein normales Backup in eine normale Installation geht und dass genügend Festplattenspeicher vorhanden ist. Die Seite sagt dann, was das Backup enthält und was mit dem Zweifaktor-Login und den Webhooks geschieht:
 
-- **Die gleichen Schlüssel** (immer, wenn Sie auf dem Server, der das Backup erstellt hat, wiederherstellen): alle
-  behalten ihr Zweifaktor-Login, Webhooks behalten ihre Geheimnisse, und der KI-Server behält seinen API-Schlüssel. Alle sind so wie sie zum Zeitpunkt des Backups waren.
-- **Andere Schlüssel** (ein anderer Server): Zweifaktor-Login wird zurückgesetzt (Benutzer richten es erneut beim nächsten Login ein), Webhooks werden ohne Geheimnis ausgeschaltet, und der API-Schlüssel des KI-Servers wird
-  entfernt (geben Sie ihn erneut unter **Verwaltung → KI-Server** ein; Backups von BuggyWuggy 3.2.3 und
-  älterer Versionen speichern diesen Schlüssel nicht, und dann bleibt der API-Schlüssel bestehen). Um dies zu vermeiden, geben Sie dem neuen
-  Server die Schlüssel des alten Servers vor der Wiederherstellung, mit BuggyWuggy gestoppt: kopieren Sie den `secrets`
-  Ordner, oder verwenden Sie `secrets export` (siehe [Schlüssel für Geheimnisse](#keys-for-secrets)).
+- **Die gleichen Schlüssel** (immer, wenn Sie auf dem Server, der das Backup erstellt hat, wiederherstellen): alle behalten ihr Zweifaktor-Login, Webhooks behalten ihre Geheimnisse und der KI-Server behält seinen API-Schlüssel. Alles ist so wie es zum Zeitpunkt des Backups war.
+- **Andere Schlüssel** (ein anderer Server): das Zweifaktor-Login wird zurückgesetzt (Benutzer richten es erneut beim nächsten Login ein), Webhooks werden ohne Geheimnis deaktiviert und der API-Schlüssel des KI-Servers wird entfernt (geben Sie ihn erneut unter **Verwaltung → KI-Server** ein; Backups von BuggyWuggy 3.2.3 und älterer Versionen speichern diesen Schlüssel nicht, und dann bleibt der API-Schlüssel erhalten). Um dies zu vermeiden, geben Sie dem neuen Server die Schlüssel des alten Servers vor der Wiederherstellung, mit BuggyWuggy gestoppt: kopieren Sie den `secrets`-Verzeichnis oder verwenden Sie `secrets export` (siehe [Schlüssel für Geheimnisse](#keys-for-secrets)).
 
-Nach einer Wiederherstellung prüft BuggyWuggy weiterhin seine eigenen Schlüssel beim Start, nicht die des Backups.
+Nach der Wiederherstellung prüft BuggyWuggy seine eigenen Schlüssel beim Start, nicht die des Backups.
 
-Um zu bestätigen, geben Sie `RESTORE` und Ihr Passwort ein (und den Code Ihres zweiten Faktors, wenn Sie einen haben; Administratoren, die sich mit Single Sign-on anmelden, müssen sich innerhalb der letzten 15 Minuten angemeldet haben). Während der Wiederherstellung zeigt jede Seite ihren Fortschritt an und die API antwortet mit 503; Hintergrundaufgaben pausieren. BuggyWuggy lädt das Backup zunächst in einen separaten Schema `bw_restore`, aktualisiert es dort,
-entpackt die Anlagen neben den aktuellen, und ersetzt dann alle Daten in einer Transaktion. Wenn etwas fehlschlägt, bleibt die Daten wie sie war. E-Mails, Benachrichtigungen und Webhook-Aufrufe, die noch in der Wiederherstellung warteten, werden nicht gesendet. Danach werden alle Benutzer abgemeldet und melden sich mit den Konten des Backups an.
+Um zu bestätigen, geben Sie `RESTORE` und Ihr Passwort ein (und den Code Ihres zweiten Faktors, wenn Sie einen haben; Administratoren, die sich mit Single Sign-on anmelden, müssen sich innerhalb der letzten 15 Minuten angemeldet haben). Während der Wiederherstellung zeigt jede Seite ihren Fortschritt an und die API antwortet mit 503; Hintergrundaufgaben pausieren. BuggyWuggy lädt das Backup zunächst in einen separaten Schema `bw_restore`, aktualisiert es dort, speichert die Anlagen des Backups neben den aktuellen (wenn sie bereits vorhanden sind, werden sie übersprungen), und ersetzt dann alle Daten in einer Transaktion. Nur nach diesem Vorgang löscht es die Anlagen, die nur die ersetzen Daten hatten. Wenn etwas fehlschlägt, bleiben Daten und Anlagen wie sie waren. E-Mails, Benachrichtigungen und Webhook-Aufrufe, die im Backup noch warteten, werden nicht gesendet. Danach werden alle Benutzer abgemeldet und melden sich mit den Konten des Backups an.
+
+**Bestehende Anlagen mit SHA-256 überprüfen.** Eine Anlage, die bereits mit der Größe der Datei des Backups gespeichert ist, zählt als diese Datei: ihr Name ist ein zufälliger Schlüssel, der nie für andere Inhalte verwendet wird. Eine Datei, die beschädigt wurde, ohne ihre Größe zu ändern (ein fehlerhafter Festplatte, ein halb überschriebener Block), bleibt so beschädigt. Klicken Sie auf *Bestehende Anlagen mit SHA-256 überprüfen*, um jede solche Datei zu lesen, sie mit der Prüfsumme im Backup zu vergleichen und eine beschädigte Datei durch die Backup-Kopie zu ersetzen. Die Wiederherstellung dauert dann länger: alle Anlagen werden einmal gelesen, aus dem Bucket mit [S3](#attachment-storage). Die letzte Wiederherstellung auf der Seite sagt, wie viele Dateien ersetzt wurden.
+
+**Wo das Upload wartet.** Das hochgeladene ZIP-Datei wird in `<data directory>/restore/` aufbewahrt, bis die Wiederherstellung beginnt oder Sie eine andere Datei auswählen. Mit [Anlagen in S3](#attachment-storage) wird es ebenfalls im Bucket gespeichert, unter `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), mit einer funktionierenden Kopie im temporären Verzeichnis: auf einer Plattform ohne persistente Festplatte ist kein Volume für sie erforderlich. Ein neuer Upload entfernt den vorherigen.
 
 Voraussetzungen:
 
-- der Datenbankbenutzer darf in der Datenbank ein Schema erstellen (er ist der Eigentümer, wie in
-  [Datenbank vorbereiten](#preparing-the-database)); die Prüfung sagt dies, wenn es nicht möglich ist;
-- freier Festplattenspeicher im Datenverzeichnis für das hochgeladene ZIP und die Anlagen, die neben den aktuellen entpackt werden;
-- ein Reverse-Proxy, der die ZIP-Datei hochladen lässt: die Vorlagen in
+- der Datenbankbenutzer kann in der Datenbank einen Schema erstellen (er ist der Besitzer, wie in
+  [Preparing the database](#preparing-the-database)); die Prüfung sagt dies, wenn dies nicht möglich ist;
+- freier Speicherplatz auf der Festplatte für das hochgeladene Zip (im Datenverzeichnis oder mit S3 im temporären
+  Verzeichnis) und, wenn Anlagen im Datenverzeichnis gespeichert werden, für die Anlagen der
+  Sicherungskopie, die neben den aktuellen gespeichert werden;
+- ein Reverse-Proxy, der den Upload des Zip-Dateis durchlässt: die Vorlagen in
   [docs/reverse-proxy](../../reverse-proxy/) erlauben jede Größe und eine Stunde für `/api/v1/admin/restore`
   nur. Aktualisieren Sie Ihre eigene Proxy-Konfiguration auf die gleiche Weise.
 
-Nur Administratoren (*BuggyWuggy verwalten*) können ein Backup erstellen oder wiederherstellen. Die letzte Wiederherstellung wird auf der Seite angezeigt und in den Server-Logbuch geschrieben.
+Nur Administratoren (*BuggyWuggy verwalten*) können eine Sicherungskopie erstellen oder wiederherstellen. Die letzte Wiederherstellung wird
+auf der Seite angezeigt und in den Server-Logbuch geschrieben.
 
 ## Upgrade {#upgrading}
 
@@ -1403,7 +1722,9 @@ auf Port 22 zu erreichen. Der Job wird nur bei Push-Operationen auf `main` ausge
 
 | URL | Zweck |
 |---|---|
-| `/actuator/health` | Gibt `{"status":"UP"}` zurück, wenn die Anwendung und ihre Datenbank gesund sind. Nutzen Sie sie für Lastverteilung und Überwachung. |
+| `/actuator/health` | Gibt `{"status":"UP"}` zurück, wenn die Anwendung und ihre Datenbank gesund sind. Verwenden Sie sie für Lastenausgleicher und Überwachung. |
+| `/actuator/health/liveness` | `UP`, während die Anwendung selbst läuft, auch wenn die Datenbank ausfällt: für einen Liveness-Check, sodass ein Datenbankausfall sie nicht neu startet. |
+| `/actuator/health/readiness` | `UP`, wenn die Anwendung gestartet und ihre Datenbank antwortet: für einen Readiness-Check. |
 | `/actuator/info` | Grundlegende Anwendungsinformationen. |
 | `/api/docs` | Interaktive API-Dokumentation. |
 | `/api/openapi` | Die OpenAPI-Beschreibung der REST-API, zur Erstellung von API-Clients. |
@@ -1412,67 +1733,72 @@ Die Anwendung protokolliert in die Standardausgabe. Mit systemd können Sie sie 
 
 ## Problembehandlung {#troubleshooting}
 
-**Die Anwendung startet nicht: „Verbindung abgelehnt“ oder „Passwort-Authentifizierung fehlgeschlagen“.**  
-Prüfen Sie `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` und `BUGGYWUGGY_DB_PASSWORD`, und prüfen Sie, ob  
+**Die Anwendung startet nicht: "Connection refused" oder "password authentication failed".**
+Prüfen Sie `BUGGYWUGGY_DB_URL`, `BUGGYWUGGY_DB_USER` und `BUGGYWUGGY_DB_PASSWORD`, und prüfen Sie, ob
 PostgreSQL Verbindungen von diesem Host akzeptiert (`pg_hba.conf`).
 
-**„Berechtigung verweigert, um die Erweiterung pg_trgm zu erstellen“.**  
-Aktivieren Sie die Erweiterung einmal als Superbenutzer (siehe [Datenbank vorbereiten](#preparing-the-database))  
+**"permission denied to create extension pg_trgm".**
+Aktivieren Sie die Erweiterung einmal als Superuser (siehe [Preparing the database](#preparing-the-database))
 und starten Sie erneut.
 
-**„BuggyWuggy startete nicht: ein Schlüssel für Geheimnisse in der Datenbank fehlt oder ist falsch“.**  
-Ein Schlüssel, der Geheimnisse in der Datenbank verschlüsselt, ist verloren gegangen, oder ein anderer Schlüssel wurde verwendet (z. B.  
-nach dem Umzug auf neue Hardware oder Kubernetes oder nach dem Verlust des Datenverzeichnisses). Geben Sie den ursprünglichen Schlüssel  
-zurück; die Nachricht nennt die Variable und die Datei, nach der gesucht wurde. Lassen Sie BuggyWuggy keinen neuen Schlüssel erstellen: siehe [Schlüssel für Geheimnisse](#keys-for-secrets), auch für das zu tun, wenn der Schlüssel tatsächlich  
+**"BuggyWuggy startete nicht: ein Schlüssel für Geheimnisse in der Datenbank fehlt oder ist falsch".**
+Ein Schlüssel, der Geheimnisse in der Datenbank verschlüsselt, ist verloren gegangen, oder ein anderer Schlüssel wurde angegeben (zum Beispiel
+nach dem Umzug auf neue Hardware oder Kubernetes, oder ein verlorener Datenverzeichnis). Geben Sie den ursprünglichen Schlüssel
+zurück; die Nachricht nennt die Variable und die Datei, nach der gesucht wurde. Lassen Sie BuggyWuggy keinen neuen Schlüssel erstellen: siehe [Keys for secrets](#keys-for-secrets), auch für das zu tun, wenn der Schlüssel wirklich
 verloren gegangen ist.
 
-**„Es gibt keinen Schlüssel … BUGGYWUGGY_SECRETS_GENERATE ist falsch“.**  
-Eine neue Installation ohne Schlüssel: generieren Sie sie mit `java -jar buggywuggy.jar secrets generate`  
-und geben Sie sie wie in [Schlüssel für Geheimnisse](#keys-for-secrets) beschrieben an.
+**"Es gibt keinen Schlüssel … BUGGYWUGGY_SECRETS_GENERATE ist false".**
+Eine neue Installation ohne Schlüssel: generieren Sie sie mit `java -jar buggywuggy.jar secrets generate`
+und geben Sie sie wie in [Keys for secrets](#keys-for-secrets) beschrieben an.
 
-**Keine E-Mails eintreffen.**  
-Öffnen Sie **Verwaltung → E-Mail**. Wenn es heißt, dass das Versenden von E-Mails nicht konfiguriert ist, setzen Sie  
-`buggywuggy.mail.host` und starten Sie erneut. Andernfalls verwenden Sie **Testmail versenden**: eine Fehlermeldung vom  
-E-Mail-Server wird sofort angezeigt. E-Mails, die wiederholt fehlschlugen, werden mit ihrer Fehlermeldung aufgelistet und können erneut gesendet werden. Prüfen Sie auch, dass die Benutzer eine E-Mail-Adresse haben, die Benachrichtigungen nicht in ihrem Profil deaktiviert haben und beachten Sie, dass E-Mails zusammengefasst und nach einer Minute Ruhe gesendet werden.
+**Auf Kubernetes: "Invalid value '${BUGGYWUGGY_PORT:8080}' for configuration property 'server.port'".**
+Kubernetes gibt jedem Pod Variablen für jeden Service in seinem Namespace; für einen Service mit dem Namen
+`buggywuggy` ist eine davon `BUGGYWUGGY_PORT=tcp://…`, die BuggyWuggy als Port liest. Setzen Sie
+`enableServiceLinks: false` in der Pod-Spezifikation, wie es in den [Beispielen](#running-on-kubernetes) geschieht.
 
-**Der Log sagt „ein Template konnte nicht geschrieben werden“.**  
-BuggyWuggy fand keine Konfigurationsdatei und kann keine erstellen, an der Stelle, die in der Nachricht genannt wird.  
-Das ist harmlos: es startet mit den eingebauten Standardwerten und den Umgebungsvariablen. Erstellen Sie die Datei selbst mit `java -jar buggywuggy.jar config-template`, siehe  
+**Keine E-Mails werden empfangen.**
+Öffnen Sie **Verwaltung → E-Mail**. Wenn es heißt, dass das Versenden von E-Mails nicht konfiguriert ist, setzen Sie
+`buggywuggy.mail.host` und starten Sie erneut. Andernfalls verwenden Sie **Testmail versenden**: eine Fehlermeldung vom
+E-Mail-Server wird sofort angezeigt. E-Mails, die wiederholt fehlgeschlagen sind, werden mit ihrer Fehlermeldung aufgelistet und
+können erneut gesendet werden. Prüfen Sie auch, ob die Benutzer eine E-Mail-Adresse haben, ob sie Benachrichtigungen
+in ihrem Profil nicht deaktiviert haben, und beachten Sie, dass E-Mails zusammengefasst und nach einer Minute Ruhe gesendet werden.
+
+**Der Log sagt "a template could not be written".**
+BuggyWuggy fand keine Konfigurationsdatei und kann keine erstellen, an der Stelle, die in der Nachricht genannt wird.
+Das ist harmlos: es startet mit den eingebauten Standardwerten und den Umgebungsvariablen. Erstellen Sie die Datei selbst mit `java -jar buggywuggy.jar config-template`, siehe
 [Konfigurationsdatei](#configuration-file).
 
-**Meine Änderungen in der Konfigurationsdatei haben keine Wirkung.**  
-Prüfen Sie auf **Verwaltung → E-Mail**, welche Konfigurationsdatei verwendet wird, dass Sie den `#`  
-vor der Einstellung *und* vor den Schlüsseln darüber entfernt haben, dass die Einrückung unverändert blieb,  
+**Meine Änderungen in der Konfigurationsdatei haben keine Wirkung.**
+Prüfen Sie unter **Verwaltung → E-Mail**, welche Konfigurationsdatei verwendet wird, dass Sie den `#`
+vor der Einstellung *und* vor den Schlüsseln darüber entfernt haben, dass die Einrückung unverändert blieb,
 und dass Sie BuggyWuggy neu gestartet haben. Prüfen Sie auch, ob die Einstellung nicht auch als Umgebungsvariable gesetzt ist (für systemd in `/etc/buggywuggy/buggywuggy.env`).
 
-**Ein Import schlägt mit „Der Server lehnte den Zugriffstoken ab“ oder „darf nicht lesen“ fehl.**  
-Der Token ist falsch, abgelaufen oder hat keinen Leserecht auf Repositorys oder Vorgängen. Erstellen Sie einen neuen in  
-Forgejo unter *Einstellungen → Anwendungen*, auf GitHub unter *Einstellungen → Entwickler-Einstellungen*, oder in  
-GitLab unter *Einstellungen → Zugriffstoken* (Bereich `read_api`). Für Jira Cloud geben Sie die  
-E-Mail-Adresse des Kontos ein, das den API-Token besitzt; für einen persönlichen Jira-Zugriffstoken lassen Sie den Benutzernamen leer. Redmine ignoriert API-Schlüssel, und Benutzernamen und Passwörter, bis ein Administrator *REST-Webdienst aktivieren* einschaltet (*Verwaltung → Einstellungen → API*). Trac antwortet „Keine XML-RPC-Schnittstelle“, wenn das TracXMLRPC-Plugin fehlt oder ausgeschaltet ist, und „darf nicht lesen“, wenn der  
-Benutzer keine XML_RPC-Berechtigung hat. Für ein  
-privates Repository muss der  
-Token-Benutzer das Repository sehen können; für eine GitHub-Organisation, die dies erfordert, muss der Token auch von der Organisation genehmigt werden (oder mit SSO autorisiert werden).
+**Ein Import schlägt mit "The server refused the access token" oder "may not read" fehl.**
+Der Token ist falsch, abgelaufen oder hat keine Leseberechtigung für Repositorys oder Vorgänge. Erstellen Sie einen neuen in
+Forgejo unter *Einstellungen → Anwendungen*, auf GitHub unter *Einstellungen → Entwickler-Einstellungen*, oder in
+GitLab unter *Einstellungen → Zugriffstoken* (Bereich `read_api`). Für Jira Cloud geben Sie die
+E-Mail-Adresse des Kontos ein, das den API-Token besitzt; für einen persönlichen Zugriffstoken in Jira lassen Sie den Benutzernamen leer. Redmine ignoriert API-Schlüssel, und Benutzernamen und Passwörter, bis ein Administrator *REST Webdienst aktivieren* aktiviert (*Verwaltung → Einstellungen → API*). Trac antwortet mit "No XML-RPC interface", wenn das TracXMLRPC-Plugin fehlt oder ausgeschaltet ist, und mit "may not read", wenn der
+Benutzer die Berechtigung XML_RPC nicht hat. Für ein
+privates Repository muss der
+Benutzer des Tokens das Repository sehen können; für eine GitHub-Organisation, die dies erfordert, muss der Token auch von der Organisation (oder autorisiert mit SSO) genehmigt werden.
 
-**Ein Import scheint stehen geblieben zu sein.**  
-Schauen Sie sich die Statuszeile an: sie wartet wahrscheinlich auf die Rate-Limitierung der Quelle und sagt bis wann. Imports von GitHub warten maximal eine Stunde auf einmal. Der Log auf der Importseite oder  
+**Ein Import scheint stehen geblieben zu sein.**
+Schauen Sie sich die Statuszeile an: sie wartet wahrscheinlich auf die Rate-Limitierung der Quelle und sagt bis
+wann. Imports von GitHub warten maximal eine Stunde auf einmal. Der Log auf der Importseite oder
 `journalctl -u buggywuggy` zeigt an, was zuletzt geschehen ist.
 
-**Anhänge eines GitHub-Imports wurden nicht kopiert.**  
+**Anhänge eines GitHub-Imports wurden nicht kopiert.**
 GitHub gibt nur die Dateien privater Repositorys an einen angemeldeten Browser weiter. Die Texte behalten die Links zu den Originalen bei; der Log listet jede Datei auf, die nicht kopiert wurde.
 
-**Ein Import ist „unterbrochen“.**  
+**Ein Import ist "Interrupted".**
 BuggyWuggy wurde während des Imports gestoppt. Verwenden Sie **Erneut ausführen**: was bereits importiert wurde, wird übersprungen.
 
-**Ich habe den Setup-Token verloren.**  
-Starten Sie BuggyWuggy neu. Solange kein Administrator erstellt wurde, wird bei jedem Start ein neuer Token in den  
+**Ich habe den Setup-Token verloren.**
+Starten Sie BuggyWuggy neu. Solange kein Administrator erstellt wurde, wird bei jedem Start ein neuer Token in den
 Log geschrieben. Alternativ setzen Sie `BUGGYWUGGY_SETUP_TOKEN`.
 
-**Das Anmelden funktioniert, aber jede Änderung schlägt mit „403 Forbidden“ fehl.**  
+**Das Anmelden funktioniert, aber jede Änderung schlägt mit "403 Forbidden" fehl.**
 Der Browser muss den `XSRF-TOKEN` Cookie als Header zurücksenden. Dies schlägt fehl, wenn ein Proxy Cookies oder Header entfernt, oder wenn BuggyWuggy über verschiedene Hostnamen erreicht wird. Stellen Sie sicher, dass Benutzer immer eine URL verwenden, und dass der Proxy Cookies unverändert weiterleitet.
 
-**Benutzer werden sofort hinter HTTPS abgemeldet, oder können sich nicht über plain HTTP anmelden.**  
-`BUGGYWUGGY_SECURE_COOKIES=true` funktioniert nur über HTTPS. Verwenden Sie `false` für Testinstallationen über plain-HTTP.  
-
-**„Zu viele fehlgeschlagene Anmeldeversuche“.**  
-Warten Sie 15 Minuten, oder lassen Sie einen Administrator das Passwort zurücksetzen.
+**Benutzer werden sofort hinter HTTPS abgemeldet, oder können sich nicht über plain HTTP anmelden.**
+`BUGGYWUGGY_SECURE_COOKIES=true` funktioniert nur über HTTPS. Verwenden Sie `false` für Testinstallationen über plain-HTTP.

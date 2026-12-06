@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
 # BuggyWuggy Gebruikershandleiding {#buggywuggy-user-guide}
 
 BuggyWuggy is een issue tracker: een plek waar een team bugs, taken en andere werkzaamheden registreert, bespreekt en volgt. Als je al ervaring hebt met Jira, zal veel van dit je bekend voorkomen.
@@ -9,11 +9,11 @@ BuggyWuggy is een issue tracker: een plek waar een team bugs, taken en andere we
 
 1. [Concepten](#concepts)
 2. [Inloggen en uitloggen](#logging-in-and-out)
-3. [Het vinden van je weg](#finding-your-way-around)
+3. [Rondkijken](#finding-your-way-around)
 4. [Projecten](#projects)
 5. [Een issue aanmaken](#creating-an-issue)
 6. [De issue-pagina](#the-issue-page)
-7. [Werken aan een issue](#working-on-an-issue)
+7. [Een issue verwerken](#working-on-an-issue)
 8. [Sub-taken en epics](#sub-tasks-and-epics)
 9. [Reacties](#comments)
 10. [Tijdregistratie](#time-tracking)
@@ -24,15 +24,16 @@ BuggyWuggy is een issue tracker: een plek waar een team bugs, taken en andere we
 15. [Afgeschermd issues](#restricted-issues)
 16. [Tests](#tests)
 17. [Processen](#processes)
-18. [Zoeken naar issues](#searching-for-issues)
+18. [Issues zoeken](#searching-for-issues)
 19. [Het bord](#the-board)
 20. [Opgeslagen filters](#saved-filters)
-21. [Je profiel](#your-profile)
-22. [E-mailmeldingen](#e-mail-notifications)
-23. [Projectinstellingen](#project-settings)
-24. [Rechten: waarom kan ik niet…?](#permissions-why-cant-i)
-25. [Feedback sturen naar de ontwikkelaars](#sending-feedback-to-the-developers)
-26. [Niet beschikbaar nog](#not-available-yet)
+21. [Exporteren en afdrukken](#exporting-and-printing)
+22. [Je profiel](#your-profile)
+23. [E-mailmeldingen](#e-mail-notifications)
+24. [Projectinstellingen](#project-settings)
+25. [Rechten: waarom kan ik… niet?](#permissions-why-cant-i)
+26. [Feedback sturen naar de ontwikkelaars](#sending-feedback-to-the-developers)
+27. [Niet beschikbaar nog](#not-available-yet)
 
 ## Concepten {#concepts}
 
@@ -83,19 +84,20 @@ herstelcode invoeren; BuggyWuggy vertelt je dan hoeveel je er nog hebt. Verloren
 gebruikte herstelcodes? Vraag je beheerder om je tweestapsverificatie opnieuw in te stellen: je gaat
 dan opnieuw door de wizard bij de volgende login.
 
-## Het vinden van je weg {#finding-your-way-around}
+## Je weg vinden {#finding-your-way-around}
 
 De balk bovenaan elke pagina bevat:
 
 - **BuggyWuggy** (het logo): terug naar de startpagina.
 - **Projecten**: alle projecten die je kunt zien.
-- **Issues**: de zoekpagina, geopend met de issues die aan jou zijn toegewezen en nog niet zijn opgelost.
-- **Het zoekveld**: typ een issue-sleutel zoals `BUG-12` en druk op Enter om die issue direct te openen. Typ iets anders om te zoeken.
+- **Issues**: de zoekpagina, geopend met de issues die aan je zijn toegewezen en nog niet zijn opgelost.
+- **Het zoekveld**: typ een issue-sleutel zoals `BUG-12` en druk op Enter om die issue direct te openen. Typ iets anders om het te zoeken.
 - **Beheer**: alleen voor BuggyWuggy-beheerders; zie de
   [Installatiegids](installation.md#administration).
 - **Help**: deze gebruikersgids, de beheerdersgids (voor beheerders), de licentie van
   BuggyWuggy (de GNU AGPL) en **Over BuggyWuggy**: de versie, waar je de broncode kunt krijgen, en of deze installatie het project ondersteunt, en
-  [**Feedback versturen**](#sending-feedback-to-the-developers). Elke link opent in een nieuw tabblad. Het
+  [**Feedback versturen**](#sending-feedback-to-the-developers) en
+  [**Support en training**](#support-and-training). Elke link opent in een nieuw tabblad. Het
   zoekveld bovenaan (druk op **/** om er direct naar te gaan) toont de secties die
   alle woorden bevatten die je typt en markeert elke voorkomende tekst; **Enter**
   en **Shift+Enter** gaan naar de volgende en vorige.
@@ -134,10 +136,11 @@ Kies **Aanmaken** op een projectpagina. Vul in:
 | Veld | |
 |---|---|
 | **Type** | Vereist. Taak is vooraf geselecteerd. |
+| **Epic** | Voor een verhaal, functie, taak of fout: het epic waartoe het behoort. Optioneel; het kan ook later worden ingesteld ([Type of parent wijzigen](#changing-the-type-or-parent)). |
 | **Samenvatting** | Vereist. Een regel die zegt wat het issue over is. |
-| **Omschrijving** | Details: stappen om te reproduceren, verwachte en daadwerkelijke gedrag, achtergrond. |
+| **Omschrijving** | Details: stappen om na te reconstrueren, verwachte en werkelijke gedrag, achtergrond. |
 | **Prioriteit** | Midden tenzij je anders kiest. |
-| **Toegewezen aan** | Alleen zichtbaar als je issues kunt toewijzen. Laat leeg om het issue ontoegewezen te laten blijven. |
+| **Toegewezen aan** | Alleen zichtbaar als je issues kunt toewijzen. Leeg laten om het issue ontoegewezen te laten blijven. |
 | **Labels** | Vrije woorden zonder spaties. Druk op Enter, spatie of komma na elk label. |
 | **Componenten**, **Opgelost in versies** | Alleen zichtbaar als het project ze heeft. |
 | **Vervaldatum** | Optioneel. |
@@ -241,29 +244,33 @@ verkeerde project is gemeld. Kies het project; het dialoogvenster laat zien wat 
 weg, en **Verplaatsen** verplaatst de issue.
 
 - De issue krijgt een **nieuw sleutel** in het andere project (`BUG-12` wordt bijvoorbeeld `SUP-48`). Het behoudt
-  zijn reacties, bijlagen, geschiedenis, koppelingen, volgers, melder, status en prioriteit.
-- In zijn oude locatie blijft een **gesloten issue met het oude sleutel**, dezelfde samenvatting en oplossing
-  *Verplaatst*. Het heeft een reactie *Verplaatst naar SUP-48.*, een *verplaatst naar* koppeling, en een melding bovenaan, zodat
-  oude koppelingen en bladwijzers nog steeds naar de issue leiden. Deze issue is permanent gesloten: het kan niet
-  opnieuw worden geopend of zelf worden verplaatst. *Verplaatst* wordt niet aangeboden als oplossing wanneer je een issue
-  zelf oplost.
+  zijn reacties, bijlagen, geschiedenis, koppelingen, volgers, melder en prioriteit. Gedeelde statussen
+  blijven hetzelfde. Een [aangepaste status](#custom-statuses) behoort tot het bronproject, dus de issue
+  neemt de beginstatus van het doelwerkstroom (meestal *Open*). Het dialoogvenster toont een voorbeeld
+  van de verandering, en de geschiedenis van de issue registreert het.
+- In zijn oude plek blijft een **gesloten issue met het oude sleutel**, dezelfde samenvatting en oplossing
+  *Verplaatst*. Het heeft een reactie *Verplaatst naar SUP-48.*, een *verplaatst naar* koppeling, en een
+  melding bovenaan, zodat oude koppelingen en bladwijzers nog steeds naar de issue leiden. Deze issue
+  is voor altijd gesloten: het kan niet opnieuw worden geopend of zelf worden verplaatst. *Verplaatst*
+  wordt niet aangeboden als oplossing wanneer je een issue zelf oplost.
 - **Componenten en versies** worden behouden wanneer het andere project er een heeft met dezelfde naam;
-  anders worden ze verwijderd. De **toegewezene** wordt behouden wanneer ze in het andere project issues kunnen worden toegewezen;
-  anders wordt de issue onbehandeld. Een issue in een **epic** verlaat de epic.
+  anders worden ze verwijderd. De **toegewezene** blijft behouden wanneer ze in het andere project
+  issues kunnen worden toegewezen; anders wordt de issue ontoegewezene. Een issue in een **epic**
+  verlaat de epic.
 - De volgers van de issue krijgen een melding over de verplaatsing.
-- Voor een issue die **via e-mail** is binnengekomen, antwoorden via e-mail gaan nu via de postvak van het
-  nieuwe project; wanneer dat project geen postvak heeft, blijven ze via het oude postvak. Antwoorden op
-  oudere e-mails, met het oude sleutel in hun onderwerp, bereiken de issue nog steeds. Het dialoogvenster zegt welk
-  postvak wordt gebruikt.
+- Voor een issue die **via e-mail** is binnengekomen, antwoorden via e-mail gaan nu via de postvakken
+  van het nieuwe project; wanneer dat project geen postvak heeft, blijven ze via het oude postvak. Antwoorden
+  op oudere e-mails, met het oude sleutel in hun onderwerp, bereiken nog steeds de issue. Het dialoogvenster
+  zegt welk postvak wordt gebruikt.
 
-Niet elke issue kan worden verplaatst. De knop **Verplaatsen** is dan grijs; richt je muis op de **?** naast
-het om te zien waarom, of klik erop om hier te komen:
+Niet elke issue kan worden verplaatst. De knop **Verplaatsen** is dan grijs; klik op de **?** naast
+het om te zien waarom, of klik op de knop om hier te komen:
 
 - Een issue die **al is verplaatst** (de gesloten issue met het oude sleutel) kan niet worden verplaatst.
-- **Epics** kunnen niet worden verplaatst, noch **sub-taken**, noch issues die **sub-taken hebben**: een ouder en
-  zijn kinderen zijn altijd in hetzelfde project.
+- **Epics** kunnen niet worden verplaatst, noch **sub-taken**, noch issues die **sub-taken hebben**: een
+  ouder en zijn kinderen zijn altijd in hetzelfde project.
 - Je moet het recht hebben om **issues te verwijderen** in het project waar de issue in zit (standaard
-  *Beheerders* van het project), en om **issues te maken** in het project waar het naartoe gaat. Alleen
+  *Beheerders* van het project), en om **issues te maken** in het project waar het heen gaat. Alleen
   dergelijke projecten worden aangeboden.
 - Issues in een **archief** project kunnen niet worden verplaatst, en archiefprojecten worden niet aangeboden.
 
@@ -284,11 +291,32 @@ Epic                  – a large piece of work
       └── Sub-task    – a small step of a standard issue
 ```
 
-- Op een **standaard issue**, kies **Subtaak aanmaken** om de werkzaamheden in stappen op te splitsen.
-- Op een **epic**, kies **Issue aan epic toevoegen** om een verhaal, functie, taak of fout in te creëren.
+- Op een **standaard issue**, kies **Subtaak aanmaken** om de werkzaamheden in stappen op te delen.
+- Op een **epic**, kies **Issue aan epic toevoegen** om een verhaal, functie, taak of fout in te maken.
 
 De kinderen worden op de pagina van de ouder weergegeven met hun status, en de ouder wordt weergegeven in
 de broodkruimels van elk kind.
+
+Wanneer je een verhaal, functie, taak of fout maakt met **Issue aanmaken**, kun je direct de
+**Epic** ervan kiezen.
+
+### Het type of ouder wijzigen {#changing-the-type-or-parent}
+
+Een issue die oorspronkelijk een subtaak had moeten zijn, of die in een epic had moeten staan, kan later worden gecorrigeerd. Kies **Type of ouder** op de issue (of de potloodpunt naast het type, of het kleine boomicoon op het kaartje op het bord). Het dialoogvenster toont het **Type**, en onder dat veld het veld dat past bij het type:
+
+- **Epic** voor een verhaal, functie, taak of bug: de epic waartoe het behoort, of leeg als er er geen is;
+- **Bovenliggende issue** voor een subtaak: het verhaal, de functie, de taak of de bug waarvan het een stap is;
+- niets voor een epic, die geen ouder heeft.
+
+Beide velden tonen alleen issues van hetzelfde project die passen. Een taak wordt een subtaak door *Subtaak* en de bovenliggende issue in één keer te kiezen; een subtaak wordt een taak door *Taak* te kiezen (en een epic, als je dat wil). Onder de velden zegt het dialoogvenster wat er verandert. Beide veranderingen verschijnen in de geschiedenis van de issue.
+
+Sommige types kunnen niet worden gekozen; ze worden grijzig weergegeven met de reden:
+
+- een issue met subtaken (of een epic met issues) behoudt zijn niveau zolang het die heeft;
+- een testrun blijft een testrun, een proces blijft een proces, en geen andere issue wordt er een; een stap van een proces blijft een subtaak van het proces;
+- een type waarvan het workflow geen huidige status van de issue heeft.
+
+Op een epic, **Bestaande issue toevoegen** voegt een verhaal, functie, taak of bug van het project toe aan de epic; als het in een andere epic zit, zegt het dialoogvenster dat vooraf. Het wijzigen van het type of de ouder vereist het recht *Issues bewerken*.
 
 ## Reacties {#comments}
 
@@ -638,25 +666,25 @@ Beheerders beheren de bibliotheek in **Beheer → Processjablonen**; zie de
 
 ## Zoeken naar issues {#searching-for-issues}
 
-Open **Issues** in de bovenste balk. De pagina toont een lijst met issues en, erboven, de zoekvoorwaarden. Elke issue toont zijn TaskWarrior *urgentie* (zie [TaskWarrior urgentie](taskwarrior.md)). Elke wijziging wordt direct toegepast.
+Open **Issues** in de bovenste balk. De pagina toont een lijst met issues en, erboven, de zoekvoorwaarden. Elke issue toont zijn TaskWarrior *urgency* (zie [TaskWarrior urgency](taskwarrior.md)). Elke wijziging wordt direct toegepast.
 
 | Voorwaarde | |
 |---|---|
-| **Tekst** | Woorden om te zoeken in de samenvatting, omschrijving en reacties. Elk woord moet voorkomen; woorden passen ook als begin van een langere woord (`migr` vindt *migration*). Een issue-sleutel zoals `BUG-12` vindt dat issue. |
-| **Project, Type, Status, Prioriteit** | Kies één of meer waarden. |
+| **Tekst** | Woorden om te zoeken in de samenvatting, omschrijving en reacties. Elk woord moet voorkomen; woorden passen ook als het begin is van een langere woord (`migr` vindt *migration*). Een issue-sleutel zoals `BUG-12` vindt dat issue. |
+| **Project, Type, Status, Prioriteit** | Kies één of meer waarden. De statusfilter bevat aangepaste statuses van de geselecteerde projecten, of van alle projecten die je kunt bekijken als er er geen zijn geselecteerd. Een aangepaste status is gelabeld met de project-sleutel. |
 | **Toegewezen aan** | **Huidige gebruiker** (wie de zoekopdracht gebruikt), **Niet toegewezen**, of genoemde personen. |
-| **Oplossing** | **Niet opgelost** (nog openstaand werk), **Opgelost**, of alles. |
-| **Labels** | Één of meer labels; issues met één van deze labels voldoen. |
+| **Oplossing** | **Niet opgelost** (nog openstaand werk), **Opgelost**, of elk. |
+| **Labels** | Één of meer labels; issues met elk van deze labels voldoen. |
 | **Meer** | **Melder**, **Toegewezen groep** (**In mijn groepen**, **Geen groep** of één van je groepen), en datumbereiken voor **Aangemaakt** en **Gewijzigd**. |
 
-Binnen één voorwaarde zijn de waarden alternatieven (status *Open* **of** *Heropend*). Verschillende voorwaarden moeten allemaal voldoen (status … **en** toegewezen aan …).
+Binnen één voorwaarde zijn de waarden alternatieven (status *Open* **of** *Heropend*). Verschillende voorwaarden moeten allemaal overeenkomen (status … **en** toegewezen aan …).
 
-**Sorteren op** kiest de volgorde: relevantie (bij tekstzoeken), gewijzigd, aangemaakt, sleutel, prioriteit, status, vervaldatum of urgentie. De knop naast deze optie schakelt tussen oplopend en aflopend.
+**Sorteren op** kiest de volgorde: relevantie (bij het zoeken naar tekst), gewijzigd, aangemaakt, sleutel, prioriteit, status, vervaldatum of urgency. De knop naast deze optie schakelt tussen oplopend en aflopend.
 **Voorwaarden wissen** verwijdert alle voorwaarden.
 
-De zoekvoorwaarden zijn onderdeel van de paginaberichten, dus je kunt een zoekopdracht als bladwijzer opslaan of de link naar een collega sturen. Die persoon ziet dezelfde zoekopdracht, beperkt tot de projecten waarop hij toegang heeft.
+De zoekvoorwaarden zijn onderdeel van de paginabericht, dus je kunt een zoekopdracht als bladwijzer opslaan of de link naar een collega sturen. Die persoon ziet dezelfde zoekopdracht, beperkt tot de projecten waarop hij toegang heeft.
 
-Je vindt alleen issues in projecten waar je toegang hebt, en van de [afgeschermd issues](#restricted-issues) alleen die waarop je toegang hebt.
+Je vindt alleen issues in projecten waar je toegang toe hebt, en van de [afgeschermd issues](#restricted-issues) alleen die waarop je toegang hebt.
 
 ## Het bord {#the-board}
 
@@ -681,6 +709,25 @@ Je hebt dezelfde rechten nodig als voor dezelfde verandering op de issuepagina: 
 Projectbeheerders stellen de kolommen van het bord in onder
 [Projectinstellingen → Bord](#project-settings).
 
+### Aangepaste statussen {#custom-statuses}
+
+Bij **Projectinstellingen → Bord**, kies **Status toevoegen** om een fase zoals *In beoordeling*
+of *Klaar voor testen* te definiëren. Kies deze in het **Statussen**veld van een kolom en sla op. Je kunt het in
+zijn eigen kolom plaatsen of een kolom delen met andere statussen.
+
+De eerste aangepaste status geeft het project zijn eigen kopie van het gedeelde workflow-schema. Aangepaste
+statussen zijn onvolledig en behoren alleen tot dit project. Ze verschijnen in de bordinstellingen,
+issue-overgangen en de [zoekfilter voor issues](#searching-for-issues). Vanuit een Done-status,
+heropen het issue voordat je het verplaatst naar een aangepaste status.
+
+Het verwijderen van een kolom laat zijn statussen in het workflow-schema achter. Als je een aangepaste status verwijdert die
+issues nog steeds gebruiken, kies dan een overgebleven onvolledige status die is toegewezen aan een kolom; die issues worden
+hertoegewezen en de wijziging wordt vastgelegd in hun geschiedenis. Om het standaardbord te herstellen, verwijder eerst
+de aangepaste statussen en sla op. Het project behoudt zijn eigen workflow-schema.
+
+Wanneer een issue in een aangepaste status [verplaatst wordt naar een ander project](#moving-an-issue-to-another-project),
+neemt het de startstatus van het doelworkflow-schema over.
+
 ## Opgeslagen filters {#saved-filters}
 
 Een **filter** is een opgeslagen zoekopdracht.
@@ -701,6 +748,43 @@ Een **filter** is een opgeslagen zoekopdracht.
 
 Een filter met **Toegewezene: Huidige gebruiker** laat elk persoon zijn eigen issues zien. Een gedeeld filter
 zoals *Mijn open issues* werkt daarom voor iedereen.
+
+## Exporteren en afdrukken {#exporting-and-printing}
+
+BuggyWuggy maakt rapporten als **PDF** of **ODT**. Een PDF is voor afdrukken en verzenden; een ODT opent
+in LibreOffice, Word en andere tekstverwerkers, dus je kunt het aanpassen voor je het afdrukt.
+
+| Rapport | Waar | Wat het bevat |
+|---|---|---|
+| **Testscript** | *Tests*-tabblad van een project → **⋯** naast een testcase → **Testscript afdrukken** | De stappen met lege vakken om *Geslaagd* of *Mislukt* aan te vinken, ruimte voor aantekeningen, en velden voor testeur, datum, omgeving en handtekening. Voor invullen op papier. |
+| **Testrapport** | Een testrun → **Exporteren** | De stappen van de run met hun resultaten, aantekeningen, en wie ze heeft ingesteld wanneer. |
+| **Testoverzicht** | Een project → **Rapporten** → **Testoverzicht** | Alle testruns, eventueel van één fixversie of één proces: totals, het laatste resultaat per testcase, en elke run. |
+| **Issuelijst** | **Issues** → **Exporteren** | De issues van de huidige zoekopdracht, met de kolommen die je kiest. |
+| **Issue** | Een issue → **Exporteren** | Zijn velden, omschrijving, subtaken, koppelingen en reacties, en indien gewenst zijn geschiedenis. |
+| **Tijdrapport** | Een project → **Rapporten** → **Tijdrapport** | Uren die zijn ingeboekt in een periode, per persoon, per issue en per dag of week. |
+| **Release notes** | Een project → **Rapporten** → **Release notes** | De issues van een fixversie, gegroepeerd per type. |
+
+Elke export opent een dialoog met de opties van het rapport en:
+
+- **Formaat**: PDF of ODT.
+- **PDF/A voor archivering**: een PDF die ook in vele jaren nog hetzelfde zal tonen; alleen voor
+  PDF.
+
+Een rapport bevat alleen wat je in BuggyWuggy kunt zien:
+
+- Afgeschermd issues die je niet kunt zien worden uit elke rapportage weggelaten.
+- **Kosten** in het tijdrapport zijn alleen voor budgetbeheerders van het project; voor iedereen anders
+  is de optie uitgeschakeld. Uren zijn zichtbaar voor iedereen.
+- **Release notes** laten standaard afgeschermd issues weg (*Alleen issues die iedereen kan zien*), dus
+  je kunt ze met klanten delen.
+
+Elke pagina heeft aan de bovenkant het logo en de naam van de organisatie, en aan de onderkant wie het
+rapport heeft gemaakt wanneer, de paginanummer, en dat het met BuggyWuggy is gemaakt.
+
+Afbeeldingen in omschrijvingen en reacties worden opgenomen als ze bijlagen van het issue zijn.
+Zeer grote issue lijsten en tijdrapporten worden geweigerd; verklein de zoekopdracht of de periode. De
+beheerder stelt de organisatienaam, logo en papierformaat in; zie *Rapporten* in de
+[Installatiegids](installation.md#reports).
 
 ## Je profiel {#your-profile}
 
@@ -851,6 +935,19 @@ adres en de versie van deze BuggyWuggy, en de donatie van je organisatie.
 
 De ontwikkelaars kunnen niet beloven binnen een dag te reageren, maar feedback van donateurs komt bovenaan
 hun todo-lijst. Wanneer deze BuggyWuggy nog geen e-mail kan versturen, toont de pagina het e-mailbericht, om het met je eigen e-mailprogramma te kunnen verzenden.
+
+## Support en training {#support-and-training}
+
+**Help → Support en training** vraagt Coderial BV, het commerciële bedrijf achter BuggyWuggy, om
+betaalde diensten (installeren, upgraden, migreren, configureren van BuggyWuggy) of training (voor gebruikers
+of beheerders, online of op locatie). Het is beschikbaar voor elke gebruiker, ongeacht of je
+organisatie donaties doet: donaties en betaalde diensten zijn los van elkaar.
+
+Kies *Service request* of *Training request*, schrijf een onderwerp en een bericht (met
+[Markdown](#formatting-text-with-markdown)); organisatie en telefoonnummer zijn optioneel. Het e-mailbericht gaat
+naar sales@coderial.com met je naam, gebruikersnaam en e-mailadres, zodat Coderial je kan antwoorden
+direct, en het adres en de versie van deze BuggyWuggy. Wanneer deze BuggyWuggy nog geen
+e-mail kan sturen, toont de pagina het e-mailbericht, om het te verzenden met je eigen e-mailprogramma.
 
 ## Niet beschikbaar nog {#not-available-yet}
 

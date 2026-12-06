@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Dipendente in uscita
+description: |
+  Tutto ciò che deve essere organizzato quando un collega lascia l'azienda.
+  Inizia con il nome e l'ultima giornata di lavoro del dipendente nel sommario.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Passa il lavoro
+    description: Apri le attività, i documenti e i contatti a un collega.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Riscuoti il laptop, il telefono e il badge
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Revoca gli account
+    description: Nell'ultima giornata di lavoro, non prima. Inoltra la posta dove necessario.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Controllo finale
+    description: Tutto restituito, ogni account revocato, l'addio organizzato.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

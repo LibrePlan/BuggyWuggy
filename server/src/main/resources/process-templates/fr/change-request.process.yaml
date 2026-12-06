@@ -1,0 +1,32 @@
+format: buggywuggy-process
+version: 1
+name: Demande de changement
+description: |
+  Un changement dans un système ou une manière de travailler : évalué et approuvé avant d'être mis en œuvre.
+autoResolve: false
+steps:
+  - key: impact
+    summary: Évaluer l'impact
+    description: Ce qui change, pour qui, les risques, les coûts et comment revenir en arrière.
+    assignee: { role: Developers }
+    hidden: false
+    duration: 3d
+    after: []
+  - key: approve
+    summary: Approuver le changement
+    assignee: { role: Process owners }
+    hidden: false
+    duration: 2d
+    after: [impact]
+  - key: carry-out
+    summary: Mettre en œuvre le changement
+    assignee: { role: Developers }
+    hidden: false
+    duration: 5d
+    after: [approve]
+  - key: verify
+    summary: Vérifier le résultat
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [carry-out]

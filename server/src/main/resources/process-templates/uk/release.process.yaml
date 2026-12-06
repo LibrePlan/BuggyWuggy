@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Випуск
+description: |
+  Від замороження коду до оголошення нової версії. Вкажіть номер версії в анотації.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Замороження коду та розгалуження для випуску
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Тестування кандидата на випуск
+    description: Регресійні тести та нові функції на тестовому середовищі.
+    assignee: { role: Testers }
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Написати нотатки про випуск
+    assignee: { role: Developers }
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Підтвердити випуск
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Розгортання на виробництві
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Оголосити про випуск
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

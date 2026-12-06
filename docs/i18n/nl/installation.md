@@ -1,4 +1,4 @@
-<!-- source: installation.md d702e7814cd5b20346e5a5b3d25e477034523790 machine -->
+<!-- source: installation.md 3589d73632bff2a2cf0d213a7bff64e37806ab09 machine -->
 # Installatiehandleiding van BuggyWuggy {#buggywuggy-installation-guide}
 
 Deze handleiding legt uit hoe je een BuggyWuggy-server kunt installeren, configureren, draaien, back-uppen en upgraden.
@@ -18,17 +18,21 @@ Deze handleiding legt uit hoe je een BuggyWuggy-server kunt installeren, configu
    - [Een release downloaden](#downloading-a-release)
    - [Bouwen vanuit de bron](#building-from-source)
 5. [Configuratie](#configuration)
+   - [Opslag van bijlagen](#attachment-storage)
+     - [Bijlagen handmatig verplaatsen](#moving-attachments-by-hand)
    - [E-mail](#e-mail)
-   - [Issues via e-mail](#issues-from-e-mail)
+   - [Issues vanuit e-mail](#issues-from-e-mail)
    - [Tweestapsverificatie](#two-factor-login)
    - [Sleutels voor geheimen](#keys-for-secrets)
    - [Single sign-on](#single-sign-on)
-6. [BuggyWuggy uitvoeren](#running-buggywuggy)
+6. [BuggyWuggy draaien](#running-buggywuggy)
 7. [Eerste keer instellen](#first-time-setup)
-8. [Als service uitvoeren (systemd)](#running-as-a-service-systemd)
+8. [Als service draaien (systemd)](#running-as-a-service-systemd)
 9. [HTTPS met een reverse proxy](#https-with-a-reverse-proxy)
-10. [Op Kubernetes uitvoeren](#running-on-kubernetes)
+10. [In een container draaien](#running-in-a-container)
+    - [Op Kubernetes draaien](#running-on-kubernetes)
 11. [Beheer](#administration)
+    - [Opslag](#storage)
     - [Talen](#languages)
     - [Importeren van andere trackers](#importing-from-other-trackers)
     - [Voorbeeldprojecten](#example-projects)
@@ -140,22 +144,28 @@ BuggyWuggy wordt geconfigureerd met omgevingsvariabelen of een [configuratiebest
 |---|---|---|
 | `BUGGYWUGGY_DB_URL` | `jdbc:postgresql://localhost:5432/buggywuggy` | JDBC-URL van de database. |
 | `BUGGYWUGGY_DB_USER` | `buggywuggy` | Databasegebruiker. |
-| `BUGGYWUGGY_DB_PASSWORD` | `buggywuggy` | Database-wachtwoord. **Stel dit altijd in in productie.** |
-| `BUGGYWUGGY_PORT` | `8080` | HTTP-poort waarop de toepassing luistert. |
+| `BUGGYWUGGY_DB_PASSWORD` | `buggywuggy` | Wachtwoord van de database. **Stel dit altijd in productie in.** |
+| `BUGGYWUGGY_PORT` | `8080` | HTTP-poort waarop de applicatie luistert. |
 | `BUGGYWUGGY_SESSION_TIMEOUT` | `8h` | Hoe lang een inactieve login geldig blijft, bijvoorbeeld `30m`, `8h`, `7d`. |
-| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Stel dit in op `true` wanneer gebruikers BuggyWuggy bereiken via HTTPS (aanbevolen). De sessie-cookie wordt dan alleen over HTTPS verzonden. |
-| `BUGGYWUGGY_SETUP_TOKEN` | *(willekeurig, geschreven naar de log)* | Vaste token voor de eerste keer installeren. Handig voor automatische installaties. |
-| `BUGGYWUGGY_DATA_DIR` | `data` (relatief ten opzichte van de werkmap) | Map voor bijlagenbestanden en, tenzij anders opgegeven, de [sleutels voor geheimen](#keys-for-secrets). Deze wordt aangemaakt als nodig en moet schrijfbaar zijn voor BuggyWuggy. Gebruik een absolute pad in productie, bijvoorbeeld `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_SECURE_COOKIES` | `false` | Stel dit in op `true` wanneer gebruikers BuggyWuggy bereiken via HTTPS (aangeraden). Dan wordt het sessie-cookie alleen over HTTPS verzonden. |
+| `BUGGYWUGGY_SETUP_TOKEN` | *(willekeurig, geschreven naar de log)* | Vaste token voor de eerste keer instellen. Handig voor automatische installaties. |
+| `BUGGYWUGGY_DATA_DIR` | `data` (relatief ten opzichte van de werkmap) | Map voor bijlagenbestanden (tenzij ze worden [opgeslagen in S3](#attachment-storage)), geüploade back-ups en, tenzij anders aangegeven, de [sleutels voor geheimen](#keys-for-secrets). Deze wordt aangemaakt als nodig en moet schrijfbaar zijn voor BuggyWuggy. Gebruik een absolute pad in productie, bijvoorbeeld `/var/lib/buggywuggy`. |
+| `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | Waar bijlagenbestanden worden opgeslagen: `file` (in de datamap) of `s3` (in S3-compatibele objectopslag); zie [Bijlagenopslag](#attachment-storage). |
 | `BUGGYWUGGY_MAX_ATTACHMENT_SIZE` | `50MB` | Grootste bestand dat kan worden bijgevoegd, bijvoorbeeld `10MB`, `1GB`. |
 | `BUGGYWUGGY_MAX_UPLOAD_SIZE` | `200MB` | Grootste totale grootte van de bestanden in één upload. |
-| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Waar gebruikers de broncode van krijgen, weergegeven onder Help → Over. De AGPL vereist het bieden van de broncode van de versie die je draait: richt het naar je eigen opslagplaats als je BuggyWuggy hebt aangepast. |
+| `BUGGYWUGGY_SOURCE_URL` | `https://github.com/libreplan/buggywuggy` | Waar gebruikers de broncode kunnen krijgen, weergegeven onder Help → Over. De AGPL vereist het bieden van de broncode van de versie die je draait: stel het in op je eigen opslagplaats als je BuggyWuggy hebt aangepast. |
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | Het aantal issues dat een lijst met issues als PDF of ODT kan bevatten; zie [Rapporten](#reports). |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | Het aantal tijdsregistraties dat een tijdsrapport kan bevatten. |
 | `BUGGYWUGGY_SSO_PASSWORD_LOGIN` | `all` | Bij single sign-on: wie mag inloggen met een wachtwoord (`all`, `system-admins`, `none`); zie [Single sign-on](#single-sign-on). |
 | `BUGGYWUGGY_TWO_FACTOR` | `false` | `true`: elke gebruiker logt in met een code van een authenticatorapp naast het wachtwoord; zie [Tweestapsverificatie](#two-factor-login). |
 | `BUGGYWUGGY_TWO_FACTOR_ISSUER` | `BuggyWuggy` | De naam die authenticatorapps tonen met de code, bijvoorbeeld `BuggyWuggy ACME` wanneer gebruikers meerdere installaties hebben. |
-| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY` | *(de bestanden in `<data directory>/secrets/`)* | De sleutels voor geheimen in de database, in Base64; zie [Sleutels voor geheimen](#keys-for-secrets). |
+| `BUGGYWUGGY_TWO_FACTOR_KEY`, `BUGGYWUGGY_WEBHOOK_KEY`, `BUGGYWUGGY_AI_SERVER_KEY`, `BUGGYWUGGY_STORAGE_KEY` | *(de bestanden in `<data directory>/secrets/`)* | De sleutels voor geheimen in de database, in Base64; zie [Sleutels voor geheimen](#keys-for-secrets). |
 | `BUGGYWUGGY_SECRETS_GENERATE` | `true` | Maak een ontbrekende sleutel voor geheimen aan wanneer dat niets kost (een nieuwe installatie). Stel dit in op `false` waar de schijf niet wordt behouden, bijvoorbeeld op [Kubernetes](#running-on-kubernetes); BuggyWuggy start dan niet zonder de sleutels. |
-| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Schrijf een [configuratiebestandssjabloon](#configuration-file) bij de eerste start als er geen is. Stel dit in op `false` in containers. |
-| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download de xkcd-comic van de donatie-tekst op de inlogpagina één keer van imgs.xkcd.com (zie [Donatie](#donation)). `false`: BuggyWuggy contacteert xkcd.com nooit, en de inlogpagina toont alleen de toewijzing van de comic. |
+| `BUGGYWUGGY_CONFIG_GENERATE` | `true` | Schrijf een [sjabloon voor het configuratiebestand](#configuration-file) bij de eerste start als er geen is. Stel dit in op `false` in containers. |
+| `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD` | `true` | Download de xkcd-comic van de donatie-tekst op de inlogpagina één keer van imgs.xkcd.com (zie [Donatie](#donation)). `false`: BuggyWuggy contacteert nooit xkcd.com, en de inlogpagina toont alleen de toewijzing van de comic. |
+| `BUGGYWUGGY_DONATION_SITE` | `https://donate.buggywuggy.org` | De donatiepagina: de `/start` stuurt de browser door naar Open Collective, en `/codes/<reference>` bevat de ondertekende donatiecodes (zie [Donatie](#donation)). |
+| `BUGGYWUGGY_DONATION_CODE_FETCH` | `true` | Haal de donatiecode op van een donatie die een beheerder heeft gestart van de donatiepagina zelf. `false`: BuggyWuggy contacteert nooit de donatiepagina; voer de code handmatig in. |
+| `BUGGYWUGGY_SUPPORT_ADDRESS` | `sales@coderial.com` | Waar **Help → Support en training** e-mails voor betaalde diensten en training (Coderial BV) worden verzonden. |
 
 **Waarden uit bestanden (`_FILE`).** Elke `BUGGYWUGGY_…` variabele kan ook worden gegeven als hetzelfde
 naam met `_FILE`: het pad naar een bestand dat de waarde bevat, zoals een gemount Kubernetes of
@@ -165,12 +175,12 @@ proces en buiten `docker inspect`. Wanneer zowel `BUGGYWUGGY_X` en `BUGGYWUGGY_X
 wordt `BUGGYWUGGY_X` gebruikt en de log waarschuwt; een `_FILE` dat niet gelezen kan worden stopt BuggyWuggy bij
 start-up. (Spring Boot's eigen `spring.config.import=configtree:/run/secrets/` werkt ook.)
 
-Omdat BuggyWuggy een Spring Boot-toepassing is, kan elke standaard Spring Boot-instelling ook worden
-gegeven als een omgevingsvariabele. Een die nuttig is achter een reverse proxy:
+Omdat BuggyWuggy een Spring Boot applicatie is, kan elke standaard Spring Boot instelling ook worden
+gegeven als een omgevingsvariabele. Een die handig is achter een reverse proxy:
 
 | Variabele | Aanbevolen waarde | Beschrijving |
 |---|---|---|
-| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertrouw de `X-Forwarded-*` headers van je reverse proxy, zodat de toepassing weet van de oorspronkelijke schema (HTTPS) en host. Stel dit alleen in als BuggyWuggy **alleen** via de proxy bereikt kan worden. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | Vertrouw op de `X-Forwarded-*` headers van je reverse proxy, zodat de applicatie weet van het oorspronkelijke schema (HTTPS) en host. Stel dit alleen in als BuggyWuggy **alleen** bereikt kan worden via de proxy. |
 
 Inlogbescherming is ingebouwd: na 5 mislukte inlogpogingen voor hetzelfde gebruikersnaam vanaf het
 zelfde adres, worden verdere pogingen 15 minuten geweigerd, evenals alle inlogpogingen vanaf een
@@ -237,6 +247,103 @@ Het bestand bevat wachtwoorden: maak het alleen leesbaar voor root en de `buggyw
 
 **TaskWarrior urgentie.** De coëfficiënten van de urgentieberekening worden ingesteld onder
 `buggywuggy.taskwarrior.urgency`; zie [TaskWarrior urgentie](taskwarrior.md#configuration).
+
+### Opslag van bijlagen {#attachment-storage}
+
+Standaard worden bijgevoegde bestanden opgeslagen in de data-map, onder `attachments/`. Ze kunnen
+ook opgeslagen worden in een bucket van een S3-compatibele objectopslag: AWS S3, of een ander
+dienst met de S3 API, zelfgehost of niet (de tests draaien tegen
+[Garage](https://garagehq.deuxfleurs.fr)). Gebruik objectopslag wanneer de server geen
+eigen persistente schijf heeft (een containerplatform), of om grote bijlagen van de
+schijf van de server te houden. De database blijft in PostgreSQL, op welke manier ook.
+
+| Instelling | Omgevingsvariabele | Standaard | Beschrijving |
+|---|---|---|---|
+| `buggywuggy.attachment-storage.type` | `BUGGYWUGGY_ATTACHMENT_STORAGE` | `file` | `file`: in `<data directory>/attachments/`. `s3`: in de bucket hieronder. |
+| `buggywuggy.attachment-storage.s3.bucket` | `BUGGYWUGGY_S3_BUCKET` | *(geen)* | De bucket. Ze moet bestaan; BuggyWuggy maakt haar niet aan. |
+| `buggywuggy.attachment-storage.s3.prefix` | `BUGGYWUGGY_S3_PREFIX` | `attachments/` | Voeg toe aan het begin van elke objectnaam, zodat de bucket ook andere dingen kan bevatten. Mag leeg zijn. |
+| `buggywuggy.attachment-storage.s3.endpoint` | `BUGGYWUGGY_S3_ENDPOINT` | *(AWS S3)* | Het adres van een S3-compatibele service, bijvoorbeeld `https://s3.example.org`. |
+| `buggywuggy.attachment-storage.s3.region` | `BUGGYWUGGY_S3_REGION` | *(zie hieronder)* | De regio, bijvoorbeeld `eu-central-1`. Zelfgehoste diensten hebben meestal een vaste naam, zoals `garage` voor Garage. |
+| `buggywuggy.attachment-storage.s3.path-style-access` | `BUGGYWUGGY_S3_PATH_STYLE_ACCESS` | `false` | `true`: adres de bucket als `<endpoint>/<bucket>` in plaats van `<bucket>.<endpoint>`. De meeste zelfgehoste diensten hebben `true` nodig. |
+| `buggywuggy.attachment-storage.s3.access-key-id` | `BUGGYWUGGY_S3_ACCESS_KEY_ID` | *(zie hieronder)* | De toegangssleutel. |
+| `buggywuggy.attachment-storage.s3.secret-access-key` | `BUGGYWUGGY_S3_SECRET_ACCESS_KEY` | *(zie hieronder)* | Het geheim van de toegangssleutel. Het is beter om het als een bestand met `BUGGYWUGGY_S3_SECRET_ACCESS_KEY_FILE` op te geven (zie [Configuratie](#configuration)). |
+| `buggywuggy.backup.s3-prefix` | `BUGGYWUGGY_S3_RESTORE_PREFIX` | `restore/` | Waar een geüploade back-up wacht tot het wordt hersteld, in dezelfde bucket; zie [Vanaf de webinterface](#from-the-web-interface). |
+
+Instellingen die leeg gelaten worden, vallen terug op de standaardwaarden van de AWS SDK, dus de standaard AWS
+omgevingsvariabelen werken ook: `AWS_ACCESS_KEY_ID` en `AWS_SECRET_ACCESS_KEY`,
+`AWS_REGION`, en `AWS_ENDPOINT_URL_S3` (of `AWS_ENDPOINT_URL`) voor het eindpunt. Zonder
+referenties in de instellingen of de omgeving, probeert de SDK ook het AWS profiel
+(`~/.aws/credentials`) en de rol van een EC2-instantie, ECS-taak of EKS-pod. Zonder een regio
+ergens, wordt `us-east-1` gebruikt.
+
+Voor AWS S3, met de referenties van een instantierol:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: acme-buggywuggy
+      region: eu-central-1
+```
+
+Voor een zelfgehoste dienst:
+
+```yaml
+buggywuggy:
+  attachment-storage:
+    type: s3
+    s3:
+      bucket: buggywuggy
+      endpoint: https://s3.example.org
+      region: garage
+      path-style-access: true
+      access-key-id: the-access-key-id
+      secret-access-key: the-secret-access-key
+```
+
+BuggyWuggy controleert bij het opstarten of het de bucket kan bereiken met deze instellingen, en stopt met
+een bericht dat zegt wat er fout is wanneer het dat niet kan (zo'n bucket bestaat niet, toegang geweigerd, verkeerde regio).
+
+**Vanaf de webinterface.** De S3-instellingen kunnen ook ingevuld worden onder
+**Beheer → Opslag**, en de bijlagen kunnen daar naartoe verplaatst worden vanuit de data-map (en
+terug) terwijl BuggyWuggy blijft draaien; zie [Opslag](#storage). Een instelling die in de
+configuratiebestand of als omgevingsvariabele is opgegeven wint van de pagina, en wanneer
+`buggywuggy.attachment-storage.type` (`BUGGYWUGGY_ATTACHMENT_STORAGE`) is ingesteld, verplaatst de pagina de bijlagen niet:
+verplaats ze dan [handmatig](#moving-attachments-by-hand).
+
+**De bucket.** Houd haar privé: BuggyWuggy levert elk bestand zelf, na te controleren dat de
+gebruiker het issue kan zien. De toegangssleutel heeft deze rechten op de bucket (in AWS IAM
+termen): `s3:ListBucket` (voor de controle bij het opstarten; zonder deze leest een ontbrekend bestand als "toegang
+geweigerd" in plaats van "niet gevonden"), en `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` en
+`s3:AbortMultipartUpload` op de objecten onder de prefix. Bestanden groter dan 8 MB worden
+in stukken geüpload; wanneer een upload onderbroken wordt, stopt BuggyWuggy deze, maar een levenscyclusregel die onvolledige multipart uploads verwijdert na een dag of zo is een goede bescherming tegen restanten na een
+crash.
+
+**De data-map is nog steeds nodig** met objectopslag, voor de
+[sleutels voor geheimen](#keys-for-secrets) in `secrets/` tenzij ze als variabelen worden opgegeven, en als
+een cache. Op een platform zonder persistente schijf, geef de sleutels als variabelen op (zie
+[Op Kubernetes draaien](#running-on-kubernetes)).
+
+#### Handmatig bijlagen verplaatsen {#moving-attachments-by-hand}
+
+Wanneer het opslagtype is ingesteld in het configuratiebestand of de omgeving (zoals bij Kubernetes),
+of om te verplaatsen naar een ander bucket: de objecten hebben dezelfde namen als de bestanden onder
+`<data directory>/attachments/` (`<prefix><xx>/<key>`), dus een kopie is alles wat nodig is. Stop
+BuggyWuggy, kopieer de bestanden, verander de instelling en start het opnieuw, bijvoorbeeld:
+
+```sh
+sudo systemctl stop buggywuggy
+aws s3 sync /var/lib/buggywuggy/attachments/ s3://acme-buggywuggy/attachments/
+# set BUGGYWUGGY_ATTACHMENT_STORAGE=s3 and the bucket settings, then:
+sudo systemctl start buggywuggy
+```
+
+Voeg `--endpoint-url https://s3.example.org` toe voor een dienst anders dan AWS S3 (`rclone sync`
+werkt ook). Terugverplaatsen werkt op dezelfde manier, maar in de andere richting. Daarna voer **Controleer de
+bijlagen** uit onder **Beheer → Opslag**: het toont elk bestand dat ontbreekt in
+de nieuwe locatie. Alternatief, maak een [back-up](#from-the-web-interface) voorafgaand aan het veranderen en
+herstel het daarna.
 
 ### E-mail {#e-mail}
 
@@ -391,33 +498,38 @@ Authenticator of Microsoft Authenticator. Het geldt voor alle gebruikers, inclus
 ### Sleutels voor geheimen {#keys-for-secrets}
 
 Sommige geheimen worden versleuteld opgeslagen in de database (AES-256-GCM), zodat een kopie van de database,
-zoals een back-up, ze niet blootgeeft. Elke soort heeft zijn eigen sleutel van 32 willekeurige bytes:
+zoals een back-up, ze niet blootlegt. Elke soort heeft zijn eigen sleutel van 32 willekeurige bytes:
 
 | Sleutel | Versleutelt | Variabele | Bestand in `<data directory>/secrets/` |
 |---|---|---|---|
 | Tweestapsverificatie | De geheimen van [tweestapsverificatie](#two-factor-login) | `BUGGYWUGGY_TWO_FACTOR_KEY` | `two-factor.key` |
 | Webhook | De geheimen die [webhook](#webhooks) oproepen ondertekenen | `BUGGYWUGGY_WEBHOOK_KEY` | `webhook.key` |
 | AI-server | De API-sleutel van de AI-server | `BUGGYWUGGY_AI_SERVER_KEY` | `ai-server.key` |
+| Opslag | Het S3-geheim onder [Beheer → Opslag](#storage) | `BUGGYWUGGY_STORAGE_KEY` | `storage.key` |
+| Import | Het token van een [servermigratie](#a-whole-server), terwijl het wordt bewaard | `BUGGYWUGGY_IMPORT_KEY` | `import.key` |
 
-BuggyWuggy haalt elke sleutel op van de eerste van deze locaties die de sleutel heeft:
+BuggyWuggy haalt elke sleutel op uit de eerste van deze locaties die de sleutel heeft:
 
 1. de variabele, met de sleutel in Base64 (44 tekens);
 2. de variabele met `_FILE`, bijvoorbeeld `BUGGYWUGGY_TWO_FACTOR_KEY_FILE`: het pad naar een bestand met
    de sleutel, ofwel de 32 bytes zelf of Base64 tekst;
 3. het bestand in `<data directory>/secrets/`.
 
-Een waarde die is ingesteld maar niet bruikbaar is (geen Base64, niet 32 bytes, een onleesbaar bestand) stopt
+Een waarde die is ingesteld maar niet bruikbaar is (geen Base64, geen 32 bytes, een onleesbaar bestand) stopt
 BuggyWuggy bij het opstarten; het valt nooit terug op de volgende locatie. **Beheer → Back-up**
 toont waar elke sleutel vandaan komt, nooit de sleutel zelf.
 
 **Een nieuwe installatie** krijgt zijn sleutels in `<data directory>/secrets/` bij de eerste start,
 leesbaar alleen voor de BuggyWuggy-gebruiker. Met `BUGGYWUGGY_SECRETS_GENERATE=false` gebeurt dat niet:
-dan moeten de sleutels worden opgegeven, en BuggyWuggy start niet zonder ze.
+dan moeten de sleutels worden gegeven, en BuggyWuggy start niet zonder ze. De opslag- en
+import-sleutels zijn de uitzondering: ze kwamen later, dus zonder ze start BuggyWuggy toch (een
+installatie die wordt bijgewerkt met drie sleutels werkt verder). Zonder de opslagsleutel kan alleen het S3-geheim niet worden ingesteld op de **Beheer → Opslag** pagina; geef het geheim op als
+`BUGGYWUGGY_S3_SECRET_ACCESS_KEY` dan, of voeg de sleutel toe. Zonder de import-sleutel wordt het token van een
+servermigratie alleen in het geheugen bewaard, dus het wordt weer gevraagd na een herstart.
 
 **Een ontbrekende of gewijzigde sleutel stopt BuggyWuggy.** BuggyWuggy registreert een vingerafdruk (SHA-256) van
-elke sleutel in de database. Wanneer een sleutel later ontbreekt of anders is, of wanneer de database geheimen bevat maar de sleutel die ze versleutelde is verdwenen, stopt BuggyWuggy niet starten, en de log zegt
-welke sleutel en waar het heeft gekeken. Het maakt nooit een nieuwe sleutel in dat geval: de geheimen die
-versleuteld zijn met de oude sleutel zouden verloren gaan. Geef de oorspronkelijke sleutel terug (uit een back-up van de `secrets`
+elke sleutel in de database. Wanneer een sleutel later ontbreekt of anders is, of wanneer de database geheimen bevat maar de sleutel die ze versleutelde is verdwenen, start BuggyWuggy niet, en de log zegt
+welke sleutel en waar het heeft gekeken. Het maakt nooit een nieuwe sleutel in dat geval: de geheimen die met de oude sleutel zijn versleuteld, zouden verloren gaan. Geef de oorspronkelijke sleutel terug (uit een back-up van de `secrets`
 map of van de Kubernetes Secret). Alleen wanneer het echt verloren is: verwijder de geheimen die het versleutelde en de opgeslagen vingerafdruk, en start opnieuw, bijvoorbeeld voor de tweestapsverificatiesleutel:
 
 ```sql
@@ -427,8 +539,11 @@ delete from application_setting where key = 'secrets.keys';
 ```
 
 (voor de webhook-sleutel: `update webhook set active = false, secret_encrypted = ''::bytea;` en
-geef elke webhook een nieuw geheim; voor de AI-serversleutel: `delete from application_setting where
-key = 'ai-server.api-key';` en voer de API-sleutel opnieuw in).
+geef elk webhook een nieuw geheim; voor de AI-serversleutel: `delete from application_setting where
+key = 'ai-server.api-key';` en voer de API-sleutel opnieuw in; voor de opslagsleutel: `delete from
+application_setting where key = 'storage.s3.secret';` en voer het S3-geheim opnieuw in; voor de
+import-sleutel: `update import_migration set token_encrypted = null;` en voer de tokens van
+lopende servermigraties opnieuw in).
 
 **Genereren van de sleutels** zonder BuggyWuggy te starten, bijvoorbeeld voor Kubernetes:
 
@@ -437,12 +552,12 @@ java -jar buggywuggy.jar secrets generate --out bw-secrets/
 java -jar buggywuggy.jar secrets generate --format env
 ```
 
-De eerste schrijft `two-factor.key`, `webhook.key` en `ai-server.key` in `bw-secrets/`
-(altijd zonder een bestand te overschrijven); de tweede drukt `BUGGYWUGGY_TWO_FACTOR_KEY=…` regels af in plaats daarvan.
+De eerste schrijft `two-factor.key`, `webhook.key`, `ai-server.key`, `storage.key` en `import.key` in `bw-secrets/`
+(altijd zonder een bestand te overschrijven); de tweede print `BUGGYWUGGY_TWO_FACTOR_KEY=…` regels in plaats daarvan.
 
 **Verplaatsen van een installatie** naar een ander plek, zoals Kubernetes, zonder tweestapsverificatie
-inloggen, webhook-geheimen en de AI-servers API-sleutel te verliezen: op de oude server, als de BuggyWuggy-gebruiker
-en met zijn omgeving, druk de sleutels af die hij nu gebruikt:
+aanmeldingen, webhook-geheimen en de API-sleutel van de AI-server te verliezen: op de oude server, als de BuggyWuggy-gebruiker
+en met zijn omgeving, print de sleutels die hij nu gebruikt:
 
 ```sh
 java -jar buggywuggy.jar secrets export --format env --data-dir /var/lib/buggywuggy
@@ -587,43 +702,82 @@ of ouder hebt gebruikt, controleer dan of het hetzelfde doet.
 BuggyWuggy moet worden geleverd op de hoofdlocatie van een hostnaam (`https://bugs.example.org/`). Het leveren
 onder een subpad zoals `https://example.org/bugs/` wordt nog niet ondersteund.
 
-## Uitvoeren op Kubernetes {#running-on-kubernetes}
+## Uitvoeren in een container {#running-in-a-container}
 
-BuggyWuggy draait in een container, net als elke Java-service. Op Kubernetes, en op andere platforms
-waarbij de schijf van een container verloren gaat bij een herstart, let op waar zijn staat is:
+Elke release wordt uitgegeven als een containerimage voor amd64 en arm64:
+
+```sh
+docker pull ghcr.io/libreplan/buggywuggy:3.11
+```
+
+| Tag | Punten naar |
+|---|---|
+| `3.11.0` | Precies die release. Gebruik dit voor productie, en wijzig het op doelbewuste wijze om te upgraden. |
+| `3.11` | De nieuwste release van 3.11: alleen bugfixes. |
+| `3` | De nieuwste release van 3. |
+| `latest` | De nieuwste release. |
+
+Het image bevat de jar van de release (`/opt/buggywuggy/buggywuggy.jar`) op Eclipse Temurin
+25 (JRE), draait als een onbevoegde gebruiker (uid 10001, groep 0), luistert naar poort 8080, en bewaart zijn
+gegevens in `/var/lib/buggywuggy` (`BUGGYWUGGY_DATA_DIR`, een volume). Het schrijft geen configuratie
+sjabloon: stel het in met [omgevingsvariabelen](#configuration), en wachtwoorden met
+`_FILE` vanuit een gemount geheim. De Java heap is maximaal 75% van de geheugenlimiet van de container.
+Zijn bron is [`container/Dockerfile`](../../../container/Dockerfile); `scripts/build-image.sh`
+bouwt hetzelfde image op vanuit een jar van jouw eigen.
+
+Snel starten met Docker, met PostgreSQL in een andere container:
+
+```sh
+docker network create buggywuggy
+docker run -d --name buggywuggy-db --network buggywuggy \
+    -e POSTGRES_DB=buggywuggy -e POSTGRES_USER=buggywuggy -e POSTGRES_PASSWORD=choose-a-password \
+    -v buggywuggy-db:/var/lib/postgresql/data postgres:16
+docker run -d --name buggywuggy --network buggywuggy -p 8080:8080 \
+    -e BUGGYWUGGY_DB_URL=jdbc:postgresql://buggywuggy-db:5432/buggywuggy \
+    -e BUGGYWUGGY_DB_PASSWORD=choose-a-password \
+    -v buggywuggy-data:/var/lib/buggywuggy ghcr.io/libreplan/buggywuggy:3.11
+docker logs -f buggywuggy
+```
+
+De log toont het setup token voor de [eerstmaals setup](#first-time-setup) op
+`http://localhost:8080`. Het volume `buggywuggy-data` bevat de bijlagen en de
+[sleutels voor geheimen](#keys-for-secrets): bewaar het, en back-up het samen met de database. Opdrachten van
+BuggyWuggy worden uitgevoerd in het image, bijvoorbeeld
+`docker run --rm ghcr.io/libreplan/buggywuggy:3.11 secrets generate --format env`.
+
+### Aan de slag met Kubernetes {#running-on-kubernetes}
+
+BuggyWuggy draait in een container, net zoals elke Java-service. Op Kubernetes, en op andere platforms waarbij de schijf van een container verloren gaat bij een herstart, let op waar zijn staat is:
 
 | Wat | Waar op Kubernetes |
 |---|---|
 | De database | Een PostgreSQL buiten de pod (een beheerde database of een operator), zie [Vereisten](#requirements). |
 | Instellingen | Omgevingsvariabelen van een ConfigMap; wachtwoorden van een Secret met [`_FILE`](#configuration). |
 | [Sleutels voor geheimen](#keys-for-secrets) | Een Secret, gemaakt één keer met `secrets generate`. **Niet** aangemaakt door BuggyWuggy: `BUGGYWUGGY_SECRETS_GENERATE=false`. |
-| Bijlagen, geüploade back-ups om te herstellen | De data-directory, op een PersistentVolumeClaim. |
-| Tijdelijke bestanden | `/tmp`, een `emptyDir`. |
+| Bijlagen, geüploade back-ups om te herstellen | Een bucket in [S3-compatibele objectopslag](#attachment-storage) (aangeraden), of de data-directory op een PersistentVolumeClaim. |
+| Tijdelijke bestanden | `/tmp`, een `emptyDir`; met S3 bevat het de werkversie van een back-up tijdens een herstel. |
 
-Het opslagplaats heeft een voorbeeld: [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml)
-(ConfigMap, PersistentVolumeClaim, Deployment, Service en Ingress), en
-[`docs/kubernetes/Dockerfile`](../../kubernetes/Dockerfile) voor de afbeelding.
+Het repository heeft twee voorbeelden, met ConfigMap, Deployment, Service en Ingress:
 
-**1. De afbeelding.** Er is nog geen gepubliceerde afbeelding. Bouw er één vanuit een release: plaats
-`buggywuggy.jar` naast de `Dockerfile` en voer uit
+- [`docs/kubernetes/buggywuggy-s3.yaml`](../../kubernetes/buggywuggy-s3.yaml): bijlagen in een
+  bucket, **geen volume**: de pod houdt niets vast dat verloren kan gaan bij een herstart;
+- [`docs/kubernetes/buggywuggy.yaml`](../../kubernetes/buggywuggy.yaml): bijlagen op een
+  PersistentVolumeClaim, wanneer er geen objectopslag is.
 
-```sh
-docker build -t registry.example.org/buggywuggy:3.2.3 .
-docker push registry.example.org/buggywuggy:3.2.3
-```
+**1. Het beeld.** De voorbeelden gebruiken `ghcr.io/libreplan/buggywuggy` (zie
+[Aan de slag in een container](#running-in-a-container)) met een release-tag zoals `3.11.0`: stel de
+release in die je wilt, en verander deze om te upgraden. Met je eigen register, bouw en push het beeld
+met `scripts/build-image.sh <jar> registry.example.org/buggywuggy:3.11.0`.
 
-De afbeelding draait als een onbevoegde gebruiker (uid 10001) met de data-directory
-`/var/lib/buggywuggy`, en schrijft geen configuratiesjabloon.
-
-**2. De database.** Maak de database en de gebruiker aan zoals beschreven in
-[Bereid de database voor](#preparing-the-database), inclusief de `pg_trgm` extensie, en plaats
+**2. De database.** Maak de database en de gebruiker aan zoals in
+[De database voorbereiden](#preparing-the-database), inclusief de `pg_trgm` extensie, en zet
 het wachtwoord in een Secret:
 
 ```sh
 kubectl create secret generic buggywuggy-db --from-literal=password='choose-a-strong-password'
 ```
 
-**3. De sleutels.** Genereer ze één keer, bewaar een kopie op een veilige plek, en plaats ze in een Secret:
+**3. De sleutels.** Genereer ze één keer, houd een kopie op een veilige plek, en zet ze in een Secret:
 
 ```sh
 java -jar buggywuggy.jar secrets generate --out bw-secrets/
@@ -634,56 +788,74 @@ Een bestaande installatie verplaatsen: gebruik `secrets export --out bw-secrets/
 in plaats daarvan (zie [Sleutels voor geheimen](#keys-for-secrets)), en verplaats de data met een
 [back-up en herstel via de webinterface](#from-the-web-interface).
 
-**4. Toepassen** het voorbeeld na het wijzigen van de afbeelding, de hostnaam (`bugs.example.org`), de
-adres van de database en de grootte van het volume:
+**4. De bucket** (met `buggywuggy-s3.yaml`). Maak een bucket en een toegangsleutel aan die mag lezen,
+schrijven, verwijderen en lijsten in de bucket, en zet het geheim van de sleutel in een Secret:
 
 ```sh
-kubectl apply -f buggywuggy.yaml
+kubectl create secret generic buggywuggy-s3 --from-literal=secret-access-key='the-secret'
+```
+
+Bijlagen worden onder `attachments/` en geüploade back-ups onder `restore/` in de bucket geplaatst; zie
+[Bijlagen opslaan](#attachment-storage) voor de instellingen, eveneens voor AWS met een rol van de pod
+in plaats van een sleutel.
+
+**5. Toepassen** het voorbeeld na het wijzigen van het beeld, de hostnaam (`bugs.example.org`), de
+adres van de database, en de S3-instellingen of de grootte van het volume:
+
+```sh
+kubectl apply -f buggywuggy-s3.yaml
 kubectl logs deployment/buggywuggy -f
 ```
 
-De pod krijgt de sleutels en het wachtwoord van de database als bestanden (`BUGGYWUGGY_…_FILE`), dus ze zijn
-niet in zijn omgeving. De startproef geeft de database migraties van een upgrade tot
-tien minuten. De log toont het setup-token voor de [eerste keer instellen](#first-time-setup);
-of stel `BUGGYWUGGY_SETUP_TOKEN` (vanuit een Secret) in voor een geautomatiseerde installatie.
+De pod krijgt de sleutels en de wachtwoorden als bestanden (`BUGGYWUGGY_…_FILE`), dus ze zijn niet in zijn
+omgeving. De startproef geeft de database migraties van een upgrade tot tien minuten. De log toont de setup token voor de [eerste keer instellen](#first-time-setup);
+of stel `BUGGYWUGGY_SETUP_TOKEN` (vanuit een Secret) in voor een automatische installatie.
 
 **Achter de Ingress.** Het voorbeeld stelt `SERVER_FORWARD_HEADERS_STRATEGY=framework` en
 `BUGGYWUGGY_SECURE_COOKIES=true` in; de Ingress beëindigt HTTPS. Doe dit alleen als BuggyWuggy
 via de Ingress alleen bereikbaar is, en controleer dat de Ingress-controller `X-Forwarded-For` vervangt
-in plaats van toevoegt aan wat de client heeft gestuurd (ingress-nginx doet dit tenzij
-`use-forwarded-headers` is aan) ; zie [HTTPS met een reverse proxy](#https-with-a-reverse-proxy).
-`proxy-body-size` laat grote back-ups door voor een herstel.
+in plaats van toevoegt aan wat de client stuurt (ingress-nginx doet dit tenzij
+`use-forwarded-headers` aan staat); zie [HTTPS met een reverse proxy](#https-with-a-reverse-proxy).
+`proxy-body-size` laat grote back-ups door voor een herstel; `/tmp` heeft ruimte nodig voor de grootste
+back-up (`sizeLimit` in het voorbeeld).
 
-**Één replica.** Voer één pod uit, met de `Recreate` strategie: de volume is `ReadWriteOnce`, en
-een herstel (zijn upload en zijn voortgang) wordt verwerkt door de pod die het heeft ontvangen. Sessies,
-mails en geplande taken zijn in de database, dus een herstarte pod gaat verder waar de vorige
-is gestopt.
+**Één replica.** Draai één pod, met de `Recreate` strategie. Een herstel zet alleen de pod die
+erbij draait in onderhoud: een tweede pod zou verder kunnen antwoorden, en schrijven, tijdens het herstel.
+Met een volume, `ReadWriteOnce` toestaat één pod op elk geval. Sessies, e-mails, geplande taken en (met
+S3) bijlagen en geüploade back-ups zijn buiten de pod, dus een herstart pod gaat verder waar de
+vorige stopte.
 
-**Upgraden** is het veranderen van het afbeeldingsteken. De nieuwe pod migreert de database bij het opstarten; maak eerst een
-database back-up, zoals beschreven in [Upgraden](#upgrading).
+**Upgraden** is het veranderen van de beeldtag. De nieuwe pod migreert de database bij start-up; maak eerst een
+database back-up, zoals in [Upgraden](#upgrading).
 
-**Back-ups.** Back-up de database met je PostgreSQL-tools en het volume met je
-volume snapshots, of download een volledige back-up onder **Beheer → Back-up**. Bewaar de
-Secret met de sleutels apart van deze.
+**Instellingen wijzigen.** BuggyWuggy leest de ConfigMap en de Secrets alleen bij start-up: na
+`kubectl apply` van een gewijzigde ConfigMap of Secret, start een nieuwe pod met
+`kubectl rollout restart deployment/buggywuggy`. (Een gewijzigd beeld of Deployment start een nieuwe pod
+zelfstandig.)
+
+**De bucket bij start-up.** Met S3 controleert BuggyWuggy de bucket bij het starten en start niet zonder deze: objectopslag die draait in hetzelfde cluster op een volume van één knooppunt (zoals
+local-path doet) houdt BuggyWuggy tegen terwijl dat knooppunt niet beschikbaar is.
+
+**Back-ups.** Back-up de database met je PostgreSQL-tools, en de bucket (versiebeheer of
+replicatie van de objectopslag) of het volume (snapshots); of download een volledige back-up
+onder **Beheer → Back-up**. Houd de Secret met de sleutels apart van de rest.
 
 ## Beheer {#administration}
 
 Gebruikers met de globale rechten *BuggyWuggy beheren* (standaard de groep
 `administrators`) zien **Beheer** in de bovenbalk. Het heeft deze pagina's:
 
-- **Gebruikers**: zoeken, aanmaken en bewerken van gebruikers. Op de pagina van een gebruiker kunt u de naam en
-  e-mail wijzigen, het account deactiveren, een nieuw wachtwoord instellen en groepsleden wijzigen. Alleen
+- **Gebruikers**: zoeken, aanmaken en bewerken van gebruikers. Op de pagina van een gebruiker kunt u de naam en e-mail wijzigen, het account deactiveren, een nieuw wachtwoord instellen en groepsleden wijzigen. Alleen
   systeembeheerders kunnen andere systeembeheerders aanmaken of beheren.
   - Nieuwe gebruikers worden toegevoegd aan de groep `users`.
   - Deactiverde gebruikers kunnen niet inloggen, maar hun naam blijft op hun issues en reacties staan.
     BuggyWuggy verwijdert geen gebruikers.
   - Het instellen van een wachtwoord of het deactiveren van een gebruiker logt die gebruiker ergens anders uit.
-  - **Tweestapsverificatie resetten** laat de gebruiker een nieuwe tweede factor instellen bij de volgende inlog;
+  - **Tweestapsverificatie resetten** laat de gebruiker een nieuwe tweede factor instellen bij de volgende inlogpoging;
     zie [Tweestapsverificatie](#two-factor-login).
 - **Groepen**: aanmaken, hernoemen en verwijderen van groepen en het beheren van hun leden. De ingebouwde groepen
   `administrators` en `users` kunnen niet worden hernoemd of verwijderd.
-- **Globale rechten**: welke groepen BuggyWuggy kunnen beheren, projecten kunnen aanmaken en gebruikers kunnen
-  bekijken.
+- **Globale rechten**: welke groepen BuggyWuggy kunnen beheren, projecten kunnen aanmaken en gebruikers kunnen bekijken.
 - **Rechtenschema's** en **Projectrollen**: wat elke rol mag doen in de projecten; zie
   *Rechtenschema's* in de [Gebruikersgids](user-guide.md#permission-schemes).
 - **Bord**: het standaardbord: de kolommen, banen en aantal dagen dat opgeloste issues blijven,
@@ -692,20 +864,81 @@ Gebruikers met de globale rechten *BuggyWuggy beheren* (standaard de groep
   project eigen kolommen geven; zie *Het bord* in de [Gebruikersgids](user-guide.md#the-board).
 - **Tijdregistratie**: de **valuta** van budgetten, tarieven en kosten (een ISO 4217 code zoals
   `EUR`; alleen voor weergave, het wijzigen ervan verandert geen bedragen) en de **uren per dag**, hoeveel
-  uren `1d` betekent wanneer mensen tijd invoeren (standaard 8; het beïnvloedt alleen hoe invoer wordt gelezen, ingeboekte
-  tijd wordt opgeslagen in minuten). Budgetten en kostentarieven worden per project ingesteld door de budgetbeheerders; zie *Tijdregistratie* in de [Gebruikersgids](user-guide.md#time-tracking).
-- **E-mail**: de status van de e-mailserver met **Testmail versturen** en de configuratiebestand in
-  gebruik, de e-mail sjablonen, de talen waarin e-mails beschikbaar zijn, en e-mails die niet zijn
-  verzonden. Een taal kan worden ingeschakeld of uitgeschakeld, als standaard ingesteld, toegevoegd en verwijderd; de
-  standaardtaal kan niet worden uitgeschakeld of verwijderd. Mislukte e-mails kunnen opnieuw worden verzonden of verwijderd.
+  uren `1d` betekent wanneer mensen tijd invoeren (standaard 8; het beïnvloedt alleen hoe invoer wordt gelezen, ingeboekte tijd wordt opgeslagen in minuten). Budgetten en kostentarieven worden per project ingesteld door de budgetbeheerders; zie *Tijdregistratie* in de [Gebruikersgids](user-guide.md#time-tracking).
+- **Rapporten**: de organisatienaam, logo en papierformaat van PDF- en ODT-rapporten; zie
+  [Rapporten](#reports).
+- **E-mail**: de status van de e-mailserver met **Testmail versturen** en de configuratiebestand dat wordt gebruikt, de e-mail sjablonen, de talen waarin e-mails beschikbaar zijn, en e-mails die niet zijn verzonden. Een taal kan worden ingeschakeld of uitgeschakeld, als standaardtaal worden ingesteld, toegevoegd of verwijderd; de standaardtaal kan niet worden uitgeschakeld of verwijderd. Mislukte e-mails kunnen opnieuw worden verzonden of verwijderd.
 - **Importeren**: kopieer de issues van een ander issue tracker naar BuggyWuggy; zie
   [Importeren van andere trackers](#importing-from-other-trackers).
 - **Webhooks**: post wat er gebeurt met issues naar een ander programma; zie [Webhooks](#webhooks).
-- **Processjablonen**: de bibliotheek die beschikbaar is onder *Van sjabloon…* in elk project; zie
+- **Processjablonen**: de bibliotheek die wordt aangeboden onder *Van sjabloon…* in elk project; zie
   [Processjablonen](#process-templates).
+- **Opslag**: waar de bijlagen zijn; test de verbinding, de S3-instellingen, verplaats de
+  bijlagen tussen de data-map en S3, en controleer ze; zie [Opslag](#storage).
 - **Back-up**: download een volledige back-up of herstel er een; zie
   [Vanaf de webinterface](#from-the-web-interface).
 - **Donatie**: steun het project; zie [Donatie](#donation).
+
+### Opslag {#storage}
+
+**Beheer → Opslag** laat zien waar de bijlagen zijn (in de datamap of in S3-objectopslag), hoeveel er zijn en hun grootte, en de vrije ruimte op de schijf.
+
+**Verbinding testen** schrijft een klein bestand, leest het terug en verwijdert het, met de opgeslagen instellingen, en laat elk stap met zijn tijd zien, of de fout zoals de opslag hem gaf (zo'n bucket bestaat niet, toegang geweigerd, verkeerde regio).
+
+**S3-instellingen.** Bucket, voorvoegsel, eindpunt, regio, padstijl toegang, toegangssleutel en zijn geheim, zoals in [Attachment storage](#attachment-storage). Bij het opslaan worden ze eerst getest: instellingen die niet werken worden niet opgeslagen. Het geheim wordt versleuteld opgeslagen met de [sleutel voor geheimen](#keys-for-secrets) van de opslag en wordt nooit weer getoond; zonder die sleutel kan het geheim niet opgeslagen worden hier (geef het dan als `BUGGYWUGGY_S3_SECRET_ACCESS_KEY`). Een instelling die in het configuratiebestand of als omgevingsvariabele is opgegeven wordt getoond, maar kan niet worden gewijzigd, met een "?" die aangeeft waar het vandaan komt. Zolang de bijlagen, of oude kopieën ervan, in S3 zijn, kan de bucket niet worden gewijzigd naar een die ze niet heeft.
+
+**Verplaatsen van de bijlagen** van de datamap naar S3, of terug:
+
+1. Vul de S3-instellingen in en sla ze op (voor een verplaatsing naar S3), en test ze.
+2. Klik op **Verhuizen naar S3** (of **Verhuizen naar de datamap**). Een achtergrondtaak kopieert elk bijlage en controleert elk kopie met zijn SHA-256-hash; BuggyWuggy blijft draaien, en bijlagen die daarna zijn toegevoegd of verwijderd worden meegenomen. De pagina laat de voortgang zien; de taak kan worden geannuleerd, en gaat verder na een herstart.
+3. Zodra alles is gekopieerd, schakelt BuggyWuggy in één stap over naar de andere opslag: nieuwe bijlagen gaan daar naartoe, en het lezen valt terug op de oude opslag voor alles dat niet is gevonden.
+4. De oude kopieën blijven staan. Voer **Bijlagen controleren** uit en vervolgens **Oude kopieën verwijderen**. Totdat je dat doet, kopieert **Verplaatsen** alleen wat sindsdien is toegevoegd.
+
+Een bijlage die ontbreekt, of waarvan de kopie een andere hash heeft (het origineel is beschadigd), stopt de verplaatsing voor de overgang; de pagina lijst ze op met hun issue. Er wordt dan niets overgeschakeld, en je kunt ze herstellen en opnieuw verplaatsen: wat al is gekopieerd wordt overgeslagen.
+
+Niet mogelijk tijdens een herstel of import, en een herstel wacht op een verplaatsing. Wanneer het opslagtype is ingesteld in het configuratiebestand of de omgeving (`BUGGYWUGGY_ATTACHMENT_STORAGE`, zoals op Kubernetes), wordt de pagina niet verplaatst: zie [Bijlagen handmatig verplaatsen](#moving-attachments-by-hand).
+
+**Bijlagen controleren** vergelijkt elk bijlage van de database met de opslag: aanwezig en van de juiste grootte, en met **Ook de SHA-256-hash vergelijken** ook de inhoud (leest elk bestand, dus langzamer). Het verandert niets; de pagina lijst wat fout is.
+
+**Een herstel behoudt de opslaginstellingen** van de installatie waarop het herstel wordt uitgevoerd, nooit die van de back-up: een testinstallatie die is hersteld vanuit een productieback-up begint niet met schrijven naar de productiebucket. De bijlagen van de back-up worden opgeslagen in de huidige opslag.
+
+### Rapporten {#reports}
+
+Gebruikers kunnen testscripts, testrapporten, lijsten met issues, issues, tijd en release notes exporteren als
+PDF of ODT; zie *Exporteren en afdrukken* in de
+[Gebruikersgids](user-guide.md#exporting-and-printing). **Beheer → Rapporten** bepaalt wat
+elk rapport gemeen heeft:
+
+- **Organisatie**: de naam bovenaan elke pagina, naast het logo. Een nieuwe installatie
+  heeft *BuggyWuggy*; laat het leeg om geen naam te tonen.
+- **Logo**: linksboven op elke pagina. Een nieuwe installatie heeft het BuggyWuggy-logo. **Logo uploaden**
+  vervangt het met jouw eigen logo: een PNG of JPEG met een maximale grootte van 512 KB, getoond met een maximale hoogte van 10 mm en
+  een maximale breedte van 60 mm. Gebruik een afbeelding met een transparante of witte achtergrond, minstens 300 pixels hoog
+  voor scherpe afdrukken. **Logo verwijderen** laat het logo weg; **BuggyWuggy-logo gebruiken** brengt
+  het standaardlogo terug (een update van BuggyWuggy kan een nieuwere versie van het logo brengen).
+- **Papierformaat**: *Automatisch* kiest Letter voor gebruikers waarvan de browsertaal uit de Verenigde
+  Staten of Canada komt (`en-US`, `fr-CA`, …) en A4 voor iedereen anders. Kies *A4* of *Letter* om
+  één formaat voor iedereen te gebruiken.
+- **Voorbeeld**: een enkele pagina PDF of ODT om de kop, voettekst en papierformaat te controleren.
+
+De voettekst van elke pagina zegt wie het rapport heeft gemaakt wanneer, de paginanummer, en *Gemaakt met
+BuggyWuggy, open source software*. Terwijl de installatie het project ondersteunt met een donatie
+(zie [Donatie](#donation)), voegt het toe *Deze organisatie ondersteunt het project met een donatie.
+Dankjewel!*; anders voegt het `buggywuggy.org` toe.
+
+Elk rapport bevat alleen wat de gebruiker op het scherm kan zien: beperkte issues die de gebruiker
+niet kan zien worden weggelaten, en kosten worden alleen getoond aan de budgetbeheerders van het project.
+
+Twee limieten voorkomen dat grote rapporten de server vertragen; een rapport dat een limiet overschrijdt wordt geweigerd
+met een bericht dat aangeeft hoeveel er zijn:
+
+| Variabele | Standaard | Betekenis |
+|---|---|---|
+| `BUGGYWUGGY_REPORTS_MAX_ISSUES` | `2000` | Het aantal issues in een lijst met issues. |
+| `BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES` | `20000` | Het aantal tijdsregistraties in een tijdsrapport. |
+
+Rapporten worden gemaakt met de Noto-lettertypen, die Latijn, Grieks en Cyrilisch script dekken. **PDF/A**
+(PDF/A-2b, voor archivering) kan worden gekozen wanneer een PDF wordt geëxporteerd; het bevat de lettertypen en een kleurprofiel en is iets groter.
 
 ### Talen {#languages}
 
@@ -768,34 +1001,40 @@ wijziging, een toewijzing, en anders *issue bijgewerkt*.
 
 ### Processjablonen {#process-templates}
 
-**Beheer → Processjablonen** beheert de bibliotheek die mensen met *Processcreator* zien onder **Processen → Uit sjabloon…** (zie *Export en import* in de
+**Beheer → Processjablonen** beheert de bibliotheek die mensen met *Process creator* zien onder **Processen → Uit sjabloon…** (zie *Export en import* in de
 [Gebruikersgids](user-guide.md#export-and-import) voor het bestandsformaat).
 
-- **Jablonen van BuggyWuggy** komen voor in het Engels en het Nederlands en worden gelezen uit het programma zelf, dus
+- **Jablonen van BuggyWuggy** komen voor in alle acht de talen van BuggyWuggy en worden gelezen vanuit het programma zelf, dus
   zijn ze direct beschikbaar na de eerste installatie en een nieuwe versie brengt nieuwe voorbeelden met zich mee.
   Gebruikers zien ze in de taal van hun profiel, anders in de standaardtaal, anders
-  in het Engels. Ze kunnen niet worden gewijzigd of verwijderd: **Verbergen** stopt het aanbieden ervan (**Weer tonen** toont
-  het weer), en **Kopiëren als eigen sjabloon** maakt een kopie die gewijzigd kan worden.
+  in het Engels. Ze kunnen niet worden gewijzigd of verwijderd: **Verbergen** stopt het aanbieden van één (**Weer tonen** brengt
+  het weer terug), en **Kopiëren als eigen sjabloon** maakt een kopie die gewijzigd kan worden.
 - **Eigen sjablonen** worden geschreven in één taal, gekozen bij het opslaan, en worden aangeboden aan iedereen.
   **Nieuw sjabloon** opent een YAML-editor; het bestand wordt gecontroleerd als een import en wordt geweigerd, met
   de regel van het eerste probleem, wanneer het niet geldig is. **Opslaan als sjabloon** in het **⋯** menu van
-  een procesdefinitie slaat die definitie op, in jouw taal. Een eigen sjabloon kan gebruikers, groepen en testcases noemen; het gebruiken in een project lost ze op zoals bij een import.
+  een procesdefinitie slaat die definitie op, in jouw taal. Een eigen sjabloon kan gebruikers, groepen en testcases noemen; het gebruiken ervan in een project lost ze op zoals bij een import.
 
-Projectinstellingen (details, componenten, versies en mensen in rollen) staan op de **Projectinstellingen** pagina van elk project; zie de [Gebruikersgids](user-guide.md#project-settings). Archiveren,
+Projectinstellingen (details, componenten, versies en personen in rollen) zijn op de **Projectinstellingen** pagina van elk project; zie de [Gebruikersgids](user-guide.md#project-settings). Archiveren,
 verwijderen en wijzigen van de sleutel van een project kan alleen door BuggyWuggy beheerders.
 
-Globale rechten worden opgeslagen in de inlogsessie. Wanneer een groep een globale rechten krijgt of verliest, of iemand bij of verlaat zo'n groep, worden de beïnvloede gebruikers uitgelogd en krijgen de nieuwe rechten wanneer ze opnieuw inloggen. Dit geldt ook voor jou wanneer je een groep wijzigt waarvan je lid bent. Om blokkades te voorkomen, kun je *BuggyWuggy beheren* niet ontnemen van een groep die je enige bron ervan is; systeembeheerders houden altijd alle rechten.
+Globale rechten worden opgeslagen in de inlogsessie. Wanneer een groep een globale
+recht krijgt of verliest, of iemand bij of verlaat zo'n groep, worden de betrokkene gebruikers uitgelogd en krijgen
+de nieuwe rechten wanneer ze opnieuw inloggen. Dit geldt ook voor jou wanneer je een groep wijzigt waarvan je lid bent. Om lock-outs te voorkomen, kun je *Beheer BuggyWuggy* niet ontnemen van een groep die je enige bron ervan is; systeembeheerders behouden altijd elk recht.
 
-### Importeren van andere trackers {#importing-from-other-trackers}
+### Importeren vanuit andere trackers {#importing-from-other-trackers}
 
-**Beheer → Importeren** kopieert issues van een andere tracker naar een BuggyWuggy-project, met
+**Beheer → Importeren** kopieert issues vanuit een andere tracker naar een BuggyWuggy-project, met
 hun reacties, bijlagen en geschiedenis. Bugzilla (5.0 en nieuer), Forgejo (het dekt ook Gitea
 en codeberg.org), GitHub (github.com en GitHub Enterprise Server), GitLab (gitlab.com en
-zelfbeheerd), Jira (Cloud, of Server / Data Center op jouw eigen adres), Redmine en Trac zijn
-beschikbaar.
+zelfbeheerd), Jira (Cloud, of Server / Data Center op jouw eigen adres), MantisBT (2.0 en
+nieuer), Redmine en Trac zijn beschikbaar.
 
-**Een import leest alleen.** Het verandert nooit iets in de bron: de importer kan alleen lezen (GET)-aanvragen verzenden, dus hij kan daar niets schrijven, sluiten, reageren of labelen. Een token met alleen-lezen-rechten is voldoende. De enige uitzondering is Trac, waarvan de XML-RPC-interface alleen POST-aanvragen accepteert, ook voor lezen: daar kan de importer alleen een vaste lijst van methodes aanroepen die lezen (zoals `ticket.get` en `ticket.changeLog`); elke andere methode wordt geweigerd voordat er iets
-wordt verzonden.
+**Een import leest alleen.** Het verandert nooit iets in de bron: de importer kan alleen lezen
+(GET-aanvragen), dus hij kan er niets schrijven, sluiten, reageren of labelen. Een token met
+alleen-lezen-rechten is voldoende. De enige uitzondering is Trac, waarvan de XML-RPC-interface
+alleen POST-aanvragen accepteert, ook voor lezen: daar kan de importer alleen een vastgesteld
+lijstje methodes aanroepen die lezen (zoals `ticket.get` en `ticket.changeLog`); elke andere methode wordt geweigerd
+voorafgaand aan het verzenden van iets.
 
 #### Forgejo {#forgejo}
 
@@ -896,29 +1135,29 @@ wizard.
    (inclusief zijn pad, bijvoorbeeld `https://example.org/gitlab`; BuggyWuggy vindt de API onder
    `/api/v4`). Een token is optioneel voor openbare projecten op een GitLab van jezelf, maar
    gitlab.com en de meeste andere grote openbare servers (zoals gitlab.gnome.org) tonen labels,
-   reacties en geschiedenis alleen aan ingelogde gebruikers: daar is elke gratis accounttoken voldoende.
+   reacties en geschiedenis alleen aan ingelogde gebruikers: daar is elke gratis account's token voldoende.
    *Test verbinding* zonder token controleert dit al.
-   - Maak een persoonlijk, project of groep toegangstoken aan met de **`read_api`** scope onder
-     *Instellingen → Toegangstokens*. Het heeft nooit meer nodig: de importer leest alleen.
-   - Met de token van een GitLab beheerder, of voor mensen die hun e-mailadres
+   - Maak een persoonlijk, project of groeps toegangstoken aan met het **`read_api`** bereik onder
+     *Instellingen → Toegangstokens*. Het heeft nooit meer nodig: de importeur leest alleen.
+   - Met het token van een GitLab beheerder, of voor mensen die hun e-mailadres
      openbaar hebben gemaakt, kan BuggyWuggy mensen koppelen aan bestaande accounts via e-mailadres.
 2. **Repository.** Projecten kunnen in subgroepen zijn: zoek, of typ het volledige pad zoals
    `group/subgroup/project`.
-3. **Omzetting** en 4. **Starten** werken hetzelfde als voor Forgejo. GitLab's issue types anders dan *issue*
-   (*incident*, *testcase*, *taak*) worden gelijst als `type:Incident` enzovoorts; ze worden overgeslagen tenzij
-   je ze toewijst aan een issue type.
+3. **Omzetting** en 4. **Starten** werken zoals bij Forgejo. GitLab's issue types anders dan *issue*
+   (*incident*, *testcase*, *taak*) worden vermeld als `type:Incident` enzovoort; ze worden overgeslagen tenzij
+   je ze toekent aan een issue type.
 
-Wat er geïmporteerd wordt, waar het verschilt van Forgejo:
+Wat geïmporteerd wordt, waar het verschilt van Forgejo:
 
 | GitLab | BuggyWuggy |
 |---|---|
 | Notes | Reacties. **Interne notes worden niet geïmporteerd**: BuggyWuggy heeft geen interne reacties, dus ze zouden zichtbaar worden voor iedereen die het project kan bekijken. |
-| Systeemnotities en resource events (labels, mijlpaal, sluiten, heropenen, titel, toegewezene, vervaldatum) | Geschiedenis met de oorspronkelijke auteur en datum. Titel, toegewezene en vervaldatum veranderingen worden gelezen uit GitLab's (Engelse) systeemnotities. |
-| Vertrouwelijke issues | Issues met de label `confidential`. BuggyWuggy heeft geen vertrouwelijke issues: beperk wie het project kan bekijken als nodig. |
-| Koppelingen: *is geblokkeerd door* / *gerelateerd aan* | *Blokkeert* / *Gerelateerd* links |
-| Merge requests gerelateerd aan de issue | **Externe links** naar de merge request |
-| Uploads in teksten (`/uploads/…`) | Bijlagen, en de tekst links naar de kopie. BuggyWuggy gebruikt de uploads API (GitLab 17.4 en later) en anders het project webadres. |
-| `#12`, `group/project#12`, links naar `…/-/issues/12` | De sleutel van het geïmporteerde issue; andere verwijzingen worden links naar GitLab. `!12` (merge requests) blijft hetzelfde. |
+| Systeemnotities en resource events (labels, mijlpaal, sluiten, heropenen, titel, toegewezene, vervaldatum) | Geschiedenis met de originele auteur en datum. Titel, toegewezene en vervaldatum veranderingen worden gelezen uit GitLab's (Engelse) systeemnotities. |
+| Vertrouwelijke issues | **Afgeschermd issues**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, en ook iedereen met *Afgeschermd issues bekijken* in het project. Importen voor BuggyWuggy 3.6 gaven deze issues het label `confidential` in plaats daarvan, en lieten ze zichtbaar blijven. |
+| Koppelingen: *is geblokkeerd door* / *gerelateerd aan* | *Blokkeert* / *Gerelateerd* koppelingen |
+| Merge requests gerelateerd aan het issue | **Externe links** naar de merge request |
+| Uploads in teksten (`/uploads/…`) | Bijlagen, en de tekst links naar de kopie. BuggyWuggy gebruikt de uploads API (GitLab 17.4 en later) en anders het project's webadres. |
+| `#12`, `group/project#12`, links naar `…/-/issues/12` | De sleutel van het geïmporteerde issue; andere verwijzingen worden links naar GitLab. `!12` (merge requests) blijft zoals het is. |
 
 Niet geïmporteerd: epics, iteraties, gewicht, tijdsregistratie, award emoji en de taakhiërarchie
 (kindertaken worden geïmporteerd als afzonderlijke issues, zonder een bovenliggend issue).
@@ -929,25 +1168,25 @@ ongeveer zeven aanvragen per issue, plus één per bijlage en één per persoon.
 #### Jira {#jira}
 
 De Jira-import leest één Jira-project via REST API v2, wat zowel Jira Cloud als Jira Server /
-Data Center beiden hebben, met hetzelfde vierstaps-wizard.
+Data Center beide hebben, met hetzelfde vierstaps-wizard.
 
-1. **Verbinding.** Het adres van jouw Jira: `https://your-site.atlassian.net` voor Jira Cloud,
-   of dat van jouw eigen server, inclusief de pad (bijvoorbeeld `https://example.org/jira`). Een link naar een
+1. **Verbinding.** Het adres van je Jira: `https://your-site.atlassian.net` voor Jira Cloud,
+   of dat van je eigen server, inclusief de pad (bijvoorbeeld `https://example.org/jira`). Een link naar een
    pagina van Jira (`…/browse/ABC-1`) werkt ook.
-   - **Jira Cloud:** jouw e-mailadres en een **API-token** (*Account instellingen → Beveiliging →
-     Aanmaken en beheren van API-tokens*). Kies een token zonder schrijfrechten als dat mogelijk is.
+   - **Jira Cloud:** je e-mailadres en een **API-token** (*Account instellingen → Beveiliging →
+     Aanmaken en beheren van API-tokens*). Kies een token zonder schrijfrechten als je dat kunt.
    - **Jira Server / Data Center:** een **persoonlijk toegangstoken** (*Profiel → Persoonlijke toegangstokens*,
-     Jira 8.14 en later) met het gebruikersnaamveld leeg gelaten, of jouw gebruikersnaam en
+     Jira 8.14 en later) met het gebruikersnaamveld leeg gelaten, of je gebruikersnaam en
      wachtwoord.
-   - Een openbare Jira kan worden gelezen zonder in te loggen.
+   - Een openbare Jira kan gelezen worden zonder in te loggen.
    Het account hoeft alleen maar het project te kunnen bekijken; de importer verandert nooit iets in Jira.
 2. **Project.** Zoek op een deel van de naam, of typ de projectcode (`ABC`). Voor een nieuw
-   BuggyWuggy-project worden de Jira-code en naam voorgesteld.
-3. **Toewijzing.** Naast de labels van Jira, lijst de wizard de **issue types** van Jira als `type:Bug`,
-   de **prioriteiten** als `priority/Major` en de **componenten** als `component/Backend`. De
+   BuggyWuggy-project worden de Jira-code en -naam voorgesteld.
+3. **Toewijzing.** Naast Jira's labels, toont de wizard Jira's **issue types** als `type:Bug`,
+   zijn **prioriteiten** als `priority/Major` en zijn **componenten** als `component/Backend`. De
    suggesties koppelen issue types en prioriteiten met dezelfde (of een gemeenschappelijke) naam, `type:Epic`
    aan het epic-type en componenten aan componenten van het project; verander wat je wilt.
-4. **Start** werkt hetzelfde als voor Forgejo.
+4. **Start** werkt hetzelfde als bij Forgejo.
 
 Wat wordt geïmporteerd:
 
@@ -961,32 +1200,32 @@ Wat wordt geïmporteerd:
 | Changelog (samenvatting, labels, type, prioriteit, componenten, toegewezene, fixversie, vervaldatum, status, oplossing) | Geschiedenis met de originele auteur en datum |
 | Sub-taken, en de issues in een epic | Sub-taken, en issues in het epic (wanneer `type:Epic` is gekoppeld aan het epic-type) |
 | Issue links | Links van het linktype met hetzelfde naam (*Blocks*, *Duplicate*, *Cloners*, *Relates*), andere linktypes als *Relates*. Links naar issues die niet zijn geïmporteerd worden overgeslagen. |
-| Web links (remote links) | **Externe links**; links naar pull- of merge-aanvragen worden gemarkeerd als zodanig |
+| Web links (externe links) | **Externe links**; links naar pull- of merge-aanvragen worden zo gemarkeerd |
 | Bijlagen | Bijlagen; `!image.png!` en `[^file.pdf]` in teksten wijzen naar de kopie. |
-| Issues met een beveiligingsniveau | Issues met het label `restricted`. BuggyWuggy heeft geen issuebeveiliging: beperk wie het project kan bekijken als dat nodig is. |
-| `ABC-12` en links naar `…/browse/ABC-12` | De sleutel van het geïmporteerde issue. Sleutels van issues die niet zijn geïmporteerd wijzen naar Jira wanneer ze van hetzelfde project zijn, en blijven anders hetzelfde. |
+| Issues met een beveiligingsniveau | **Afgeschermd issues**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, en doet dat iedereen met *View restricted issues* in het project. Importen voor BuggyWuggy 3.6 gaven deze issues de label `restricted` in plaats daarvan, en lieten ze zichtbaar zijn. |
+| `ABC-12` en links naar `…/browse/ABC-12` | De sleutel van het geïmporteerde issue. Sleutels van issues die niet zijn geïmporteerd linken naar Jira wanneer ze van hetzelfde project zijn, en blijven anders hetzelfde. |
 | `[~user]` vermeldingen | `@Display Name` |
 
-Niet geïmporteerd: sprints, story punten en andere aangepaste velden, werklogboeken en tijdsregistratie,
+Niet geïmporteerd: sprints, storypunten en andere aangepaste velden, werklogboeken en tijdsregistratie,
 stemmen, volgers en beïnvloede versies.
 
-**Beperkingen op tarief.** Jira Cloud beperkt het aantal aanvragen per minuut en vraagt clients om te wachten wanneer ze te veel aanvragen doen; de import wacht dan zo lang als Jira zegt. Jira Server en Data Center beperken alleen aanvragen wanneer een beheerder dat heeft ingeschakeld. Een import maakt ongeveer drie aanvragen per issue
+**Beperkingen op snelheid.** Jira Cloud beperkt het aantal aanvragen per minuut en vraagt clients om te wachten wanneer ze te veel aanvragen doen; de import wacht dan zo lang als Jira zegt. Jira Server en Data Center beperken alleen aanvragen wanneer een beheerder dat heeft ingeschakeld. Een import maakt ongeveer drie aanvragen per issue
 (de changelog van het issue, reacties en web links), plus één per bijlage.
 
 #### Redmine {#redmine}
 
 De Redmine-import leest één Redmine-project (zonder subprojecten) via de REST API van Redmine, met hetzelfde vierstaps-wizardproces.
 
-1. **Verbinding.** Het adres van je Redmine, inclusief zijn pad (bijvoorbeeld
+1. **Verbinding.** De adres van je Redmine, inclusief het pad (bijvoorbeeld
    `https://example.org/redmine`); een link naar een pagina van Redmine (`…/projects/web/issues`) werkt ook.
    - Je **API-sleutel** (*Mijn account → API-toegangssleutel*), met het gebruikersnaamveld leeg gelaten.
    - Of je gebruikersnaam en wachtwoord.
    - Openbare projecten kunnen worden gelezen zonder in te loggen.
    Om in te loggen, moet een beheerder van Redmine **REST web service inschakelen**
    (*Beheer → Instellingen → API*).
-   Het account hoeft alleen de projectissues te kunnen bekijken; de importeerder verandert niets in
-   Redmine. Met een beheerderssleutel ziet de import ook inlognaam en e-mailadressen, wat
-   helpt bij het koppelen van personen aan bestaande accounts; zonder deze sleutel zijn personen alleen bekend door hun naam.
+   Het account hoeft alleen de projectissues te kunnen bekijken; de importer verandert nooit iets in
+   Redmine. Met een beheerderssleutel ziet de import ook inloggegevens en e-mailadressen, wat
+   helpt om mensen te koppelen aan bestaande accounts; zonder het, zijn mensen alleen bekend door hun naam.
 2. **Project.** Zoek op een deel van de naam, of typ de projectidentificatie (`web`). Voor een nieuw
    BuggyWuggy-project wordt de naam voorgesteld, en een sleutel gemaakt op basis daarvan.
 3. **Toewijzing.** Redmine heeft geen labels: de wizard toont zijn **trackers** als `type:Bug`, zijn
@@ -1000,24 +1239,24 @@ Wat wordt geïmporteerd:
 |---|---|
 | Onderwerp, beschrijving, auteur, toegewezene, vervaldatum, aangemaakt, bijgewerkt, gesloten | Dezelfde velden. Textile wordt omgezet naar Markdown (zie hieronder). |
 | Status | Open of gesloten (statussen gemarkeerd als *Issue closed*); *Rejected* en dergelijke stellen *Won't Fix*, een issue die een ander issue dubbeleert *Duplicate*. |
-| Tracker, prioriteit, categorie | Zoals in de wizard toegewezen |
+| Tracker, prioriteit, categorie | Zoals toegewezen in de wizard |
 | Doelversie | De versie; versies behouden hun vervaldatum, en *gesloten* versies worden vrijgegeven. Versies die gedeeld worden door andere projecten worden opgenomen. |
 | Notities | Reacties. **Privénotities worden niet geïmporteerd**: ze zouden zichtbaar worden voor iedereen die het project kan bekijken. |
 | Journal (onderwerp, tracker, prioriteit, categorie, toegewezene, doelversie, vervaldatum, status) | Geschiedenis met de originele auteur en datum |
-| Subtasks | Subtaken, één niveau diep (dieper niveau als *Relates*-links) |
+| Subtaken | Subtaken, één niveau diep (dieper niveaus als *Relates*-links) |
 | Relaties | *Blocks* en *precedes* worden afhankelijkheden; *is duplicate of* een *Duplicate*-link, *copied to* een *Cloners*-link, *related to* een *Relates*-link. Relaties naar issues die niet zijn geïmporteerd worden overgeslagen; issues van andere projecten worden gevonden als dat project eerder is geïmporteerd. |
 | Bestanden | Bijlagen; `!image.png!`, `attachment:file.pdf` en Markdown-links naar een bestandsnaam verwijzen naar de kopie. |
-| Privéissues | Issues met het label `restricted`. BuggyWuggy heeft geen privéissues: beperk wie kan navigeren in het project als nodig. |
+| Privéissues | **Afgeschermd issues**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, en ook iedereen met *Afgeschermd issues bekijken* in het project. Importen voor BuggyWuggy 3.6 gaven deze issues het label `restricted` in plaats daarvan, en lieten ze zichtbaar zijn. |
 | `#12` en links naar `…/issues/12` | De sleutel van het geïmporteerde issue; nummers van issues die niet zijn geïmporteerd verwijzen naar Redmine. |
 | `[[Wiki page]]` | Een link naar de pagina in Redmine's wiki |
 
 **Tekstformattering.** Redmine formateert teksten met Textile of Markdown, zoals de beheerder heeft gekozen,
-en de API zegt niet welke. De import gokt het op basis van de beschrijvingen van het project
-(`h2.`, `"text":url` en `<pre>` betekenen Textile; `[text](url)` en codevelden betekenen Markdown).
+en de API zegt niet welke. De import gokt het uit de beschrijvingen van het project
+(`h2.`, `"text":url` en `<pre>` betekenen Textile; `[text](url)` en code fences betekenen Markdown).
 Textile wordt omgezet naar Markdown; Markdown blijft behouden.
 
 Niet geïmporteerd: aangepaste velden, startdatum, % afgerond, geschatte en bestede tijd, volgers, de
-geschiedenis van de beschrijving, en de wiki, forums, nieuws, documenten en opslagplaats van het project.
+geschiedenis van de beschrijving, en de wiki, forums, nieuws, documenten en repository van het project.
 
 **Beperkingen op snelheid.** Redmine heeft er geen van eigen. Een import maakt één aanvraag per issue (met zijn
 journal), één per persoon en één per bijlage, plus een pagina van 100 issues tegelijk.
@@ -1025,21 +1264,21 @@ journal), één per persoon en één per bijlage, plus een pagina van 100 issues
 #### Trac {#trac}
 
 De Trac import leest de tickets van één Trac-omgeving via de XML-RPC interface van de
-**TracXMLRPC plugin** (`/rpc`, en `/login/rpc` bij het inloggen), met hetzelfde vierstapswizard.
+**TracXMLRPC plugin** (`/rpc`, en `/login/rpc` bij het inloggen), met hetzelfde vierstaps-wizard.
 Trac zelf heeft geen andere interface die de originele teksten en de volledige wijzigingsgeschiedenis geeft.
 
-1. **Verbinding.** De adres van de omgeving (bijvoorbeeld `https://trac.example.org/project`); een
+1. **Verbinding.** Het adres van de omgeving (bijvoorbeeld `https://trac.example.org/project`); een
    link naar een ticket werkt ook. Voer je Trac **gebruikersnaam en wachtwoord** in, of laat beide leeg
    om anoniem te lezen. De gebruiker (of *anoniem*) moet de rechten **XML_RPC** en
-   **TICKET_VIEW** (*Beheer → Rechten*). Inloggen gebruikt basisauthenticatie op `/login`; een
-   Trac die alleen digest authenticatie of een inlogformulier aanbiedt kan nog niet op deze manier gelezen worden.
+   **TICKET_VIEW** (*Beheer → Rechten*). Inloggen gebruikt basisverificatie op `/login`; een
+   Trac die alleen digest-verificatie of een inlogformulier aanbiedt kan nog niet op deze manier gelezen worden.
 2. **Project.** Een omgeving is één project: het wordt gelijst met de laatste onderdeel van zijn adres
    als naam.
-3. **Toewijzing.** De wizard lijst Trac's **ticket types** als `type:defect`, **prioriteiten** als
+3. **Toewijzing.** De wizard lijst Trac's **tickettypes** als `type:defect`, **prioriteiten** als
    `priority/major`, **componenten** als `component/core` en **ernst** als
    `severity/blocker`; **trefwoorden** zijn labels. `defect` wordt voorgesteld als *Bug*, `enhancement`
    als *Feature*.
-4. **Start** werkt zoals voor Forgejo.
+4. **Start** werkt hetzelfde als voor Forgejo.
 
 Wat geïmporteerd wordt:
 
@@ -1048,32 +1287,32 @@ Wat geïmporteerd wordt:
 | Samenvatting, omschrijving, melder, eigenaar, aangemaakt, gewijzigd | Dezelfde velden. Teksten worden omgezet van WikiFormatting naar Markdown. |
 | Status | Open, of gesloten (status *gesloten*); de oplossing stelt *Vastgesteld*, *Niet oplossen* (*wontfix*, *ongeldig*, *werktvoor mij*) of *Duplicaat*. |
 | Type, prioriteit, component, ernst, trefwoorden | Zoals in de wizard toegewezen |
-| Milestone | De versie; milestones behouden hun vervaldatum, en afgeronde worden vrijgegeven. |
+| Milestone | De versie; milestones behouden hun vervaldatum, en afgeronde milestones zijn vrijgegeven. |
 | Reacties | Reacties |
 | Wijzigingslog (samenvatting, type, prioriteit, component, ernst, trefwoorden, eigenaar, milestone, status) | Geschiedenis met de originele auteur en datum |
 | Bijlagen | Bijlagen; `[[Image(file.png)]]` en `attachment:file.txt` wijzen naar de kopie. |
 | `#12`, `ticket:12` en links naar `…/ticket/12` | De sleutel van het geïmporteerde ticket |
 | `wiki:Page`, `milestone:1.0`, `source:…`, `changeset:…` | Links naar de pagina in Trac |
 | *blocked by* (MasterTickets plugin) | Afhankelijkheden |
-| *parents* (Subtickets plugin) | Sub-taken, één niveau diep |
-| *sensitive* (SensitiveTickets plugin) | Issues met het label `restricted` |
+| *parents* (Subtickets plugin) | Subtaken, één niveau diep |
+| *sensitive* (SensitiveTickets plugin) | **Afgeschermd issue**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, en ook iedereen met *Afgeschermd issue bekijken* in het project. Importen voor BuggyWuggy 3.6 gaven deze issues de label `restricted` in plaats daarvan, en lieten ze zichtbaar blijven. |
 
-Personen worden in Trac alleen gekend via gebruikersnaam (of via naam en e-mailadres, voor tickets van personen
+Mensen worden in Trac alleen gekend via gebruikersnaam (of via naam en e-mailadres, voor tickets van mensen
 die niet waren ingelogd); de import kan hun namen of e-mailadressen niet lezen. Match ze met
 bestaande accounts in de wizard waar nodig.
 
 Niet geïmporteerd: CC, versie, andere aangepaste velden, tijdsregistratie, wijzigingen van reacties, de
-geschiedenis van de omschrijving, en de wiki en repository browser.
+geschiedenis van de omschrijving, en de wiki en repositorybrowser.
 
 **Beperkingen op snelheid.** Trac heeft er geen. Een import maakt drie aanvragen per ticket (het ticket, zijn
 bijlagen en zijn wijzigingslog), plus één per bijlage.
 
 #### Bugzilla {#bugzilla}
 
-De Bugzilla import leest de bugs van één Bugzilla **product** via Bugzilla's REST API
-(Bugzilla 5.0 en nieuwer), met hetzelfde vierstapswizard.
+De Bugzilla-import leest de bugs van één Bugzilla **product** via Bugzilla's REST API
+(Bugzilla 5.0 en nieuer), met hetzelfde vierstaps-wizard.
 
-1. **Verbinding.** Het adres van je Bugzilla, inclusief zijn pad (bijvoorbeeld
+1. **Verbinding.** Het adres van je Bugzilla, inclusief de pad (bijvoorbeeld
    `https://bugzilla.example.org`); een link naar een bug (`…/show_bug.cgi?id=12`) werkt ook. De API is
    te vinden onder `/rest` of, waar de webserver dat niet herschrijft, `/rest.cgi`.
    - Je **API-sleutel** (*Instellingen → API-sleutels*), met het loginveld leeg gelaten.
@@ -1082,9 +1321,8 @@ De Bugzilla import leest de bugs van één Bugzilla **product** via Bugzilla's R
    Bugzilla neemt deze op in de headers van zijn eigen (`X-BUGZILLA-API-KEY`, of `X-BUGZILLA-LOGIN` en
    `X-BUGZILLA-PASSWORD`), die BuggyWuggy alleen naar Bugzilla zelf stuurt. Het account hoeft
    alleen de bugs van het product te kunnen zien; de importer verandert nooit iets in Bugzilla.
-2. **Project.** Zoek naar een deel van de productnaam. Voor een nieuw BuggyWuggy project wordt de naam
-   voorgesteld, en een sleutel gemaakt daaruit.
-3. **Toewijzing.** De wizard lijst de bug **type** als `type:defect` (voor Bugzilla 5.2, die geen types heeft: `type:enhancement` voor bugs met ernst *verbetering*), de **prioriteit** als
+2. **Project.** Zoek naar een deel van de productnaam. Voor een nieuw BuggyWuggy-project wordt een naam voorgesteld, en een sleutel gemaakt daaruit.
+3. **Toewijzing.** De wizard toont de bug **type** als `type:defect` (voor Bugzilla 5.2, die geen types heeft: `type:enhancement` voor bugs met ernst *enhancement*), de **prioriteit** als
    `priority/P1`, de **ernst** als `severity/critical` en de **component** als
    `component/Backend`; **trefwoorden** zijn labels. `defect` wordt voorgesteld als *Bug*, `enhancement` als
    *Feature*, P1 tot P5 als *Highest* tot *Lowest*.
@@ -1095,39 +1333,116 @@ Wat wordt geïmporteerd:
 | Bugzilla | BuggyWuggy |
 |---|---|
 | Samenvatting, melder, toegewezene, vervaldatum, aangemaakt, gewijzigd | De zelfde velden |
-| Commentaar 0 | De omschrijving |
-| Status, oplossing | Open of gesloten (de statussen die Bugzilla als open of niet open markeert); *WONTFIX*, *INVALID*, *WORKSFORME* en dergelijke stellen *Won't Fix*, een duplicaat *Duplicate*. De tijd waarop het gesloten is komt uit de activiteit. |
+| Comment 0 | De omschrijving |
+| Status, oplossing | Open of gesloten (de statussen die Bugzilla als open of niet open markeert); *WONTFIX*, *INVALID*, *WORKSFORME* en dergelijke stellen *Won't Fix*, een duplicaat *Duplicate*. De tijd waarop het gesloten was komt uit de activiteit. |
 | Type, prioriteit, ernst, component, trefwoorden | Zoals in de wizard is toegewezen |
 | Doelstelling milestone | De versie; inactieve milestones zijn vrijgegeven |
-| Andere commentaren | Commentaren. **Privé commentaren worden niet geïmporteerd**: ze zouden zichtbaar worden voor iedereen die het project kan bekijken. |
+| Andere reacties | Reacties. **Privéreacties worden niet geïmporteerd**: ze zouden zichtbaar worden voor iedereen die het project kan bekijken. |
 | Activiteit (samenvatting, type, prioriteit, ernst, component, trefwoorden, toegewezene, doelstelling milestone, vervaldatum, status) | Geschiedenis met de originele auteur en datum |
 | Afhankelijk van / blokkeert | Afhankelijkheden. Bugs van andere producten worden gevonden wanneer dat product eerder is geïmporteerd. |
-| Duplicaat van | Een *Duplicate* koppeling |
-| Zie ook (bugs van dezelfde Bugzilla) | Een *Relates* koppeling |
+| Duplicaat van | Een *Duplicate*-koppeling |
+| Zie ook (bugs van dezelfde Bugzilla) | Een *Relates*-koppeling |
 | Bijlagen | Bijlagen, behalve verouderde en privé bijlagen; "bijlage 12" in een tekst verwijst naar de kopie |
-| Bugs in groepen | Issues met de label `restricted`. BuggyWuggy heeft geen privé issues: beperk wie kan navigeren in het project als nodig. |
-| `bug 12` en koppelingen naar `…/show_bug.cgi?id=12` | De sleutel van het geïmporteerde issue |
+| Bugs in groepen | **Afgeschermd issues**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, evenals iedereen met *Afgeschermd issues bekijken* in het project. Importen voor BuggyWuggy 3.6 gaven deze issues de label `restricted` in plaats daarvan, en lieten ze zichtbaar blijven. |
+| `bug 12` en links naar `…/show_bug.cgi?id=12` | De sleutel van het geïmporteerde issue |
 
-**Tekst.** Bugzilla commentaren zijn platte tekst (Bugzilla 5.2 kan ook Markdown gebruiken, wat behouden blijft).
-De import ontvlucht wat Markdown zou lezen als opmaak, dus `*`, `_`, `#` en `<b>` blijven als
-ze zijn getypt; geciteerde regels (`> …`) blijven als citaten, en ingesprongen regels (stacktraces) worden getoond als
-code.
+**Tekst.** Bugzilla-reacties zijn platte tekst (Bugzilla 5.2 kan ook Markdown gebruiken, wat behouden blijft).
+De import ontsnapt wat Markdown zou lezen als opmaak, dus `*`, `_`, `#` en `<b>` blijven zoals ze zijn getypt; geciteerde regels (`> …`) blijven als citaten, en ingesprongen regels (stacktraces) worden getoond als code.
 
 **Personen.** Bugzilla kent mensen via login, meestal hun e-mailadres. Het deel voor de @
-wordt de login van een tijdelijke gebruiker, het adres zijn e-mailadres, dus de wizard koppelt personen
-aan bestaande accounts via e-mailadres.
+wordt de login van een tijdelijke gebruiker, het adres wordt het e-mailadres, dus de wizard koppelt personen aan bestaande accounts via het e-mailadres.
 
-Niet geïmporteerd: CC, URL, whiteboard, versie, platform, OS, vlaggen, stemmen, tijdsregistratie, aangepaste
-velden en commentaartags.
+Niet geïmporteerd: CC, URL, whiteboard, versie, platform, OS, vlaggen, stemmen, tijdregistratie, aangepaste
+velden en reactietags.
 
-**Beperkingen op snelheid.** Bugzilla heeft er geen van eigen. Een import maakt drie aanvragen per bug (zijn
-commentaar, activiteit en bijlagen), één per persoon en één per bijlage, plus een pagina van 100
+**Beperkingen op snelheid.** Bugzilla heeft er geen. Een import maakt drie aanvragen per bug (zijn
+reacties, activiteit en bijlagen), één per persoon en één per bijlage, plus een pagina van 100
 bugs tegelijk.
+
+#### MantisBT {#mantisbt}
+
+De import van MantisBT leest de issues van één MantisBT **project** via de REST API van MantisBT
+(MantisBT 2.0 en nieuer; MantisBT 1.x heeft alleen SOAP en kan niet worden gelezen), met hetzelfde vierstaps
+wizard.
+
+1. **Verbinding.** Het adres van je MantisBT, inclusief de pad (bijvoorbeeld
+   `https://mantis.example.org`); een link naar een issue (`…/view.php?id=12`) werkt ook. De API is
+   te vinden onder `/api/rest` of, waar de webserver dat niet herschrijft, `/api/rest/index.php`.
+   - Een **API token** (*Mijn account → API tokens*). Het account hoeft alleen de issues van het project te kunnen zien;
+     de importer verandert nooit iets in MantisBT.
+   - Zonder token wordt alleen wat anonieme gebruikers kunnen zien gelezen, indien je MantisBT anonieme toegang toestaat.
+   Het token wordt verzonden als de `Authorization` header, alleen naar MantisBT zelf.
+2. **Project.** Zoek naar een deel van de projectnaam. Subprojecten worden apart gelijst (*Subproject
+   van Web Shop*) en geïmporteerd op hun eigen rechte: de issues van een subproject zijn niet onderdeel van de import
+   van hun bovenliggend project. Voor een nieuw BuggyWuggy project wordt een naam voorgesteld, en een sleutel gemaakt daaruit.
+3. **Toewijzing.** MantisBT heeft geen issue types: de ernst *feature* wordt vermeld als `type:feature`
+   (voorgesteld als *Feature*), elke andere ernst als `type:bug` (voorgesteld als *Bug*) plus
+   `severity/major` en dergelijke. De **prioriteit** wordt vermeld als `priority/high` (*immediate* en
+   *urgent* worden voorgesteld als *Highest*, *high*, *normal* en *low* als *High*, *Medium* en *Low*),
+   de **categorie** als `component/Backend`; **labels** zijn labels.
+4. **Start** werkt hetzelfde als voor Forgejo.
+
+Wat wordt geïmporteerd:
+
+| MantisBT | BuggyWuggy |
+|---|---|
+| Samenvatting, melder, toegewezene, vervaldatum, ingediend, bijgewerkt | Dezelfde velden |
+| Omschrijving, stappen om te reproduceren, extra informatie | De omschrijving, de laatste twee onder hun eigen koppen |
+| Aangepaste velden, platform, OS, OS-versie, productversie, productbuild, reproducerbaarheid | Een tabel aan het einde van de omschrijving (alleen de velden die zijn ingevuld) |
+| Status, oplossing | Gesloten vanuit *opgelost*; *duplicate* stelt *Duplicate*, *won't fix*, *unable to reproduce*, *not fixable*, *no change required* en *suspended* stelt *Won't Fix*. De tijd waarop het gesloten was komt uit de geschiedenis. |
+| Ernst, prioriteit, categorie, labels | Zoals in de wizard is toegewezen |
+| Vastgelegd in versie, anders doelversie | De versie; uitgegeven en verouderde versies worden uitgegeven |
+| Notities | Reacties, met de tijd van de notitie (tijdregistratie) als bestede tijd. **Privénotities worden niet geïmporteerd**: ze zouden zichtbaar worden voor iedereen die het issue kan zien. |
+| Privéissues | **Afgeschermd issues**, met de melder als kijker; de toegewezene ziet een afgeschermd issue op alle geval, en ook iedereen met *Afgeschermd issues bekijken* in het project |
+| Geschiedenis (samenvatting, prioriteit, ernst, categorie, toegewezene, versie, vervaldatum, status) | Geschiedenis met de originele auteur en datum |
+| Onderliggend van / bovenliggend van | Een afhankelijkheid: het bovenliggend issue wordt geblokkeerd door het onderliggend issue |
+| Dubbele van / heeft dubbele | Een *Duplicate* link |
+| Gerelateerd aan | Een *Relates* link |
+| Bestanden van het issue en van zijn notities | Bijlagen van het issue |
+| `#12` en links naar `…/view.php?id=12` | De sleutel van het geïmporteerde issue. Issues van andere projecten worden gevonden wanneer dat project eerder is geïmporteerd. |
+
+**Tekst.** MantisBT teksten zijn platte tekst. De import ontvlucht wat Markdown zou lezen als
+opmaak, dus `*`, `_`, `#` en `<b>` blijven zoals ze zijn getypt; geciteerde lijnen (`> …`) blijven als citaten,
+en ingesprongen lijnen (stacktraces) worden weergegeven als code. Een verwijzing naar een notitie (`~45`) blijft tekst.
+
+**Personen.** MantisBT kent personen via hun gebruikersnaam. Een tijdelijke naam krijgt die gebruikersnaam en de echte
+naam; MantisBT toont e-mailadressen alleen aan wie die kunnen zien (meestal beheerders),
+dus met de token van een beheerder kan de wizard meer personen matchen met bestaande accounts via
+e-mailadres.
+
+Niet geïmporteerd: monitors, sponsorships, het vaste vlag, ETA en projectie, en de geschiedenis van labels
+en aangepaste velden.
+
+**Beperkingen op snelheid.** MantisBT heeft er geen van eigen. Een import leest de issues 50 tegelijk, daarna
+elke issue nogmaals voor zijn notities, geschiedenis en relaties, en elke bijlage.
+
+#### Een hele server {#a-whole-server}
+
+Om alle projecten van een server te verplaatsen, gebruik dan een **servermigratie** in plaats van de wizard per project:
+één pagina die alle projecten van de server op een lijst zet, ze één voor één importeert en op elk moment (ook na een herlaad en voor andere beheerders) aangeeft welke projecten klaar zijn, gefaald zijn, wachten of nog niet zijn begonnen. Een fout stopt alleen dat project; probeer het opnieuw wanneer de oorzaak is opgelost.
+
+1. **Beheer → Importeren → Servermigraties → Nieuwe servermigratie.** Kies het type server (elk tracker hierboven), voer het adres en token in (zoals in de wizard van de server) en klik op **Verbinding testen**, dan op **Aanmaken**. *Projecten aanmaken bij import* is standaard aan.
+2. **De pagina van de migratie** toont alle projecten van de server, inclusief subprojecten, met per project:
+   - de **doel**: een nieuw project, met een voorgesteld sleutel en naam die vrij zijn (bewerk ze in de rij), of een bestaand project;
+   - **toegang** van een nieuw project: *Iedereen* (de standaardrollen, zoals voor elk nieuw project) of
+     *Alleen eigen mensen* voor een project dat privé was in de bron. Dan krijgt het project de groep *gebruikers* niet in de rol Gebruikers; in plaats daarvan krijgen na elke import de mensen die erin voorkomen (melder, toegewezene, reagerende) en kunnen inloggen de rol Gebruikers. Voeg anderen later toe onder de projectrollen;
+   - de **status**: niet begonnen, wachten (met zijn plaats in de wachtrij), actief, klaar, klaar met waarschuwingen, gefaald of overgeslagen, met de tellers en de log van de laatste import.
+3. **Importeer** een project, of selecteer er meerdere en klik op **Geselecteerde importeren**. Imports worden **één voor één** uitgevoerd in de volgorde waarin je ze hebt gestart, ook als je de pagina verlaat; na een herstart van BuggyWuggy gaat de wachtrij verder, en een import die actief was eindigt als gefaald: **Opnieuw** voert het één keer opnieuw uit en voegt alleen wat ontbreekt toe. **Overslaan** markeert projecten die je niet wilt.
+4. **Het toewijzen** (tabblad *Toewijzen*) is gedeeld door alle projecten van de migratie en wordt ingevuld terwijl je doorgaat: de labels die een import tegenkomt krijgen de suggestie van de wizard (`type:bug` → issue type Bug,
+   `priority/high` → prioriteit Hoog, `component/…` → component), en de mensen van de bron
+   worden één keer gematcht (via e-mailadres, anders als tijdelijke namen) en daarna gebruikt voor elk volgend project, zodat niemand een tweede tijdelijke naam krijgt. Wijzigingen gelden voor de volgende imports; wat is geïmporteerd blijft zoals het was.
+5. **Verwijzingen bijwerken.** Een verwijzing naar een issue van een project dat nog niet is geïmporteerd wordt een link naar de bron, en een link of afhankelijkheid van het wachtend. **Verwijzingen bijwerken**
+   zet die links om in links naar de geïmporteerde issues en maakt de wachtende links en
+   afhankelijkheden, zonder de bron opnieuw te lezen. Gebruik het wanneer het laatste project klaar is (de pagina laat zien hoeveel links wachten), of ertussenin.
+6. **Migratie afronden** wanneer je klaar bent: de pagina blijft als een record, alleen-lezen.
+
+**Het token van een migratie** wordt bewaard, versleuteld met de [import sleutel](#keys-for-secrets), zodat imports kunnen lopen terwijl je er niet bent. Het wordt verwijderd na 24 uur zonder gebruik en wanneer de
+migratie is afgerond of verwijderd; de pagina vraagt dan opnieuw om het token. Verwijderen van een migratie verwijdert nooit de projecten die ze heeft geïmporteerd.
 
 #### Vooruitgang, statusregel en log {#progress-status-line-and-log}
 
 Tijdens een import tonen **alle beheerpagina's een statusregel** met de vooruitgang en
-wat er gebeurt, bijvoorbeeld *Issue 12 van 140: #456*, of *Wachten op de rate limit van api.github.com
+wat er gebeurt, bijvoorbeeld *Issue 12 van 140: #456*, of *Wachten op het tariefslimiet van api.github.com
 tot 14:05*. De eigen pagina van de import bevat de tellers, een **Import afbreken** knop en de log.
 
 De log kan worden gedownload als een tekstbestand met **Log downloaden** op de importpagina
@@ -1138,15 +1453,18 @@ toepassingslog, onder de logger `org.buggywuggy.import`, dus met systemd:
 journalctl -u buggywuggy | grep "Import job"
 ```
 
-Niemand krijgt e-mail over geïmporteerde issues. Datums zijn de originele; de historie-tekst
+Niemand ontvangt e-mail over geïmporteerde issues. Datums zijn de originele; de historie-tekst
 *Geïmporteerd van* heeft de datum en auteur van de import.
 
-**Opnieuw uitvoeren.** **Opnieuw uitvoeren** op een importpagina herhaalt het met dezelfde instellingen. Issues
+**Opnieuw uitvoeren.** **Opnieuw uitvoeren** op de importpagina herhaalt het met dezelfde instellingen. Issues
 die eerder zijn geïmporteerd worden niet opnieuw geïmporteerd (ook niet als ze in de bron zijn gewijzigd); alleen
-hun nieuwe reacties worden toegevoegd, en nieuwe issues worden geïmporteerd. Als sommige issues zijn mislukt, eindigt de import als *Mislukt* met een waarschuwing per issue; opnieuw uitvoeren importeert alleen die. Issues van een
+hun nieuwe reacties worden toegevoegd, en nieuwe issues worden geïmporteerd. Als enkele issues zijn mislukt, eindigt de import als *Mislukt* met een waarschuwing per issue; opnieuw uitvoeren importeert alleen die. Issues van een
 verwijderd project worden als niet geïmporteerd beschouwd.
 
-**Het toegangstoken wordt nooit opgeslagen**: niet in de database en niet in de log. BuggyWuggy houdt het in het geheugen voor 24 uur, dus **Opnieuw uitvoeren** werkt zonder het te hoeven typen; na een opnieuw opstarten wordt het opnieuw gevraagd.
+**Het toegangstoken van een wizard wordt nooit opgeslagen**: niet in de database en niet in de log.
+BuggyWuggy houdt het in het geheugen voor 24 uur, dus **Opnieuw uitvoeren** werkt zonder het te hoeven typen; na een
+herstart wordt het opnieuw gevraagd. Een [server migratie](#a-whole-server) houdt het token
+versleuteld, maximaal 24 uur zonder gebruik.
 
 ### Voorbeeldprojecten {#example-projects}
 
@@ -1165,49 +1483,47 @@ of `PROC` gebruikt.
 
 ### Donatie {#donation}
 
-BuggyWuggy is gratis software, maar het ontwikkelen en ondersteunen ervan kost tijd. Organisaties kunnen
-het ondersteunen met een optionele jaarlijkse bijdrage: een donatie, gefactureerd per jaar, die een
-*donatiecode* bevat die geldig is voor dat jaar. Onder het aanmeldveld ziet **Support BuggyWuggy's continued
-development** of deze installatie het project ondersteunt:
+BuggyWuggy is open source software, maar het ontwikkelen en ondersteunen ervan kost tijd. Organisaties kunnen het ondersteunen met een optionele jaarlijkse donatie via
+[Open Collective](https://opencollective.com/buggywuggy), die een openbaar boekhoudingssysteem houdt van wat binnenkomt en waarvoor het wordt gebruikt, en de ontvangstbewijzen verstuurt. Een donatie komt met een *donatiecode* voor een jaar. Onder het aanmeldveld staat **Steun de verdere ontwikkeling van BuggyWuggy** om aan te geven of deze installatie het project ondersteunt:
 
-- *Nog niet ondersteunend — Word een BuggyWuggy supporter!* wanneer nog nooit een donatiecode is ingevoerd;
-- *Actieve supporter — Dankjewel voor het ondersteunen van BuggyWuggy!* terwijl een donatiecode geldig is;
-- *Ondersteuning verlopen — Vernieuw je jaarlijkse bijdrage om het ontwikkelen van BuggyWuggy verder te ondersteunen.*
-  wanneer alle donatiecodes verlopen zijn.
+- *Nog niet ondersteunend — Word een BuggyWuggy supporter!* als nooit een donatiecode is ingevuld;
+- *Actieve supporter — Dankjewel voor het ondersteunen van BuggyWuggy!* terwijl de donatiecode geldig is, met de naam van de organisatie als deze met de donatie is gegeven (alleen op de aanmeldpagina van deze installatie, nooit in een openbare lijst);
+- *Ondersteuning verlopen — Vernieuw je jaarlijkse bijdrage om het ondersteunen van BuggyWuggy te blijven voortzetten.* als alle donatiecodes verlopen zijn.
 
-*Klik hier voor meer informatie* legt uit waarom donaties belangrijk zijn: gratis software gaat over
-vrijheid, niet over prijs; echte mensen werken aan BuggyWuggy; en donaties houden het project gaande en betalen
-voor nieuwe functies. De link *Offerte aanvragen* leidt, na inloggen als beheerder,
-naar **Beheer → Donatie** (de beheerpagina's tonen dezelfde aanvraag terwijl er geen geldige donatiecode is):
+*Klik hier voor meer informatie* legt uit waarom donaties belangrijk zijn. De link leidt, na inloggen als beheerder, naar **Beheer → Donatie** (de beheerpagina's tonen dezelfde aanvraag zolang er geen geldige donatiecode is):
 
-- **Offerte aanvragen**: kies het land (typ om te zoeken) en het aantal gebruikers (standaard het aantal actieve accounts). De voorgestelde bijdrage is 7 € per gebruiker per maand in Nederland, en elders in verhouding tot de prijs van een Big Mac daar (The Economist's Big Mac index, ingebouwd in BuggyWuggy, laatste onderzoek): 7 € × Big Mac in het land / Big Mac in Nederland, in de lokale valuta. Eurolanden zonder eigen prijs gebruiken die van de eurozone; landen zonder enige prijs betalen 7 €. De pagina toont het jaarlijkse totaal in de lokale valuta. Vul de bedrijfsnaam, contactnaam, e-mailadres en telefoonnummer in (het begint met de landcode van het gekozen land) en kies **Offerteaanvraag per e-mail versturen**.
-  BuggyWuggy stuurt de aanvraag, met een unieke *uitdaging*, naar sales@buggywuggy.org via zijn
-  eigen e-mailserver. Wanneer e-mail nog niet is geconfigureerd, wacht de aanvraag tot het is geconfigureerd, en de pagina
-  biedt het tekstbestand aan om zelf te verzenden.
-- **Donatiecode invullen**: de code die je met de factuur ontvangt beantwoordt de uitdaging van je aanvraag. Zodra deze is ingevoerd, toont de aanmeldpagina deze installatie als actieve
-  supporter tot de code verloopt, meestal na een jaar. Een maand voor dat moment stuurt BuggyWuggy
-  sales@buggywuggy.org één keer, om een vernieuwing te bespreken. BuggyWuggy bewaart de code: het bewijst
-  in feedbackmails dat ze komen van een ondersteunende installatie. Een code die is ingevoerd voor
-  BuggyWuggy had de feedbackformulier niet bewaard; **vul dezelfde code opnieuw in** om
-  **Help → Feedback versturen** te laten werken.
+1. Kies het land (typ om te zoeken) en het aantal gebruikers (standaard het aantal actieve accounts). De voorgestelde bijdrage is 7 € per gebruiker per maand in Nederland, en elders in verhouding tot de prijs van een Big Mac daar (The Economist's Big Mac index, ingebouwd in BuggyWuggy, nieuwste onderzoek). De pagina toont het jaarlijkse bedrag in de lokale valuta en in euro's, de valuta van de collectie (omgerekend met de wisselkoersen van het onderzoek). Bedrijf, contact, e-mail en telefoon zijn optioneel: een donatie kan anoniem zijn.
+2. **Doneren via Open Collective** geeft deze donatie een nieuwe geheime *uitdaging* en een openbare *referentie* die daaruit wordt afgeleid (zoals `D-4RTA-P0ZC-7K2D-QX9M`), en opent de donatiesite
+(`BUGGYWUGGY_DONATION_SITE`, `/start`), die dit doorgeeft aan Open Collective met het bedrag, een jaarlijkse interval en de referentie als tag. Betaal daar, als gast of *incognito* als je dat wilt; een herhalende jaarlijkse bijdrage vernieuwt zichzelf.
+3. Open Collective stuurt de browser terug (via de `/done` van de donatiesite) naar deze pagina.
+   Daarvoor kan het *Wees voorzichtig … je aanvraag wordt momenteel doorgestuurd naar donate.buggywuggy.org* tonen: Open Collective vraagt dit van elke site die niet op hun eigen lijst van vertrouwde sites staat; als dat het geval is, kies dan **Doorgaan**.
+   Zodra de donatie is betaald, tekent de donatieafdeling van het project een code voor de referentie en plaatst deze op de donatiesite (`/codes/<reference>`). BuggyWuggy haalt het zelf op: direct wanneer de browser terugkeert, elke paar minuten in de uren daarna, en dan dagelijks gedurende 30 dagen. **Nu controleren** haalt het direct op. De code is geldig voor een jaar.
+4. **Herstel**: vanaf een maand voor het einde van de code, zoekt BuggyWuggy dagelijks naar een nieuwe code van dezelfde referentie (een herhalende bijdrage). Als er er geen is gekomen twee weken voor het einde, stuurt het de beheerders eenmaal een e-mail.
 
-Zolang een donatiecode geldig is, kan elke gebruiker feedback versturen naar feedback@buggywuggy.org met
-**Help → Feedback versturen** (zie de gebruikershandleiding). De e-mail gaat via BuggyWuggys eigen e-mail
-server, met Reply-To ingesteld op het e-mailadres van de gebruiker. Het bevat de naam van de gebruiker, gebruikersnaam
-en e-mailadres, het bedrijf van de donatie, het adres en de versie van deze installatie,
-en de uitdaging en donatiecode, in de tekst en in de headers `X-BuggyWuggy-Donor-Challenge`
-en `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback` is `compliment`, `bug` of
-`feature`. Het gedeelde account van een demo installatie kan geen feedback versturen.
+BuggyWuggy communiceert met de donatiesite alleen voor een donatie die een beheerder heeft gestart, en alleen terwijl het op zijn code wacht; het stuurt niets anders dan de referentie. De uitdaging verlaat de installatie alleen als bewijs in feedbacke-mails: de referentie is openbaar, maar alleen de installatie die de uitdaging bevat kan aantonen dat een code van haar is.
 
-De aanvraage-mail bevat de details die je hebt ingevuld, de prijs, en het adres van deze
-installatie (`buggywuggy.base-url`).
+**De manuele route**, wanneer deze installatie geen internetverbinding kan maken of
+`BUGGYWUGGY_DONATION_CODE_FETCH` is `false`: de pagina toont de referentie en de Open Collective link om op een andere computer te openen. Zodra het is betaald, open
+`https://donate.buggywuggy.org/codes/<reference>` daar (of stuur de referentie naar
+sales@buggywuggy.org), en plak de code onder **Donatiecode invullen**. Codes van voorafgaande aanvragen voor citaten van vóór Open Collective (`BWL1-…`) kunnen daar ook worden ingevuld.
 
-De uitleg op de aanmeldpagina bevat de xkcd strip 2347 "Dependency" van Randall Munroe,
-licentie CC BY-NC 2.5 en wordt getoond met die toewijzing. Het is niet onderdeel van BuggyWuggy:
+**Logboekregistratie**: elk stapje van een donatie wordt door `org.buggywuggy.license.donation` met zijn
+referentie gelogd: de start URL, de volledige adres waar de browser terugkeerde (wat Open Collective toevoegde), en elke ophaling van de code met zijn URL, status en uitkomst. Met die logger op
+`DEBUG`, toont de donatiesite elk adres vooraf, voor testen.
+
+Zolang een donatiecode geldig is, kan elke gebruiker feedback sturen naar feedback@buggywuggy.org met **Help → Feedback versturen** (zie de gebruikersgids). De e-mail gaat via BuggyWuggys eigen e-mailserver, met Reply-To ingesteld op de e-mailadres van de gebruiker. Het bevat de naam van de gebruiker, gebruikersnaam en e-mailadres, het bedrijf van de donatie (als gegeven), het adres en versie van deze installatie, en de uitdaging en donatiecode, in de tekst en in de headers
+`X-BuggyWuggy-Donor-Challenge` en `X-BuggyWuggy-Donor-Code`. Header `X-BuggyWuggy-Feedback`
+is `compliment`, `bug` of `feature`. De gedeelde account van een demo installatie kan geen feedback sturen.
+
+**Support en training** zijn niet gekoppeld aan donaties: ze worden aangeboden door Coderial BV, de commerciële partij achter BuggyWuggy. Elke gebruiker kan hierom vragen met
+**Help → Support en training**, gemaild naar `BUGGYWUGGY_SUPPORT_ADDRESS`.
+
+De uitleg op de loginpagina bevat de xkcd strip 2347 "Dependency" van Randall Munroe,
+licentie CC BY-NC 2.5 en wordt getoond met die toewijzing. Het is geen onderdeel van BuggyWuggy:
 na de eerste start, downloadt BuggyWuggy het een keer van imgs.xkcd.com naar
-`<data directory>/cache/xkcd/` en serveert het zelf, zodat bezoekers nooit contact maken met xkcd.com. Wanneer
-de download mislukt (geen internettoegang), probeert het opnieuw elke dag en toont de aanmeldpagina alleen
-de toewijzing intussen. `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD=false` schakelt de download uit.
+`<data directory>/cache/xkcd/` en serveert het zelf, zodat bezoekers nooit contact opnemen met xkcd.com. Wanneer
+de download mislukt (geen internettoegang), probeert het opnieuw een keer per dag en toont de loginpagina alleen
+de toewijzing tijdelijk. `BUGGYWUGGY_DONATION_COMIC_DOWNLOAD=false` schakelt de download uit.
 
 ### Automatiseren met de REST API {#automating-with-the-rest-api}
 
@@ -1314,11 +1630,11 @@ BuggyWuggy bewaart zijn gegevens op twee plaatsen, en een volledige back-up beva
 
 - de **PostgreSQL-database**: alles behalve de inhoud van bijlagen;
 - de **data-map** (`BUGGYWUGGY_DATA_DIR`): de bijlagen, en de
-  [sleutels voor geheimen](#keys-for-secrets) in `secrets/` (tenzij je ze geeft als variabelen). De
+  [sleutels voor geheimen](#keys-for-secrets) in `secrets/` (tenzij je ze als variabelen geeft). De
   `cache`-map hoeft niet gedeback-upped te worden: BuggyWuggy downloadt de inhoud opnieuw wanneer deze
-  ontbreekt.
+  ontbreekt. Met [bijlagen in objectopslag](#attachment-storage), bevinden de bijlagen zich in de bucket in plaats daarvan.
 
-De sleutels beschermen de geheimen in de database: bewaar back-ups van de `secrets`-map (of van
+De sleutels beschermen de geheimen in de database: houd back-ups van de `secrets`-map (of van
 de variabelen of Secret die de sleutels bevatten) apart van de database-back-ups waar je dat kan,
 en alleen leesbaar voor root.
 
@@ -1346,50 +1662,63 @@ sudo systemctl start buggywuggy
 
 Bestanden worden opgeslagen onder `<data directory>/attachments/` met gegenereerde namen; de database
 weet welk bestand bij welke bijlage hoort. Bestanden worden alleen ooit toegevoegd of verwijderd, nooit
-veranderd, dus een gewone kopie is veilig terwijl BuggyWuggy draait. Back-up de database **eerst** en de
-bestanden daarna; dan heeft elk bijlagebestand in de back-up van de database zijn bestand:
+gewijzigd, dus een gewone kopie is veilig terwijl BuggyWuggy draait. Back-up de database **eerst** en de
+bestanden daarna; dan heeft elke bijlage in de back-up van de database zijn bestand:
 
 ```sh
 rsync -a --delete /var/lib/buggywuggy/ /backup/buggywuggy-files/
 ```
 
 Herstel de bestanden naar de data-map voor het starten van BuggyWuggy, eigendom van de
-`buggywuggy` gebruiker. Bestanden die in de kopie zijn maar niet meer in de database zijn geen schade. 
+`buggywuggy` gebruiker. Bestanden die in de kopie zijn maar niet langer in de database staan, doen geen schade.
+
+Met [bijlagen in objectopslag](#attachment-storage), back-up de bucket (of het deel
+onder de voorvoegsel) op dezelfde manier, na de database: schakel versiebeheer van de bucket in, of
+kopieer het naar een andere bucket of naar de schijf. Objecten worden ook alleen ooit toegevoegd of verwijderd:
+
+```sh
+aws s3 sync s3://acme-buggywuggy/attachments/ /backup/buggywuggy-files/
+```
 
 Test je herstelprocedures regelmatig.
 
-### Vanaf de webinterface {#from-the-web-interface}
+### Vanuit de webinterface {#from-the-web-interface}
 
-**Beheer → Backup** maakt en herstelt een volledige backup zonder shell-toegang: om BuggyWuggy naar een andere server te verplaatsen, om een testkopie van productie te maken of om terug te gaan na een fout. Voor geplande back-ups, gebruik dan `pg_dump` en een kopie van de data-directory zoals hierboven beschreven.
+**Beheer → Backup** maakt en herstelt een volledige backup zonder shell-toegang: om BuggyWuggy naar een andere server te verplaatsen, om een testkopie van productie te maken of om terug te gaan na een fout. Voor geplande back-ups, gebruik dan `pg_dump` en een kopie van de data-map zoals hierboven beschreven.
 
 **Backup van de gegevens** downloadt `buggywuggy-<host>-<date>.zip` terwijl BuggyWuggy doorgaat met het draaien. Het bevat:
 
 - `database/<table>.copy`: elke tabel, gelezen in één consistente snapshot, in het `COPY` formaat van PostgreSQL; BuggyWuggy heeft geen `pg_dump` nodig voor dit bestand. Inlogsessies worden uitgesloten.
 - `attachments/`: elke bijlage van die snapshot.
-- `manifest.json`, geschreven als laatste: de versie van BuggyWuggy en van de database, of het een demo-installatie is, wie de backup heeft gemaakt en wanneer, een SHA-256 checksum van elk ander bestand, en een SHA-256 hash van elk [sleutel voor geheimen](#keys-for-secrets) (niet de sleutels zelf). Een download die onderbroken is, heeft geen manifest en kan niet worden hersteld.
+- `manifest.json`, geschreven als laatste: de versie van BuggyWuggy en van de database, of het een demo-installatie is, wie de backup heeft gemaakt en wanneer, een SHA-256 controleomvang van elk ander bestand, en een SHA-256 hash van elk [sleutel voor geheimen](#keys-for-secrets) (niet de sleutels zelf). Een onderbroken download heeft geen manifest en kan niet worden hersteld.
 
-Onder de knop, *Sleutels voor geheimen* lijst de drie sleutels (tweestapsverificatie, webhooks, AI-server) en waar elk vandaan komt: *Omgevingsvariabele*, *Bestand (…_FILE)* of *Geheimenmap*, met de variabele of het bestand. De sleutels zelf worden nooit getoond en zijn niet in de backup: bewaar ze apart.
+Onder de knop, *Sleutels voor geheimen* lijst de vier sleutels (tweestapsverificatie, webhooks, AI-server) en waar elk vandaan komt: *Omgevingsvariabele*, *Bestand (…_FILE)* of *Geheimenmap*, met de variabele of het bestand. De sleutels zelf worden nooit getoond en zijn niet in de backup: bewaar ze apart.
 
 Het zip-bestand bevat elke wachtwoordhash, e-mailadres en afgeschermd issue: bewaar het net zo veilig als de server.
 
-**Gegevens terugzetten** vraagt om zo'n zip en controleert alles ervan voor het eerste veranderingen toepast: het formaat, elke checksum, dat de backup niet van een nieuwere BuggyWuggy is (een backup van een oudere versie wordt bijgewerkt via de normale migraties), dat een demo-backup naar een demo-installatie gaat en een normale naar een normale installatie, en dat er genoeg schijfruimte is. De pagina zegt dan wat de backup bevat en wat er met tweestapsverificatie en webhooks gebeurt:
+**Gegevens terugzetten** vraagt om zo'n zip en controleert alles ervan voor het eerste veranderingen aanbrengt: het formaat, elke controleomvang, dat de backup niet van een nieuwere BuggyWuggy is (een backup van een oudere versie wordt bijgewerkt via normale migraties), dat een demo-backup naar een demo-installatie gaat en een normale naar een normale installatie, en dat er genoeg schijfruimte is. De pagina zegt dan wat de backup bevat en wat er met tweestapsverificatie en webhooks gebeurt:
 
-- **Dezelfde sleutels** (altijd wanneer je herstelt op de server die de backup heeft gemaakt): iedereen behoudt hun tweestapsverificatie, webhooks behouden hun geheimen, en de AI-server behoudt zijn API-sleutel. Alles is zoals het was op het moment van de backup.
-- **Andere sleutels** (een andere server): tweestapsverificatie wordt gereset (gebruikers stellen het opnieuw in bij hun volgende inlogging), webhooks worden uitgeschakeld zonder geheim, en de API-sleutel van de AI-server wordt verwijderd (voer het opnieuw in onder **Beheer → AI-server**; back-ups van BuggyWuggy 3.2.3 en ouder registreren deze sleutel niet, en dan blijft de API-sleutel behouden). Om dit te voorkomen, geef de nieuwe server de sleutels van de oude server al voor het herstellen, met BuggyWuggy gestopt: kopieer de `secrets` directory, of gebruik `secrets export` (zie [Sleutels voor geheimen](#keys-for-secrets)).
+- **Dezelfde sleutels** (altijd wanneer je op de server herstelt die de backup heeft gemaakt): iedereen behoudt hun tweestapsverificatie, webhooks behouden hun geheimen, en de AI-server behoudt zijn API-sleutel. Alles is zoals het was op het moment van de backup.
+- **Andere sleutels** (een andere server): tweestapsverificatie wordt gereset (gebruikers stellen het opnieuw in bij hun volgende inlogging), webhooks worden uitgeschakeld zonder geheim, en de API-sleutel van de AI-server wordt verwijderd (voer het opnieuw in onder **Beheer → AI-server**; backups van BuggyWuggy 3.2.3 en ouder registreren deze sleutel niet, en dan blijft de API-sleutel behouden). Om dit te voorkomen, geef de nieuwe server de sleutels van de oude server al voor het herstellen, met BuggyWuggy gestopt: kopieer de `secrets` map, of gebruik `secrets export` (zie [Sleutels voor geheimen](#keys-for-secrets)).
 
 Na een herstel blijft BuggyWuggy zijn eigen sleutels controleren bij het opstarten, niet die van de backup.
 
-Om te bevestigen, typ `RESTORE` en je wachtwoord (en de code van je tweede factor als je die hebt; beheerders die inloggen met single sign-on moeten maximaal 15 minuten geleden zijn ingelogd). Tijdens het herstellen toont elke pagina zijn voortgang en antwoordt de API 503; achtergrondtaken pauzeren. BuggyWuggy laadt eerst de backup in een aparte schema `bw_restore`, upgrade het daar, ontgrendelt de bijlagen naast de huidige, en vervangt dan alle gegevens in één transactie. Als iets misgaat, blijven de gegevens zoals ze waren. Mails, meldingen en webhook-aanroepen die nog steeds in de backup lagen, worden niet verzonden. Daarna wordt iedereen uitgelogd, en logt iedereen in met de accounts van de backup.
+Om te bevestigen, typ `RESTORE` en je wachtwoord (en de code van je tweede factor als je die hebt; beheerders die inloggen met single sign-on moeten binnen de laatste 15 minuten zijn ingelogd). Tijdens het herstellen toont elke pagina zijn voortgang en antwoordt de API 503; achtergrondtaken pauzeren. BuggyWuggy laadt de backup eerst in een aparte schema `bw_restore`, werkt het daar bij, slaat de bijlagen van de backup vervolgens naast de huidige op (met diegene die al zijn overgeslagen), en vervangt dan alle gegevens in één transactie. Alleen daarna verwijdert het de bijlagen die alleen in de vervangen gegevens voorkwamen. Als iets misgaat, blijven de gegevens en de bijlagen zoals ze waren. Mails, meldingen en webhook-aanroepen die nog steeds in de backup lagen, worden niet verzonden. Daarna worden alle gebruikers uitgelogd en loggen ze in met de accounts van de backup.
 
-Vereisten:
+**Bestaande bijlagen controleren met SHA-256.** Een bijlage die al is opgeslagen met de grootte van het bestand van de backup wordt beschouwd als dat bestand: zijn naam is een willekeurige sleutel die nooit wordt gebruikt voor andere inhoud. Een bestand dat beschadigd is zonder de grootte te veranderen (een defecte schijf, een half overschreven blok) blijft dan beschadigd. Klik op *Bestaande bijlagen controleren met SHA-256* om elk dergelijk bestand te lezen, het te vergelijken met de controleomvang in de backup en een beschadigd bestand te vervangen met de kopie van de backup. Het herstel duurt dan langer: alle bijlagen worden één keer gelezen, vanuit het bucket met [S3](#attachment-storage). De laatste herstel op de pagina zegt hoeveel bestanden zijn vervangen.
 
-- de databasegebruiker mag een schema in de database aanmaken (hij is de eigenaar, zoals in [Database voorbereiden](#preparing-the-database)); de controle zegt dit wanneer het niet mag;
-- vrije schijfruimte in de data-directory voor het geüploade zip-bestand en de bijlagen, die naast de huidige worden ontgrendeld;
-- een reverse proxy die het uploaden van het zip-bestand toestaat: de templates in
-  [docs/reverse-proxy](../../reverse-proxy/) toestaan elke grootte en een uur voor `/api/v1/admin/restore`
-  alleen. Werk je eigen proxyconfiguratie op dezelfde manier bij.
+**Waar de upload wacht.** Het geüploade zip-bestand wordt opgeslagen in `<data directory>/restore/` tot het herstel begint of je een ander bestand kiest. Bij [bijlagen in S3](#attachment-storage) wordt het opgeslagen in het bucket ook, onder `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), met een werkende kopie in de tijdelijke map: op een platform zonder een blijvende schijf is geen volume nodig voor het. Een nieuwe upload verwijdert de vorige.
 
-Alleen beheerders (*BuggyWuggy beheren*) kunnen een backup maken of herstellen. De laatste herstel wordt op de pagina getoond en geschreven naar de serverlog.
+- de databasegebruiker kan een schema aanmaken in de database (hij is de eigenaar, zoals beschreven in
+  [Preparing the database](#preparing-the-database)); de controle zegt dit wanneer het niet mag;
+- vrije schijfruimte voor het geüploade zipbestand (in de data-map, of met S3 in de tijdelijke
+  map) en, wanneer bijlagen opgeslagen worden in de data-map, voor de bijlagen van de
+  back-up, die naast de huidige bijlagen worden opgeslagen;
+- een reverse proxy die het uploaden van het zipbestand toestaat: de sjablonen in
+  [docs/reverse-proxy](../../reverse-proxy/) staan voor elke grootte en een uur voor `/api/v1/admin/restore`
+  alleen. Pas je eigen proxyconfiguratie op dezelfde manier aan.
+
+Alleen beheerders (*Administer BuggyWuggy*) kunnen een back-up maken of herstellen. De laatste herstelactie wordt weergegeven op de pagina en geschreven naar de serverlog.
 
 ## Upgrading {#upgrading}
 
@@ -1483,11 +1812,13 @@ op poort 22. De taak wordt alleen uitgevoerd bij pushes naar `main`; pull-reques
 | URL | Doel |
 |---|---|
 | `/actuator/health` | Geeft `{"status":"UP"}` terug wanneer de toepassing en haar database gezond zijn. Gebruik het voor load balancers en monitoring. |
+| `/actuator/health/liveness` | `UP` terwijl de toepassing zelf draait, ook wanneer de database niet beschikbaar is: voor een liveness probe, zodat een database storing de toepassing niet opnieuw start. |
+| `/actuator/health/readiness` | `UP` wanneer de toepassing is gestart en haar database antwoordt: voor een readiness probe. |
 | `/actuator/info` | Basisinformatie over de toepassing. |
 | `/api/docs` | Interactieve API-documentatie. |
 | `/api/openapi` | De OpenAPI-beschrijving van de REST API, voor het genereren van API-clients. |
 
-De toepassing logt naar standaarduitvoer. Met systemd kun je het bekijken met `journalctl -u buggywuggy`.
+De toepassing logt naar standaarduitvoer. Met systemd, bekijk het met `journalctl -u buggywuggy`.
 
 ## Probleemoplossing {#troubleshooting}
 
@@ -1501,7 +1832,7 @@ en start opnieuw.
 
 **"BuggyWuggy start niet: een sleutel voor geheimen in de database ontbreekt of is verkeerd".**
 Een sleutel die geheimen in de database versleutelde, is verdwenen, of een andere sleutel is gegeven (bijvoorbeeld
-na een verplaatsing naar nieuwe hardware of naar Kubernetes, of een verloren gegevensmap). Geef de oorspronkelijke sleutel
+na een verplaatsing naar nieuwe hardware of naar Kubernetes, of een verloren data-directory). Geef de oorspronkelijke sleutel
 terug; het bericht noemt de variabele en het bestand waarin het gezocht heeft. Laat BuggyWuggy geen
 nieuwe aanmaken: zie [Keys for secrets](#keys-for-secrets), ook voor wat je moet doen als de sleutel echt
 verloren is.
@@ -1510,44 +1841,49 @@ verloren is.
 Een nieuwe installatie zonder sleutels: genereer ze met `java -jar buggywuggy.jar secrets generate`
 en geef ze zoals beschreven in [Keys for secrets](#keys-for-secrets).
 
-**Er komen geen e-mails aan.**
-Open **Beheer → E-mail**. Als het zegt dat het verzenden van e-mails niet is ingesteld, stel
-`buggywuggy.mail.host` in en herstart. Anders gebruik **Testmail versturen**: een foutbericht van de
-e-mailserver wordt direct weergegeven. E-mails die meerdere keren zijn mislukt, worden met hun fout vermeld
-en kunnen opnieuw worden verzonden. Controleer ook of gebruikers een e-mailadres hebben, of ze de meldingen
-uit hun profiel hebben uitgeschakeld, en onthoud dat e-mails worden gecombineerd en na een minuut stilte worden verzonden.
+**Op Kubernetes: "Invalid value '${BUGGYWUGGY_PORT:8080}' for configuration property 'server.port'".**
+Kubernetes geeft elke pod variabelen voor elke Service in zijn namespace; voor een Service genaamd
+`buggywuggy` is er één van hen `BUGGYWUGGY_PORT=tcp://…`, die BuggyWuggy leest als zijn poort. Stel
+`enableServiceLinks: false` in de pod specificatie in, zoals de [voorbeelden](#running-on-kubernetes) doen.
 
-**De log zegt "a template could not be written".**
-BuggyWuggy vond geen configuratiebestand en kan er geen aanmaken op de locatie in het bericht.
+**Er komen geen e-mails aan.**
+Open **Beheer → E-mail**. Als het zegt dat het verzenden van e-mails niet is geconfigureerd, stel
+`buggywuggy.mail.host` in en herstart. Anders gebruik **Testmail versturen**: een foutbericht van de
+e-mailserver wordt direct weergegeven. E-mails die herhaaldelijk zijn mislukt, worden vermeld met hun fout en
+kunnen opnieuw worden verzonden. Controleer ook of gebruikers een e-mailadres hebben, hun meldingen
+niet hebben uitgeschakeld in hun profiel, en onthoud dat e-mails worden gecombineerd en na een minuut stilte worden verzonden.
+
+**Het logbestand zegt "a template could not be written".**
+BuggyWuggy heeft geen configuratiebestand gevonden en kan er geen aanmaken op de locatie in het bericht.
 Dit is onschadelijk: het start met de ingebouwde standaardwaarden en de omgevingsvariabelen. Maak
 het bestand zelf aan met `java -jar buggywuggy.jar config-template`, zie
 [Configuration file](#configuration-file).
 
 **Mijn wijzigingen in het configuratiebestand hebben geen effect.**
 Controleer op **Beheer → E-mail** welk configuratiebestand wordt gebruikt, dat je de `#`
-voor de instelling hebt verwijderd *en* voor de sleutels erboven, dat de inspringing onveranderd is,
-en dat je BuggyWuggy hebt herstart. Controleer ook of de instelling niet ook is ingesteld als een omgevingsvariabele
+voor de instelling *en* voor de sleutels hierboven hebt verwijderd, dat de inspringing onveranderd is,
+en dat je BuggyWuggy hebt herstart. Controleer ook of de instelling ook als omgevingsvariabele is ingesteld
 (voor systemd in `/etc/buggywuggy/buggywuggy.env`).
 
 **Een import mislukt met "The server refused the access token" of "may not read".**
-De token is verkeerd, verlopen of mist leesrechten voor opslagplaatsen of issues. Maak een nieuwe aan in
+De token is verkeerd, verlopen of heeft geen leesrechten voor opslagplaatsen of issues. Maak een nieuwe aan in
 Forgejo onder *Instellingen → Toepassingen*, op GitHub onder *Instellingen → Developer settings*, of in
 GitLab onder *Voorkeuren → Access tokens* (scope `read_api`). Voor Jira Cloud, voer het
-e-mailadres van het account in dat het API-token bezit; voor een Jira persoonlijk toegangstoken, laat het gebruikersnaam leeg. Redmine negeert API-sleutels, en gebruikersnaam en wachtwoord, totdat een beheerder *Enable REST web service* inschakelt (*Beheer → Instellingen → API*). Trac antwoordt "No XML-RPC
+e-mailadres van het account in dat de API token bezit; voor een Jira persoonlijke toegangstoken, laat het gebruikersnaam leeg. Redmine negeert API-sleutels, en gebruikersnamen en wachtwoorden, totdat een beheerder *Enable REST web service* inschakelt (*Beheer → Instellingen → API*). Trac antwoordt "No XML-RPC
 interface" wanneer het TracXMLRPC plugin ontbreekt of uitgeschakeld is, en "may not read" wanneer de
-gebruiker de XML_RPC rechten mist. Voor een
+gebruiker geen XML_RPC rechten heeft. Voor een
 privé-opslagplaats moet de
 token gebruiker in staat zijn om de opslagplaats te zien; voor een GitHub organisatie die dat vereist, moet de
 token ook goedgekeurd zijn (of geautoriseerd met SSO) door de organisatie.
 
-**Een import lijkt vast te zitten.**
+**Een import lijkt te blijven steken.**
 Kijk naar de statusregel: het wacht waarschijnlijk op de rate limit van de bron, en zegt tot wanneer.
-Imports van GitHub wachten maximaal een uur per keer. De log op de importpagina, of
-`journalctl -u buggywuggy`, laat zien wat het laatst heeft gedaan.
+Imports van GitHub wachten maximaal een uur per keer. Het logbestand op de importpagina, of
+`journalctl -u buggywuggy`, laat zien wat het laatst deed.
 
 **Bijlagen van een GitHub import zijn niet gekopieerd.**
-GitHub geeft alleen de bestanden van privé-opslagplaatsen door aan een ingelogde browser. De teksten behouden
-de links naar de originele bestanden; de log vermeldt elk bestand dat niet is gekopieerd.
+GitHub geeft alleen de bestanden van privé-opslagplaatsen aan een ingelogde browser. De teksten behouden
+de links naar de originele bestanden; het logbestand vermeldt elk bestand dat niet is gekopieerd.
 
 **Een import is "Interrupted".**
 BuggyWuggy is gestopt terwijl de import liep. Gebruik **Opnieuw uitvoeren**: wat al is geïmporteerd, wordt
@@ -1562,8 +1898,5 @@ De browser moet de `XSRF-TOKEN` cookie terugsturen als header. Dit mislukt wanne
 of wanneer BuggyWuggy via verschillende hostnamen wordt bereikt. Zorg ervoor dat gebruikers altijd één URL gebruiken,
 en dat de proxy cookies onveranderd doorgeeft.
 
-**Gebruikers worden direct uitgelogd achter HTTPS, of kunnen niet inloggen over plain HTTP.**
-`BUGGYWUGGY_SECURE_COOKIES=true` werkt alleen over HTTPS. Gebruik `false` voor testinstallaties over plain-HTTP.
-
-**"Te veel mislukte inlogpogingen".**
-Wacht 15 minuten, of laat een beheerder het wachtwoord resetten.
+**Gebruikers worden direct uitgelogd achter HTTPS, of kunnen niet inloggen via plain HTTP.**
+`BUGGYWUGGY_SECURE_COOKIES=true` werkt alleen via HTTPS. Gebruik `false` voor testinstallaties via plain-HTTP.

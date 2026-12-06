@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: Новий працівник
+description: |
+  Усе, що має бути організовано до початку роботи та протягом першого тижня нового колеги.
+  Почніть з імені та першого дня роботи нового працівника в анотації.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Створіть облікові записи
+    description: Електронна пошта, мережевий логін та доступ до систем, які потрібні новому колегі.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Організуйте робоче місце
+    description: Стіл, крісло, пропуск для доступу та ключі.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Підготовка ноутбука та телефону
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Вступ на перший день
+    description: Ласкаво просимо, огляд, команда та план на перші тижні.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Перевірте, що все працює
+    description: Увійдіть у новий обліковий запис і відкрийте кожну систему зі списку.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

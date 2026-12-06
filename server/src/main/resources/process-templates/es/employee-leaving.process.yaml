@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Empleado que se marcha
+description: |
+  Todo lo que debe organizarse cuando un compañero se marcha.
+  Empiece con el nombre y la última jornada laboral del empleado en el resumen.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Entregar el trabajo
+    description: Tareas abiertas, documentos y contactos van a un compañero.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Recoger el portátil, el teléfono y la credencial
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Revocar las cuentas
+    description: El día último de trabajo, no antes. Redirija el correo donde sea necesario.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Revisión final
+    description: Todo devuelto, cada cuenta revocada, el despedida organizada.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

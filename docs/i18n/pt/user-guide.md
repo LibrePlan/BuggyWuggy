@@ -1,4 +1,4 @@
-<!-- source: user-guide.md e4b4c003fbc7b15e6ee83f728f4f1817380f6d53 machine -->
+<!-- source: user-guide.md 5ffd7412706f16497213aa8cfad52d6eac2bca5e machine -->
 # Guia do Usuário do BuggyWuggy {#buggywuggy-user-guide}
 
 O BuggyWuggy é um rastreador de ocorrências: um lugar onde uma equipe registra, discute e acompanha bugs,
@@ -26,15 +26,16 @@ tarefas e outros tipos de trabalho. Se você já usou o Jira, a maioria das func
 15. [Ocorrências com acesso restrito](#restricted-issues)
 16. [Testes](#tests)
 17. [Processos](#processes)
-18. [Procurando por ocorrências](#searching-for-issues)
+18. [Buscando por ocorrências](#searching-for-issues)
 19. [A placa](#the-board)
 20. [Filtros salvos](#saved-filters)
-21. [Seu perfil](#your-profile)
-22. [Notificações por e-mail](#e-mail-notifications)
-23. [Configurações do projeto](#project-settings)
-24. [Permissões: por que não posso…?](#permissions-why-cant-i)
-25. [Enviando feedback aos desenvolvedores](#sending-feedback-to-the-developers)
-26. [Não disponível ainda](#not-available-yet)
+21. [Exportando e imprimindo](#exporting-and-printing)
+22. [Seu perfil](#your-profile)
+23. [Notificações por e-mail](#e-mail-notifications)
+24. [Configurações do projeto](#project-settings)
+25. [Permissões: por que não posso…?](#permissions-why-cant-i)
+26. [Enviando feedback aos desenvolvedores](#sending-feedback-to-the-developers)
+27. [Não disponível ainda](#not-available-yet)
 
 ## Conceitos {#concepts}
 
@@ -82,18 +83,19 @@ Depois disso, cada login pede o código atual do aplicativo. Em vez disso, você
 
 A barra no topo de cada página contém:
 
-- **BuggyWuggy** (o logotipo): voltar para a página inicial.
+- **BuggyWuggy** (o logotipo): volta para a página inicial.
 - **Projetos**: todos os projetos que você pode ver.
 - **Ocorrências**: a página de pesquisa, aberta com as ocorrências atribuídas a você que ainda não estão resolvidas.
-- **A caixa de pesquisa**: digite uma chave de ocorrência, como `BUG-12` e pressione Enter para abrir essa ocorrência imediatamente. Digite qualquer outra coisa para pesquisar por ela.
+- **A caixa de pesquisa**: digite uma chave de ocorrência, como `BUG-12`, e pressione Enter para abrir essa ocorrência imediatamente. Digite qualquer outra coisa para pesquisar por ela.
 - **Administração**: apenas para administradores de BuggyWuggy; veja a
   [Guia de Instalação](installation.md#administration).
 - **Ajuda**: este guia do usuário, o guia do administrador (para administradores), a licença de
   BuggyWuggy (GNU AGPL) e **Sobre BuggyWuggy**: a versão, onde obter o código-fonte e se esta instalação suporta o projeto, e
-  [**Enviar feedback**](#sending-feedback-to-the-developers). Cada um abre em uma nova aba. O
+  [**Enviar feedback**](#sending-feedback-to-the-developers) e
+  [**Suporte e formação**](#support-and-training). Cada um abre em uma nova aba. O
   campo de pesquisa no topo (pressione **/** para ir até ele) lista as seções que
   contêm todas as palavras que você digita e marca cada ocorrência no texto; **Enter**
-  e **Shift+Enter** vão para a próxima e anterior.
+  e **Shift+Enter** vão para a próxima e anterior, respectivamente.
 - **Seu nome**: o menu com **Perfil** e **Sair**.
 
 Cada ocorrência e cada pesquisa tem seu próprio endereço (URL). Você pode marcá-lo como favorito ou enviá-lo a
@@ -130,12 +132,13 @@ Escolha **Criar ocorrência** na página do projeto. Preencha:
 | Campo | |
 |---|---|
 | **Tipo** | Obrigatório. Tarefa está pré-selecionada. |
+| **Épico** | Para uma história, funcionalidade, tarefa ou bug: o épico ao qual pertence. Opcional; também pode ser definido posteriormente ([Alterando o tipo ou o principal](#changing-the-type-or-parent)). |
 | **Resumo** | Obrigatório. Uma linha que diz sobre o que a ocorrência é. |
 | **Descrição** | Detalhes: passos para reproduzir, comportamento esperado e real, contexto. |
-| **Prioridade** | Média, a menos que você escolha outra. |
+| **Prioridade** | Média, a menos que você escolha outra opção. |
 | **Atribuída a** | Apenas mostrado se você puder atribuir ocorrências. Deixe em branco para deixar a ocorrência sem atribuição. |
 | **Rótulos** | Palavras livres sem espaços. Pressione Enter, espaço ou vírgula após cada rótulo. |
-| **Componentes**, **Corrigir versões** | Apenas mostrado quando o projeto tiver. |
+| **Componentes**, **Corrigir versões** | Apenas mostrado quando o projeto tiver esses campos. |
 | **Data de vencimento** | Opcional. |
 
 Escolha **Criar**. A nova ocorrência abre com o estado **Aberta**. Você e o autor da ocorrência a acompanham automaticamente.
@@ -230,26 +233,20 @@ novamente. Ocorrências resolvidas são mostradas com sua chave riscada em lista
 
 Escolha **Mover** para levar uma ocorrência para outro projeto, por exemplo, quando ela foi reportada no lugar errado. Escolha o projeto; o diálogo mostra quais mudanças ocorrem no caminho, e **Mover** move a ocorrência.
 
-- A ocorrência recebe uma **nova chave** no outro projeto (`BUG-12` se torna, por exemplo, `SUP-48`). Ela mantém
-  seus comentários, anexos, histórico, links, visualizadores, autor da ocorrência, estado e prioridade.
+- A ocorrência recebe uma **nova chave** no outro projeto (`BUG-12` se torna, digamos, `SUP-48`). Ela mantém
+  seus comentários, anexos, histórico, links, visualizadores, autor da ocorrência e prioridade. Os estados compartilhados permanecem os mesmos. Um [estado personalizado](#custom-statuses) pertence ao projeto de origem, então a ocorrência assume o estado inicial do fluxo de trabalho do destino (normalmente *Aberta*). O diálogo de movimento prevê a mudança, e o histórico da ocorrência registra isso.
 - No seu lugar antigo fica uma **ocorrência fechada com a antiga chave**, o mesmo resumo e resolução
-  *Movida*. Ela tem um comentário *Movida para SUP-48.*, um link *movida para*, e uma notificação no topo, para que
-  os links e favoritos antigos ainda levem à ocorrência. Esta ocorrência está fechada para sempre: não pode ser
-  reaberta ou movida novamente. *Movida* não é oferecida como uma resolução quando você resolve uma ocorrência
-  por si mesmo.
+  *Movida*. Ela tem um comentário *Movida para SUP-48.*, um link *movida para*, e uma notificação no topo, então os links e favoritos antigos ainda levam à ocorrência. Esta ocorrência está fechada para sempre: não pode ser reaberta ou movida novamente. *Movida* não é oferecida como uma resolução quando você resolve uma ocorrência por si mesmo.
 - **Componentes e versões** são mantidos quando o outro projeto tem um com o mesmo nome;
-  caso contrário, eles são removidos. O **atribuído a** é mantido quando eles podem ser atribuídos a ocorrências no
-  outro projeto; caso contrário, a ocorrência torna-se não atribuída. Uma ocorrência em um **épico** deixa o épico.
+  caso contrário, eles são removidos. O **atribuído a** é mantido quando eles podem ser atribuídos a ocorrências no outro projeto; caso contrário, a ocorrência se torna não atribuída. Uma ocorrência em um **épico** deixa o épico.
 - Os visualizadores da ocorrência recebem uma notificação sobre o movimento.
-- Para uma ocorrência que veio **por e-mail**, respostas por e-mail agora passam pela caixa de correio do novo projeto; quando esse projeto não tem caixa de correio, elas continuam passando pela antiga. Respostas a e-mails mais antigos, com a antiga chave no seu assunto, ainda chegam à ocorrência. O diálogo diz qual
-  caixa de correio é usada.
+- Para uma ocorrência que veio **por e-mail**, respostas por e-mail agora passam pela caixa de correio do novo projeto; quando esse projeto não tem caixa de correio, elas continuam passando pela antiga. Respostas a e-mails mais antigos, com a antiga chave no seu assunto, ainda chegam à ocorrência. O diálogo diz qual caixa de correio é usada.
 
 Não todas as ocorrências podem ser movidas. O botão **Mover** então fica cinza; aponte para o **?** ao lado
 dele para ver por quê, ou clique nele para vir aqui:
 
 - Uma ocorrência que já foi **movida** (a ocorrência fechada com a antiga chave) não pode ser movida.
-- **Épicos** não podem ser movidos, nem **subtarefas**, nem ocorrências que **possuem subtarefas**: um principal e
-  seus filhos sempre estão no mesmo projeto.
+- **Épicos** não podem ser movidos, nem **subtarefas**, nem ocorrências que **possuem subtarefas**: um principal e seus filhos sempre estão no mesmo projeto.
 - Você precisa ter o direito de **excluir ocorrências** no projeto em que a ocorrência está (por padrão
   *Administradores* do projeto), e de **criar ocorrências** no projeto para o qual ela vai. Apenas
   tais projetos são oferecidos.
@@ -278,6 +275,27 @@ Epic                  – a large piece of work
 
 As crianças são listadas na página do principal com seu estado, e o principal é mostrado
 nos breadcrumbs de cada criança.
+
+Quando você cria uma história, funcionalidade, tarefa ou bug com **Criar ocorrência**, você pode escolher seu
+**Épico** imediatamente.
+
+### Alterando o tipo ou o pai {#changing-the-type-or-parent}
+
+Uma ocorrência que deveria ter sido uma subtarefa, ou deveria estar em um épico, pode ser corrigida depois. Escolha **Tipo ou pai** na ocorrência (ou o lápis ao lado do seu tipo, ou o pequeno ícone de árvore em seu cartão na placa). O diálogo tem o **Tipo**, e abaixo dele o campo que se encaixa no tipo:
+
+- **Épico** para uma história, funcionalidade, tarefa ou bug: o épico ao qual pertence, ou vazio para nenhum;
+- **Ocorrência pai** para uma subtarefa: a história, funcionalidade, tarefa ou bug da qual é um passo;
+- nada para um épico, que não tem pai.
+
+Ambos os campos sugerem apenas ocorrências do mesmo projeto que se encaixam. Uma tarefa se torna uma subtarefa escolhendo *Subtarefa* e seu pai de uma só vez; uma subtarefa se torna uma tarefa escolhendo *Tarefa* (e um épico, se quiser). Abaixo dos campos, o diálogo diz o que mudará. Ambas as mudanças aparecem no histórico da ocorrência.
+
+Alguns tipos não podem ser escolhidos; eles são mostrados em cinza com a razão:
+
+- uma ocorrência com subtarefas (ou um épico com ocorrências) mantém seu nível enquanto tiver elas;
+- uma execução de teste permanece uma execução de teste, um processo permanece um processo, e nenhuma outra ocorrência se torna uma; um passo de um processo permanece uma subtarefa do seu processo;
+- um tipo cujo fluxo de trabalho não tem o estado atual da ocorrência.
+
+Em um épico, **Adicionar ocorrência existente** coloca uma história, funcionalidade, tarefa ou bug do projeto no épico; se estiver em outro épico, o diálogo diz isso antes de mover. Alterar o tipo ou o pai exige a permissão *Editar ocorrências*.
 
 ## Comentários {#comments}
 
@@ -642,20 +660,21 @@ Abra **Ocorrências** na barra superior. A página mostra uma lista de ocorrênc
 | Condição | |
 |---|---|
 | **Texto** | Palavras para pesquisar no resumo, descrição e comentários. Cada palavra deve ocorrer; as palavras também correspondem ao início de uma palavra mais longa (`migr` encontra *migration*). Uma chave de ocorrência como `BUG-12` encontra essa ocorrência. |
-| **Projeto, Tipo, Estado, Prioridade** | Escolha um ou mais valores. |
+| **Projeto, Tipo, Estado, Prioridade** | Escolha um ou mais valores. O filtro de estado inclui estados personalizados dos projetos selecionados, ou de todos os projetos que você pode navegar se nenhum for selecionado. Um estado personalizado é rotulado com a chave do projeto. |
 | **Atribuída a** | **Usuário atual** (quem usa a pesquisa), **Sem atribuição**, ou pessoas nomeadas. |
-| **Resolução** | **Não resolvida** (ainda aberta), **Resolvida**, ou qualquer uma. |
+| **Resolução** | **Não resolvida** (trabalho ainda aberto), **Resolvida**, ou qualquer uma. |
 | **Legendas** | Uma ou mais legendas; as ocorrências com qualquer uma delas correspondem. |
-| **Mais** | **Autor da ocorrência**, **Grupo responsável** (**Nos meus grupos**, **Nenhum grupo** ou um dos seus grupos), e intervalos de data para **Criado** e **Atualizado**. |
+| **Mais** | **Autor da ocorrência**, **Grupo responsável** (**Nos meus grupos**, **Nenhum grupo** ou um dos seus grupos), e intervalos de datas para **Criado** e **Atualizado**. |
 
 Dentro de uma condição, os valores são alternativas (estado *Aberta* **ou** *Reaberta*). Condições diferentes devem todas corresponder (estado … **e** atribuída a …).
 
 **Ordenar por** escolhe a ordem: relevância (quando pesquisando por texto), atualizado, criado, chave, prioridade, estado, data de vencimento ou urgência. O botão ao lado dele alterna entre ascendente e descendente.
 **Condições claras** remove todas as condições.
 
-As condições de pesquisa são parte do endereço da página, então você pode marcar um bookmark de pesquisa ou enviar seu link para um colega. Eles verão a mesma pesquisa, limitada aos projetos aos quais têm acesso.
+As condições de pesquisa são parte do endereço da página, então você pode favoritar uma pesquisa ou enviar seu link para um colega. Eles verão a mesma pesquisa, limitada aos projetos aos quais têm acesso.
 
-Você só encontrará ocorrências em projetos aos quais pode ver, e das [ocorrências com acesso restrito](#restricted-issues) apenas aquelas que pode ver.
+Você só encontrará ocorrências em projetos aos quais pode ver, e das [ocorrências restritas](#restricted-issues)
+apenas aquelas que pode ver.
 
 ## A placa {#the-board}
 
@@ -688,6 +707,22 @@ Sem nenhuma delas, a placa é somente leitura. Ocorrências com um estado que n�
 Administradores de projeto definem as colunas da placa em
 [Configurações do projeto → Placa](#project-settings).
 
+### Statuses personalizados {#custom-statuses}
+
+Em **Configuração do projeto → Placa**, escolha **Adicionar estado** para definir uma etapa como *Em revisão*
+ou *Pronto para testes*. Escolha-o no campo **Statuses** de uma coluna e salve. Você pode colocá-lo
+em sua própria coluna ou compartilhar uma coluna com outros status.
+
+O primeiro status personalizado dá ao projeto sua própria cópia do esquema de fluxo de trabalho compartilhado. Os status personalizados são incompletos e pertencem apenas a este projeto. Eles aparecem nas configurações da placa, transições de ocorrências e no [filtro de busca de ocorrências](#searching-for-issues). A partir de um status Concluído, reabra a ocorrência antes de movê-la para um status personalizado.
+
+Remover uma coluna deixa seus status no fluxo de trabalho. Se você remover um status personalizado que
+ocorrências ainda usam, escolha um status incompleto restante mapeado para uma coluna; essas ocorrências são
+reatribuídas e a mudança é registrada em seu histórico. Para restaurar a placa padrão, primeiro
+remova os status personalizados e salve. O projeto mantém seu próprio esquema de fluxo de trabalho.
+
+Quando uma ocorrência em um status personalizado [move para outro projeto](#moving-an-issue-to-another-project),
+ela assume o status inicial do fluxo de trabalho do destino.
+
 ## Filtros salvos {#saved-filters}
 
 Um **filtro** é uma pesquisa salva.
@@ -708,6 +743,43 @@ Um **filtro** é uma pesquisa salva.
 
 Um filtro com **Atribuída a: Usuário atual** mostra a cada pessoa suas próprias ocorrências. Um filtro compartilhado
 como *Minhas ocorrências abertas* funciona então para todos.
+
+## Exportando e imprimindo {#exporting-and-printing}
+
+BuggyWuggy gera relatórios como **PDF** ou **ODT**. Um PDF é para impressão e envio; um ODT abre
+no LibreOffice, Word e outros processadores de texto, então você pode alterá-lo antes de imprimi-lo.
+
+| Relatório | Onde | O que contém |
+|---|---|---|
+| **Guião de teste** | *Testes* da aba de um projeto → **⋯** ao lado de um caso de teste → **Imprimir guião de teste** | Os passos com caixas vazias para marcar *Passado* ou *Falhou*, espaço para notas, e campos para testador, data, ambiente e assinatura. Para preencher no papel. |
+| **Relatório de teste** | Uma execução de teste → **Exportar** | Os passos da execução com seus resultados, notas e quem os definiu quando. |
+| **Visão geral dos testes** | Um projeto → **Relatórios** → **Visão geral dos testes** | Todas as execuções de teste, opcionalmente de uma versão de correção ou um processo: totais, o último resultado por caso de teste e cada execução. |
+| **Lista de ocorrências** | **Ocorrências** → **Exportar** | As ocorrências da pesquisa atual, com as colunas que você escolher. |
+| **Ocorrência** | Uma ocorrência → **Exportar** | Seus campos, descrição, subtarefas, ligações e comentários, e, se quiser, seu histórico. |
+| **Relatório de tempo** | Um projeto → **Relatórios** → **Relatório de tempo** | Horas registradas em um período, por pessoa, por ocorrência e por dia ou semana. |
+| **Notas de versão** | Um projeto → **Relatórios** → **Notas de versão** | As ocorrências de uma versão de correção, agrupadas por tipo. |
+
+Cada exportação abre um diálogo com as opções do relatório e:
+
+- **Formato**: PDF ou ODT.
+- **PDF/A para arquivo**: um PDF que ainda será exibido da mesma forma em muitos anos; apenas para
+  PDF.
+
+Um relatório contém apenas o que você pode ver no BuggyWuggy:
+
+- Ocorrências restritas que você não pode ver são excluídas de todos os relatórios.
+- **Custos** no relatório de tempo são apenas para gestores orçamentários do projeto; para todos os outros
+  a opção está desativada. As horas são visíveis para todos.
+- **Notas de versão** excluem ocorrências restritas por padrão (*Apenas ocorrências que todos podem ver*), então
+  você pode compartilhá-las com clientes.
+
+Cada página tem o logotipo e o nome da organização no topo, e no fundo quem criou o
+relatório quando, o número da página e que foi criado com o BuggyWuggy.
+
+Imagens nas descrições e comentários são incluídas quando são anexos da ocorrência.
+Listas de ocorrências e relatórios de tempo muito grandes são recusados; estreite a pesquisa ou o período. O
+administrador define o nome da organização, logotipo e tamanho do papel; veja *Relatórios* na
+[Guia de Instalação](installation.md#reports).
 
 ## Seu perfil {#your-profile}
 
@@ -839,6 +911,12 @@ endereço e a versão deste BuggyWuggy, e a doação da sua organização.
 Os desenvolvedores não podem prometer agir em um dia, mas o feedback dos doadores vai para o topo de
 sua lista de tarefas. Quando este BuggyWuggy ainda não pode enviar e-mail, a página mostra o e-mail, para enviá-lo
 com seu próprio programa de e-mail.
+
+## Suporte e formação {#support-and-training}
+
+**Ajuda → Suporte e formação** pede ao Coderial BV, a parte comercial por trás do BuggyWuggy, serviços pagos (instalação, atualização, migração, configuração do BuggyWuggy) ou formação (para usuários ou administradores, online ou presencial). Está aberta a todos os usuários, independentemente de sua organização doar ou não: doações e serviços pagos são separados.
+
+Escolha *Solicitação de serviço* ou *Solicitação de formação*, escreva um assunto e uma mensagem (com [Markdown](#formatting-text-with-markdown)); organização e telefone são opcionais. O e-mail vai para sales@coderial.com com seu nome, nome de usuário e endereço de e-mail, para que o Coderial possa responder diretamente, e o endereço e a versão deste BuggyWuggy. Quando este BuggyWuggy ainda não pode enviar e-mail, a página mostra o e-mail, para que você o envie com seu próprio programa de e-mail.
 
 ## Não disponível ainda {#not-available-yet}
 

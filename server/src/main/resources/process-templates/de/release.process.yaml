@@ -1,0 +1,44 @@
+format: buggywuggy-process
+version: 1
+name: Release
+description: |
+  von code freeze bis zur Ankündigung einer neuen Version. Geben Sie die Versionsnummer in die Zusammenfassung ein.
+autoResolve: true
+steps:
+  - key: freeze
+    summary: Code freeze und Release-Zweig
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: []
+  - key: test
+    summary: Testen Sie den Release-Kandidaten
+    description: Regressionstests und neue Funktionen im Testumfeld.
+    assignee: { role: Testers }
+    hidden: false
+    duration: 3d
+    after: [freeze]
+  - key: release-notes
+    summary: Schreiben Sie die Release-Notizen
+    assignee: { role: Developers }
+    hidden: false
+    duration: 2d
+    after: [freeze]
+  - key: approval
+    summary: Genehmigen Sie den Release
+    assignee: initiator
+    hidden: false
+    duration: 1d
+    after: [test, release-notes]
+  - key: deploy
+    summary: Bereitstellen in der Produktion
+    assignee: { role: Developers }
+    hidden: false
+    duration: 1d
+    after: [approval]
+  - key: announce
+    summary: Ankündigung des Releases
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [deploy]

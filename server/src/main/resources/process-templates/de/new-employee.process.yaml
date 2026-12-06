@@ -1,0 +1,42 @@
+format: buggywuggy-process
+version: 1
+name: Neuer Mitarbeiter
+description: |
+  Alles, was vor und in der ersten Woche eines neuen Kollegen arrangiert werden muss.
+  Beginnen Sie mit dem Namen und dem ersten Arbeitstag des neuen Mitarbeiters in der Zusammenfassung.
+autoResolve: true
+steps:
+  - key: accounts
+    summary: Erstellen Sie die Konten
+    description: E-Mail, Netzwerk-Anmeldung und Zugang zu den Systemen, die der neue Kollege benötigt.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 3d
+    after: []
+  - key: workplace
+    summary: Zuweisen eines Arbeitsplatzes
+    description: Schreibtisch, Stuhl, Zugangsberechtigung und Schlüssel.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: []
+  - key: laptop
+    summary: Vorbereitung des Laptops und Handys
+    assignee: chosen-at-start
+    hidden: false
+    duration: 5d
+    after: [accounts]
+  - key: introduction
+    summary: Einführung am ersten Tag
+    description: Willkommen, Rundgang, das Team und der Plan für die ersten Wochen.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 1d
+    after: [workplace, laptop]
+  - key: access-check
+    summary: Überprüfen Sie, dass alles funktioniert
+    description: Melden Sie sich mit dem neuen Konto an und öffnen Sie jedes System in der Liste.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [introduction]

@@ -346,9 +346,14 @@ class MailNotificationIntegrationTest extends IssueTestSupport {
                 {"isDefault": true}""");
         assertThat((List<String>) admin.get("/api/v1/admin/languages").json("$[?(@.isDefault == true)].code"))
                 .containsExactly("nl");
-        // A language without built-in templates uses those of the default language.
+        // A language with built-in templates uses its own; one without them those of the default language.
         assertThat((String) admin.get("/api/v1/admin/mail/templates/test-mail/de").json("$.subject"))
+                .isEqualTo("BuggyWuggy Test-E-Mail");
+        assertThat(admin.post("/api/v1/admin/languages", """
+                {"code": "sv", "name": "Svenska"}""").status()).isEqualTo(201);
+        assertThat((String) admin.get("/api/v1/admin/mail/templates/test-mail/sv").json("$.subject"))
                 .isEqualTo("BuggyWuggy testmail");
+        assertThat(admin.delete("/api/v1/admin/languages/sv").status()).isEqualTo(204);
         assertThat(admin.delete("/api/v1/admin/languages/de").status()).isEqualTo(204);
     }
 }

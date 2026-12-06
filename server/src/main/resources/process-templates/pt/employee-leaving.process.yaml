@@ -1,0 +1,35 @@
+format: buggywuggy-process
+version: 1
+name: Funcionário saindo
+description: |
+  Tudo que deve ser organizado quando um colega sai.
+  Inicie com o nome e o último dia de trabalho do funcionário no resumo.
+autoResolve: true
+steps:
+  - key: handover
+    summary: Entregar o trabalho
+    description: Tarefas abertas, documentos e contatos vão para um colega.
+    assignee: chosen-at-start
+    hidden: false
+    duration: 10d
+    after: []
+  - key: equipment
+    summary: Recuperar notebook, telefone e crachá
+    assignee: chosen-at-start
+    hidden: false
+    duration: 2d
+    after: [handover]
+  - key: accounts
+    summary: Revogar as contas
+    description: No último dia de trabalho, e não antes. Encaminhe o e-mail para onde for necessário.
+    assignee: chosen-at-start
+    hidden: true
+    duration: 1d
+    after: [handover]
+  - key: final-check
+    summary: Verificação final
+    description: Tudo devolvido, todas as contas revogadas, o adeus organizado.
+    assignee: initiator
+    hidden: false
+    duration: 2d
+    after: [equipment, accounts]

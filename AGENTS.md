@@ -12,6 +12,8 @@ is right.
 - Every commit you push must have passed `scripts/ci-local.sh`: it builds and tests exactly that
   commit in a clean worktree, as CI does. The pre-push hook refuses a commit without a green
   run. Never use `--no-verify`.
+- Never create or push a tag unless a maintainer asks for it: a version tag publishes a release
+  (CONTRIBUTING.md, *Releasing*).
 
 ## Build and verify
 
