@@ -58,6 +58,10 @@ public abstract class IntegrationTest {
         jdbc.update("delete from language where code not in ('en', 'nl')");
         jdbc.update("update language set enabled = true, is_default = false");
         jdbc.update("update language set is_default = true where code = 'en'");
+        // Reports: as a new installation has it (V208).
+        jdbc.update("""
+                update report_branding set organisation = 'BuggyWuggy', logo = null, logo_type = null, logo_width = null,
+                    logo_height = null, logo_default = true, paper = 'AUTO', updated_by = null, updated_at = null""");
     }
 
     /** The roles of the migrations, and the grants of the default scheme as the first test found them. */

@@ -99,6 +99,12 @@
 ##  your own repository when you run a modified BuggyWuggy [BUGGYWUGGY_SOURCE_URL]
 #  source-url: https://github.com/libreplan/buggywuggy
 #
+#  reports:
+##   The most issues an issue list as PDF or ODT may have [BUGGYWUGGY_REPORTS_MAX_ISSUES]
+#    max-issues: 2000
+##   The most time entries a time report may have [BUGGYWUGGY_REPORTS_MAX_TIME_ENTRIES]
+#    max-time-entries: 20000
+#
 #  setup:
 ##   Fixed token for first-time setup; empty means a random token, written to the log
 ##   [BUGGYWUGGY_SETUP_TOKEN]

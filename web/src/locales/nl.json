@@ -2171,6 +2171,108 @@
   "language": {
     "menu": "Taal"
   },
+  "report": {
+    "menu": "Rapporten",
+    "export": "Exporteren",
+    "format": "Formaat",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A voor archivering",
+    "pdfaHelp": "PDF/A-2b bevat alles om het document over vele jaren nog ongewijzigd te tonen. Iets groter.",
+    "pdfaOnlyPdf": "PDF/A bestaat alleen voor PDF.",
+    "download": "Downloaden",
+    "help": "Hoe rapporten werken",
+    "allVersions": "Alle versies",
+    "noVersions": "Geen versies",
+    "script": {
+      "menu": "Testscript afdrukken",
+      "title": "Testscript: {{name}}",
+      "intro": "Een leeg script met de stappen, vakjes om aan te kruisen en ruimte voor aantekeningen, om op papier in te vullen."
+    },
+    "issue": {
+      "title": "{{key}} exporteren",
+      "test": "Testrapport",
+      "testHelp": "De stappen van deze testrun met hun resultaten en opmerkingen.",
+      "issue": "Issue",
+      "issueHelp": "De velden, beschrijving, koppelingen en reacties van het issue.",
+      "history": "Met de geschiedenis",
+      "historyOnlyIssue": "De geschiedenis hoort alleen bij het issuerapport."
+    },
+    "overview": {
+      "title": "Testoverzicht",
+      "intro": "Alle testruns van het project met hun uitkomst, en de laatste uitkomst per testcase.",
+      "version": "Fixversie",
+      "process": "Proces",
+      "processHelp": "Alleen de testruns van dit proces, met zijn sleutel. Leeg laten voor alle."
+    },
+    "list": {
+      "title": "Issuelijst exporteren",
+      "count": "Issues in dit rapport: {{total}}",
+      "reportTitle": "Titel",
+      "defaultTitle": "Issues",
+      "columns": "Kolommen",
+      "noColumns": "Kies minstens één kolom.",
+      "tooMany": "Deze zoekopdracht heeft {{total}} issues; een rapport bevat er hoogstens {{max}}. Verfijn de zoekopdracht.",
+      "empty": "Er zijn geen issues om te exporteren."
+    },
+    "column": {
+      "KEY": "Sleutel",
+      "TYPE": "Type",
+      "SUMMARY": "Samenvatting",
+      "PROJECT": "Project",
+      "STATUS": "Status",
+      "PRIORITY": "Prioriteit",
+      "RESOLUTION": "Oplossing",
+      "ASSIGNEE": "Toegewezen aan",
+      "CREATED": "Aangemaakt",
+      "UPDATED": "Bijgewerkt",
+      "URGENCY": "Urgentie"
+    },
+    "time": {
+      "title": "Tijdrapport",
+      "intro": "Geboekte uren in het project, per persoon, per issue en per dag of week.",
+      "from": "Van",
+      "to": "Tot en met",
+      "person": "Persoon",
+      "everyone": "Iedereen",
+      "per": "Totalen per",
+      "perWeek": "Week",
+      "perDay": "Dag",
+      "costs": "Met kosten",
+      "costsOnlyManagers": "Alleen budgetbeheerders van dit project zien kosten.",
+      "periodInvalid": "De einddatum ligt voor de begindatum."
+    },
+    "notes": {
+      "title": "Release notes",
+      "version": "Versie",
+      "chooseVersion": "Kies een versie.",
+      "onlyPublic": "Alleen issues die iedereen mag zien",
+      "onlyPublicHelp": "Laat afgeschermde issues weg, zodat je de notes kunt delen.",
+      "descriptions": "Met beschrijvingen"
+    },
+    "admin": {
+      "tab": "Rapporten",
+      "intro": "De naam en het logo van de organisatie staan bovenaan elke pagina van elk rapport.",
+      "organisation": "Organisatie",
+      "organisationHelp": "Leeg laten om geen naam te tonen.",
+      "paper": "Papierformaat",
+      "paperHelp": "Automatisch: Letter voor de Verenigde Staten en Canada, elders A4, op basis van de taal van de browser.",
+      "paperAUTO": "Automatisch",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logo",
+      "logoHelp": "PNG of JPEG, hoogstens 512 KB. Het wordt hoogstens 10 mm hoog getoond.",
+      "noLogo": "Er is geen logo geüpload.",
+      "uploadLogo": "Logo uploaden",
+      "replaceLogo": "Logo vervangen",
+      "removeLogo": "Logo verwijderen",
+      "sample": "Voorbeeld",
+      "sampleHelp": "Download een voorbeeld van één pagina om kop, voet en papier te controleren.",
+      "defaultLogo": "Het BuggyWuggy-logo (standaard)",
+      "restoreLogo": "BuggyWuggy-logo gebruiken",
+      "isDefault": "Het BuggyWuggy-logo wordt al gebruikt."
+    }
+  },
   "support": {
     "type": {
       "SERVICE": "Serviceaanvraag",

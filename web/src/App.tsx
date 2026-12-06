@@ -30,6 +30,7 @@ import { MailTemplatePage } from './pages/admin/MailTemplatePage';
 import { RepositoryImportPage } from './pages/admin/RepositoryImportPage';
 import { MigrationPage, NewMigrationPage } from './pages/admin/ServerMigrations';
 import { TimeTrackingPage } from './pages/admin/TimeTrackingPage';
+import { ReportsPage } from './pages/admin/ReportsPage';
 import { AiServerPage } from './pages/admin/AiServerPage';
 import { ResolutionsPage } from './pages/admin/ResolutionsPage';
 import { WebhookPage, WebhooksPage } from './pages/admin/WebhooksPage';
@@ -82,6 +83,7 @@ export const router = createBrowserRouter([
               { path: 'board', element: <AdminBoardPage /> },
               { path: 'resolutions', element: <ResolutionsPage /> },
               { path: 'time-tracking', element: <TimeTrackingPage /> },
+              { path: 'reports', element: <ReportsPage /> },
               { path: 'ai-server', element: <AiServerPage /> },
               { path: 'donation', element: <LicensePage /> },
               { path: 'license', element: <Navigate to="/admin/donation" replace /> },

@@ -2188,6 +2188,108 @@
   "language": {
     "menu": "Langue"
   },
+  "report": {
+    "menu": "Rapports",
+    "export": "Exporter",
+    "format": "Format",
+    "pdf": "PDF",
+    "odt": "ODT (LibreOffice, Word)",
+    "pdfa": "PDF/A pour l'archivage",
+    "pdfaHelp": "PDF/A-2b contient tout le nécessaire pour afficher le document à l'identique dans de nombreuses années. Un peu plus volumineux.",
+    "pdfaOnlyPdf": "PDF/A n'existe que pour le PDF.",
+    "download": "Télécharger",
+    "help": "Fonctionnement des rapports",
+    "allVersions": "Toutes les versions",
+    "noVersions": "Aucune version",
+    "script": {
+      "menu": "Imprimer le script de test",
+      "title": "Script de test : {{name}}",
+      "intro": "Un script vierge avec les étapes, des cases à cocher et de la place pour des notes, à remplir sur papier."
+    },
+    "issue": {
+      "title": "Exporter {{key}}",
+      "test": "Rapport de test",
+      "testHelp": "Les étapes de ce passage de test avec leurs résultats et notes.",
+      "issue": "Ticket",
+      "issueHelp": "Les champs, la description, les liens et les commentaires du ticket.",
+      "history": "Inclure l'historique",
+      "historyOnlyIssue": "L'historique ne fait partie que du rapport de ticket."
+    },
+    "overview": {
+      "title": "Vue d'ensemble des tests",
+      "intro": "Tous les passages de test du projet avec leur résultat, et le dernier résultat par cas de test.",
+      "version": "Version corrective",
+      "process": "Processus",
+      "processHelp": "Uniquement les passages de test de ce processus, par sa clé. Laisser vide pour tous."
+    },
+    "list": {
+      "title": "Exporter la liste des tickets",
+      "count": "Tickets dans ce rapport : {{total}}",
+      "reportTitle": "Titre",
+      "defaultTitle": "Tickets",
+      "columns": "Colonnes",
+      "noColumns": "Choisissez au moins une colonne.",
+      "tooMany": "Cette recherche compte {{total}} tickets ; un rapport en contient au plus {{max}}. Affinez la recherche.",
+      "empty": "Il n'y a aucun ticket à exporter."
+    },
+    "column": {
+      "KEY": "Clé",
+      "TYPE": "Type",
+      "SUMMARY": "Résumé",
+      "PROJECT": "Projet",
+      "STATUS": "Statut",
+      "PRIORITY": "Priorité",
+      "RESOLUTION": "Résolution",
+      "ASSIGNEE": "Responsable",
+      "CREATED": "Créé",
+      "UPDATED": "Mis à jour",
+      "URGENCY": "Urgence"
+    },
+    "time": {
+      "title": "Rapport de temps",
+      "intro": "Heures saisies dans le projet, par personne, par ticket et par jour ou semaine.",
+      "from": "Du",
+      "to": "Au",
+      "person": "Personne",
+      "everyone": "Tout le monde",
+      "per": "Totaux par",
+      "perWeek": "Semaine",
+      "perDay": "Jour",
+      "costs": "Inclure les coûts",
+      "costsOnlyManagers": "Seuls les gestionnaires de budget de ce projet voient les coûts.",
+      "periodInvalid": "La date de fin est antérieure à la date de début."
+    },
+    "notes": {
+      "title": "Notes de version",
+      "version": "Version",
+      "chooseVersion": "Choisissez une version.",
+      "onlyPublic": "Uniquement les tickets visibles par tous",
+      "onlyPublicHelp": "Exclut les tickets restreints, pour pouvoir partager les notes.",
+      "descriptions": "Inclure les descriptions"
+    },
+    "admin": {
+      "tab": "Rapports",
+      "intro": "Le nom et le logo de l'organisation figurent en haut de chaque page de chaque rapport.",
+      "organisation": "Organisation",
+      "organisationHelp": "Laisser vide pour n'afficher aucun nom.",
+      "paper": "Format du papier",
+      "paperHelp": "Automatique : Letter pour les États-Unis et le Canada, A4 ailleurs, selon la langue du navigateur.",
+      "paperAUTO": "Automatique",
+      "paperA4": "A4",
+      "paperLETTER": "Letter",
+      "logo": "Logo",
+      "logoHelp": "PNG ou JPEG, 512 Ko au plus. Il est affiché à 10 mm de haut au plus.",
+      "noLogo": "Aucun logo n'a été téléversé.",
+      "uploadLogo": "Téléverser un logo",
+      "replaceLogo": "Remplacer le logo",
+      "removeLogo": "Supprimer le logo",
+      "sample": "Exemple",
+      "sampleHelp": "Téléchargez un exemple d'une page pour vérifier l'en-tête, le pied de page et le papier.",
+      "defaultLogo": "Le logo BuggyWuggy (par défaut)",
+      "restoreLogo": "Utiliser le logo BuggyWuggy",
+      "isDefault": "Le logo BuggyWuggy est déjà utilisé."
+    }
+  },
   "support": {
     "type": {
       "SERVICE": "Demande de service",

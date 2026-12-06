@@ -146,9 +146,23 @@ public class ApiClient {
     }
 
     public Download download(String path) {
+        return download(HttpRequest.newBuilder(uri(path)).GET());
+    }
+
+    /** A POST with a JSON body whose answer is a file, e.g. a report. */
+    public Download postDownload(String path, String json) {
+        return download(withBody(path, "POST", json));
+    }
+
+    private Download download(HttpRequest.Builder builder) {
         try {
-            var response = http.send(HttpRequest.newBuilder(uri(path)).GET().build(),
-                    HttpResponse.BodyHandlers.ofByteArray());
+            if (bearer != null) {
+                builder.header("Authorization", "Bearer " + bearer);
+            }
+            if (acceptLanguage != null) {
+                builder.header("Accept-Language", acceptLanguage);
+            }
+            var response = http.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
             return new Download(response.statusCode(), response.headers(), response.body());
         } catch (IOException e) {
             throw new IllegalStateException(e);

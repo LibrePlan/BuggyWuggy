@@ -4,7 +4,16 @@
 
 import { ActionIcon, Anchor, Badge, Button, Group, Menu, Stack, Switch, Table, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconCopy, IconDots, IconEdit, IconPlus, IconArchive, IconArchiveOff, IconTrash } from '@tabler/icons-react';
+import {
+  IconCopy,
+  IconDots,
+  IconEdit,
+  IconPlus,
+  IconPrinter,
+  IconArchive,
+  IconArchiveOff,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +25,7 @@ import type { TestCaseSummary } from '../../api/types';
 import { formatDateTime } from '../../lib/format';
 import { HelpHint } from '../HelpHint';
 import { ErrorAlert, PageLoader } from '../QueryState';
+import { TestScriptExport } from '../reports/ExportModals';
 import { TestCaseEditor } from './TestCaseEditor';
 import { TestOutcomeBadge } from './TestRunPanel';
 
@@ -41,6 +51,7 @@ export function ProjectTests({
   const [showArchived, setShowArchived] = useState(false);
   const testCases = useTestCases(projectKey, showArchived);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [printing, setPrinting] = useState<TestCaseSummary | null>(null);
   const manage = canManage && !archivedProject;
   const askRoles = useAskRoles(projectKey, 'MANAGE_TESTS');
 
@@ -152,6 +163,9 @@ export function ProjectTests({
                       </ActionIcon>
                     </Menu.Target>
                     <Menu.Dropdown>
+                      <Menu.Item leftSection={<IconPrinter size={14} />} onClick={() => setPrinting(tc)}>
+                        {t('report.script.menu')}
+                      </Menu.Item>
                       <Menu.Item
                         leftSection={<IconEdit size={14} />}
                         disabled={!manage}
@@ -212,6 +226,9 @@ export function ProjectTests({
           editable={editing.editable}
           onClose={() => setEditing(null)}
         />
+      )}
+      {printing && (
+        <TestScriptExport projectKey={projectKey} testCase={printing} onClose={() => setPrinting(null)} />
       )}
     </Stack>
   );

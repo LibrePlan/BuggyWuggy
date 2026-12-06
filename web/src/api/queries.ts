@@ -7,6 +7,8 @@ import { ApiError } from '../lib/apiError';
 import { get, post, seg } from './client';
 import type { IssueQuery } from '../lib/issueQuery';
 import type {
+  ReportBranding,
+  ReportLimits,
   SupportRequestStatus,
   StorageJobResponse,
   StorageStatus,
@@ -173,6 +175,8 @@ export const keys = {
   exampleProjects: ['admin', 'examples'] as const,
   importJob: (id: number) => ['admin', 'import', 'jobs', id] as const,
   migrations: ['admin', 'import', 'migrations'] as const,
+  reportLimits: ['reports', 'limits'] as const,
+  reportBranding: ['admin', 'reports'] as const,
   migration: (id: number) => ['admin', 'import', 'migrations', id] as const,
   migrationMapping: (id: number) => ['admin', 'import', 'migrations', id, 'mapping'] as const,
   search: (query: IssueQuery, page: number, size: number) => ['search', query, page, size] as const,
@@ -959,4 +963,18 @@ export function useExampleProjects() {
     queryKey: keys.exampleProjects,
     queryFn: () => get<ExampleProjects>('/api/v1/admin/examples'),
   });
+}
+
+/** The largest issue list and time report (docs/plan-reports.md). */
+export function useReportLimits() {
+  return useQuery({
+    queryKey: keys.reportLimits,
+    queryFn: () => get<ReportLimits>('/api/v1/reports/limits'),
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** Administration → Reports: organisation, logo and paper. */
+export function useReportBranding() {
+  return useQuery({ queryKey: keys.reportBranding, queryFn: () => get<ReportBranding>('/api/v1/admin/reports') });
 }

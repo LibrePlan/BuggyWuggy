@@ -185,3 +185,5 @@ export type ProcessInfo = Schemas['ProcessInfo'];
 export type ProcessAssigneeRequest = Schemas['ProcessAssigneeRequest'];
 export type ProcessAddStepRequest = Schemas['AddStepRequest'];
 export type ProcessStepState = ProcessStepView['state'];
+export type ReportLimits = Schemas['ReportLimits'];
+export type ReportBranding = Schemas['BrandingResponse'];
