@@ -1852,8 +1852,8 @@ For scheduled backups, keep using `pg_dump` and a copy of the data directory as 
   SHA-256 hash of each [key for secrets](#keys-for-secrets) (not the keys themselves). A download
   that broke off has no manifest and cannot be restored.
 
-Below the button, *Keys for secrets* lists the four keys (second-factor login, webhooks, AI
-server) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
+Below the button, *Keys for secrets* lists the keys (second-factor login, webhooks, AI server,
+attachment storage and imports) and where each comes from: *Environment variable*, *File (…_FILE)* or *Secrets folder*,
 with the variable or file. The keys themselves are never shown and are not in the backup: keep
 them safe separately.
 

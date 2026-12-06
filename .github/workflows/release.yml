@@ -152,12 +152,16 @@ jobs:
           load: true
           tags: buggywuggy:check
 
+      # The image must run the jar of the release: its "secrets generate" names the same keys as
+      # that of the jar itself (their number grows with new features, so it is not fixed here).
       - name: Check the image
         shell: bash
         run: |
-          keys=$(docker run --rm buggywuggy:check secrets generate --format env | grep -c '^BUGGYWUGGY_.*_KEY=')
-          if [[ $keys != 4 ]]; then
-            echo "::error::the image does not run BuggyWuggy" >&2
+          names() { sed -n 's/^\(BUGGYWUGGY_[A-Z_]*_KEY\)=.*/\1/p' | sort; }
+          expected=$(java -jar server/target/buggywuggy.jar secrets generate --format env | names)
+          actual=$(docker run --rm buggywuggy:check secrets generate --format env | names)
+          if [[ -z $expected || $actual != "$expected" ]]; then
+            echo "::error::the image does not run the BuggyWuggy of this release (keys: ${actual//$'\n'/ })" >&2
             exit 1
           fi
 

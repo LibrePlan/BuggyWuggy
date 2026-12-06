@@ -7,6 +7,17 @@ their tag. How this file is kept up to date: [CONTRIBUTING.md](CONTRIBUTING.md#r
 
 ## Unreleased
 
+## [3.11.2](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.11.2) — 2026-12-06 (GitHub release)
+
+### Changed
+
+- The container image of the release is published again: the release of 3.11.1 stopped at its
+  check of the image, which expected a fixed number of keys for secrets.
+
+### Contributors
+
+- Jeroen Baten (maintainer)
+
 ## [3.11.1](https://github.com/LibrePlan/BuggyWuggy/releases/tag/v3.11.1) — 2026-12-06 (GitHub release)
 
 ### Added

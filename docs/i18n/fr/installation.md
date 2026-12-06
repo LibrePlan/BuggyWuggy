@@ -1,4 +1,4 @@
-<!-- source: installation.md 55855674c14b3a88d476f2e4c7f8719da6fb1431 machine -->
+<!-- source: installation.md 52a4bc3a9d4e690f4e0615386253c05054c60816 machine -->
 # Guide d'installation de BuggyWuggy {#buggywuggy-installation-guide}
 
 Ce guide explique comment installer, configurer, exécuter, sauvegarder et mettre à niveau un serveur BuggyWuggy.
@@ -1606,61 +1606,67 @@ Testez régulièrement votre procédure de restauration.
 
 ### Depuis l'interface web {#from-the-web-interface}
 
-**Administration → Sauvegarde** crée et restaure une sauvegarde complète sans accès shell : pour déplacer
-BuggyWuggy vers un autre serveur, pour faire une copie de test de la production, ou pour revenir après une erreur.
+**Administration → Sauvegarde** crée et restaure une sauvegarde complète sans accès en ligne de commande : pour déplacer
+BuggyWuggy vers un autre serveur, pour créer une copie de test de la production, ou pour revenir après une erreur.
 Pour les sauvegardes planifiées, continuez à utiliser `pg_dump` et une copie du répertoire de données comme indiqué ci-dessus.
 
-**Données de sauvegarde** télécharge `buggywuggy-<host>-<date>.zip` tout en ce que BuggyWuggy continue à fonctionner. Il contient :
+**Données de sauvegarde** télécharge `buggywuggy-<host>-<date>.zip` pendant que BuggyWuggy continue de fonctionner. Il contient :
 
-- `database/<table>.copy` : chaque table, lue dans une capture d'écran cohérente, au format `COPY` de PostgreSQL ; BuggyWuggy n'a pas besoin de `pg_dump` pour cela. Les sessions de connexion sont exclues.
-- `attachments/` : chaque fichier joint de cette capture.
-- `manifest.json`, écrit en dernier : la version de BuggyWuggy et de la base de données, si c'est une installation de démonstration, qui a fait la sauvegarde et quand, un contrôle de somme SHA-256 de chaque autre fichier, et une
+- `database/<table>.copy` : chaque table, lue dans une capture d'écran cohérente, au format `COPY` de PostgreSQL ;
+  BuggyWuggy n'a pas besoin de `pg_dump` pour cela. Les sessions de connexion sont exclues.
+- `attachments/` : chaque fichier joint de cette capture d'écran.
+- `manifest.json`, écrit en dernier : la version de BuggyWuggy et de la base de données, si c'est une
+  installation de démonstration, qui a effectué la sauvegarde et quand, un contrôle de somme de vérification SHA-256 de chaque autre fichier, et une
   hachage SHA-256 de chaque [clé pour les secrets](#keys-for-secrets) (pas les clés elles-mêmes). Un téléchargement
-  qui s'est interrompu n'a pas de manifeste et ne peut pas être restauré.
+  interrompu n'a pas de manifeste et ne peut pas être restauré.
 
-En dessous du bouton, *Clés pour les secrets* liste les quatre clés (authentification à deux facteurs, boucliers web, serveur d'IA)
-et d'où vient chaque clé : *Variable d'environnement*, *Fichier (…_FILE)* ou *Dossier des secrets*,
-avec la variable ou le fichier. Les clés elles-mêmes ne sont jamais affichées et ne sont pas dans la sauvegarde : gardez-les
-séparément en sécurité.
+En dessous du bouton, *Clés pour les secrets* liste les clés (authentification à deux facteurs, boucliers web, serveur d'IA,
+stockage des pièces jointes et importations) et d'où vient chaque clé : *Variable d'environnement*, *Fichier (…_FILE)* ou *Dossier des secrets*,
+avec la variable ou le fichier. Les clés elles-mêmes ne sont jamais affichées et ne sont pas dans la sauvegarde : veillez
+à les garder en sécurité séparément.
 
-Le zip contient chaque hachage de mot de passe, chaque adresse e-mail et chaque ticket restreint : gardez-le aussi sécurisé que le
+Le fichier zip contient chaque hachage de mot de passe, chaque adresse e-mail et chaque ticket restreint : gardez-le aussi sécurisé que le
 serveur.
 
-**Restaurer les données** demande un tel zip et vérifie tout avant que rien ne change : le format,
-chaque somme de contrôle, que la sauvegarde n'est pas d'une version plus récente de BuggyWuggy (une sauvegarde d'une version plus ancienne est mise à niveau par les migrations normales), que la sauvegarde d'une démo va vers une installation de démo et une normale vers une installation normale, et qu'il y a assez d'espace disque. La page indique ensuite ce que la sauvegarde contient et ce qui arrive à l'authentification à deux facteurs et aux boucliers web :
+**Restaurer les données** demande un tel zip et vérifie tout avant toute modification : le format,
+chaque somme de vérification, que la sauvegarde n'est pas d'une version plus récente de BuggyWuggy (une sauvegarde d'une version plus ancienne est
+mis à niveau par les migrations normales), que la sauvegarde d'une démonstration va vers une installation de démonstration et une normale
+vers une installation normale, et qu'il y a assez d'espace disque. La page indique ensuite ce que la
+sauvegarde contient et ce qui arrive à l'authentification à deux facteurs et aux boucliers web :
 
-- **Les mêmes clés** (toujours lorsqu'on restaure sur le serveur qui a fait la sauvegarde) : tout le monde
+- **Les mêmes clés** (toujours lorsqu'on restaure sur le serveur qui a créé la sauvegarde) : tout le monde
   garde son authentification à deux facteurs, les boucliers web conservent leurs secrets, et le serveur d'IA garde sa clé API.
   Tous sont comme ils étaient au moment de la sauvegarde.
-- **Autres clés** (un autre serveur) : l'authentification à deux facteurs est réinitialisée (les utilisateurs la configurent à nouveau lors de leur prochaine connexion), les boucliers web sont désactivés sans secret, et la clé API du serveur d'IA est
+- **Autres clés** (un autre serveur) : l'authentification à deux facteurs est réinitialisée (les utilisateurs la configurent à nouveau lors de leur
+  prochaine connexion), les boucliers web sont désactivés sans secret, et la clé API du serveur d'IA est
   supprimée (saisissez-la à nouveau sous **Administration → Serveur d'IA** ; les sauvegardes de BuggyWuggy 3.2.3 et
   plus anciennes ne conservent pas cette clé, et alors la clé API est conservée). Pour éviter cela, donnez les clés du serveur ancien au nouveau
-  serveur avant la restauration, avec BuggyWuggy arrêté : copiez le répertoire `secrets`
+  serveur avant la restauration, avec BuggyWuggy arrêté : copiez le répertoire `secrets`,
   ou utilisez `secrets export` (voir [Clés pour les secrets](#keys-for-secrets)).
 
 Après une restauration, BuggyWuggy vérifie ses propres clés au démarrage, pas celles de la sauvegarde.
 
 Pour confirmer, tapez `RESTORE` et votre mot de passe (et le code de votre deuxième facteur si vous en avez
-un ; les administrateurs qui se connectent avec la signalisation unique doivent s'être connectés au plus tard 15 minutes
-auparavant). Pendant la restauration, chaque page affiche sa progression et l'API répond 503 ; les tâches en arrière-plan s'arrêtent. BuggyWuggy charge la sauvegarde dans un schéma séparé `bw_restore` d'abord, la met à niveau là-bas,
-stocke les pièces jointes de la sauvegarde à côté des actuelles (en ignorant celles qu'il a déjà), puis
+un ; les administrateurs qui se connectent avec la signalisation unique doivent s'être connectés au maximum 15 minutes
+auparavant). Pendant la restauration, chaque page affiche sa progression et l'API répond 503 ; les tâches en arrière-plan
+s'interrompent. BuggyWuggy charge d'abord la sauvegarde dans un schéma séparé `bw_restore`, la met à niveau là-bas,
+stocke ensuite les pièces jointes de la sauvegarde à côté des actuelles (en ignorant celles qu'il a déjà), puis
 remplace toutes les données en une seule transaction. Seulement après cela, il supprime les pièces jointes qui n'étaient que dans les données remplacées. Si quelque chose échoue, les données et les pièces jointes restent comme elles étaient. Les e-mails,
-les notifications et les appels de webhook qui étaient encore en attente dans la sauvegarde ne sont pas envoyés. Après cela
-tout le monde est déconnecté, et se connecte avec les comptes de la sauvegarde.
+les notifications et les appels de boucliers web qui étaient toujours en attente dans la sauvegarde ne sont pas envoyés. Ensuite, tout le monde est déconnecté, et se connecte avec les comptes de la sauvegarde.
 
 **Vérifier les pièces jointes existantes avec SHA-256.** Une pièce jointe qui est déjà stockée avec la
 taille du fichier de la sauvegarde est considérée comme ce fichier : son nom est une clé aléatoire qui n'est jamais utilisée
-pour d'autres contenus. Un fichier qui a été endommagé sans changer sa taille (un disque défaillant, un bloc partiellement recouvert) resterait endommagé. Cochez *Vérifier les pièces jointes existantes avec SHA-256*
-pour lire chaque tel fichier, le comparer avec le hachage dans la sauvegarde et remplacer un fichier endommagé
-par la copie de la sauvegarde. La restauration prend alors plus de temps : toutes les pièces jointes sont lues une fois, depuis le
-bucket avec [S3](#attachment-storage). La dernière restauration sur la page indique combien de fichiers ont été
+pour d'autres contenus. Un fichier qui a été endommagé sans changer sa taille (un disque défectueux, un bloc partiellement recouvert) resterait endommagé. Cochez *Vérifier les pièces jointes existantes avec SHA-256*
+pour lire chaque tel fichier, le comparer avec le hachage de la sauvegarde et remplacer un fichier endommagé par la copie de la sauvegarde. La restauration prend alors plus de temps : toutes les pièces jointes sont lues une fois, depuis le
+seau avec [S3](#attachment-storage). La dernière restauration sur la page indique combien de fichiers ont été
 remplacés.
 
-**Où l'upload attend.** Le zip téléchargé est conservé dans `<data directory>/restore/` jusqu'à ce que
-la restauration commence ou que vous choisissiez un autre fichier. Avec [pièces jointes en S3](#attachment-storage) il est
-stocké dans le bucket également, sous `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), avec une copie de travail dans le répertoire temporaire : sur une plateforme sans disque persistant aucun volume n'est nécessaire pour cela. Un nouvel upload supprime le précédent.
+**Où l'upload attend.** Le zip téléchargé est conservé dans `<data directory>/restore/` jusqu'à ce que la
+restauration commence ou que vous choisissiez un autre fichier. Avec [pièces jointes en S3](#attachment-storage) il est
+stocké dans le seau également, sous `restore/` (`BUGGYWUGGY_S3_RESTORE_PREFIX`), avec une copie de travail dans le répertoire temporaire : sur une plateforme sans disque persistant aucun volume n'est nécessaire
+pour cela. Un nouvel upload supprime le précédent.
 
-Exigences:
+Exigences :
 
 - l'utilisateur de la base de données peut créer un schéma dans la base de données (il en est le propriétaire, comme indiqué dans [Préparation de la base de données](#preparing-the-database)) ; le contrôle indique cela lorsqu'il ne peut pas le faire ;
 - de l'espace disque libre pour le zip téléchargé (dans le répertoire de données, ou avec S3 dans le répertoire temporaire) et, lorsque les pièces jointes sont stockées dans le répertoire de données, pour les pièces jointes de la sauvegarde, qui sont stockées à côté des actuelles ;
